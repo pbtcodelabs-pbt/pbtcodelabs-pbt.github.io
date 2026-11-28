@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD2811SA219';
-const UPDATE_NOTE = '✖ زپ پینل: اٹکی ہوئی اپلوڈ کے لیے نیا Cancel بٹن';
+const APP_VERSION = 'HD2811SA221';
+const UPDATE_NOTE = '✖ زپ پینل: Cancel دبانے پر دو بار تصدیق';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -718,7 +718,7 @@ function zipSheet() {
         </div>
       </div>
       ${apkRow(a)}
-      ${zEtaHtml(a.id)}<div class="zpFt"><div class="zpFtL">${zpgHtml(a.id)}</div>${(PEND[a.id] || ZTRK[a.id] || ZXHR[a.id] || zlsGet(ZPK)[a.id]) ? `<button class="tb zpCx" data-act="zipCx" data-id="${esc(a.id)}">✖ Cancel</button>` : ''}<button class="tb zpRf" data-act="zipRf" data-id="${esc(a.id)}">🔄</button></div>
+      ${zEtaHtml(a.id)}<div class="zpFt"><div class="zpFtL">${zpgHtml(a.id)}</div><button class="tb zpCx${(PEND[a.id] || ZTRK[a.id] || ZXHR[a.id] || zlsGet(ZPK)[a.id] || ZPG[a.id]) ? '' : ' idle'}" data-act="zipCx" data-id="${esc(a.id)}">✖ Cancel</button><button class="tb zpRf" data-act="zipRf" data-id="${esc(a.id)}">🔄</button></div>
       ${ZUP[a.id] ? `<div class="zpU" dir="auto">${esc(ZUP[a.id])}</div>` : ''}
     </div>`; }).join('')}</div></div>`, true);
   if (ZMOVED) { const r = document.querySelector(`#sheet [data-zi="${(window.CSS && CSS.escape) ? CSS.escape(ZMOVED) : ZMOVED}"]`); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' }); ZMOVED = ''; }
@@ -807,13 +807,15 @@ async function zipGo(id) {
 /* HD2811SA219 (مالک کا حکم): ✖ Cancel — اٹکی ہوئی اپلوڈ / «لائیو ہونے کا انتظار» فوراً بند۔ ریپو میں جا چکی زپ ڈیلیٹ نہیں ہوتی، صرف نگرانی رک جاتی ہے */
 async function zipCx(id) {
   const a = id === 'HD' ? { id: 'HD', en: 'PBT Help Desk', repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io' } : appOf(id);
-  if (!confirm('✖ Cancel this upload?\n\nIf the zip already reached the repo it stays there — this only stops waiting and checking.')) return;
+  const busy = !!(PEND[id] || ZTRK[id] || ZXHR[id] || zlsGet(ZPK)[id] || ZPG[id] || ZUP[id]);   /* HD2811SA220: بٹن ہمیشہ نظر آتا ہے؛ کچھ چل نہ رہا ہو تو بھی بچی کھچی اٹکی حالت صاف */
+  if (busy && !confirm('✖ Cancel this upload?\n\nIf the zip already reached the repo it stays there — this only stops waiting and checking.')) return;
+  if (busy && !confirm('⚠️ Are you REALLY sure?\n\nThis stops the running upload / waiting right now.\n\nOK = Stop everything     Cancel = Keep going')) return;   /* HD2811SA221: غلطی سے ہاتھ لگنے سے بچاؤ — دو بار تصدیق */
   ZGEN[id] = (ZGEN[id] || 0) + 1;   /* پرانی نگرانی / اپلوڈ کو خود بخود بے اثر کر دیتا ہے */
   try { if (ZXHR[id]) ZXHR[id].abort(); } catch (e) {} delete ZXHR[id];
   delete ZPG[id]; delete ZUP[id]; delete PEND[id]; delete ZIPC[id]; delete ZT0[id];
   zlsSet(ZPK, id, null);
   if (ZWAKE[id]) ZWAKE[id]();
-  toast('✖ Cancelled');
+  toast(busy ? '✖ Cancelled' : '✔ Nothing was running — cleaned');
   zipSheet();
   try { await Promise.race([zipLatestOne(id, a.repo, true), sleep(6000)]); } catch (e) {}
   zipSheet();
