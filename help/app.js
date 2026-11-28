@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD2811SA218';
-const UPDATE_NOTE = '🔄 زپ پینل: 🔄 دبانے پر کالا پیغام ختم؛ گنتی ری سیٹ نہیں ہوتی';
+const APP_VERSION = 'HD2811SA219';
+const UPDATE_NOTE = '✖ زپ پینل: اٹکی ہوئی اپلوڈ کے لیے نیا Cancel بٹن';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -718,7 +718,7 @@ function zipSheet() {
         </div>
       </div>
       ${apkRow(a)}
-      ${zEtaHtml(a.id)}<div class="zpFt"><div class="zpFtL">${zpgHtml(a.id)}</div><button class="tb zpRf" data-act="zipRf" data-id="${esc(a.id)}">🔄</button></div>
+      ${zEtaHtml(a.id)}<div class="zpFt"><div class="zpFtL">${zpgHtml(a.id)}</div>${(PEND[a.id] || ZTRK[a.id] || ZXHR[a.id] || zlsGet(ZPK)[a.id]) ? `<button class="tb zpCx" data-act="zipCx" data-id="${esc(a.id)}">✖ Cancel</button>` : ''}<button class="tb zpRf" data-act="zipRf" data-id="${esc(a.id)}">🔄</button></div>
       ${ZUP[a.id] ? `<div class="zpU" dir="auto">${esc(ZUP[a.id])}</div>` : ''}
     </div>`; }).join('')}</div></div>`, true);
   if (ZMOVED) { const r = document.querySelector(`#sheet [data-zi="${(window.CSS && CSS.escape) ? CSS.escape(ZMOVED) : ZMOVED}"]`); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' }); ZMOVED = ''; }
@@ -804,6 +804,20 @@ async function zipGo(id) {
   catch (e) { if ((ZGEN[id] || 0) !== g) return; delete ZPG[id]; ZIPC[id] = { err: (navigator.onLine ? '' : (LANG === 'en' ? 'offline — ' : 'انٹرنیٹ نہیں — ')) + String(e && e.message || e).slice(0, 60) }; zipSheet(); }
 }
 /* HD1411SA086 (مالک کا حکم): ہر زپ کے آگے 🔄 Refresh — اٹکی ہوئی اپلوڈ / ڈاؤن لوڈ کو روک کر صاف کرتا ہے اور ریپو سے تازہ نمبر دوبارہ پڑھتا ہے */
+/* HD2811SA219 (مالک کا حکم): ✖ Cancel — اٹکی ہوئی اپلوڈ / «لائیو ہونے کا انتظار» فوراً بند۔ ریپو میں جا چکی زپ ڈیلیٹ نہیں ہوتی، صرف نگرانی رک جاتی ہے */
+async function zipCx(id) {
+  const a = id === 'HD' ? { id: 'HD', en: 'PBT Help Desk', repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io' } : appOf(id);
+  if (!confirm('✖ Cancel this upload?\n\nIf the zip already reached the repo it stays there — this only stops waiting and checking.')) return;
+  ZGEN[id] = (ZGEN[id] || 0) + 1;   /* پرانی نگرانی / اپلوڈ کو خود بخود بے اثر کر دیتا ہے */
+  try { if (ZXHR[id]) ZXHR[id].abort(); } catch (e) {} delete ZXHR[id];
+  delete ZPG[id]; delete ZUP[id]; delete PEND[id]; delete ZIPC[id]; delete ZT0[id];
+  zlsSet(ZPK, id, null);
+  if (ZWAKE[id]) ZWAKE[id]();
+  toast('✖ Cancelled');
+  zipSheet();
+  try { await Promise.race([zipLatestOne(id, a.repo, true), sleep(6000)]); } catch (e) {}
+  zipSheet();
+}
 async function zipRf(id) {
   const a = id === 'HD' ? { id: 'HD', en: 'PBT Help Desk', repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io' } : appOf(id);
   /* HD2211SU150 (مالک کا حکم): اپلوڈ چل رہی ہو تو 🔄 اسے روکتا / صاف نہیں کرتا — فوراً چیک کر کے تیز کرتا ہے */
@@ -2703,6 +2717,7 @@ document.addEventListener('click', async e => {
     case 'srvUp': srvUp(); break;
     case 'zipSrvUp': srvUp(id); break;
     case 'zipRf': zipRf(id); break;
+    case 'zipCx': zipCx(id); break;
     case 'apkSh': apkShare(id); break;
     case 'apkCp': apkCopy(id); break;
     case 'ghTok': ghTokSheet(); break;
