@@ -394,6 +394,11 @@
     } catch (e) { M.sending = false; redraw(); toast('⚠️ Could not submit — please check the internet and try again (' + (e.message || e) + ')', 4500); }
   }
 
+  /* HD3011MO246 (#481): «🎙️ آواز ریکارڈ… مکمل فارم» دبانے پر جو لکھا ہے وہ ساتھ لے جائیں (app.js اسے مکمل فارم میں بھر دیتا ہے) */
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act="new"].full'); if (!b) return;
+    try { sync(); const subj = String(M.subj || '').trim(), txt = String(M.text || '').trim();
+      if (subj || txt || M.shots.length || M.type) window.__mhdCarry = { type: M.type, text: (subj ? '📌 Subject: ' + subj.replace(/\n/g, ' ') + (txt ? '\n\n' : '') : '') + txt, shots: M.shots.slice() };
+      Object.assign(M, { type: '', subj: '', text: '', shots: [], err: {} }); } catch (x) {} }, true);
   document.addEventListener('click', async e => {
     const b = e.target.closest('[data-m]'); if (!b) return;
     e.preventDefault(); e.stopPropagation();

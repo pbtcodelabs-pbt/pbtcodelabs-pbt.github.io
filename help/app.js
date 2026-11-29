@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD2911SU245';
-const UPDATE_NOTE = '↩️ مالک کا حکم: چھوٹی گٹھڑی / پیوند / need.txt والا نظام ختم — صرف پرانا «🎒 فری کلاڈ گٹھڑی» (پوری فائلیں + تصویریں + متن) اور «📦 تازہ زپ»';
+const APP_VERSION = 'HD3011MO246';
+const UPDATE_NOTE = '🎙️ نئے فارم میں لکھا عنوان، متن، قسم اور تصویریں «آواز ریکارڈ — مکمل فارم» پر خود ساتھ آتی ہیں — دوبارہ لکھنا نہیں پڑتا';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1412,6 +1412,8 @@ async function acctSend() {
 }
 function vForm() {
   if (!F || F.app !== appOf(R.a).id) newForm(appOf(R.a).id);
+  /* HD3011MO246 (ہیلپ ڈیسک #481، صدام): نئے فارم میں لکھا عنوان / متن / قسم / تصویریں «🎙️ آواز ریکارڈ… مکمل فارم» پر ساتھ آئیں — دوبارہ لکھنا نہ پڑے */
+  if (window.__mhdCarry) { const c = window.__mhdCarry; window.__mhdCarry = null; if (c.type) F.type = c.type; if (c.text) F.text = c.text; if (c.shots && c.shots.length) F.shots = c.shots.slice(0, MAX_SHOTS); }
   if (F.acct) return vAcct();
   const a = appOf(F.app);
   const sr = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
