@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD2911SU229';
-const UPDATE_NOTE = '🎧 نیا ہیلپ ڈیسک اردو میں (EN پر انگلش) + پرانی سب سہولتیں واپس: سوالات، دوسروں کے مسائل، نیا جواب 🔔، پیش رفت، کاپی، ایڈٹ، واپس لیں، حذف، دوبارہ بھیجیں، آواز والا فارم';
+const APP_VERSION = 'HD2911SU230';
+const UPDATE_NOTE = '🌙 خودکار جائزہ اب روز رات 1:45 بجے — «اگلا جائزہ» یہی دکھاتا ہے';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -123,7 +123,7 @@ const DICT = {
   hours: ['جواب کا وقت', 'Reply hours'],
   hoursDef: ['روزانہ صبح 7 بجے اور شام 7 بجے — ہر مسئلہ باری سے دیکھا اور حل کیا جاتا ہے', 'Daily at 7 AM and 7 PM — every request is reviewed and fixed in turn'],
   nextRev: ['اگلا جائزہ', 'Next review'],
-  slotToday2pm: ['آج صبح 7 بجے', 'today 7 AM'], slotTonight: ['آج شام 7 بجے', 'today 7 PM'], slotTomorrow: ['کل صبح 7 بجے', 'tomorrow 7 AM'],
+  slotToday2pm: ['آج رات 1:45 بجے', 'tonight 1:45 AM'], slotTonight: ['آج رات 1:45 بجے', 'tonight 1:45 AM'], slotTomorrow: ['آج رات 1:45 بجے', 'tonight 1:45 AM'],
   camera: ['کیمرہ', 'Camera'],
   close: ['بند کریں', 'Close'],
   whyHere: ['یہاں لکھا ہر مسئلہ محفوظ رہتا ہے، گم نہیں ہوتا، اور حل ہوتے ہی جواب یہیں آ جاتا ہے۔ واٹس ایپ پر بھیجنے کی ضرورت نہیں۔',
@@ -296,7 +296,7 @@ function rememberMine(id, s) { const seen = ls.get('seen', {}); seen[id] = s; ls
 /* HD0511TH042 (مالک کا حکم): اگلا جائزہ صبح 11 بجے اور رات ساڑھے 8 بجے (پاکستانی وقت) — صرف حساب */
 function nextReview() {
   const d = new Date(Date.now() + 5 * 3600e3), m = d.getUTCHours() * 60 + d.getUTCMinutes(); // PKT = UTC+5
-  return m < 7 * 60 ? T('slotToday2pm') : m < 19 * 60 ? T('slotTonight') : T('slotTomorrow');   /* HD1011TU069: سردیوں کا وقت — صبح 7 / شام 7 */
+  return T('slotTonight');   /* HD2911SU230 (مالک کا حکم): خودکار جائزہ اب صرف رات 1:45 (PKT) — دن میں نہیں */
 }
 const revLine = () => `<div class="rev">⏰ ${T('nextRev')}: <b>${nextReview()}</b></div>`;
 
