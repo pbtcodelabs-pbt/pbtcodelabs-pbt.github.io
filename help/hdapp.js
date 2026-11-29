@@ -125,6 +125,7 @@
 .mhd .ty{margin-bottom:6px}.mhd .ty button{height:40px}
 .mhd .lb{margin:4px 2px 3px}
 .mhd input.in{padding:9px 11px}.mhd textarea.in{min-height:110px}
+.mhd .lng{margin-top:6px;background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:10px;padding:6px 9px;font-size:13px;line-height:1.8}.mhd.rtl .lng{font-size:15px}
 .mhd .att2{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
 .mhd .att2>button{height:34px;border-radius:9px;border:1px dashed #a9cdb6;background:#f6fbf7;font-weight:700;font-size:13px;color:#065c2b;cursor:pointer;padding:0 12px}
 .mhd.rtl .att2>button{font-family:Noori,'Jameel Noori Nastaleeq',serif;font-weight:400;font-size:16px}
@@ -204,6 +205,7 @@
     <div class="tl"><div class="lb" style="margin:0">${M.type === 'idea' ? L('مشورے کی تفصیل', 'Suggestion details') : L('مسئلے کی تفصیل', 'Problem details')}</div><button type="button" class="ps" data-m="paste">📋 ${L('پیسٹ', 'Paste')}</button></div>
     <textarea class="in ${E.text ? 'bad' : ''}" id="mhdText" placeholder="${L('اپنا مسئلہ یا مشورہ تفصیل سے لکھیں…', 'Write your problem or suggestion in detail…')}" dir="auto">${esc(M.text)}</textarea>
     <div class="er ${E.text ? 'on' : ''}">${L('تفصیل لکھیں', 'Please write the details')}</div>
+    <div class="lng" id="mhdLong" style="display:${M.text.length > 1500 ? 'block' : 'none'}">✂️ ${L('بہت لمبا لکھا ہے — بہتر ہے مختصر لکھیں: کیا چاہیے، کس اسکرین پر، کون سا بٹن / رنگ / نمبر (5–10 لائن)۔ لمبے AI پرامپٹ سے کام سست اور مہنگا ہوتا ہے۔', 'Very long — please keep it short: what, which screen, which button / colour / number (5–10 lines). Long AI prompts make the work slow.')}</div>
     <div class="att2"><button type="button" data-m="pic">🖼️ ${L('تصویر', 'Picture')}</button><button type="button" data-m="doc">📄 ${L('فائل', 'Documents')}</button><div class="th" id="mhdTh">${shotsHTML()}</div></div>
     ${needWho ? `<div class="nm"><div><div class="lb">${L('آپ کا نام', 'Your name')}</div><input class="in ${E.name ? 'bad' : ''}" id="mhdName" value="${esc(M.name)}" dir="auto"></div><div><div class="lb">${L('موبائل نمبر', 'Mobile number')}</div><input class="in ${E.phone ? 'bad' : ''}" id="mhdPhone" inputmode="tel" value="${esc(M.phone)}"></div></div><div class="er ${E.name || E.phone ? 'on' : ''}">${L('نام اور درست موبائل نمبر لکھیں', 'Please write your name and a correct mobile number')}</div>` : ''}
     <div class="bt"><button type="button" class="sm" data-m="submit" ${M.sending ? 'disabled' : ''}>${M.sending ? '⏳ ' + L('بھیج رہے ہیں…', 'Submitting…') : '✔ ' + L('بھیجیں', 'Submit')}</button><button type="button" class="cx" data-m="cancel">✕ ${L('منسوخ', 'Cancel')}</button></div>
@@ -372,7 +374,7 @@
     else if (m === 'pdf' || m === 'img') shareDet(m);
   }, true);
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#mhdOv [data-act]'); if (b) { const o = document.getElementById('mhdOv'); if (o) o.remove(); M.det = null; } }, true);
-  document.addEventListener('input', e => { if (e.target.closest && e.target.closest('.mhd')) sync(); });
+  document.addEventListener('input', e => { if (e.target.closest && e.target.closest('.mhd')) { sync(); const lg = document.getElementById('mhdLong'); if (lg) lg.style.display = M.text.length > 1500 ? 'block' : 'none'; } });   /* HD2911SU233: لمبے پرامپٹ پر تنبیہ */
 
   const orig = vApp;
   vApp = function () { let a = null; try { a = appOf(R.a); } catch (e) {} if (!a || !a.id) return orig.apply(this, arguments);
