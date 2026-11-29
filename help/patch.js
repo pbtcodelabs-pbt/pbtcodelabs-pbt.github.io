@@ -418,6 +418,17 @@ ${out.join('\n')}
     apps().forEach(a => { const z = HDZips.ZA[a.id] || {}; if (!z.v) return; let n = 0; try { n = (String(txt || '').match(new RegExp(z.v, 'g')) || []).length; } catch (e) {} if (n > bn) { best = a.id; bn = n; tie = false; } else if (n && n === bn) tie = true; });
     if (best && !tie && best !== S.app) { S.app = best; S.res = null; const a = apps().find(x => x.id === best) || {}; toast('🔎 ایپ خود پہچانی: ' + (a.ur || a.en || best), 4000); }
   }
+  async function morePack() {
+      /* HD2911SU242: بار بار دبانے کا بٹن — ہر بار اسی کام کی گٹھڑی پہلے سے بڑی (دور 2، 3، 4)؛ need.txt اختیاری */
+      const nos = [...new Set((String(S.need || '').match(/#\s?(\d{2,5})\b|HD-0*(\d{2,5})|Help Desk (?:number|no\.?|#)\s*:?\s*(\d{2,5})/gi) || []).map(x => +x.replace(/\D/g, '')))];
+      const L = (typeof ISSUES !== 'undefined' ? ISSUES : []).filter(i => nos.includes(Number(i.no)));
+      if (L.length) { S.iss = L.map(i => i.id); const a0 = (typeof appOf === 'function' ? appOf(L[0].app) : null); if (a0 && HDZips.ZA[a0.id]) S.app = a0.id; }
+      if (!S.iss.length && !String(S.need || '').trim()) { const lm = S.meta; if (lm && lm.iss) { S.iss = lm.iss.slice(); S.app = lm.app; } }
+      if (!S.iss.length && S.app) { const L2 = (typeof ISSUES !== 'undefined' ? ISSUES : []).filter(i => i.fcAt && i.fcApp === S.app && i.status !== 'done' && i.status !== 'dup'); if (L2.length) S.iss = L2.map(i => i.id); }
+      if (!S.iss.length && !String(S.need || '').trim()) { toast('پہلے مسئلہ چنیں (✂️ ٹکڑا بنائیں میں) یا فری Claude کا پیغام ڈالیں'); TAB = 'cut'; draw(); return; }
+      const key = S.app + '|' + S.iss.slice().sort().join(','); S.round = S.roundKey === key ? Math.min(4, (S.round || 1) + 1) : 2; S.roundKey = key;
+      S.words = ''; await makePack(); const f = await packZip(); dlFile(f); toast(`🔁 دور ${S.round} کی بڑی گٹھڑی ڈاؤن لوڈ (${S.meta.lines} لائنیں) — اسی فری Claude چیٹ میں دے دیں`, 7000); S.round_done = S.round; 
+  }
   function open() { css(); if (!S.app) S.app = (apps()[0] || {}).id || ''; let o = document.getElementById('ptOv'); if (!o) { o = document.createElement('div'); o.id = 'ptOv'; document.body.appendChild(o); o.addEventListener('click', e => { if (e.target === o) o.remove(); }); } draw(); }
   const run = async f => { try { await f(); } catch (e) { S.busy = ''; draw(); toast('❌ ' + e.message, 7000); } };
   document.addEventListener('click', e => {
@@ -429,17 +440,8 @@ ${out.join('\n')}
     else if (k === 'needfile') { const i = document.createElement('input'); i.type = 'file'; i.accept = '.txt,.md,.zip,text/plain,application/zip';
       i.onchange = () => run(async () => { const f = i.files[0]; if (!f) return; let t = '';
         if (/\.zip$/i.test(f.name) || f.type === 'application/zip') { const Z = await unzip(new Uint8Array(await f.arrayBuffer())); t = Object.keys(Z).filter(n => /\.(txt|md)$/i.test(n)).map(n => Z[n]).join('\n'); } else t = await f.text();
-        S.need = t.slice(0, 6000); autoApp(t); draw(); toast('📂 فری Claude کی درخواست لے لی — اب «🔁 مزید کوڈ والی گٹھڑی»'); }); i.click(); }
-    else if (k === 'more') run(async () => {
-      /* HD2911SU242: بار بار دبانے کا بٹن — ہر بار اسی کام کی گٹھڑی پہلے سے بڑی (دور 2، 3، 4)؛ need.txt اختیاری */
-      const nos = [...new Set((String(S.need || '').match(/#\s?(\d{2,5})\b|HD-0*(\d{2,5})/g) || []).map(x => +x.replace(/\D/g, '')))];
-      const L = (typeof ISSUES !== 'undefined' ? ISSUES : []).filter(i => nos.includes(Number(i.no)));
-      if (L.length) { S.iss = L.map(i => i.id); const a0 = (typeof appOf === 'function' ? appOf(L[0].app) : null); if (a0 && HDZips.ZA[a0.id]) S.app = a0.id; }
-      if (!S.iss.length && !String(S.need || '').trim()) { const lm = S.meta; if (lm && lm.iss) { S.iss = lm.iss.slice(); S.app = lm.app; } }
-      if (!S.iss.length && S.app) { const L2 = (typeof ISSUES !== 'undefined' ? ISSUES : []).filter(i => i.fcAt && i.fcApp === S.app && i.status !== 'done' && i.status !== 'dup'); if (L2.length) S.iss = L2.map(i => i.id); }
-      if (!S.iss.length && !String(S.need || '').trim()) { toast('پہلے مسئلہ چنیں (✂️ ٹکڑا بنائیں میں) یا فری Claude کا پیغام ڈالیں'); TAB = 'cut'; draw(); return; }
-      const key = S.app + '|' + S.iss.slice().sort().join(','); S.round = S.roundKey === key ? Math.min(4, (S.round || 1) + 1) : 2; S.roundKey = key;
-      S.words = ''; await makePack(); const f = await packZip(); dlFile(f); toast(`🔁 دور ${S.round} کی بڑی گٹھڑی ڈاؤن لوڈ (${S.meta.lines} لائنیں) — اسی فری Claude چیٹ میں دے دیں`, 7000); S.round_done = S.round; });
+        S.need = t.slice(0, 6000); { const pm = /PT-([A-Za-z0-9-]+?)-[a-z0-9]{6,}/.exec(t); if (pm && HDZips.ZA[pm[1]]) S.app = pm[1]; else autoApp(t); } draw(); toast('📂 فری Claude کی درخواست لے لی — اب «🔁 مزید کوڈ والی گٹھڑی»'); }); i.click(); }
+    else if (k === 'more') run(morePack);
     else if (k === 'close') { const o = document.getElementById('ptOv'); if (o) o.remove(); }
     else if (k === 'tab') { TAB = b.dataset.t; draw(); }
     else if (k === 'make') { S.round = 1; S.need = ''; run(makePack); }
@@ -450,14 +452,18 @@ ${out.join('\n')}
     else if (k === 'file') { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = '.txt,.md,.patch,.zip,text/plain,application/zip';
       /* HD2911SU234: ایک یا کئی فائلیں (فری Claude کے کئی دور) — پرانی سے نئی ترتیب میں؛ پیوند والی سب جوڑ کر ترتیب سے، پوری فائلوں والی زپ میں سب سے نئی */
       i.onchange = () => run(async () => { const L = [...i.files].sort((a, b) => a.lastModified - b.lastModified); if (!L.length) return; S.res = null; S.full = null; S.fname = L.map(f => f.name).join('، ');
-        const texts = []; let full = null;
+        const texts = []; let full = null, needT = '';
         for (const f of L) {
           if (/\.zip$/i.test(f.name) || f.type === 'application/zip') { const Z = await unzip(new Uint8Array(await f.arrayBuffer())), names = Object.keys(Z);
             const pts = names.filter(n => /\.(txt|md|patch)$/i.test(n) && Z[n].includes('@@PATCH')).sort();
             if (pts.length) pts.forEach(n => texts.push(Z[n]));
+            else if (names.some(n => /need/i.test(n) && /\.(txt|md)$/i.test(n))) names.filter(n => /\.(txt|md)$/i.test(n)).forEach(n => { needT += Z[n] + '\n'; });
             else { const fl = {}; names.forEach(n => { const b = n.split('/').pop(); if (CODE.test(b) && !SKIPF.test(b)) fl[b] = Z[n].replace(/\r\n/g, '\n'); }); if (Object.keys(fl).length) full = fl; } }
-          else { const t = await f.text(); if (t.includes('@@PATCH')) texts.push(t); }
+          else { const t = await f.text(); if (t.includes('@@PATCH')) texts.push(t); else needT += t + '\n'; }
         }
+        /* 🔁 HD2911SU243: یہ پیوند نہیں، فری Claude کی need.txt ہے («کوڈ نہیں ملا») — خود اس سے بڑی گٹھڑی بنا کر ڈاؤن لوڈ */
+        if (!texts.length && !full && /search words|pack id|PT-[A-Z]|need/i.test(needT + S.fname)) { S.need = needT.slice(0, 6000); const pm = /PT-([A-Za-z0-9-]+?)-[a-z0-9]{6,}/.exec(needT); if (pm && HDZips.ZA[pm[1]]) S.app = pm[1]; else autoApp(needT);
+          TAB = 'cut'; draw(); toast('📄 یہ فری Claude کی need.txt ہے (پیوند نہیں) — اس کے بتائے کوڈ کے ساتھ نئی بڑی گٹھڑی بن رہی ہے…', 6000); await morePack(); return; }
         if (full && !texts.length) { S.full = full; S.paste = ''; }
         else if (texts.length) { if (full) toast('زپ میں پیوند بھی تھا اور پوری فائلیں بھی — پیوند لیا'); S.parts = texts; S.paste = texts.join('\n\n'); }
         else throw new Error('ان فائلوں میں نہ پیوند ملا نہ ایپ کی کوڈ فائل — فری Claude سے کہیں «patch.txt فائل بنا دو»');
