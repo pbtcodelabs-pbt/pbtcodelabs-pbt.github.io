@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD2911SU223';
+const APP_VERSION = 'HD2911SU227';
 const UPDATE_NOTE = '✖ زپ پینل: Cancel دبانے پر دو بار تصدیق';
 const DEV_PHONE = '03206793793';
 
@@ -170,10 +170,10 @@ const DICT = {
   errText: ['✍️ پیغام نہیں گیا — اوپر والے خانے میں اپنا مسئلہ اردو یا انگلش میں لکھیں، پھر «بھیج دیں» دبائیں۔ اسکرین شاٹ اور آواز محفوظ ہیں۔', '✍️ Not sent — please type your problem in Urdu or English in the box above, then tap Send. Your screenshot and voice note are kept.'],
   errPhone: ['درست موبائل نمبر لکھیں (مثلاً 03001234567)', 'Enter a valid mobile number (e.g. 03001234567)'],
   errName: ['اپنا نام لکھیں', 'Please enter your name'],
-  thanks: ['شکریہ! آپ کی بات ہم تک پہنچ گئی', 'Thank you! We received it'],
+  thanks: ['شکریہ! آپ کا مسئلہ موصول ہو گیا', 'Thank you! Your problem is received'],
   ticketL: ['آپ کا نمبر', 'Your number'],
-  thanksP: ['ہم باری سے دیکھیں گے۔ حالت بدلتے ہی اور حل ہوتے ہی جواب «میرے مسائل» میں یہیں آ جائے گا۔',
-    'We will look at it in turn. Status updates and the answer will appear here in «My requests».'],
+  thanksP: ['مسئلہ باری پر دیکھا جائے گا۔ حالت بدلتے ہی اور حل ہوتے ہی جواب «میرے مسائل» میں یہیں آ جائے گا۔',
+    'The problem will be reviewed in turn. Status updates and the answer will appear here in «My requests».'],
   home: ['ہوم', 'Home'],
   maxShots: ['زیادہ سے زیادہ 10 تصویریں', 'Maximum 10 images'],
   pv: ['دیکھیں', 'Preview'], pvT: ['آپ کا پورا پیغام', 'Your full message'], pvE: ['ابھی کچھ نہیں لکھا', 'Nothing written yet'], pvEdit: ['✏️ درست کریں', '✏️ Edit'],
@@ -271,7 +271,7 @@ function archSync() {
   });
   if (!ch) return;
   const keys = Object.keys(A).sort((x, y) => (A[y].created || 0) - (A[x].created || 0));
-  keys.slice(120).forEach(k => delete A[k]);
+  keys.slice(1000).forEach(k => delete A[k]);   /* HD2911SU224: گاہک کے فون میں 72 گھنٹے / کوئی وقت کا فلٹر نہیں — صرف گاہک خود حذف کرے؛ حد 120 سے 1000 */
   ls.set('mineArch', A);
 }
 const myList = () => {
@@ -421,7 +421,7 @@ function playVideo(id) {
 /* HD1511SU088: ہوم پر ایپس کے اوپر — «سب مسائل» اور «ایکسپورٹ» */
 function issHomeBtns() {
   const E = LANG === 'en', all = ISSUES.filter(aiLive).length, n = ISSUES.filter(aiStanding).length, w = ISSUES.filter(i => i.fcAt && aiLive(i)).length;
-  return `<div class="issHm"><button class="issB a" data-act="allIss">📚 ${E ? 'All issues' : 'سب مسائل'}${all ? ` <i>${all}</i>` : ''}</button><button class="issB b" data-act="expIss">🎒 ${E ? 'Free Claude bundle' : 'فری کلاڈ گٹھڑی'}${n ? ` <i>${n}</i>` : ''}${w ? ` <i class="w">⏳${w}</i>` : ''}</button><button class="issB c" data-act="zips">📦 ${E ? 'Latest zip' : 'تازہ زپ'}</button><button class="issB c" data-act="devhub" style="background:linear-gradient(135deg,#7c3aed,#4c1d95)">🔐 ${E ? 'Developer panels' : 'ڈویلپر پینل'}</button><button class="issB" data-act="purgeOld" style="grid-column:1/-1;background:linear-gradient(135deg,#dc2626,#991b1b)">🧹 ${E ? 'Delete solved older than 24 hours' : '24 گھنٹے سے پرانے حل شدہ حذف کریں'}${oldSolved().length ? ` <i>${oldSolved().length}</i>` : ''}</button></div>`;
+  return `<div class="issHm"><button class="issB a" data-act="allIss">📚 ${E ? 'All issues' : 'سب مسائل'}${all ? ` <i>${all}</i>` : ''}</button><button class="issB b" data-act="expIss">🎒 ${E ? 'Free Claude bundle' : 'فری کلاڈ گٹھڑی'}${n ? ` <i>${n}</i>` : ''}${w ? ` <i class="w">⏳${w}</i>` : ''}</button><button class="issB c" data-act="zips">📦 ${E ? 'Latest zip' : 'تازہ زپ'}</button><button class="issB c" data-act="devhub" style="background:linear-gradient(135deg,#7c3aed,#4c1d95)">🔐 ${E ? 'Developer panels' : 'ڈویلپر پینل'}</button><button class="issB" data-act="purgeOld" style="grid-column:1/-1;background:linear-gradient(135deg,#dc2626,#991b1b)">🧹 ${E ? 'Delete solved older than ' + Math.round(KEEP_MS / 36e5) + ' hours' : Math.round(KEEP_MS / 36e5) + ' گھنٹے سے پرانے حل شدہ حذف کریں'}${oldSolved().length ? ` <i>${oldSolved().length}</i>` : ''}</button></div>`;
 }
 function vHome() {
   const own = Store.isOwner();
@@ -743,7 +743,7 @@ async function resendGo(id) {
     const rs = ls.get('resent', {}) || {}; rs[i.id] = r.no; ls.set('resent', rs);
     addGhost({ id: r.id, no: r.no, app: i.app, type: i.type, text, created: Date.now() });
     appTab = 'sent'; appQ = '';
-    toast(E ? '✅ Sent again — we will look at it again' : '✅ دوبارہ بھیج دیا — ہم دوبارہ دیکھیں گے', 4500);
+    toast((E ? '✅ Sent again — ' : '✅ دوبارہ بھیج دیا — ') + recvMsg(i.app).replace(/^✅ /, '').replace(/\n+/g, ' '), 12000);
     go('#/app/' + encodeURIComponent(i.app));
   } catch (e) { toast('⚠️ ' + (e.message || e), 4000); }
   finally { busy(false); }
@@ -1573,12 +1573,16 @@ async function send() {
   } catch (e) { toast('⚠️ ' + (e.message || e), 4000); }
   finally { busy(false); }
 }
+/* HD2911SU227 (مالک کا حکم): موصولی کا پیغام — کمپنی / سسٹم کے انداز میں، کوئی «ہم / ہماری / میں»؛ ایپ کا اپنا نام، آخر میں PBT Code Labs Team */
+const recvMsg = appId => { const n = AN(appOf(appId)); return LANG === 'en'
+  ? `✅ Your problem has been received.\nThank you for using ${n}. Your problem will be resolved as soon as possible.\nProblems are handled in order, so the minimum wait can be 24 hours. As soon as your problem reaches the front of the queue, the system will start working on it immediately.\nAn update will be provided within 24 hours.\n\n— PBT Code Labs Team`
+  : `✅ آپ کا مسئلہ موصول ہو گیا ہے۔\n${n} استعمال کرنے کا شکریہ۔ آپ کا مسئلہ جلد از جلد حل کیا جائے گا۔\nمسائل ترتیب وار حل کیے جاتے ہیں، اس لیے کم از کم انتظار 24 گھنٹے کا ہو سکتا ہے۔ جیسے ہی قطار میں آپ کا مسئلہ آئے گا، سسٹم اس پر فوری طور پر کام شروع کر دے گا۔\n24 گھنٹے کے اندر اندر آپ کو اپڈیٹ مل جائے گی۔\n\n— PBT Code Labs Team`; };
 function vThanks() {
   const parts = location.hash.split('/');
   const app = decodeURIComponent(parts[3] || '');
   return `<div class="card thanks"><div class="ok">✓</div><h2>${T('thanks')}</h2>
     <div style="color:var(--mut);font-size:14px">${T('ticketL')}</div><div class="ticket">#${esc(R.a)}</div>
-    ${revLine()}
+    <div class="rev" dir="auto" style="background:#ecfdf3;color:#0b6a25;border:1.5px solid #86d9a0;line-height:2;font-size:15px;text-align:start;white-space:normal">${esc(recvMsg(app)).replace(/\n/g, '<br>')}</div>
     ${Store.isOwner() ? (() => { const i = ISSUES.find(x => String(x.no) === String(R.a)); return i ? urgSwitch(i) : ''; })() : ''}
     <p>${T('thanksP')}</p>
     <button class="bigBtn blue" data-act="mine">📋 ${T('mine')}</button>
