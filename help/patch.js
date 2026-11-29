@@ -366,12 +366,34 @@ ${out.join('\n')}
     return new File([HDZips.zip(files)], nm + '.zip', { type: 'application/zip' });
   }
   const dlFile = f => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); };
+  /* ✂️ HD2911SU238 (مالک کا حکم): «🎒 فری کلاڈ گٹھڑی» کی شیٹ سے سیدھا — چنے مسئلے ایپ وار، ہر ایپ کی ایک چھوٹی گٹھڑی (متعلقہ کوڈ + تصویریں)؛
+     مسئلوں پر وہی «فری Claude کے پاس» نشان (fcAt) جو پرانی گٹھڑی لگاتی ہے */
+  async function small() {
+    const P = typeof aiPicked === 'function' ? aiPicked() : []; if (!P.length) { toast('پہلے مسئلے چنیں'); return; }
+    const by = {}; P.forEach(({ i }) => { const a = (typeof appOf === 'function' ? appOf(i.app) : { id: i.app }) || {}; const id = a.id || i.app; (by[id] = by[id] || []).push(i); });
+    const ok = [], bad = [];
+    for (const [id, arr] of Object.entries(by)) {
+      if (!HDZips.ZA[id]) { bad.push(id + ' (اس ایپ کی گٹھڑی نہیں بنتی)'); continue; }
+      try { S.app = id; S.iss = arr.map(i => i.id); S.words = ''; S.pack = ''; S.res = null; S.busy = `✂️ ${id}: متعلقہ کوڈ…`;
+        if (typeof busy === 'function') busy(true, S.busy);
+        await makePack(); const f = await packZip(); dlFile(f); ok.push(id + ' (' + arr.map(i => '#' + i.no).join('، ') + ')');
+        const now = Date.now();
+        for (const i of arr) { const p = { fcAt: now, fcApp: id, fcRef: S.meta.pid, status: i.status === 'new' ? 'work' : (i.status || 'work'), stage: 'claude', stageAt: now }; try { try { await Store.update(i.id, p); } catch (e0) { delete p.fcRef; await Store.update(i.id, p); } Object.assign(i, p); if (typeof AI !== 'undefined' && AI.sel) delete AI.sel[i.id]; } catch (e) {} }
+        await new Promise(r => setTimeout(r, 900));
+      } catch (e) { bad.push(id + ': ' + String(e && e.message || e).slice(0, 80)); }
+    }
+    if (typeof busy === 'function') busy(false); S.busy = '';
+    try { if (typeof aiRedraw === 'function') aiRedraw(); } catch (e) {}
+    toast((ok.length ? '✂️ ' + ok.length + ' چھوٹی گٹھڑیاں ڈاؤن لوڈ: ' + ok.join(' · ') + ' — فری Claude میں لگا دیں' : '') + (bad.length ? '  ⚠️ ' + bad.join(' · ') : ''), 9000);
+  }
   function open() { css(); if (!S.app) S.app = (apps()[0] || {}).id || ''; let o = document.getElementById('ptOv'); if (!o) { o = document.createElement('div'); o.id = 'ptOv'; document.body.appendChild(o); o.addEventListener('click', e => { if (e.target === o) o.remove(); }); } draw(); }
   const run = async f => { try { await f(); } catch (e) { S.busy = ''; draw(); toast('❌ ' + e.message, 7000); } };
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-pt]'); if (!b || b.tagName === 'SELECT' || b.tagName === 'INPUT' || b.tagName === 'TEXTAREA') return;
     const k = b.dataset.pt; e.preventDefault(); e.stopPropagation();
     if (k === 'open') open();
+    else if (k === 'openfix') { TAB = 'fix'; open(); }
+    else if (k === 'small') run(small);
     else if (k === 'close') { const o = document.getElementById('ptOv'); if (o) o.remove(); }
     else if (k === 'tab') { TAB = b.dataset.t; draw(); }
     else if (k === 'make') run(makePack);
