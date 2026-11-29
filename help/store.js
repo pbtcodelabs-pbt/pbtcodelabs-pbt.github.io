@@ -97,6 +97,19 @@
       await F.updateDoc(F.doc(db, 'issues', id), p);
       if (Object.keys(pv).length) await F.updateDoc(F.doc(db, 'issues', id, 'priv', 'c'), pv);
     },
+    /* HD2911SU223: بھیجے ہوئے مسئلے میں بعد میں تصویر / آواز جوڑنا یا ہٹانا */
+    async addBlobs(id, blobs) {
+      if (!user || !(blobs || []).length) return;
+      const t = Date.now(), b = F.writeBatch(db);
+      blobs.forEach(x => b.set(F.doc(F.collection(db, 'blobs')), { issue: id, kind: x.kind, data: x.data, uid: user.uid, created: t }));
+      await b.commit();
+    },
+    async removeBlobs(ids) {
+      if (!(ids || []).length) return;
+      const b = F.writeBatch(db);
+      ids.forEach(x => b.delete(F.doc(db, 'blobs', x)));
+      await b.commit();
+    },
     async metoo(id, dev, on) {
       await F.updateDoc(F.doc(db, 'issues', id), { metoo: on ? F.arrayUnion(dev) : F.arrayRemove(dev) });
     },
@@ -243,6 +256,14 @@
     async update(id, patch) {
       const it = await rq(tx('issues').get(id)); if (!it) return;
       await rq(tx('issues', 'readwrite').put(Object.assign(it, patch, { upd: Date.now() })));
+      return changed();
+    },
+    async addBlobs(id, blobs) {
+      for (const b of blobs || []) await rq(tx('blobs', 'readwrite').put({ id: rid(), issue: id, kind: b.kind, data: b.data }));
+      return changed();
+    },
+    async removeBlobs(ids) {
+      for (const k of ids || []) await rq(tx('blobs', 'readwrite').delete(k));
       return changed();
     },
     async metoo(id, dev, on) {

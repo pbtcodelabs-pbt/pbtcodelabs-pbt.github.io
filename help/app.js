@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD2811SA222';
+const APP_VERSION = 'HD2911SU223';
 const UPDATE_NOTE = '✖ زپ پینل: Cancel دبانے پر دو بار تصدیق';
 const DEV_PHONE = '03206793793';
 
@@ -554,6 +554,7 @@ function oneSheet(id) {
     ${i.reply ? `<div class="reply" dir="auto"><span class="rh">${T('pbtReply')}</span>${esc(i.reply)}</div>` : `<div class="rev">⏳ ${E ? 'No reply yet' : 'ابھی جواب نہیں آیا'}</div>`}
     ${!i._loc && i.status !== 'done' && i.status !== 'dup' && i.type !== 'ask' ? custProgress(i) : ''}
     ${i._loc ? `<div class="rsNote" style="margin-top:8px">💾 ${E ? 'Saved copy on this phone' : 'اس فون میں محفوظ نقل'}</div>` : ''}
+    <div class="dAct" style="margin-top:10px"><button class="dB g" data-act="cpIssue" data-id="${i.id}">📋 ${E ? 'Copy' : 'کاپی کریں'}</button>${!i._loc && i.status !== 'done' && i.status !== 'dup' ? `<button class="dB o" data-act="edIssue" data-id="${i.id}">✏️ ${E ? 'Edit / add' : 'ایڈٹ / مزید لگائیں'}</button>` : ''}</div>
     ${i.status === 'done' ? `<button class="rsBtn" style="margin-top:10px" data-act="resend" data-id="${i.id}">🔁 ${E ? 'Send again — not solved yet' : 'دوبارہ بھیجیں — مسئلہ حل نہیں ہوا'}</button>` : ''}
     <div style="height:70px"></div>`);
 }
@@ -594,6 +595,102 @@ function vApp() {
     ${othersOpen ? `<div class="dOthL"><div class="tip">${T('dupTip')}</div>${others.length ? others.map(i => issueCard(i, {})).join('') : `<div class="dEmpty">${T('noOpen')}</div>`}</div>` : ''}
     <div class="dFoot"><i></i><span>🌿 ${E ? 'Your problems matter to us' : 'آپ کے مسائل ہمارے لیے اہم ہیں'}</span><i></i></div>
   </div>${foot()}`;
+}
+
+
+/* ---------- ✏️ بھیجا ہوا مسئلہ ایڈٹ + 📋 کاپی (HD2911SU223) ----------
+   بھیجے گئے (ابھی حل نہ ہوئے) مسئلے میں: متن لمبا / چھوٹا کریں، نئے اسکرین شاٹ لگائیں، پرانے ہٹائیں، آواز لگائیں یا بدلیں، پھر محفوظ کریں۔ */
+const ED = { id: '', text: '', olds: [], rm: new Set(), news: [], audio: null, audioMs: 0, oldAud: null, rmAud: false, rec: { on: false, mr: null, t0: 0, tm: 0, ch: [] }, ready: false };
+function cpIssue(id) { const i = issueById(id); if (!i) return; zipCopy2((i.text || '').trim()); }
+function zipCopy2(t) {
+  const ok = () => toast(LANG === 'en' ? '📋 Copied' : '📋 کاپی ہو گیا');
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(ok, () => zipCopyOld(t, ok)); return; } } catch (e) {}
+  zipCopyOld(t, ok);
+}
+const edShotCount = () => ED.olds.filter(b => b.kind === 'shot' && !ED.rm.has(b.id)).length + ED.news.length;
+function edMediaHTML() {
+  const E = LANG === 'en';
+  if (!ED.ready) return '<div class="spin" style="margin:8px auto;width:24px;height:24px"></div>';
+  const olds = ED.olds.filter(b => b.kind === 'shot' && !ED.rm.has(b.id)).map(b => `<div class="shot"><img src="${b.data}" data-viewsrc="1" alt=""><b data-act="edRmOld" data-id="${b.id}">✕</b></div>`).join('');
+  const news = ED.news.map((d, k) => `<div class="shot"><img src="${d}" data-viewsrc="1" alt=""><b data-act="edRmNew" data-id="${k}">✕</b></div>`).join('');
+  let au = '';
+  if (ED.rec.on) au = `<button type="button" class="tb mic2 on" data-act="edRec">⏹ <b id="edRecT">0:00</b></button>`;
+  else if (ED.audio) au = `<button type="button" class="tb mic2" data-act="edRec">🎤 ✅ ${fmtMs(ED.audioMs)}</button><button type="button" class="tb red" data-act="edRmAud">🗑️</button><audio controls src="${ED.audio}" style="width:100%;margin-top:6px"></audio>`;
+  else if (ED.oldAud && !ED.rmAud) au = `<button type="button" class="tb mic2" data-act="edRec">🎤 ${E ? 'Record again' : 'نئی آواز ریکارڈ کریں'}</button><button type="button" class="tb red" data-act="edRmAud">🗑️</button><audio controls src="${ED.oldAud.data}" style="width:100%;margin-top:6px"></audio>`;
+  else au = `<button type="button" class="tb mic2" data-act="edRec">🎤 ${E ? 'Voice' : 'آواز'}</button>`;
+  return `<div class="tools addRow"><span class="arL">${E ? 'Add:' : 'مزید لگائیں:'}</span>${au}
+      <button type="button" class="tb" data-act="edGal">🖼️ ${E ? 'Gallery' : 'گیلری'}</button><button type="button" class="tb" data-act="edCam">📷</button><button type="button" class="tb" data-act="edPaste">📋 ${E ? 'Paste image' : 'تصویر پیسٹ'}</button></div>
+    <div class="shots">${olds}${news}</div>`;
+}
+const edRedraw = () => { const m = $('#edMedia'); if (m) m.innerHTML = edMediaHTML(); };
+async function edAddShots(files) {
+  for (const f of files) {
+    if (!/^image\//.test(f.type)) continue;
+    if (edShotCount() >= MAX_SHOTS) { toast(T('maxShots')); break; }
+    try { ED.news.push(await shrink(f)); } catch (e) {}
+  }
+  edRedraw();
+}
+async function edToggleRec() {
+  const R_ = ED.rec;
+  if (R_.on) { R_.mr.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mime = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+    const mr = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 24000 }, mime ? { mimeType: mime } : {}));
+    R_.ch = []; R_.mr = mr; R_.on = true; R_.t0 = Date.now();
+    mr.ondataavailable = e => e.data.size && R_.ch.push(e.data);
+    mr.onstop = () => {
+      stream.getTracks().forEach(t => t.stop()); clearInterval(R_.tm); R_.on = false;
+      ED.audioMs = Date.now() - R_.t0;
+      const b = new Blob(R_.ch, { type: mr.mimeType || 'audio/webm' });
+      const fr = new FileReader(); fr.onload = () => { ED.audio = fr.result; edRedraw(); }; fr.readAsDataURL(b);
+    };
+    mr.start(1000); edRedraw();
+    R_.tm = setInterval(() => { const ms = Date.now() - R_.t0; const el = $('#edRecT'); if (el) el.textContent = fmtMs(ms); if (ms > 120000) mr.stop(); }, 300);
+  } catch (e) { toast(T('micErr')); }
+}
+async function editSheet(id) {
+  const i = issueById(id); if (!i) return; const E = LANG === 'en';
+  Object.assign(ED, { id, text: i.text || '', olds: [], rm: new Set(), news: [], audio: null, audioMs: 0, oldAud: null, rmAud: false, ready: false });
+  sheet(`<h2>✏️ #${i.no} <span style="font-size:14px">${E ? 'Edit problem' : 'مسئلہ ایڈٹ کریں'}</span><button class="x" data-act="close">✕</button></h2>
+    <p style="font-size:13.5px;color:var(--mut);margin:0 0 6px">${E ? 'Make the text longer or shorter, add or remove screenshots, add a voice note — then Save. The developer sees the updated problem.' : 'متن لمبا یا چھوٹا کریں، اسکرین شاٹ لگائیں یا ہٹائیں، آواز لگائیں — پھر «محفوظ کریں» دبائیں۔ ڈویلپر کو نیا مسئلہ نظر آئے گا۔'}</p>
+    <textarea class="big" id="edTx" dir="auto" style="min-height:140px">${esc(ED.text)}</textarea>
+    <div class="tools"><button type="button" class="tb" data-act="edPasteTx">📋 ${E ? 'Paste text' : 'متن پیسٹ'}</button><button type="button" class="tb" data-act="cpIssue" data-id="${id}">📋 ${E ? 'Copy' : 'کاپی'}</button></div>
+    <div id="edMedia">${edMediaHTML()}</div>
+    <input type="file" id="edFile" accept="image/*" multiple hidden><input type="file" id="edCamIn" accept="image/*" capture="environment" hidden>
+    <button class="bigBtn green" style="margin-top:12px" data-act="edSave" data-id="${id}">💾 ${E ? 'Save' : 'محفوظ کریں'}</button><div style="height:80px"></div>`);
+  const fi = $('#edFile'), ci = $('#edCamIn');
+  fi.onchange = () => { edAddShots([...fi.files]); fi.value = ''; };
+  ci.onchange = () => { edAddShots([...ci.files]); ci.value = ''; };
+  const ta = $('#edTx'); if (ta) { ta.addEventListener('input', () => { ED.text = ta.value; }); }
+  let bl = []; try { bl = (await Store.blobs(id)) || []; } catch (e) {}
+  if (ED.id !== id) return;
+  ED.olds = bl.filter(b => b.kind === 'shot'); ED.oldAud = bl.find(b => b.kind === 'audio') || null; ED.ready = true; edRedraw();
+}
+async function edSave(id) {
+  const i = issueById(id); if (!i) return; const E = LANG === 'en';
+  if (ED.rec.on) { toast(E ? '⏹ Stop the recording first' : '⏹ پہلے ریکارڈنگ روکیں'); return; }
+  if (!ED.ready) { toast(E ? 'Please wait…' : 'ذرا ٹھہریں…'); return; }
+  const ta = $('#edTx'); const text = (ta ? ta.value : ED.text).trim();
+  if (text.length < 3) { toast(E ? '✍️ Please write the problem in the box' : '✍️ خانے میں اپنا مسئلہ لکھیں', 3500); return; }
+  busy(true, T('sending'));
+  try {
+    const add = ED.news.map(d => ({ kind: 'shot', data: d })); const rmIds = [...ED.rm];
+    if (ED.audio) { add.push({ kind: 'audio', data: ED.audio }); if (ED.oldAud) rmIds.push(ED.oldAud.id); }
+    else if (ED.rmAud && ED.oldAud) rmIds.push(ED.oldAud.id);
+    const hasAud = !!(ED.audio || (ED.oldAud && !ED.rmAud));
+    const shots = edShotCount();
+    await Store.addBlobs(id, add);
+    await Store.removeBlobs(rmIds);
+    const p = { text, shots, audio: hasAud };
+    await Store.update(id, p);
+    Object.assign(i, p);
+    const L = ls.get('sentLocal', []) || []; L.forEach(g => { if (g && g.id === id) g.text = text; }); ls.set('sentLocal', L);
+    toast(E ? '✅ Saved — the developer sees the updated problem' : '✅ محفوظ ہو گیا — ڈویلپر کو نیا مسئلہ نظر آئے گا', 4500);
+    closeSheet(); render();
+  } catch (e) { toast('⚠️ ' + (e.message || e) + (E ? ' — editing may not be allowed on the server' : ' — ممکن ہے سرور پر ایڈٹ کی اجازت نہ ہو'), 6000); }
+  finally { busy(false); }
 }
 
 /* ---------- 🔁 حل شدہ مسئلہ دوبارہ بھیجیں (HD2811SA222) ----------
@@ -2871,6 +2968,17 @@ document.addEventListener('click', async e => {
     case 'chSend': chatSend(false); break;
     case 'ocSend': chatSend(true, id); break;
     case 'atab': appTab = id; render(); break;
+    case 'cpIssue': cpIssue(id); break;
+    case 'edIssue': editSheet(id); break;
+    case 'edSave': edSave(id); break;
+    case 'edGal': $('#edFile').click(); break;
+    case 'edCam': $('#edCamIn').click(); break;
+    case 'edPaste': { const b = await clipImages(); if (b.length) { await edAddShots(b.map(x => new File([x], 'p.png', { type: x.type }))); toast('📋 ' + T('pasted')); } break; }
+    case 'edPasteTx': { const tx = await clipText(); const ta = $('#edTx'); if (tx && ta) { ta.value = (ta.value ? ta.value.replace(/\s*$/, '\n') : '') + tx; ED.text = ta.value; } break; }
+    case 'edRmOld': ED.rm.add(id); edRedraw(); break;
+    case 'edRmNew': ED.news.splice(+id, 1); edRedraw(); break;
+    case 'edRec': edToggleRec(); break;
+    case 'edRmAud': ED.audio = null; ED.audioMs = 0; ED.rmAud = true; edRedraw(); break;
     case 'resend': resendSheet(id); break;
     case 'oneSheet': oneSheet(id); break;
     case 'delMine': delMine(id); break;
