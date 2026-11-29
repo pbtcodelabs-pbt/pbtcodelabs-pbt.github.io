@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD2911SU240';
-const UPDATE_NOTE = '✂️ چھوٹی گٹھڑی کا سبز بٹن اب «⏳ فری Claude کے پاس» والے مسئلوں پر بھی چلتا ہے (کچھ نہ چنا ہو تب)؛ بٹن بند ہو تو وجہ پیلی پٹی میں';
+const APP_VERSION = 'HD2911SU241';
+const UPDATE_NOTE = '🔁 فری Claude کہے «کوڈ نہیں ملا» تو ✂️ ٹکڑا + پیوند میں اس کی need.txt / پیغام ڈال کر «مزید کوڈ والی گٹھڑی» — اسکرین کا کوڈ خود ڈھونڈ کر نئی زپ';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
