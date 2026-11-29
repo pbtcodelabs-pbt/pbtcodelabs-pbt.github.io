@@ -112,6 +112,40 @@
 .mhd>.dQ,.mhd>.dQDone,.mhd>.dOth,.mhd>.dOthL,.mhd>.dFoot{margin-top:10px}
 #mhdOv.rtl .bx{direction:rtl;text-align:right}#mhdOv.rtl td,#mhdOv.rtl h3,#mhdOv.rtl .fb button{font-family:Noori,'Jameel Noori Nastaleeq',serif;font-weight:400}#mhdOv.rtl h3{font-size:22px}#mhdOv.rtl .fb button{font-size:16px}#mhdOv.rtl td b{font-family:Arial,sans-serif;font-weight:700}
 #mhdOv .pg{padding:0 14px}#mhdOv .fb.ac{padding-bottom:0}#mhdOv .b4{background:#fee2e2;color:#b91c1c}#mhdOv .b5{background:#fff7ed;color:#c2410c;grid-column:1/-1}
+
+/* HD2911SU231: سمٹا انداز + ٹیب + کارڈ */
+.mhd .hd{padding:8px 12px;margin:4px 0 8px;border-radius:14px}.mhd .hd .ic{width:32px;height:32px;font-size:18px}.mhd .hd .tt b{font-size:17px}
+.mhd .card{padding:10px;margin-bottom:8px}
+.mhd .tabs2{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px;position:sticky;top:0;z-index:5;background:var(--bg,#f6faf7);padding:2px 0 4px}
+.mhd .tb2{display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:12px;border:1.5px solid #d5e9dc;background:#fff;padding:5px 2px;cursor:pointer;font-family:inherit;color:#13261b;min-height:54px}
+.mhd .tb2 span{font-size:17px;line-height:1.1}.mhd .tb2 b{font-size:12.5px;line-height:1.3}.mhd .tb2 i{font-style:normal;font:800 12px Arial,sans-serif;background:#eef2f6;border-radius:9px;padding:0 7px}
+.mhd .tb2.on{background:#0e7a3c;border-color:#0e7a3c;color:#fff}.mhd .tb2.on i{background:#fff;color:#0e7a3c}
+.mhd .tb2.t-sent i{color:#b91c1c}.mhd .tb2.t-work i{color:#92400e}.mhd .tb2.t-done i{color:#15803d}
+.mhd.rtl .tb2 b{font-family:Noori,'Jameel Noori Nastaleeq',serif;font-weight:400;font-size:15px}
+.mhd .ty{margin-bottom:6px}.mhd .ty button{height:40px}
+.mhd .lb{margin:4px 2px 3px}
+.mhd input.in{padding:9px 11px}.mhd textarea.in{min-height:110px}
+.mhd .att2{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.mhd .att2>button{height:34px;border-radius:9px;border:1px dashed #a9cdb6;background:#f6fbf7;font-weight:700;font-size:13px;color:#065c2b;cursor:pointer;padding:0 12px}
+.mhd.rtl .att2>button{font-family:Noori,'Jameel Noori Nastaleeq',serif;font-weight:400;font-size:16px}
+.mhd .att2 .th{display:flex;flex-wrap:wrap;gap:4px}.mhd .att2 .th span{position:relative;width:34px;height:34px;border-radius:7px;overflow:hidden;border:1px solid #bcd9c6}.mhd .att2 .th img{width:100%;height:100%;object-fit:cover}.mhd .att2 .th i{position:absolute;top:0;right:0;background:rgba(185,28,28,.9);color:#fff;font-style:normal;font-size:11px;line-height:14px;width:14px;text-align:center;cursor:pointer}
+.mhd .bt{margin-top:10px}.mhd .bt button{height:44px}
+.mhd .ls2{display:flex;flex-direction:column;gap:8px}
+.mhd .it2{border-radius:13px;border:1px solid;padding:8px 10px}
+.mhd .it2.Pending{background:#fff5f5;border-color:#fecaca}.mhd .it2.Under{background:#fffaeb;border-color:#fde68a}.mhd .it2.Solved{background:#f0fbf3;border-color:#bbf7d0}
+.mhd .it2 .h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mhd .it2 .id{font:800 13px Arial,sans-serif;color:#0f3d6e}.mhd .it2 .ty2{font-size:12px;color:#4b6355}
+.mhd .it2 .st{margin-inline-start:auto;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px}
+.mhd .it2.Pending .st{background:#fee2e2;color:#b91c1c}.mhd .it2.Under .st{background:#fef3c7;color:#92400e}.mhd .it2.Solved .st{background:#dcfce7;color:#15803d}
+.mhd .it2 .acts{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.mhd .it2 .ab{height:32px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-weight:700;font-size:12.5px;padding:0 9px;cursor:pointer;font-family:inherit}
+.mhd.rtl .it2 .ab{font-family:Noori,'Jameel Noori Nastaleeq',serif;font-weight:400;font-size:15px}
+.mhd .it2 .ab.o{background:#fff7ed;border-color:#fdba74;color:#c2410c}.mhd .it2 .ab.r{background:#fff1f2;border-color:#fecdd3;color:#be123c}
+.mhd .it2 .bd{cursor:pointer}.mhd .it2 .sj{display:block;font-weight:800;font-size:15px;overflow-wrap:anywhere}
+.mhd .it2 .tx2{font-size:13.5px;color:#334155;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mhd .it2 .tx2.ur,.mhd .it2 .rp.ur{font-family:Noori,'Jameel Noori Nastaleeq',serif;font-size:16px;line-height:1.9}
+.mhd .it2 .rp{margin-top:6px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:9px;padding:6px 8px;font-size:13.5px;color:#065f46;white-space:pre-wrap;overflow-wrap:anywhere}
+.mhd .it2 .dtl{margin-top:4px;font:12px Arial,sans-serif;color:#64748b;direction:ltr;unicode-bidi:isolate}.mhd.rtl .it2 .dtl{text-align:right}
+@media(max-width:380px){.mhd .tb2 b{font-size:11px}.mhd.rtl .tb2 b{font-size:13px}}
 @media(max-width:380px){.mhd .row2{grid-template-columns:1fr}#mhdOv .fb.f3{grid-template-columns:1fr}}`;
     document.head.appendChild(s);
   }
@@ -137,34 +171,50 @@
     ${othersOpen ? `<div class="dOthL"><div class="tip">${T('dupTip')}</div>${oth.length ? oth.map(i => issueCard(i, {})).join('') : `<div class="dEmpty">${T('noOpen')}</div>`}</div>` : ''}
     <div class="dFoot"><i></i><span>🌿 ${E ? 'Your problems matter to us' : 'آپ کے مسائل ہمارے لیے اہم ہیں'}</span><i></i></div>`;
   }
+  /* HD2911SU231 (مالک کا حکم): صفحہ سمٹا ہوا؛ اوپر ٹیب «✏️ نیا · 📨 بھیجے گئے · 🛠️ کام جاری · ✅ حل شدہ» (گنتی کے ساتھ — سیدھا وہیں)؛ عنوان پورا چوڑا،
+     اوپر لیبل (اردو میں دائیں، انگلش میں بائیں)؛ ہر درخواست کے کارڈ پر شروع میں ہی بٹن — دوبارہ بھیجیں، کاپی، حذف / واپس لیں، ایڈٹ — اور مسئلہ + جواب سامنے؛ صرف اسی ایپ کے */
+  const grp = i => (i.status === 'done' || i.status === 'dup') ? 'done' : i.status === 'new' ? 'sent' : 'work';
+  function card(i) {
+    const st = stOf(i), g = grp(i), A = (k, t, c) => `<button type="button" class="ab ${c || ''}" data-act="${k}" data-id="${esc(i.id)}">${t}</button>`;
+    const acts = g === 'done'
+      ? A('resend', '🔁 ' + L('دوبارہ بھیجیں — حل نہیں ہوا', 'Send again — not solved'), 'o') + A('cpIssue', '📋 ' + L('کاپی', 'Copy')) + (i._loc ? '' : A('delMine', '🗑 ' + L('حذف', 'Delete'), 'r'))
+      : (g === 'sent' && !i._loc ? A('withdraw', '↩ ' + L('واپس لیں', 'Withdraw'), 'r') : '') + (!i._loc ? A('edIssue', '✏️ ' + L('ایڈٹ / مزید لگائیں', 'Edit / add')) : '') + A('cpIssue', '📋 ' + L('کاپی', 'Copy'));
+    const body = bodyOf(i);
+    return `<div class="it2 ${st.split(' ')[0]}">
+      <div class="h"><span class="id">${hid(i.no)}</span><span class="ty2">${tyL(i)}</span>${isNewRep(i) ? `<em class="nr">🔔 ${L('نیا جواب', 'New reply')}</em>` : ''}<span class="st">${stL(st)}</span></div>
+      <div class="acts">${acts}<button type="button" class="ab" data-m="open" data-id="${esc(i.id)}">📄 ${L('تفصیل / شیئر', 'Details / share')}</button></div>
+      <div class="bd" data-m="open" data-id="${esc(i.id)}">${urSpan(subjOf(i), 'sj')}${body && body !== subjOf(i) ? `<div class="tx2${hasUr(body) ? ' ur' : ''}" dir="auto">${esc(body)}</div>` : ''}</div>
+      ${i.reply ? `<div class="rp${hasUr(i.reply) ? ' ur' : ''}" dir="auto"><b>💬 ${L('جواب', 'Reply')}:</b> ${esc(i.reply)}</div>` : ''}
+      <div class="dtl">📅 ${dt(i.created)}${g === 'done' && i.doneAt ? ' · ✅ ' + dt(i.doneAt) : ''}</div></div>`;
+  }
   function view() {
     css();
-    const Ls = list(), solved = Ls.filter(i => stOf(i) === 'Solved').length, pend = Ls.length - solved, who = me();
+    const Ls = list(), who = me(), C = { sent: 0, work: 0, done: 0 }; Ls.forEach(i => C[grp(i)]++);
     const needWho = !who.name || !(typeof phoneOk === 'function' ? phoneOk(who.phone) : who.phone);
     if (needWho && !M.name && !M.phone) { M.name = who.name; M.phone = who.phone; }
-    const E = M.err;
-    return `<div class="mhd ${UR() ? 'rtl' : ''}">
-  <div class="hd"><span class="ic">🎧</span><div class="tt"><b>${L('مدد و راہنمائی', 'Help Desk')}</b><span class="sub">${L('Help Desk', 'مدد و راہنمائی')}</span><small class="an">${esc(AN(appOf(APPID)))}</small></div><span class="pd">${L('زیرِ التوا', 'Pending')}: <b>${String(pend).padStart(2, '0')}</b></span></div>
-  <section class="card" id="mhdForm"><div class="ct">✏️ ${L('اپنا مسئلہ یا مشورہ بھیجیں', 'Submit Problem / Suggestion')}</div>
-    <div class="lb">${L('کیا بتانا ہے؟', 'Help Type')}</div>
+    const E = M.err, tab = M.tab || 'new';
+    const T_ = (k, ic, t, n) => `<button type="button" class="tb2 ${tab === k ? 'on' : ''} t-${k}" data-m="tab" data-t="${k}"><span>${ic}</span><b>${t}</b>${n != null ? `<i>${n}</i>` : ''}</button>`;
+    let main;
+    if (tab === 'new') main = `<section class="card" id="mhdForm">
     <div class="ty"><button type="button" data-m="ty" data-t="bug" class="${M.type === 'bug' ? 'on' : ''}">⚠️ ${L('مسئلہ', 'Problem')}</button><button type="button" data-m="ty" data-t="idea" class="${M.type === 'idea' ? 'on' : ''}">💡 ${L('مشورہ', 'Suggestion')}</button></div>
     <div class="er ${E.type ? 'on' : ''}">${L('مسئلہ یا مشورہ — ایک چنیں', 'Please choose Problem or Suggestion')}</div>
-    <div class="row2">
-      <div class="att"><div class="lb">${L('تصویر / فائل', 'Attachments')}</div><button type="button" data-m="pic">🖼️ ${L('تصویر', 'Picture')}</button><button type="button" data-m="doc">📄 ${L('فائل', 'Documents')}</button><div class="th" id="mhdTh">${shotsHTML()}</div></div>
-      <div class="sb"><div class="lb">${L('عنوان', 'Subject')}</div><input class="in ${E.subj ? 'bad' : ''}" id="mhdSubj" maxlength="120" autocomplete="off" placeholder="${L('مختصر عنوان لکھیں', 'Short title of your request')}" value="${esc(M.subj)}" dir="auto"><div class="er ${E.subj ? 'on' : ''}">${L('عنوان لکھیں', 'Please write a subject')}</div></div>
-    </div>
+    <div class="lb">${L('عنوان', 'Subject')}</div>
+    <input class="in ${E.subj ? 'bad' : ''}" id="mhdSubj" maxlength="120" autocomplete="off" placeholder="${L('مختصر عنوان لکھیں', 'Short title of your request')}" value="${esc(M.subj)}" dir="auto">
+    <div class="er ${E.subj ? 'on' : ''}">${L('عنوان لکھیں', 'Please write a subject')}</div>
     <div class="tl"><div class="lb" style="margin:0">${M.type === 'idea' ? L('مشورے کی تفصیل', 'Suggestion details') : L('مسئلے کی تفصیل', 'Problem details')}</div><button type="button" class="ps" data-m="paste">📋 ${L('پیسٹ', 'Paste')}</button></div>
     <textarea class="in ${E.text ? 'bad' : ''}" id="mhdText" placeholder="${L('اپنا مسئلہ یا مشورہ تفصیل سے لکھیں…', 'Write your problem or suggestion in detail…')}" dir="auto">${esc(M.text)}</textarea>
     <div class="er ${E.text ? 'on' : ''}">${L('تفصیل لکھیں', 'Please write the details')}</div>
+    <div class="att2"><button type="button" data-m="pic">🖼️ ${L('تصویر', 'Picture')}</button><button type="button" data-m="doc">📄 ${L('فائل', 'Documents')}</button><div class="th" id="mhdTh">${shotsHTML()}</div></div>
     ${needWho ? `<div class="nm"><div><div class="lb">${L('آپ کا نام', 'Your name')}</div><input class="in ${E.name ? 'bad' : ''}" id="mhdName" value="${esc(M.name)}" dir="auto"></div><div><div class="lb">${L('موبائل نمبر', 'Mobile number')}</div><input class="in ${E.phone ? 'bad' : ''}" id="mhdPhone" inputmode="tel" value="${esc(M.phone)}"></div></div><div class="er ${E.name || E.phone ? 'on' : ''}">${L('نام اور درست موبائل نمبر لکھیں', 'Please write your name and a correct mobile number')}</div>` : ''}
     <div class="bt"><button type="button" class="sm" data-m="submit" ${M.sending ? 'disabled' : ''}>${M.sending ? '⏳ ' + L('بھیج رہے ہیں…', 'Submitting…') : '✔ ' + L('بھیجیں', 'Submit')}</button><button type="button" class="cx" data-m="cancel">✕ ${L('منسوخ', 'Cancel')}</button></div>
     <button type="button" class="full" data-act="new" data-id="${esc(APPID)}">🎙️ ${L('آواز ریکارڈ / بول کر لکھیں / تصویر پیسٹ — مکمل فارم', 'Voice note / speak to type / paste picture — full form')}</button>
-  </section>
-  <section class="card"><div class="ct">🗂️ ${L('پچھلی درخواستیں', 'Help Desk History')}</div>
-    <div class="cn"><div class="t"><b>${Ls.length}</b><small>${L('کل بھیجی گئیں', 'Total Submitted')}</small></div><div class="s"><b>${solved}</b><small>${L('حل شدہ', 'Solved')}</small></div><div class="p"><b>${pend}</b><small>${L('زیرِ التوا', 'Pending')}</small></div></div>
-    <div class="ls">${Ls.length ? Ls.map(i => { const st = stOf(i); return `<button type="button" class="it ${st.split(' ')[0]}" data-m="open" data-id="${esc(i.id)}"><span class="id">${hid(i.no)}</span><span class="ty2">${tyL(i)}${isNewRep(i) ? ` <em class="nr">🔔 ${L('نیا جواب', 'New reply')}</em>` : ''}</span>${urSpan(subjOf(i), 'sj')}<span class="st">${stL(st)}</span></button>`; }).join('') : `<div class="em">${L('ابھی کوئی درخواست نہیں — جو بھیجیں گے یہاں نظر آئے گی', 'No requests yet — your submitted requests will appear here.')}</div>`}</div>
-  </section>
-  ${extras()}</div>${typeof foot === 'function' ? foot() : ''}`;
+  </section>${extras()}`;
+    else { const LL = Ls.filter(i => grp(i) === tab);
+      main = `<div class="ls2">${LL.length ? LL.map(card).join('') : `<div class="em">${{ sent: L('کوئی بھیجا گیا مسئلہ انتظار میں نہیں', 'Nothing waiting'), work: L('ابھی کسی پر کام جاری نہیں', 'Nothing in progress'), done: L('ابھی کوئی حل شدہ نہیں', 'Nothing solved yet') }[tab]}</div>`}</div>`; }
+    return `<div class="mhd ${UR() ? 'rtl' : ''}">
+  <div class="hd"><span class="ic">🎧</span><div class="tt"><b>${L('مدد و راہنمائی', 'Help Desk')}</b><small class="an">${esc(AN(appOf(APPID)))}</small></div><span class="pd">${L('زیرِ التوا', 'Pending')}: <b>${String(C.sent + C.work).padStart(2, '0')}</b></span></div>
+  <div class="tabs2">${T_('new', '✏️', L('نیا', 'New'))}${T_('sent', '📨', L('بھیجے گئے', 'Sent'), C.sent)}${T_('work', '🛠️', L('کام جاری', 'In progress'), C.work)}${T_('done', '✅', L('حل شدہ', 'Solved'), C.done)}</div>
+  ${main}</div>${typeof foot === 'function' ? foot() : ''}`;
   }
 
   /* ---------- پاپ اپ ---------- */
@@ -309,6 +359,7 @@
     const b = e.target.closest('[data-m]'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
     const m = b.dataset.m;
+    if (m === 'tab') { sync(); M.tab = b.dataset.t; redraw(true); window.scrollTo(0, 0); return; }
     if (m === 'ty') { sync(); M.type = b.dataset.t; M.err.type = false; redraw(); }
     else if (m === 'pic') pick('image/*');
     else if (m === 'doc') pick('image/*,.png,.jpg,.jpeg,.webp');
