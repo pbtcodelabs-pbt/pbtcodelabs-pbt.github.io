@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD2911SU231';
-const UPDATE_NOTE = '🎧 ایپ کا ہیلپ ڈیسک سمٹا: اوپر ٹیب نیا / بھیجے گئے / کام جاری / حل شدہ، ہر درخواست پر شروع میں دوبارہ بھیجیں / کاپی / حذف، مسئلہ + جواب سامنے؛ ہیلپ ڈیسک کا اپنا خانہ بھی';
+const APP_VERSION = 'HD2911SU232';
+const UPDATE_NOTE = '✂️ ٹکڑا + 🩹 پیوند: فری Claude کو صرف متعلقہ حصہ، واپس صرف بدلی لائنیں — 7 تالوں کی جانچ کے بعد ہی لائیو، ہر پیوند واپس بھی لیا جا سکتا ہے؛ پوری زپ ویسی';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -844,7 +844,7 @@ function zpg(id, pct) {
 }
 function zipHomeBtn() {
   const E = LANG === 'en';
-  return `<div style="text-align:center;margin:8px 0"><button class="zipMini" data-act="zips">📦 ${E ? 'Latest zip' : 'تازہ زپ'}</button></div>`;
+  return `<div style="text-align:center;margin:8px 0"><button class="zipMini" data-act="zips">📦 ${E ? 'Latest zip' : 'تازہ زپ'}</button>${window.HDPatch ? ` <button class="zipMini" data-pt="open">✂️ ${E ? 'Piece + patch' : 'ٹکڑا + پیوند'}</button>` : ''}</div>`;   /* HD2911SU232: ٹکڑا + پیوند (patch.js) */
 }
 const ZN = a => a.en || a.ur;   /* HD1111WE079: زپ پینل میں ایپ کا اصل (انگلش) نام ہی */
 /* HD1111WE081 (مالک کا حکم): ہر ایپ کی ریپو میں ابھی موجود زپ کا نمبر — لسٹ میں «⬇️ Download latest zip · نمبر»؛ اسی پر ٹچ → ڈاؤن لوڈ */
