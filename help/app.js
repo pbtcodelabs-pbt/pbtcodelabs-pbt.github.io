@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD2911SU232';
-const UPDATE_NOTE = '✂️ ٹکڑا + 🩹 پیوند: فری Claude کو صرف متعلقہ حصہ، واپس صرف بدلی لائنیں — 7 تالوں کی جانچ کے بعد ہی لائیو، ہر پیوند واپس بھی لیا جا سکتا ہے؛ پوری زپ ویسی';
+const APP_VERSION = 'HD2911SU233';
+const UPDATE_NOTE = '🎒 گٹھڑی بھی ٹکڑا + پیوند: کئی مسئلے ایک زپ میں؛ فری Claude کی زپ (patch.txt یا پوری فائلیں) اسی 7 تالوں والی جانچ سے؛ لمبے AI پرامپٹ پر تنبیہ';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
