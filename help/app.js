@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD2911SU242';
-const UPDATE_NOTE = '🔁 «دوبارہ صحیح کوڈ لے کر گٹھڑی بنائیں» — جتنی بار ضرورت ہو یہی بٹن دبائیں، ہر بار گٹھڑی بڑی اور بہتر (دور 2، 3، 4)؛ پیوند رد ہو تو وہیں یہی بٹن';
+const APP_VERSION = 'HD2911SU243';
+const UPDATE_NOTE = '📄 فری Claude کی need.txt بھی اسی «📂 فائل» بٹن میں ڈالیں — نظام خود پہچان کر اس کے بتائے کوڈ کے ساتھ نئی بڑی گٹھڑی بنا دیتا ہے';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
