@@ -7,7 +7,7 @@
 (function () {
   if (typeof vApp !== 'function') return;
   let APPID = '';
-  const M = { type: '', subj: '', text: '', shots: [], name: '', phone: '', sending: false, det: null, err: {} };
+  const M = { type: '', subj: '', text: '', shots: [], name: '', phone: '', sending: false, det: null, err: {}, q: '' };
   const SUBJ_RX = /^📌 Subject: (.*)\n\n?/;
   const hid = no => 'HD-' + String(no || 0).padStart(4, '0');
   const subjOf = i => { const m = SUBJ_RX.exec(i.text || ''); return m ? m[1] : String(i.text || '').split('\n')[0].slice(0, 80); };
@@ -146,6 +146,10 @@
 .mhd .it2 .tx2.ur,.mhd .it2 .rp.ur{font-family:Noori,'Jameel Noori Nastaleeq',serif;font-size:16px;line-height:1.9}
 .mhd .it2 .rp{margin-top:6px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:9px;padding:6px 8px;font-size:13.5px;color:#065f46;white-space:pre-wrap;overflow-wrap:anywhere}
 .mhd .it2 .dtl{margin-top:4px;font:12px Arial,sans-serif;color:#64748b;direction:ltr;unicode-bidi:isolate}.mhd.rtl .it2 .dtl{text-align:right}
+.mhd .sr{display:flex;align-items:center;gap:6px;margin-bottom:6px;direction:ltr}.mhd .sr .bx2{flex:1;display:flex;align-items:center;height:36px;border:1.5px solid #a9cdb6;border-radius:10px;background:#fff;padding:0 10px}
+.mhd .sr .bx2 b{font:800 14px Arial,sans-serif;color:#0f3d6e}.mhd .sr input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:700 15px Arial,sans-serif;color:#13261b;direction:ltr;text-align:left;padding:0 2px}
+.mhd .sr button{width:36px;height:36px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer}
+.mhd #mhdRes:not(:empty){margin-bottom:8px}.mhd .wm{background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:10px;padding:5px 9px;margin-bottom:8px;font-size:13px;line-height:1.8}.mhd.rtl .wm{font-size:15px}
 @media(max-width:380px){.mhd .tb2 b{font-size:11px}.mhd.rtl .tb2 b{font-size:13px}}
 @media(max-width:380px){.mhd .row2{grid-template-columns:1fr}#mhdOv .fb.f3{grid-template-columns:1fr}}`;
     document.head.appendChild(s);
@@ -212,19 +216,51 @@
     <button type="button" class="full" data-act="new" data-id="${esc(APPID)}">🎙️ ${L('آواز ریکارڈ / بول کر لکھیں / تصویر پیسٹ — مکمل فارم', 'Voice note / speak to type / paste picture — full form')}</button>
   </section>${extras()}`;
     else { const LL = Ls.filter(i => grp(i) === tab);
-      main = `<div class="ls2">${LL.length ? LL.map(card).join('') : `<div class="em">${{ sent: L('کوئی بھیجا گیا مسئلہ انتظار میں نہیں', 'Nothing waiting'), work: L('ابھی کسی پر کام جاری نہیں', 'Nothing in progress'), done: L('ابھی کوئی حل شدہ نہیں', 'Nothing solved yet') }[tab]}</div>`}</div>`; }
+      main = `${tab === 'sent' && LL.length ? `<div class="wm">⏳ ${sentMsg()}</div>` : ''}<div class="ls2">${LL.length ? LL.map(card).join('') : `<div class="em">${{ sent: L('کوئی بھیجا گیا مسئلہ انتظار میں نہیں', 'Nothing waiting'), work: L('ابھی کسی پر کام جاری نہیں', 'Nothing in progress'), done: L('ابھی کوئی حل شدہ نہیں', 'Nothing solved yet') }[tab]}</div>`}</div>`; }
     return `<div class="mhd ${UR() ? 'rtl' : ''}">
   <div class="hd"><span class="ic">🎧</span><div class="tt"><b>${L('مدد و راہنمائی', 'Help Desk')}</b><small class="an">${esc(AN(appOf(APPID)))}</small></div><span class="pd">${L('زیرِ التوا', 'Pending')}: <b>${String(C.sent + C.work).padStart(2, '0')}</b></span></div>
-  <div class="tabs2">${T_('new', '✏️', L('نیا', 'New'))}${T_('sent', '📨', L('بھیجے گئے', 'Sent'), C.sent)}${T_('work', '🛠️', L('کام جاری', 'In progress'), C.work)}${T_('done', '✅', L('حل شدہ', 'Solved'), C.done)}</div>
-  ${main}</div>${typeof foot === 'function' ? foot() : ''}`;
+  <div class="sr"><span>🔎</span><div class="bx2"><b>HD-</b><input id="mhdQ" type="text" inputmode="numeric" autocomplete="off" placeholder="0477" value="${esc(M.q)}"></div><button type="button" data-m="qx" id="mhdQx" style="display:${M.q ? 'block' : 'none'}">✕</button></div>
+  <div class="ls2" id="mhdRes">${results()}</div>
+  <div id="mhdBody" style="display:${M.q ? 'none' : 'block'}"><div class="tabs2">${T_('new', '✏️', L('نیا', 'New'))}${T_('sent', '📨', L('بھیجے گئے', 'Sent'), C.sent)}${T_('work', '🛠️', L('کام جاری', 'In progress'), C.work)}${T_('done', '✅', L('حل شدہ', 'Solved'), C.done)}</div>
+  ${main}</div></div>${typeof foot === 'function' ? foot() : ''}`;
   }
 
   /* ---------- پاپ اپ ---------- */
   function ov(html) { let o = document.getElementById('mhdOv'); if (!o) { o = document.createElement('div'); o.id = 'mhdOv'; document.body.appendChild(o); o.addEventListener('click', e => { if (e.target === o) close(); }); } o.className = UR() ? 'rtl' : ''; o.innerHTML = `<div class="bx">${html}</div>`; }
   function close() { const o = document.getElementById('mhdOv'); if (o) o.remove(); M.det = null; }
-  function okPop(no, subj) {
+  /* HD2911SU235: 24 گھنٹے والا پیغام (پاپ اپ اور «بھیجے گئے») */
+  const waitMsg = idea => idea
+    ? L('آپ کا مشورہ ہمارے لیے بہت اہم ہے۔ ہم باری کے مطابق جلد از جلد اسے دیکھیں گے۔ زیادہ سے زیادہ 24 گھنٹے لگ سکتے ہیں۔', 'Your suggestion is very important to us. We will review it in turn as soon as possible. It may take up to 24 hours.')
+    : L('آپ کا مسئلہ ہمارے لیے بہت اہم ہے۔ ہم باری کے مطابق جلد از جلد حل کرنے کی کوشش کریں گے۔ زیادہ سے زیادہ 24 گھنٹے لگ سکتے ہیں۔', 'Your problem is very important to us. We will try to solve it in turn as soon as possible. It may take up to 24 hours.');
+  const sentMsg = () => L('آپ کے مسائل اور مشورے ہمارے لیے بہت اہم ہیں۔ ہم باری کے مطابق جلد از جلد حل کرنے کی کوشش کریں گے۔ زیادہ سے زیادہ 24 گھنٹے لگ سکتے ہیں۔', 'Your problems and suggestions are very important to us. We will try to solve them in turn as soon as possible. It may take up to 24 hours.');
+
+  /* HD2911SU235: ہیلپ آئی ڈی سے تلاش — صرف نمبر لکھیں، HD- خود لگا ہوا */
+  const qNum = v => String(v || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '').slice(0, 8);
+  function findNo(n) {
+    const seen = new Set(), out = [];
+    const add = a => { try { a().forEach(i => { if (Number(i.no) === n && !seen.has(i.id)) { seen.add(i.id); out.push(i); } }); } catch (e) {} };
+    add(() => myList());
+    add(() => ghostAll().map(g => Object.assign({ status: 'new' }, g)));
+    add(() => Store.isOwner() ? ISSUES : publicList());
+    return out;
+  }
+  function found(i) {
+    if (i.app === APPID && list().some(x => x.id === i.id)) return card(i);
+    const st = stOf(i), own = Store.isOwner(), mine = i.dev === DEV || !i.dev;
+    const txt = own || mine ? (i.text || '') : ptext(i), sj = subjOf({ text: txt });
+    return `<div class="it2 ${st.split(' ')[0]}"><div class="h"><span class="id">${hid(i.no)}</span><span class="ty2">${tyL(i)} · ${esc(AN(appOf(i.app)))}</span><span class="st">${stL(st)}</span></div>
+      <div class="bd"${own ? ` data-act="open" data-id="${esc(i.id)}"` : ''}>${urSpan(sj, 'sj')}</div>
+      ${i.reply ? `<div class="rp${hasUr(i.reply) ? ' ur' : ''}" dir="auto"><b>💬 ${L('جواب', 'Reply')}:</b> ${esc(i.reply)}</div>` : ''}</div>`;
+  }
+  function results() {
+    if (!M.q) return '';
+    const r = findNo(Number(M.q));
+    return r.length ? r.map(found).join('') : `<div class="em"><b dir="ltr">${hid(M.q)}</b> ${L('نہیں ملا', 'not found')}</div>`;
+  }
+
+  function okPop(no, subj, idea) {
     ov(`<div class="ok">✓</div><h3>${L('کامیابی سے جمع ہو گئی', 'Submitted Successfully')}</h3>
-      <div class="ur">آپ کی درخواست کامیابی سے جمع کر دی گئی ہے۔<br>ہماری ٹیم آپ کی درخواست کا جائزہ لے رہی ہے۔</div>
+      <div class="ur">${waitMsg(idea)}</div>
       <table><tr><td>${L('ہیلپ آئی ڈی', 'Help ID')}</td><td><b>${hid(no)}</b></td></tr><tr><td>${L('عنوان', 'Subject')}</td><td dir="auto">${esc(subj)}</td></tr><tr><td>${L('حالت', 'Status')}</td><td><span class="st Under">${stL('Under Review')}</span></td></tr></table>
       <div class="fb"><button type="button" class="b1" data-m="close">${L('ٹھیک ہے', 'Okay')}</button></div>`);
   }
@@ -350,10 +386,11 @@
       const subj = M.subj.trim(), text = '📌 Subject: ' + subj.replace(/\n/g, ' ') + '\n\n' + M.text.trim();
       if (needWho) ls.set('me', { name, phone });
       const P = new URLSearchParams(location.search);
+      const idea = M.type === 'idea';
       const r = await Store.add({ app: APPID, type: M.type, text, name, phone, ver: P.get('v') || '', dev: DEV, shots: M.shots.length, audio: false, lang: hasUr(text) ? 'ur' : 'en', hold: M.type === 'idea' && !Store.isOwner() ? 'decide' : '' }, M.shots.map(d => ({ kind: 'shot', data: d })));
       rememberMine(r.id, 'new|0'); addGhost({ id: r.id, no: r.no, app: APPID, type: M.type, text, created: Date.now() });
       Object.assign(M, { type: '', subj: '', text: '', shots: [], err: {}, sending: false });
-      redraw(true); okPop(r.no, subj);
+      redraw(true); okPop(r.no, subj, idea);
     } catch (e) { M.sending = false; redraw(); toast('⚠️ Could not submit — please check the internet and try again (' + (e.message || e) + ')', 4500); }
   }
 
@@ -361,6 +398,7 @@
     const b = e.target.closest('[data-m]'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
     const m = b.dataset.m;
+    if (m === 'qx') { sync(); M.q = ''; redraw(true); return; }
     if (m === 'tab') { sync(); M.tab = b.dataset.t; redraw(true); window.scrollTo(0, 0); return; }
     if (m === 'ty') { sync(); M.type = b.dataset.t; M.err.type = false; redraw(); }
     else if (m === 'pic') pick('image/*');
@@ -374,10 +412,16 @@
     else if (m === 'pdf' || m === 'img') shareDet(m);
   }, true);
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#mhdOv [data-act]'); if (b) { const o = document.getElementById('mhdOv'); if (o) o.remove(); M.det = null; } }, true);
+  document.addEventListener('input', e => { if (e.target.id !== 'mhdQ') return;
+    M.q = qNum(e.target.value); if (e.target.value !== M.q) e.target.value = M.q;
+    const r = document.getElementById('mhdRes'), b = document.getElementById('mhdBody'), x = document.getElementById('mhdQx');
+    if (r) r.innerHTML = results(); if (b) b.style.display = M.q ? 'none' : 'block'; if (x) x.style.display = M.q ? 'block' : 'none'; });
   document.addEventListener('input', e => { if (e.target.closest && e.target.closest('.mhd')) { sync(); const lg = document.getElementById('mhdLong'); if (lg) lg.style.display = M.text.length > 1500 ? 'block' : 'none'; } });   /* HD2911SU233: لمبے پرامپٹ پر تنبیہ */
 
   const orig = vApp;
   vApp = function () { let a = null; try { a = appOf(R.a); } catch (e) {} if (!a || !a.id) return orig.apply(this, arguments);
-    if (APPID !== a.id) { Object.assign(M, { type: '', subj: '', text: '', shots: [], err: {}, name: '', phone: '' }); APPID = a.id; } else sync(); return view(); };
+    if (APPID !== a.id) { Object.assign(M, { type: '', subj: '', text: '', shots: [], err: {}, name: '', phone: '', q: '' }); APPID = a.id; } else sync();
+    if (document.activeElement && document.activeElement.id === 'mhdQ') setTimeout(() => { const n = document.getElementById('mhdQ'); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch (e) {} } }, 0);
+    return view(); };
   window.hdApp = { M, list, subjOf, hid, stOf, pdfFrom, canvasOf };
 })();
