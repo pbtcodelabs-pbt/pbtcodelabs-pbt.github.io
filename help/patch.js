@@ -386,6 +386,12 @@ ${out.join('\n')}
     try { if (typeof aiRedraw === 'function') aiRedraw(); } catch (e) {}
     toast((ok.length ? '✂️ ' + ok.length + ' چھوٹی گٹھڑیاں ڈاؤن لوڈ: ' + ok.join(' · ') + ' — فری Claude میں لگا دیں' : '') + (bad.length ? '  ⚠️ ' + bad.join(' · ') : ''), 9000);
   }
+  /* 🔎 HD2911SU239: پیوند کی فائل سے ایپ خود پہچانیں (اس میں لکھے ورژن نمبر سے، مثلاً MCS…، AIO…) — مالک کو ایپ نہیں چننی */
+  function autoApp(txt) {
+    let best = '', bn = 0, tie = false;
+    apps().forEach(a => { const z = HDZips.ZA[a.id] || {}; if (!z.v) return; let n = 0; try { n = (String(txt || '').match(new RegExp(z.v, 'g')) || []).length; } catch (e) {} if (n > bn) { best = a.id; bn = n; tie = false; } else if (n && n === bn) tie = true; });
+    if (best && !tie && best !== S.app) { S.app = best; S.res = null; const a = apps().find(x => x.id === best) || {}; toast('🔎 ایپ خود پہچانی: ' + (a.ur || a.en || best), 4000); }
+  }
   function open() { css(); if (!S.app) S.app = (apps()[0] || {}).id || ''; let o = document.getElementById('ptOv'); if (!o) { o = document.createElement('div'); o.id = 'ptOv'; document.body.appendChild(o); o.addEventListener('click', e => { if (e.target === o) o.remove(); }); } draw(); }
   const run = async f => { try { await f(); } catch (e) { S.busy = ''; draw(); toast('❌ ' + e.message, 7000); } };
   document.addEventListener('click', e => {
@@ -415,7 +421,7 @@ ${out.join('\n')}
         if (full && !texts.length) { S.full = full; S.paste = ''; }
         else if (texts.length) { if (full) toast('زپ میں پیوند بھی تھا اور پوری فائلیں بھی — پیوند لیا'); S.parts = texts; S.paste = texts.join('\n\n'); }
         else throw new Error('ان فائلوں میں نہ پیوند ملا نہ ایپ کی کوڈ فائل — فری Claude سے کہیں «patch.txt فائل بنا دو»');
-        draw(); }); i.click(); }
+        autoApp(S.full ? Object.values(S.full).join('\n') : S.paste); draw(); }); i.click(); }
     else if (k === 'nofull') { S.full = null; S.fname = ''; S.res = null; draw(); }
     else if (k === 'auto') { const T = (typeof ISSUES !== 'undefined' ? ISSUES : []).filter(x => S.iss.includes(x.id)).map(x => String(x.text || '')).join('\n'); const W = new Set();
       (T.match(/[«"“']([^«»"“”'\n]{3,40})[»"”']/g) || []).forEach(q => W.add(q.slice(1, -1).trim()));

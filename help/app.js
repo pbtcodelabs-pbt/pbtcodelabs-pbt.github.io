@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD2911SU238';
-const UPDATE_NOTE = '✂️ «🎒 فری کلاڈ گٹھڑی» میں نیا سبز بٹن «چھوٹی گٹھڑی — صرف متعلقہ کوڈ» (تصویروں کے ساتھ)؛ ہوم پر «🩹 فری Claude کا کام لگائیں» — patch.txt / زپ وہیں ڈالیں';
+const APP_VERSION = 'HD2911SU239';
+const UPDATE_NOTE = '🔎 پیوند لگاتے وقت ایپ خود پہچانی جاتی ہے (فائل کے ورژن نمبر سے) — صرف فائل چنیں؛ ✂️ چھوٹی گٹھڑی «🎒 فری کلاڈ گٹھڑی» میں، 🩹 پیوند کا نارنجی بٹن ہوم پر';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
