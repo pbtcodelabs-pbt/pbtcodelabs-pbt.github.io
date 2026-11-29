@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD2911SU227';
-const UPDATE_NOTE = '✖ زپ پینل: Cancel دبانے پر دو بار تصدیق';
+const APP_VERSION = 'HD2911SU228';
+const UPDATE_NOTE = '🎧 My City Shines کا نیا ہیلپ ڈیسک: Problem / Suggestion فارم، Help ID، تاریخچہ (Total / Solved / Pending)، PDF / تصویر شیئر';
 const DEV_PHONE = '03206793793';
 
 const APPS = [

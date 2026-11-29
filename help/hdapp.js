@@ -1,0 +1,289 @@
+/* HD2911SU228 (مالک کا حکم + ہیلپ ڈیسک #469): مرکزی ہیلپ ڈیسک کا نیا ایپ صفحہ `#/app/<ID>` — **سب ایپس میں ایک جیسا** (مالک: «صرف سٹی شائنز کا الگ نہیں، مرکزی؛ ہر ایپ کا بٹن خود اپڈیٹ»)؛ چیٹ «💬 سوال پوچھیں» ویسی۔
+   1) سر: Help Desk · مدد و راہنمائی · Pending: NN   2) فارم: Problem / Suggestion، بائیں تصویر / دستاویز، دائیں Subject، بڑا متن + Paste، Submit / Cancel
+   3) کامیابی کا پاپ اپ: Help ID، Subject، Status   4) تاریخچہ: Total / Solved / Pending + فہرست (Pending → Under Review → Solved، ہلکے سرخ / پیلے / سبز)
+   5) تفصیل: پورا ریکارڈ + Share as PDF (A4) / Share as Image / Cancel۔
+   ڈیٹا وہی پرانا (`Store.add` → issues)؛ Subject نیا خانہ نہیں (فائربیس کے اصول ہاتھ سے لگتے ہیں) — متن کی پہلی لائن «📌 Subject: …» میں، یہیں سے واپس پڑھا جاتا ہے۔
+   Help ID = HD-<نمبر>۔ حالت: new = Pending، done / dup = Solved، باقی = Under Review — ایڈمن بدلے تو ہیلپ ڈیسک کی لائیو فہرست سے خود تازہ۔ */
+(function () {
+  if (typeof vApp !== 'function') return;
+  let APPID = '';
+  const M = { type: '', subj: '', text: '', shots: [], name: '', phone: '', sending: false, det: null, err: {} };
+  const SUBJ_RX = /^📌 Subject: (.*)\n\n?/;
+  const hid = no => 'HD-' + String(no || 0).padStart(4, '0');
+  const subjOf = i => { const m = SUBJ_RX.exec(i.text || ''); return m ? m[1] : String(i.text || '').split('\n')[0].slice(0, 80); };
+  const bodyOf = i => String(i.text || '').replace(SUBJ_RX, '');
+  const stOf = i => (i.status === 'done' || i.status === 'dup') ? 'Solved' : i.status === 'new' ? 'Pending' : 'Under Review';
+  const stRank = { 'Pending': 0, 'Under Review': 1, 'Solved': 2 };
+  const tyOf = i => i.type === 'idea' ? 'Suggestion' : 'Problem';
+  const dt = t => { const d = new Date(t || Date.now()); return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ' · ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); };
+  const hasUr = s => /[؀-ۿ]/.test(s || '');
+  const urSpan = (s, cls) => `<span class="${cls || ''}${hasUr(s) ? ' ur' : ''}" dir="auto">${esc(s)}</span>`;
+
+  function list() {
+    const mine = myList().filter(i => i.app === APPID && i.type !== 'ask');
+    const have = new Set(mine.map(i => i.id));
+    const gh = ghostSent(APPID).filter(g => !have.has(g.id) && g.type !== 'ask').map(g => Object.assign({ status: 'new' }, g));
+    return [...mine, ...gh].sort((a, b) => (stRank[stOf(a)] - stRank[stOf(b)]) || (b.created - a.created));
+  }
+  function me() {
+    const P = new URLSearchParams(location.search), m = ls.get('me', {}) || {};
+    return { name: (P.get('name') || m.name || '').trim(), phone: normPhone(P.get('phone') || m.phone || '') };
+  }
+
+  function css() {
+    if (document.getElementById('mhdCss')) return;
+    const s = document.createElement('style'); s.id = 'mhdCss';
+    s.textContent = `
+.mhd{direction:ltr;text-align:left;--g:#0e7a3c;--g2:#065c2b;--gl:#e9f7ee;--bd:#d5e9dc;font-family:'Segoe UI',Roboto,Arial,sans-serif;color:#13261b;padding:0 0 18px;max-width:720px;margin:0 auto}
+.mhd .ur{font-family:Noori,'Jameel Noori Nastaleeq',serif;line-height:1.9}
+.mhd .hd{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--g2),var(--g));color:#fff;border-radius:16px;padding:12px 14px;margin:8px 0 10px;box-shadow:0 4px 12px rgba(6,92,43,.25)}
+.mhd .hd .ic{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.mhd .hd .tt{flex:1;min-width:0;line-height:1.15}.mhd .hd .tt b{display:block;font-size:19px}.mhd .hd .tt .ur{font-size:15px;opacity:.95}
+.mhd .hd .tt .an{display:block;font-size:11.5px;opacity:.85;margin-top:2px}
+.mhd .ch{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;border-radius:13px;border:1.5px solid #93c5fd;background:#eff6ff;color:#1e3a8a;font-weight:800;font-size:15px;cursor:pointer;margin-bottom:10px}
+.mhd .hd .pd{flex:none;background:#fff;color:#b91c1c;border-radius:12px;padding:5px 10px;font-weight:800;font-size:14px;white-space:nowrap}
+.mhd .card{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.mhd .ct{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15.5px;color:var(--g2);margin-bottom:9px}.mhd .ct .ur{font-weight:400;font-size:14px;color:#4b6355;margin-inline-start:auto}
+.mhd .lb{font-size:12.5px;font-weight:700;color:#3b5546;margin:0 0 4px}
+.mhd .ty{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.mhd .ty button{height:44px;border-radius:12px;border:1.5px solid var(--bd);background:#f8fbf9;font-weight:800;font-size:15px;color:#13261b;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+.mhd .ty button.on{background:var(--g);border-color:var(--g);color:#fff;box-shadow:0 3px 8px rgba(14,122,60,.3)}
+.mhd .row2{display:grid;grid-template-columns:38% 1fr;gap:8px;align-items:stretch;margin-bottom:10px}
+.mhd .att{border:1.5px dashed #a9cdb6;border-radius:12px;background:var(--gl);padding:7px;display:flex;flex-direction:column;gap:6px;min-height:92px}
+.mhd .att button{height:34px;border-radius:9px;border:1px solid #bcd9c6;background:#fff;font-weight:700;font-size:13px;color:var(--g2);cursor:pointer;white-space:nowrap}
+.mhd .att .th{display:flex;flex-wrap:wrap;gap:4px}.mhd .att .th span{position:relative;width:34px;height:34px;border-radius:7px;overflow:hidden;border:1px solid #bcd9c6}
+.mhd .att .th img{width:100%;height:100%;object-fit:cover}.mhd .att .th i{position:absolute;top:0;right:0;background:rgba(185,28,28,.9);color:#fff;font-style:normal;font-size:11px;line-height:14px;width:14px;text-align:center;cursor:pointer}
+.mhd .sb{display:flex;flex-direction:column}
+.mhd input.in,.mhd textarea.in{width:100%;box-sizing:border-box;border:1.5px solid var(--bd);border-radius:12px;padding:10px 11px;font-size:15px;font-family:inherit;background:#fff;color:#13261b;outline:0}
+.mhd .sb input.in{flex:1}
+.mhd input.in:focus,.mhd textarea.in:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(14,122,60,.12)}
+.mhd textarea.in{min-height:130px;resize:vertical;line-height:1.6}
+.mhd .in.bad{border-color:#dc2626;background:#fff7f7}
+.mhd .er{color:#dc2626;font-size:12.5px;font-weight:700;margin:4px 2px 0;display:none}.mhd .er.on{display:block}
+.mhd .tl{display:flex;justify-content:space-between;align-items:center;margin:8px 0 2px}
+.mhd .ps{height:34px;border-radius:10px;border:1px solid #bcd9c6;background:#fff;font-weight:700;color:var(--g2);padding:0 12px;cursor:pointer}
+.mhd .nm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.mhd .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.mhd .bt button{height:48px;border-radius:13px;font-weight:800;font-size:16px;cursor:pointer;border:0}
+.mhd .bt .sm{background:linear-gradient(180deg,#16a34a,#0e7a3c);color:#fff;box-shadow:0 3px 0 #065c2b}
+.mhd .bt .sm[disabled]{opacity:.6}
+.mhd .bt .cx{background:#fff;color:#334155;border:1.5px solid #cbd5e1}
+.mhd .cn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.mhd .cn div{border-radius:13px;padding:9px 6px;text-align:center;border:1px solid var(--bd);background:#fff}
+.mhd .cn b{display:block;font-size:22px;font-family:Arial,sans-serif}.mhd .cn small{font-size:12px;font-weight:700;color:#4b6355}
+.mhd .cn .t b{color:#0f3d6e}.mhd .cn .s b{color:#15803d}.mhd .cn .p b{color:#b91c1c}
+.mhd .ls{display:flex;flex-direction:column;gap:7px}
+.mhd .it{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;text-align:start;width:100%;border-radius:12px;padding:9px 11px;border:1px solid;cursor:pointer;font-family:inherit;color:#13261b}
+.mhd .it.Pending{background:#fff1f1;border-color:#fecaca}.mhd .it.Under{background:#fff8e6;border-color:#fde68a}.mhd .it.Solved{background:#ecfaef;border-color:#bbf7d0}
+.mhd .it .id{font:800 12.5px Arial,sans-serif;color:#0f3d6e}.mhd .it .ty2{font-size:11.5px;font-weight:700;color:#4b6355}
+.mhd .it .sj{grid-column:1/3;font-weight:700;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mhd .it .st{grid-row:1/3;grid-column:3;font-size:12px;font-weight:800;border-radius:999px;padding:4px 9px;white-space:nowrap}
+.mhd .it.Pending .st{background:#fee2e2;color:#b91c1c}.mhd .it.Under .st{background:#fef3c7;color:#92400e}.mhd .it.Solved .st{background:#dcfce7;color:#15803d}
+.mhd .em{text-align:center;color:#64748b;padding:14px 6px;font-size:14px}
+#mhdOv{position:fixed;inset:0;z-index:9999;background:rgba(6,30,16,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+#mhdOv .bx{direction:ltr;text-align:left;background:#fff;border-radius:18px;width:min(460px,100%);max-height:92vh;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.35);font-family:'Segoe UI',Roboto,Arial,sans-serif;color:#13261b}
+#mhdOv .ok{width:62px;height:62px;border-radius:50%;background:#16a34a;color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center;margin:16px auto 6px;box-shadow:0 6px 14px rgba(22,163,74,.35)}
+#mhdOv h3{font-family:'Segoe UI',Roboto,Arial,sans-serif;font-weight:800;margin:0;text-align:center;font-size:20px;color:#065c2b}
+#mhdOv .ur{font-family:Noori,'Jameel Noori Nastaleeq',serif;line-height:1.9;text-align:center;font-size:16px;color:#334155;padding:0 14px}
+#mhdOv table{width:calc(100% - 28px);margin:8px 14px;border-collapse:collapse;font-size:14px}
+#mhdOv td{padding:7px 8px;border-bottom:1px solid #e5efe8;vertical-align:top}#mhdOv td:first-child{font-weight:700;color:#4b6355;white-space:nowrap;width:1%}
+#mhdOv td b{font-family:Arial,sans-serif}
+#mhdOv .tx{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+#mhdOv .st{display:inline-block;font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 10px}
+#mhdOv .st.Pending{background:#fee2e2;color:#b91c1c}#mhdOv .st.Under{background:#fef3c7;color:#92400e}#mhdOv .st.Solved{background:#dcfce7;color:#15803d}
+#mhdOv .hdr{background:linear-gradient(135deg,#065c2b,#0e7a3c);color:#fff;padding:12px 14px;font-weight:800;font-size:17px;border-radius:18px 18px 0 0}
+#mhdOv .shots{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px}#mhdOv .shots img{width:70px;height:70px;object-fit:cover;border-radius:8px;border:1px solid #d5e9dc}
+#mhdOv .fb{display:grid;gap:8px;padding:12px 14px 14px}#mhdOv .fb.f3{grid-template-columns:1fr 1fr 1fr}
+#mhdOv .fb button{min-height:46px;padding:4px 6px;line-height:1.25;border-radius:12px;border:0;font-weight:800;font-size:13.5px;cursor:pointer}
+#mhdOv .urt{font-family:Noori,'Jameel Noori Nastaleeq',serif;font-size:17px;line-height:2}
+#mhdOv .b1{background:#16a34a;color:#fff}#mhdOv .b2{background:#e0ecff;color:#0f3d6e}#mhdOv .b3{background:#fff;color:#334155;border:1.5px solid #cbd5e1 !important}
+@media(max-width:380px){.mhd .row2{grid-template-columns:1fr}#mhdOv .fb.f3{grid-template-columns:1fr}}`;
+    document.head.appendChild(s);
+  }
+
+  function shotsHTML() { return M.shots.map((d, k) => `<span><img src="${d}" alt=""><i data-m="rmShot" data-k="${k}">✕</i></span>`).join(''); }
+  function view() {
+    css();
+    const L = list(), solved = L.filter(i => stOf(i) === 'Solved').length, pend = L.length - solved, who = me();
+    const needWho = !who.name || !(typeof phoneOk === 'function' ? phoneOk(who.phone) : who.phone);
+    if (needWho && !M.name && !M.phone) { M.name = who.name; M.phone = who.phone; }
+    const E = M.err;
+    return `<div class="mhd">
+  <div class="hd"><span class="ic">🎧</span><div class="tt"><b>Help Desk</b><span class="ur">مدد و راہنمائی</span><small class="an">${esc(AN(appOf(APPID)))}</small></div><span class="pd">Pending: ${String(pend).padStart(2, '0')}</span></div>
+  <section class="card" id="mhdForm"><div class="ct">✏️ Submit Problem / Suggestion<span class="ur">مسئلہ / مشورہ بھیجیں</span></div>
+    <div class="lb">Help Type</div>
+    <div class="ty"><button type="button" data-m="ty" data-t="bug" class="${M.type === 'bug' ? 'on' : ''}">⚠️ Problem</button><button type="button" data-m="ty" data-t="idea" class="${M.type === 'idea' ? 'on' : ''}">💡 Suggestion</button></div>
+    <div class="er ${E.type ? 'on' : ''}">Please choose Problem or Suggestion</div>
+    <div class="row2">
+      <div class="att"><div class="lb">Attachments</div><button type="button" data-m="pic">🖼️ Picture</button><button type="button" data-m="doc">📄 Documents</button><div class="th" id="mhdTh">${shotsHTML()}</div></div>
+      <div class="sb"><div class="lb">Subject</div><input class="in ${E.subj ? 'bad' : ''}" id="mhdSubj" maxlength="120" autocomplete="off" placeholder="Short title of your request" value="${esc(M.subj)}" dir="auto"><div class="er ${E.subj ? 'on' : ''}">Please write a subject</div></div>
+    </div>
+    <div class="tl"><div class="lb" style="margin:0">${M.type === 'idea' ? 'Suggestion' : 'Problem'} details</div><button type="button" class="ps" data-m="paste">📋 Paste</button></div>
+    <textarea class="in ${E.text ? 'bad' : ''}" id="mhdText" placeholder="Write your problem or suggestion in detail…" dir="auto">${esc(M.text)}</textarea>
+    <div class="er ${E.text ? 'on' : ''}">Please write the details</div>
+    ${needWho ? `<div class="nm"><div><div class="lb">Your name</div><input class="in ${E.name ? 'bad' : ''}" id="mhdName" value="${esc(M.name)}" dir="auto"></div><div><div class="lb">Mobile number</div><input class="in ${E.phone ? 'bad' : ''}" id="mhdPhone" inputmode="tel" value="${esc(M.phone)}"></div></div><div class="er ${E.name || E.phone ? 'on' : ''}">Please write your name and a correct mobile number</div>` : ''}
+    <div class="bt"><button type="button" class="sm" data-m="submit" ${M.sending ? 'disabled' : ''}>${M.sending ? '⏳ Submitting…' : '✔ Submit'}</button><button type="button" class="cx" data-m="cancel">✕ Cancel</button></div>
+  </section>
+  <section class="card"><div class="ct">🗂️ Help Desk History<span class="ur">پچھلی درخواستیں</span></div>
+    <div class="cn"><div class="t"><b>${L.length}</b><small>Total Submitted</small></div><div class="s"><b>${solved}</b><small>Solved</small></div><div class="p"><b>${pend}</b><small>Pending</small></div></div>
+    <div class="ls">${L.length ? L.map(i => { const st = stOf(i); return `<button type="button" class="it ${st.split(' ')[0]}" data-m="open" data-id="${esc(i.id)}"><span class="id">${hid(i.no)}</span><span class="ty2">${tyOf(i)}</span>${urSpan(subjOf(i), 'sj')}<span class="st">${st}</span></button>`; }).join('') : '<div class="em">No requests yet — your submitted requests will appear here.</div>'}</div>
+  </section>
+  <button type="button" class="ch" data-act="chat" data-id="${esc(APPID)}">💬 Ask a question / Guidance (chat) <span class="ur">سوال پوچھیں</span></button></div>${typeof foot === 'function' ? foot() : ''}`;
+  }
+
+  /* ---------- پاپ اپ ---------- */
+  function ov(html) { let o = document.getElementById('mhdOv'); if (!o) { o = document.createElement('div'); o.id = 'mhdOv'; document.body.appendChild(o); o.addEventListener('click', e => { if (e.target === o) close(); }); } o.innerHTML = `<div class="bx">${html}</div>`; }
+  function close() { const o = document.getElementById('mhdOv'); if (o) o.remove(); M.det = null; }
+  function okPop(no, subj) {
+    ov(`<div class="ok">✓</div><h3>Submitted Successfully</h3>
+      <div class="ur">آپ کی درخواست کامیابی سے جمع کر دی گئی ہے۔<br>ہماری ٹیم آپ کی درخواست کا جائزہ لے رہی ہے۔</div>
+      <table><tr><td>Help ID</td><td><b>${hid(no)}</b></td></tr><tr><td>Subject</td><td dir="auto">${esc(subj)}</td></tr><tr><td>Status</td><td><span class="st Under">Under Review</span></td></tr></table>
+      <div class="fb"><button type="button" class="b1" data-m="close">Okay</button></div>`);
+  }
+  async function detail(id) {
+    const i = list().find(x => x.id === id); if (!i) return;
+    M.det = { i, shots: [] };
+    const draw = () => { const st = stOf(i); ov(`<div class="hdr">📄 ${hid(i.no)}</div>
+      <table><tr><td>Help ID</td><td><b>${hid(i.no)}</b></td></tr><tr><td>Submitted</td><td><b>${dt(i.created)}</b></td></tr>
+      <tr><td>Subject</td><td dir="auto" class="${hasUr(subjOf(i)) ? 'urt' : ''}">${esc(subjOf(i))}</td></tr><tr><td>Help Type</td><td>${tyOf(i)}</td></tr>
+      <tr><td>Status</td><td><span class="st ${st.split(' ')[0]}">${st}</span></td></tr>
+      <tr><td>Details</td><td class="tx${hasUr(bodyOf(i)) ? ' urt' : ''}" dir="auto">${esc(bodyOf(i))}</td></tr>
+      ${i.reply ? `<tr><td>Reply</td><td class="tx${hasUr(i.reply) ? ' urt' : ''}" dir="auto">${esc(i.reply)}</td></tr>` : ''}</table>
+      ${M.det.shots.length ? `<div class="shots">${M.det.shots.map(d => `<img src="${d}" alt="">`).join('')}</div>` : ''}
+      <div class="fb f3"><button type="button" class="b1" data-m="pdf">📄 Share as PDF</button><button type="button" class="b2" data-m="img">🖼️ Share as Image</button><button type="button" class="b3" data-m="close">Cancel</button></div>`); };
+    draw();
+    if (i.shots && !i._loc) { try { const b = await Store.blobs(i.id); M.det.shots = b.filter(x => x.kind === 'shot').map(x => x.data); if (M.det && M.det.i === i) draw(); } catch (e) {} }
+  }
+
+  /* ---------- تصویر (کینوس) — کچھ نہیں کٹتا، لمبا متن پورا ---------- */
+  function wrap(x, text, w) {
+    const out = [];
+    String(text || '').split('\n').forEach(par => {
+      const words = par.split(/(\s+)/); let ln = '';
+      words.forEach(wd => { const t = ln + wd; if (x.measureText(t).width > w && ln.trim()) { out.push(ln.trim()); ln = wd.trimStart(); while (x.measureText(ln).width > w) { let k = ln.length; while (k > 1 && x.measureText(ln.slice(0, k)).width > w) k--; out.push(ln.slice(0, k)); ln = ln.slice(k); } } else ln = t; });
+      out.push(ln.trim());
+    });
+    return out;
+  }
+  async function canvasOf(i, shots) {
+    try { await document.fonts.load('20px Noori'); } catch (e) {}
+    const W = 1240, P = 70, S = 2, c = document.createElement('canvas'), x = c.getContext('2d');
+    const F1 = s => `${s}px "Segoe UI",Roboto,Arial,Noori,sans-serif`;
+    const st = stOf(i), rows = [['Help ID', hid(i.no)], ['Submitted', dt(i.created)], ['Subject', subjOf(i)], ['Help Type', tyOf(i)], ['Status', st]];
+    const body = bodyOf(i), lw = W - 2 * P;
+    const measure = () => {
+      x.font = F1(30); let h = 200;
+      rows.forEach(r => { h += Math.max(1, wrap(x, r[1], lw - 260).length) * 46 + 14; });
+      h += 70; x.font = F1(30); h += wrap(x, body, lw).length * 48;
+      if (i.reply) { h += 80; h += wrap(x, i.reply, lw).length * 48; }
+      if (shots.length) h += 60 + Math.ceil(shots.length / 3) * 380;
+      return h + 120;
+    };
+    c.width = W; c.height = 10; x.font = F1(30); const H = measure(); c.width = W; c.height = H;
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+    const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#065c2b'); g.addColorStop(1, '#0e7a3c'); x.fillStyle = g; x.fillRect(0, 0, W, 150);
+    x.fillStyle = '#fff'; x.font = 'bold ' + F1(50); x.textBaseline = 'middle'; x.fillText('Help Desk — ' + hid(i.no), P, 62);
+    x.font = F1(28); x.fillText(AN(appOf(APPID)), P, 115);
+    let y = 200; x.textBaseline = 'top';
+    rows.forEach(r => {
+      x.fillStyle = '#4b6355'; x.font = 'bold ' + F1(28); x.direction = 'ltr'; x.textAlign = 'left'; x.fillText(r[0], P, y + 4);
+      const L = (x.font = F1(30), wrap(x, r[1], lw - 260));
+      if (r[0] === 'Status') { const col = { Pending: ['#fee2e2', '#b91c1c'], 'Under Review': ['#fef3c7', '#92400e'], Solved: ['#dcfce7', '#15803d'] }[st]; x.font = 'bold ' + F1(28); const tw = x.measureText(st).width + 36; x.fillStyle = col[0]; x.beginPath(); x.roundRect ? x.roundRect(P + 260, y - 2, tw, 46, 23) : x.rect(P + 260, y - 2, tw, 46); x.fill(); x.fillStyle = col[1]; x.fillText(st, P + 278, y + 6); }
+      else { x.fillStyle = '#13261b'; L.forEach((t, k) => { if (hasUr(t)) { x.direction = 'rtl'; x.textAlign = 'right'; x.fillText(t, W - P, y + k * 46); x.direction = 'ltr'; x.textAlign = 'left'; } else x.fillText(t, P + 260, y + k * 46); }); }
+      y += Math.max(1, L.length) * 46 + 14; x.strokeStyle = '#e5efe8'; x.lineWidth = 2; x.beginPath(); x.moveTo(P, y - 6); x.lineTo(W - P, y - 6); x.stroke();
+    });
+    const block = (ttl, txt) => {
+      y += 24; x.fillStyle = '#065c2b'; x.font = 'bold ' + F1(32); x.fillText(ttl, P, y); y += 50; x.font = F1(30); x.fillStyle = '#13261b';
+      wrap(x, txt, lw).forEach(t => { if (hasUr(t)) { x.direction = 'rtl'; x.textAlign = 'right'; x.fillText(t, W - P, y); x.direction = 'ltr'; x.textAlign = 'left'; } else x.fillText(t, P, y); y += 48; });
+    };
+    block(tyOf(i) + ' details', body);
+    if (i.reply) block('Reply', i.reply);
+    if (shots.length) { y += 30; const cw = (lw - 40) / 3; for (let k = 0; k < shots.length; k++) { try { const im = await loadImg(shots[k]); const s = Math.min(cw / im.naturalWidth, 340 / im.naturalHeight); x.drawImage(im, P + (k % 3) * (cw + 20), y + Math.floor(k / 3) * 380, im.naturalWidth * s, im.naturalHeight * s); } catch (e) {} } }
+    x.fillStyle = '#94a3b8'; x.font = F1(22); x.textBaseline = 'alphabetic'; x.fillText(AN(appOf(APPID)) + ' · PBT Help Desk', P, H - 40);
+    return c;
+  }
+  /* ---------- PDF (A4، کئی صفحے) — اپنی چھوٹی PDF بنانے والی، کوئی باہر کی لائبریری نہیں ---------- */
+  function pdfFrom(c) {
+    const PW = 595.28, PH = 841.89, pxH = Math.floor(c.width * PH / PW), pages = [];
+    for (let y = 0; y < c.height; y += pxH) { const h = Math.min(pxH, c.height - y), p = document.createElement('canvas'); p.width = c.width; p.height = pxH; const x = p.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, p.width, p.height); x.drawImage(c, 0, y, c.width, h, 0, 0, c.width, h); pages.push(p); }
+    const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+    const put = d => { const b = typeof d === 'string' ? enc.encode(d) : d; parts.push(b); len += b.length; };
+    const obj = (n, body) => { offs[n] = len; put(n + ' 0 obj\n'); body.forEach(put); put('\nendobj\n'); };
+    put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    const N = pages.length, kids = []; for (let k = 0; k < N; k++) kids.push((3 + k * 3) + ' 0 R');
+    obj(1, ['<< /Type /Catalog /Pages 2 0 R >>']); obj(2, [`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${N} >>`]);
+    pages.forEach((p, k) => {
+      const bin = atob(p.toDataURL('image/jpeg', 0.88).split(',')[1]), jb = new Uint8Array(bin.length); for (let q = 0; q < bin.length; q++) jb[q] = bin.charCodeAt(q);
+      const pn = 3 + k * 3, im = pn + 1, cn = pn + 2, cs = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+      obj(pn, [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${cn} 0 R >>`]);
+      obj(im, [`<< /Type /XObject /Subtype /Image /Width ${p.width} /Height ${p.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jb.length} >>\nstream\n`, jb, '\nendstream']);
+      obj(cn, [`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`]);
+    });
+    const tot = 3 + N * 3, xr = len; let t = `xref\n0 ${tot}\n0000000000 65535 f \n`; for (let n = 1; n < tot; n++) t += String(offs[n]).padStart(10, '0') + ' 00000 n \n';
+    put(t + `trailer\n<< /Size ${tot} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+  async function shareFile(blob, name, title) {
+    const f = new File([blob], name, { type: blob.type });
+    try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('⬇️ ' + name);
+  }
+  async function shareDet(kind) {
+    if (!M.det) return; const i = M.det.i;
+    busy(true, kind === 'pdf' ? 'PDF…' : 'Image…');
+    try {
+      const c = await canvasOf(i, M.det.shots);
+      if (kind === 'pdf') await shareFile(pdfFrom(c), hid(i.no) + '.pdf', hid(i.no));
+      else { const b = await new Promise(r => c.toBlob(r, 'image/png')); await shareFile(b, hid(i.no) + '.png', hid(i.no)); }
+    } catch (e) { toast('⚠️ ' + (e.message || e), 3500); } finally { busy(false); }
+  }
+
+  /* ---------- فارم ---------- */
+  function sync() { const s = document.getElementById('mhdSubj'), t = document.getElementById('mhdText'), n = document.getElementById('mhdName'), p = document.getElementById('mhdPhone'); if (s) M.subj = s.value; if (t) M.text = t.value; if (n) M.name = n.value; if (p) M.phone = p.value; }
+  function redraw(nosync) { if (!nosync) sync(); const m = document.getElementById('main'); if (m && R.v === 'app') m.innerHTML = view(); }
+  function pick(accept) {
+    const f = document.createElement('input'); f.type = 'file'; f.accept = accept; f.multiple = true;
+    f.onchange = async () => { for (const x of f.files) { if (!/^image\//.test(x.type)) { toast('Only pictures / screenshots can be attached'); continue; } if (M.shots.length >= 10) { toast('Maximum 10 attachments'); break; } try { M.shots.push(await shrink(x)); } catch (e) {} } const th = document.getElementById('mhdTh'); if (th) th.innerHTML = shotsHTML(); };
+    f.click();
+  }
+  async function submit() {
+    if (M.sending) return; sync();
+    const who = me(), name = (M.name || who.name || '').trim(), phone = normPhone(M.phone || who.phone || '');
+    const needWho = !!document.getElementById('mhdName');
+    M.err = { type: !M.type, subj: !M.subj.trim(), text: M.text.trim().length < 3, name: needWho && !name, phone: needWho && !(typeof phoneOk === 'function' ? phoneOk(phone) : phone) };
+    if (Object.values(M.err).some(Boolean)) { redraw(); const b = document.querySelector('.mhd .er.on'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    M.sending = true; redraw();
+    try {
+      const subj = M.subj.trim(), text = '📌 Subject: ' + subj.replace(/\n/g, ' ') + '\n\n' + M.text.trim();
+      if (needWho) ls.set('me', { name, phone });
+      const P = new URLSearchParams(location.search);
+      const r = await Store.add({ app: APPID, type: M.type, text, name, phone, ver: P.get('v') || '', dev: DEV, shots: M.shots.length, audio: false, lang: hasUr(text) ? 'ur' : 'en', hold: M.type === 'idea' && !Store.isOwner() ? 'decide' : '' }, M.shots.map(d => ({ kind: 'shot', data: d })));
+      rememberMine(r.id, 'new|0'); addGhost({ id: r.id, no: r.no, app: APPID, type: M.type, text, created: Date.now() });
+      Object.assign(M, { type: '', subj: '', text: '', shots: [], err: {}, sending: false });
+      redraw(true); okPop(r.no, subj);
+    } catch (e) { M.sending = false; redraw(); toast('⚠️ Could not submit — please check the internet and try again (' + (e.message || e) + ')', 4500); }
+  }
+
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-m]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const m = b.dataset.m;
+    if (m === 'ty') { sync(); M.type = b.dataset.t; M.err.type = false; redraw(); }
+    else if (m === 'pic') pick('image/*');
+    else if (m === 'doc') pick('image/*,.png,.jpg,.jpeg,.webp');
+    else if (m === 'rmShot') { M.shots.splice(+b.dataset.k, 1); const th = document.getElementById('mhdTh'); if (th) th.innerHTML = shotsHTML(); }
+    else if (m === 'paste') { const t = document.getElementById('mhdText'); let c = null; try { c = await navigator.clipboard.readText(); } catch (x) {} if (!c) { toast('Nothing to paste — or long-press the box and choose Paste', 3500); t && t.focus(); return; } if (t) { const s = t.selectionStart ?? t.value.length, en = t.selectionEnd ?? s; t.value = t.value.slice(0, s) + c + t.value.slice(en); t.selectionStart = t.selectionEnd = s + c.length; t.focus(); M.text = t.value; } }
+    else if (m === 'submit') submit();
+    else if (m === 'cancel') { Object.assign(M, { type: '', subj: '', text: '', shots: [], err: {} }); redraw(true); }
+    else if (m === 'open') { sync(); detail(b.dataset.id); }
+    else if (m === 'close') close();
+    else if (m === 'pdf' || m === 'img') shareDet(m);
+  }, true);
+  document.addEventListener('input', e => { if (e.target.closest && e.target.closest('.mhd')) sync(); });
+
+  const orig = vApp;
+  vApp = function () { let a = null; try { a = appOf(R.a); } catch (e) {} if (!a || !a.id) return orig.apply(this, arguments);
+    if (APPID !== a.id) { Object.assign(M, { type: '', subj: '', text: '', shots: [], err: {}, name: '', phone: '' }); APPID = a.id; } else sync(); return view(); };
+  window.hdApp = { M, list, subjOf, hid, stOf, pdfFrom, canvasOf };
+})();
