@@ -369,7 +369,10 @@ ${out.join('\n')}
   /* ✂️ HD2911SU238 (مالک کا حکم): «🎒 فری کلاڈ گٹھڑی» کی شیٹ سے سیدھا — چنے مسئلے ایپ وار، ہر ایپ کی ایک چھوٹی گٹھڑی (متعلقہ کوڈ + تصویریں)؛
      مسئلوں پر وہی «فری Claude کے پاس» نشان (fcAt) جو پرانی گٹھڑی لگاتی ہے */
   async function small() {
-    const P = typeof aiPicked === 'function' ? aiPicked() : []; if (!P.length) { toast('پہلے مسئلے چنیں'); return; }
+    let P = typeof aiPicked === 'function' ? aiPicked() : [];
+    /* HD2911SU240: کچھ نہ چنا ہو تو «فری Claude کے پاس» والے کھڑے مسئلے (پہلے پرانی گٹھڑی میں گئے) */
+    if (!P.length) P = (typeof ISSUES !== 'undefined' ? ISSUES : []).filter(i => i.fcAt && i.status !== 'done' && i.status !== 'dup').map(i => ({ i }));
+    if (!P.length) { toast('پہلے مسئلے چنیں'); return; }
     const by = {}; P.forEach(({ i }) => { const a = (typeof appOf === 'function' ? appOf(i.app) : { id: i.app }) || {}; const id = a.id || i.app; (by[id] = by[id] || []).push(i); });
     const ok = [], bad = [];
     for (const [id, arr] of Object.entries(by)) {
