@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD2811SA221';
+const APP_VERSION = 'HD2811SA222';
 const UPDATE_NOTE = '✖ زپ پینل: Cancel دبانے پر دو بار تصدیق';
 const DEV_PHONE = '03206793793';
 
@@ -128,7 +128,7 @@ const DICT = {
   close: ['بند کریں', 'Close'],
   whyHere: ['یہاں لکھا ہر مسئلہ محفوظ رہتا ہے، گم نہیں ہوتا، اور حل ہوتے ہی جواب یہیں آ جاتا ہے۔ واٹس ایپ پر بھیجنے کی ضرورت نہیں۔',
     'Everything written here is saved, never lost, and the answer appears right here once solved. No need to send it on WhatsApp.'],
-  tellBtn: ['اپنا مسئلہ یا مشورہ بتائیں', 'Report a problem or suggestion'],
+  tellBtn: ['میرا نیا مسئلہ', 'My new problem'],
   dupTip: ['👀 پہلے نیچے دیکھ لیں — اگر آپ کا مسئلہ پہلے سے لکھا ہے تو «👋 میرا بھی یہی مسئلہ ہے» دبا دیں، دوبارہ لکھنے کی ضرورت نہیں۔ جتنے زیادہ لوگ، اتنی جلدی حل۔',
     '👀 Check the list first — if your problem is already there, just tap «👋 I have the same problem». No need to write it again. More votes = faster fix.'],
   tabOpen: ['زیر غور', 'Open'], tabDone: ['حل ہو گئے', 'Solved'],
@@ -256,11 +256,29 @@ const tyChip = t => `<span class="chip">${TYPES[t] || '🐞'} ${T(t)}</span>`;
 /* ---------- ڈیٹا ---------- */
 let ISSUES = [], CFG = {};
 const keepDays = () => +CFG.keepDays || 7;
-const KEEP_MS = 24 * 36e5;   /* HD2811SA218 (مالک کا حکم): حل شدہ صرف 24 گھنٹے، پھر ہر جگہ سے ہمیشہ کے لیے حذف */
+const KEEP_MS = 72 * 36e5;   /* HD2811SA218 (مالک کا حکم): حل شدہ 72 گھنٹے (HD2811SA222: 24 سے بڑھا کر)، پھر مین ہیلپ ڈیسک سے حذف؛ گاہک کے فون میں اس کی محفوظ نقل رہتی ہے */
 const isOpen = i => ['new', 'seen', 'work'].includes(i.status);
-const fresh = i => !(i.status === 'done' || i.status === 'dup') || (Date.now() - (i.doneAt || i.upd) < keepDays() * 864e5);
+const fresh = i => !(i.status === 'done' || i.status === 'dup') || (Date.now() - (i.doneAt || i.upd) < KEEP_MS);
 const publicList = () => ISSUES.filter(i => i.pub && fresh(i) && !i.arch);
-const myList = () => ISSUES.filter(i => i.dev === DEV && fresh(i)).sort((a, b) => b.created - a.created);
+/* HD2811SA222: گاہک کے مسائل کی محفوظ نقل اسی فون میں (متن + ہمارا جواب + تاریخیں، بغیر تصویر)۔ مین ہیلپ ڈیسک سے حذف ہو جائے تو بھی گاہک کی ایپ میں نظر آتے رہیں؛ صرف گاہک خود حذف کرے تو ہٹتے ہیں */
+const archGet = () => { try { return ls.get('mineArch', {}) || {}; } catch (e) { return {}; } };
+function archSync() {
+  const A = archGet(); let ch = false;
+  ISSUES.forEach(i => {
+    if (i.dev !== DEV || !i.id) return;
+    const o = { id: i.id, no: i.no, app: i.app, type: i.type, text: (i.text || '').slice(0, 3000), reply: (i.reply || '').slice(0, 3000), status: i.status, created: i.created, upd: i.upd, doneAt: i.doneAt || 0, ver: i.ver || '' };
+    if (!A[i.id] || JSON.stringify(A[i.id]) !== JSON.stringify(o)) { A[i.id] = o; ch = true; }
+  });
+  if (!ch) return;
+  const keys = Object.keys(A).sort((x, y) => (A[y].created || 0) - (A[x].created || 0));
+  keys.slice(120).forEach(k => delete A[k]);
+  ls.set('mineArch', A);
+}
+const myList = () => {
+  const own = ISSUES.filter(i => i.dev === DEV), have = new Set(ISSUES.map(i => i.id));
+  const loc = Object.values(archGet()).filter(o => o && o.id && !have.has(o.id)).map(o => Object.assign({}, o, { dev: DEV, pub: false, metoo: [], _loc: true }));
+  return [...own, ...loc].sort((a, b) => b.created - a.created);
+};
 const ptext = i => i.ptext || i.text || '';
 function weekSolved(list) { const w = Date.now() - 7 * 864e5; return list.filter(i => i.status === 'done' && i.doneAt > w).length; }
 function avgReply() {
@@ -472,7 +490,7 @@ function custProgress(i) {
 }
 
 /* ---------- ایپ کا صفحہ ---------- */
-let appTab = 'open', appQ = '';
+let appTab = 'sent', appQ = '';
 function issueCard(i, opts) {
   opts = opts || {};
   const mineIt = i.dev === DEV;
@@ -489,6 +507,7 @@ function issueCard(i, opts) {
     ${steps}
     ${opts.mine && (i.status === 'new' || i.status === 'seen') ? (i.urgent && Store.isOwner() ? `<div class="rev" style="background:#fff7ed;color:#c2410c">⚡ ${LANG === 'en' ? 'Priority — being handled first' : 'فوری — سب سے پہلے دیکھا جا رہا ہے'}</div>` : revLine()) : ''}
     ${i.reply ? `<div class="reply" dir="auto"><span class="rh">${T('pbtReply')}</span>${esc(i.reply)}</div>` : ''}
+    ${opts.resend && i.status === 'done' ? resendBlock(i) : ''}
     ${i.status === 'dup' && i.dupOf ? `<div class="dupNote">🔗 ${T('dupOf')} <b class="num">#${i.dupOf}</b></div>` : ''}
     <div class="ft"><span class="when">🕒 ${ago(i.created)}</span>
       ${opts.ownDel ? `<button class="tb red" style="font-size:12.5px;padding:0 10px" data-act="ownDel" data-id="${i.id}">🗑️ ${LANG === 'en' ? 'Delete' : 'حذف'}</button>` : ''}
@@ -497,28 +516,140 @@ function issueCard(i, opts) {
       `<button class="mt ${on ? 'on' : ''}" data-act="metoo" data-id="${i.id}">👋 ${T(i.type === 'idea' ? 'metooIdea' : 'metoo')} <b>${n + 1}</b></button>`}
     </div></div>`;
 }
+/* HD2811SA222 (مالک کا حکم): ایپ کے صفحے پر تین حصے — ➕ میرا نیا مسئلہ (اوپر) · 📤 بھیجے گئے مسائل · ✅ حل شدہ مسائل (+ «🔁 دوبارہ بھیجیں») · 👥 دوسروں کے مسائل */
+const ghostAll = () => { const have = new Set(ISSUES.map(x => x.id)); return (ls.get('sentLocal', []) || []).filter(g => g && !have.has(g.id) && Date.now() - g.created < 2 * 864e5)
+    .map(g => ({ id: g.id, no: g.no, app: g.app, type: g.type || 'bug', text: g.text || '', created: g.created, upd: g.created, status: 'new', pub: false, metoo: [], reply: '', dev: DEV })); };
+const ghostSent = appId => ghostAll().filter(g => g.app === appId);
+function addGhost(g) { const L = (ls.get('sentLocal', []) || []).filter(x => x && Date.now() - x.created < 2 * 864e5); L.unshift(g); ls.set('sentLocal', L.slice(0, 30)); }
+const issueById = id => ISSUES.find(x => x.id === id) || myList().find(x => x.id === id) || ghostAll().find(x => x.id === id);
+const dmy = t => { const d = new Date(t || Date.now()); return String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear(); };
+
+/* HD2811SA222 (مالک کا ڈیزائن): ایپ کا صفحہ — اوپر «نیا مسئلہ بھیجیں»، دو کالم (بھیجے گئے | حل شدہ)، نیچے «سوالات» اور «حل شدہ سوالات» */
+let othersOpen = false;
+function dChip(i) {
+  const E = LANG === 'en';
+  if (i.type === 'ask') return i.status === 'done' ? ['ok', E ? 'Answered' : 'جواب آ چکا ہے', '✔'] : ['pur', E ? 'Awaiting answer' : 'زیر جواب', '⏳'];
+  if (i.status === 'done') return ['ok', E ? 'Solved' : 'حل ہو چکا ہے', '✔'];
+  if (i.status === 'work') return ['blue', E ? 'In progress' : 'حل جاری ہے', '🔧'];
+  if (i.status === 'dup') return ['grey', E ? 'Already listed' : 'پہلے سے موجود', '🔗'];
+  return ['amb', E ? 'Under review' : 'زیر جائزہ', '🕒'];
+}
+function dCard(i, n, kind) {
+  const E = LANG === 'en', c = dChip(i), done = i.status === 'done';
+  const q = kind === 'q';
+  let acts = '';
+  if (done) acts = `<div class="dAct"><button class="dB g" data-act="oneSheet" data-id="${i.id}">${E ? 'View reply' : 'جواب دیکھیں'}</button>${q ? '' : `<button class="dB r" data-act="delMine" data-id="${i.id}">🗑 ${E ? 'Delete' : 'حذف کریں'}</button>`}</div>
+      <button class="dB o wide" data-act="resend" data-id="${i.id}">🔁 ${E ? 'Send again' : 'دوبارہ بھیجیں'}</button>`;
+  else acts = `<div class="dAct">${i.reply ? `<button class="dB g" data-act="oneSheet" data-id="${i.id}">${E ? 'View reply' : 'جواب دیکھیں'}</button>` : `<button class="dB g" data-act="oneSheet" data-id="${i.id}">🔎 ${E ? 'Details' : 'تفصیل'}</button>`}${i.status === 'new' && !i._loc ? `<button class="dB r" data-act="withdraw" data-id="${i.id}">↩ ${E ? 'Withdraw' : 'واپس لیں'}</button>` : `<button class="dB r" data-act="delMine" data-id="${i.id}">🗑</button>`}</div>`;
+  return `<div class="dCard ${q ? 'q' : ''} s-${i.status}"><div class="dTop"><span class="dNo">${n}</span><span class="dChip ${c[0]}">${c[2]} ${c[1]}</span></div>
+    <div class="dTx clamp" dir="auto" data-act="oneSheet" data-id="${i.id}">${esc(i.text || '')}</div>
+    <div class="dSep"></div>${acts}<div class="dDate">📅 ${dmy(done ? (i.doneAt || i.upd) : i.created)}</div></div>`;
+}
+function oneSheet(id) {
+  const i = issueById(id); if (!i) return;
+  const E = LANG === 'en', c = dChip(i);
+  sheet(`<h2>#${i.no} <span class="dChip ${c[0]}">${c[2]} ${c[1]}</span><button class="x" data-act="close">✕</button></h2>
+    <div class="dDates">📅 ${E ? 'Sent' : 'بھیجا'}: <b class="num">${dmy(i.created)}</b>${i.status === 'done' ? ` · ✅ ${E ? 'Solved' : 'حل'}: <b class="num">${dmy(i.doneAt || i.upd)}</b>` : ''}</div>
+    <div class="pvTxt" dir="auto">${esc(i.text || '').replace(/\n/g, '<br>')}</div>
+    ${i.reply ? `<div class="reply" dir="auto"><span class="rh">${T('pbtReply')}</span>${esc(i.reply)}</div>` : `<div class="rev">⏳ ${E ? 'No reply yet' : 'ابھی جواب نہیں آیا'}</div>`}
+    ${!i._loc && i.status !== 'done' && i.status !== 'dup' && i.type !== 'ask' ? custProgress(i) : ''}
+    ${i._loc ? `<div class="rsNote" style="margin-top:8px">💾 ${E ? 'Saved copy on this phone' : 'اس فون میں محفوظ نقل'}</div>` : ''}
+    ${i.status === 'done' ? `<button class="rsBtn" style="margin-top:10px" data-act="resend" data-id="${i.id}">🔁 ${E ? 'Send again — not solved yet' : 'دوبارہ بھیجیں — مسئلہ حل نہیں ہوا'}</button>` : ''}
+    <div style="height:70px"></div>`);
+}
+function qDoneSheet(appId) {
+  const E = LANG === 'en';
+  const L = [...ghostSent(appId), ...myList().filter(i => i.app === appId)].filter(i => i.type === 'ask' && i.status === 'done').sort((x, y) => (y.doneAt || y.upd) - (x.doneAt || x.upd));
+  sheet(`<h2>❓ ${E ? 'Answered questions' : 'حل شدہ سوالات'}<button class="x" data-act="close">✕</button></h2>
+    <div class="dQg one">${L.length ? L.map((i, k) => dCard(i, k + 1, 'q')).join('') : `<div class="empty"><span class="e">🗂️</span>${E ? 'No answered question yet' : 'ابھی کوئی حل شدہ سوال نہیں'}</div>`}</div><div style="height:70px"></div>`);
+}
+async function delMine(id) {
+  const i = issueById(id); if (!i) return; const E = LANG === 'en';
+  if (!confirm(E ? 'Delete this from your phone and the Help Desk?' : 'اسے اپنے فون اور ہیلپ ڈیسک دونوں سے حذف کریں؟')) return;
+  try { if (!i._loc) await Store.remove(id); } catch (e) {}
+  const A = archGet(); delete A[id]; ls.set('mineArch', A);
+  ls.set('sentLocal', (ls.get('sentLocal', []) || []).filter(g => g.id !== id));
+  ISSUES = ISSUES.filter(x => x.id !== id); closeSheet(); render(); toast('🗑️ ✅');
+}
 function vApp() {
-  const a = appOf(R.a); chatMineOn();
-  const pub = publicList().filter(i => i.app === a.id);
-  const mine = myList().filter(i => i.app === a.id && !i.pub);
-  const open = pub.filter(isOpen), done = pub.filter(i => i.status === 'done');
-  const q = appQ.trim().toLowerCase();
-  let list = (appTab === 'open' ? [...mine.filter(isOpen), ...open] : done);
-  if (q) list = list.filter(i => (ptext(i) + ' ' + (i.reply || '') + ' #' + i.no).toLowerCase().includes(q));
-  list.sort(appTab === 'open' ? (x, y) => ((y.metoo || []).length - (x.metoo || []).length) || (y.created - x.created) : (x, y) => y.doneAt - x.doneAt);
-  const side = `<div class="card"><div class="appHead">${appIcon(a)}<div><b>${esc(AN(a))}</b>
-      <small>🔧 ${open.length} ${T('pending')} · ✅ ${weekSolved(pub)} ${T('solvedWeek')}</small></div></div>
-      ${weekSolved(pub) ? `<div class="goodBar">✅ ${T('solvedWeek')}: ${weekSolved(pub)}</div>` : ''}</div>
-    <button class="bigBtn" data-act="new" data-id="${esc(a.id)}">➕ ${T('tellBtn')}</button>
-    <button class="bigBtn chAsk" data-act="chat" data-id="${esc(a.id)}">💬 ${LANG === 'en' ? 'Ask a question (chat)' : 'سوال پوچھیں / رہنمائی (چیٹ)'}${CHAT.mine && CHAT.mine.unC ? ` <span class="chip mine">🔔 ${CHAT.mine.unC} ${LANG === 'en' ? 'new reply' : 'نیا جواب'}</span>` : ''}</button>
-    <div class="tip">${T('dupTip')}</div>`;
-  const cards = list.length ? list.map(i => issueCard(i)).join('') :
-    `<div class="empty"><span class="e">${appTab === 'open' ? '🌿' : '🗂️'}</span>${appTab === 'open' ? T('noOpen') : T('noDone')}</div>`;
-  return `<div class="two"><div class="side">${side}</div><div class="mainCol">
-    <div class="seg"><button class="${appTab === 'open' ? 'on' : ''}" data-act="atab" data-id="open">🔧 ${T('tabOpen')}<i>${open.length + mine.filter(isOpen).length}</i></button>
-      <button class="${appTab === 'done' ? 'on' : ''}" data-act="atab" data-id="done">✅ ${T('tabDone')}<i>${done.length}</i></button></div>
-    ${(open.length + done.length) > 4 ? `<label class="search">🔍<input id="appQ" value="${esc(appQ)}" placeholder="${T('search')}"></label>` : ''}
-    <div id="aList">${cards}</div></div></div>${foot()}`;
+  const a = appOf(R.a); chatMineOn(); const E = LANG === 'en';
+  const mineAll = [...ghostSent(a.id), ...myList().filter(i => i.app === a.id)];
+  const probs = mineAll.filter(i => i.type !== 'ask'), asks = mineAll.filter(i => i.type === 'ask');
+  const sent = probs.filter(i => i.status !== 'done').sort((x, y) => y.created - x.created);
+  const sol = probs.filter(i => i.status === 'done').sort((x, y) => (y.doneAt || y.upd || 0) - (x.doneAt || x.upd || 0));
+  const qs = asks.sort((x, y) => y.created - x.created), qShow = qs.slice(0, 4);
+  const others = publicList().filter(i => i.app === a.id && isOpen(i) && i.dev !== DEV).sort((x, y) => ((y.metoo || []).length - (x.metoo || []).length) || (y.created - x.created));
+  const col = (cls, ic, ttl, L, kind) => `<section class="dCol ${cls}"><div class="dColH"><span class="dIc">${ic}</span><b>${ttl}</b><span class="dBadge">${L.length}</span></div>
+      ${L.length ? L.map((i, k) => dCard(i, k + 1, kind)).join('') : `<div class="dEmpty">${E ? 'Nothing here' : 'یہاں کچھ نہیں'}</div>`}</section>`;
+  const unC = CHAT.mine && CHAT.mine.unC ? ` <span class="chip mine">🔔 ${CHAT.mine.unC} ${E ? 'new reply' : 'نیا جواب'}</span>` : '';
+  return `<div class="dApp">
+    <div class="dApp0">${appIcon(a, 'appMini')}<b>${esc(AN(a))}</b></div>
+    <button class="dNew" data-act="new" data-id="${esc(a.id)}"><span class="dNi">✏️</span><b>${T('tellBtn')}</b><span class="dCh">${E ? '›' : '‹'}</span></button>
+    <div class="dCols">${col('sent', '✈️', E ? 'Sent problems' : 'بھیجے گئے مسائل', sent, 'sent')}${col('sol', '✔', E ? 'Solved problems' : 'حل شدہ مسائل', sol, 'sol')}</div>
+    <section class="dQ"><div class="dQH"><span>💬</span><b>${E ? 'Questions' : 'سوالات'}</b></div>
+      ${qShow.length ? `<div class="dQg">${qShow.map((i, k) => dCard(i, k + 1, 'q')).join('')}</div>` : `<div class="dEmpty">${E ? 'No question yet' : 'ابھی کوئی سوال نہیں'}</div>`}
+      <button class="dChat" data-act="chat" data-id="${esc(a.id)}">💬 ${E ? 'Ask a question (chat)' : 'سوال پوچھیں / رہنمائی (چیٹ)'}${unC}</button></section>
+    <button class="dQDone" data-act="qDone" data-id="${esc(a.id)}"><span class="dQi">?</span><b>${E ? 'Answered questions' : 'حل شدہ سوالات'}</b><span class="dCh">${E ? '›' : '‹'}</span></button>
+    <button class="dOth" data-act="othersTog">👥 ${E ? "Others' problems" : 'دوسروں کے مسائل'} <i>${others.length}</i> ${othersOpen ? '▴' : '▾'}</button>
+    ${othersOpen ? `<div class="dOthL"><div class="tip">${T('dupTip')}</div>${others.length ? others.map(i => issueCard(i, {})).join('') : `<div class="dEmpty">${T('noOpen')}</div>`}</div>` : ''}
+    <div class="dFoot"><i></i><span>🌿 ${E ? 'Your problems matter to us' : 'آپ کے مسائل ہمارے لیے اہم ہیں'}</span><i></i></div>
+  </div>${foot()}`;
+}
+
+/* ---------- 🔁 حل شدہ مسئلہ دوبارہ بھیجیں (HD2811SA222) ----------
+   گاہک «حل نہیں ہوا» دبائے تو پرانا مسئلہ + ہمارا جواب + تاریخیں + پرانے اسکرین شاٹس خود نئے مسئلے کے ساتھ آ جاتے ہیں؛ دوبارہ لکھنا / تصویر لگانا نہیں پڑتا۔
+   سرور میں کوئی نیا خانہ نہیں — ساری وجہ مسئلے کے متن میں لکھی جاتی ہے۔ */
+const shortDate = t => new Date(t).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+function resendBlock(i) {
+  const E = LANG === 'en', done = (ls.get('resent', {}) || {})[i.id];
+  return `<div class="rsBox">${done ? `<div class="rsNote">🔁 ${E ? 'Sent again as' : 'دوبارہ بھیجا جا چکا'} <b class="num">#${esc(done)}</b></div>` : ''}
+    <button type="button" class="rsBtn" data-act="resend" data-id="${i.id}">🔁 ${E ? 'Send again — not solved yet' : 'دوبارہ بھیجیں — مسئلہ حل نہیں ہوا'}</button></div>`;
+}
+function resendText(i, note) {
+  const E = LANG === 'en', prev = (i.text || '').trim();
+  const n = ((prev.match(/^🔁/gm) || []).length) + 1;
+  const d1 = shortDate(i.created), d2 = shortDate(i.doneAt || i.upd || i.created), rp = (i.reply || '').trim();
+  const head = E
+    ? `🔁 Sent again — this problem is NOT solved yet (times re-sent: ${n})\n📌 First sent as #${i.no} on ${d1}.\n✅ You marked it solved on ${d2}${rp ? ' and replied: «' + rp + '»' : ''}.\n❗ But the problem is still there. Please look at it again and fix it properly.`
+    : `🔁 دوبارہ بھیجا گیا — یہ مسئلہ ابھی حل نہیں ہوا (دوبارہ بھیجنے کی تعداد: ${n})\n📌 یہ مسئلہ پہلے #${i.no} کے نام سے ${d1} کو بھیجا گیا تھا۔\n✅ آپ نے اسے ${d2} کو حل کر کے بھیجا${rp ? ' اور جواب دیا: «' + rp + '»' : ''}۔\n❗ لیکن مسئلہ اب بھی موجود ہے۔ مہربانی کر کے دوبارہ غور فرما کر ٹھیک کریں۔`;
+  const extra = note && note.trim() ? `\n✍️ ${E ? 'More details' : 'مزید تفصیل'}: ${note.trim()}` : '';
+  const orig = `\n──────\n📄 ${E ? 'Original problem' : 'اصل مسئلہ'}:\n${prev.length > 3000 ? prev.slice(0, 3000) + '…' : prev}`;
+  return { head, full: head + extra + orig };
+}
+let RS_ID = null;
+function resendSheet(id) {
+  const i = issueById(id); if (!i) return;
+  const E = LANG === 'en', me = ls.get('me', {}); RS_ID = id;
+  const t = resendText(i, '');
+  sheet(`<h2>🔁 ${E ? 'Send again' : 'دوبارہ بھیجیں'}<button class="x" data-act="close">✕</button></h2>
+    <p style="font-size:13.5px;color:var(--mut);margin:0 0 6px">${E ? 'This message is written automatically. Your old problem and screenshots go with it.' : 'یہ پیغام خود لکھا گیا ہے۔ آپ کا پرانا مسئلہ اور اسکرین شاٹس بھی ساتھ جائیں گے۔'}</p>
+    <div class="pvTxt" dir="auto">${esc(t.head).replace(/\n/g, '<br>')}</div>
+    <label class="lbl">✍️ ${E ? 'Want to add something? (optional)' : 'کچھ مزید لکھنا ہو تو یہاں لکھیں (اختیاری)'}</label>
+    <textarea class="big" id="rsNote" dir="auto" placeholder="${E ? 'e.g. it still shows the same error when I…' : 'مثلاً: اب بھی وہی خرابی آ رہی ہے جب میں…'}" style="min-height:90px"></textarea>
+    ${me.name && me.phone ? '' : `<label class="lbl">${T('name')}</label><input class="inp" id="rsName" dir="auto" value="${esc(me.name || '')}" autocomplete="name"><label class="lbl">${T('phone')}</label><input class="inp" id="rsPhone" type="tel" inputmode="tel" value="${esc(me.phone || '')}" placeholder="03001234567" autocomplete="tel">`}
+    <button class="bigBtn green" style="margin-top:12px" data-act="resendGo" data-id="${id}">📨 ${E ? 'Send' : 'بھیجیں'}</button><div style="height:80px"></div>`);
+}
+async function resendGo(id) {
+  const i = issueById(id); if (!i) return;
+  const me = ls.get('me', {}), E = LANG === 'en';
+  const name = ($('#rsName') ? $('#rsName').value : me.name || '').trim(), P = normPhone($('#rsPhone') ? $('#rsPhone').value : me.phone || '');
+  if (!name || !phoneOk(P)) { toast(E ? '⚠️ Please write your name and mobile number' : '⚠️ اپنا نام اور موبائل نمبر لکھیں', 4000); return; }
+  const note = ($('#rsNote') && $('#rsNote').value) || '';
+  closeSheet(); busy(true, T('sending'));
+  try {
+    let bl = []; try { if (!i._loc) bl = (await Store.blobs(i.id)) || []; } catch (e) {}
+    const blobs = bl.filter(b => b.kind === 'shot' || b.kind === 'audio').map(b => ({ kind: b.kind, data: b.data }));
+    const text = resendText(i, note).full;
+    if (!me.name || !me.phone) ls.set('me', { name, phone: P });
+    const r = await Store.add({ app: i.app, type: i.type, text, name, phone: P, ver: i.ver || '', dev: DEV, shots: blobs.filter(b => b.kind === 'shot').length, audio: blobs.some(b => b.kind === 'audio'), lang: LANG, hold: i.type === 'idea' && !Store.isOwner() ? 'decide' : '' }, blobs);
+    rememberMine(r.id, 'new|0');
+    const rs = ls.get('resent', {}) || {}; rs[i.id] = r.no; ls.set('resent', rs);
+    addGhost({ id: r.id, no: r.no, app: i.app, type: i.type, text, created: Date.now() });
+    appTab = 'sent'; appQ = '';
+    toast(E ? '✅ Sent again — we will look at it again' : '✅ دوبارہ بھیج دیا — ہم دوبارہ دیکھیں گے', 4500);
+    go('#/app/' + encodeURIComponent(i.app));
+  } catch (e) { toast('⚠️ ' + (e.message || e), 4000); }
+  finally { busy(false); }
 }
 
 /* ---------- میرے مسائل / ایک مسئلہ ---------- */
@@ -1140,7 +1271,7 @@ function vMine() {
   const l = myList();
   setTimeout(markMineSeen, 2500);
   return `<div class="secT top">📋 ${T('mine')}</div>` +
-    (l.length ? l.map(i => issueCard(i, { mine: true, showApp: true, full: true })).join('') : `<div class="card empty"><span class="e">📭</span>${T('noMine')}</div>`) + foot();
+    (l.length ? l.map(i => issueCard(i, { mine: true, showApp: true, full: true, resend: true })).join('') : `<div class="card empty"><span class="e">📭</span>${T('noMine')}</div>`) + foot();
 }
 function vOne() {
   const i = ISSUES.find(x => x.id === R.a);
@@ -1336,6 +1467,8 @@ async function send() {
     if (F.audio) blobs.push({ kind: 'audio', data: F.audio });
     const r = await Store.add({ app: F.app, type: F.type, text: F.text.trim(), name: F.name.trim(), phone: P, ver: F.ver.trim(), dev: DEV, shots: F.shots.length, audio: !!F.audio, lang: LANG, hold: F.type === 'idea' && !Store.isOwner() ? 'decide' : '' }, blobs);
     rememberMine(r.id, 'new|0');
+    addGhost({ id: r.id, no: r.no, app: F.app, type: F.type, text: F.text.trim(), created: Date.now() });
+    appTab = 'sent';
     // HD0511TH046 (مالک کا حکم): مالک / ڈویلپر کا اپنا مسئلہ خود قطار میں — کوئی ⚡ بٹن یا کاپی پیسٹ نہیں، پیش رفت فوراً
     // HD0511TH051 (مالک کا حکم): اب خود فوری نہیں — شکریہ صفحے پر تین بٹن: ⚡ فوری / 📝 ڈرافٹ / ⏭️ اگلا جائزہ
     const app = F.app; F = null;
@@ -1457,13 +1590,13 @@ function rankSheet(m) {
     ${list.map(([a, n]) => `<div class="rkLine">${appIcon(a, 'appMini')}<span class="rn">${esc(AN(a))}</span>
       <span class="rb"><i style="width:${n / max * 100}%"></i></span><b class="num">${n}</b></div>`).join('')}`);
 }
-/* HD2811SA218 (مالک کا حکم): کوئی خودکار صفائی نہیں — صرف بٹن «24 گھنٹے سے پرانے حل شدہ حذف» دبانے پر، سامنے ایک ایک کر کے */
+/* HD2811SA218 (مالک کا حکم): کوئی خودکار صفائی نہیں — صرف بٹن «72 گھنٹے سے پرانے حل شدہ حذف» دبانے پر، سامنے ایک ایک کر کے */
 const oldSolved = () => ISSUES.filter(i => !isReq(i) && !i.arch && (i.status === 'done' || i.status === 'dup') && Date.now() - (i.doneAt || i.upd) > KEEP_MS);
 let PURGING = false;
 async function purgeOld() {
   if (PURGING) return; const E = LANG === 'en', L = oldSolved();
-  if (!L.length) { toast(E ? '✅ No solved issue older than 24 hours' : '✅ 24 گھنٹے سے پرانا کوئی حل شدہ مسئلہ نہیں'); return; }
-  if (!confirm(E ? 'Permanently delete ' + L.length + ' solved issues older than 24 hours? (archived / open ones are never touched)' : '24 گھنٹے سے پرانے ' + L.length + ' حل شدہ مسئلے ہمیشہ کے لیے حذف کریں؟\n(آرکائیو شدہ اور کھڑے مسئلے نہیں چھیڑے جاتے)')) return;
+  if (!L.length) { toast(E ? '✅ No solved issue older than 72 hours' : '✅ 72 گھنٹے سے پرانا کوئی حل شدہ مسئلہ نہیں'); return; }
+  if (!confirm(E ? 'Permanently delete ' + L.length + ' solved issues older than 72 hours? (archived / open ones are never touched)' : '72 گھنٹے سے پرانے ' + L.length + ' حل شدہ مسئلے ہمیشہ کے لیے حذف کریں؟\n(آرکائیو شدہ اور کھڑے مسئلے نہیں چھیڑے جاتے)')) return;
   PURGING = true; let k = 0, bad = 0;
   try { await recordStats(); } catch (e) {}   // مٹانے سے پہلے مہینے کی گنتی محفوظ
   for (const i of L) {
@@ -2698,7 +2831,7 @@ document.addEventListener('click', async e => {
     case 'vshare': shareVideo(id); break;
     case 'copyPost': try { await navigator.clipboard.writeText(POST_TEXT); toast('📋 ✅'); } catch (_) { toast('⚠️'); } break;
     case 'oapp': O.app = id; O.tab = ISSUES.some(i => i.app === id && i.status === 'new') ? 'new' : 'open'; go('#/owner'); break;
-    case 'app': appTab = 'open'; appQ = ''; go('#/app/' + encodeURIComponent(id)); break;
+    case 'app': appTab = 'sent'; appQ = ''; go('#/app/' + encodeURIComponent(id)); break;
     case 'mine': go('#/mine'); break;
     case 'ownMine': go('#/mine/' + id); break;
     case 'parties': go('#/party'); break;
@@ -2738,6 +2871,12 @@ document.addEventListener('click', async e => {
     case 'chSend': chatSend(false); break;
     case 'ocSend': chatSend(true, id); break;
     case 'atab': appTab = id; render(); break;
+    case 'resend': resendSheet(id); break;
+    case 'oneSheet': oneSheet(id); break;
+    case 'delMine': delMine(id); break;
+    case 'qDone': qDoneSheet(id); break;
+    case 'othersTog': othersOpen = !othersOpen; render(); break;
+    case 'resendGo': resendGo(id); break;
     case 'expand': t.classList.toggle('clamp'); break;
     case 'metoo': {
       const i = ISSUES.find(x => x.id === id); if (!i) break;
@@ -2747,7 +2886,7 @@ document.addEventListener('click', async e => {
       if (on) toast(LANG === 'en' ? '👋 Added — we will prioritise it' : '👋 شامل ہو گیا — زیادہ لوگوں والا مسئلہ پہلے حل ہوتا ہے');
       break;
     }
-    case 'withdraw': if (confirm(T('delMineQ'))) await Store.remove(id); break;
+    case 'withdraw': if (confirm(T('delMineQ'))) { await Store.remove(id); const A = archGet(); delete A[id]; ls.set('mineArch', A); ls.set('sentLocal', (ls.get('sentLocal', []) || []).filter(g => g.id !== id)); render(); } break;
     /* HD0811SU056 (مالک کا حکم، ہیلپ ڈیسک #144): «تجویز کردہ مسائل» کی فہرست سے سیدھا حذف — تنبیہ + تصدیق */
     case 'ownDel': { const x = ISSUES.find(y => y.id === id); if (!x || !Store.isOwner()) break; const E = LANG === 'en';
       const ex = String(x.text || '').replace(/\s+/g, ' ').slice(0, 90);
@@ -3010,7 +3149,7 @@ $('#viewer').addEventListener('click', () => $('#viewer').classList.remove('on')
   busy(false);
   let first = true;
   Store.watch((list, cfg) => {
-    ISSUES = list; CFG = cfg || {}; ordAdopt();
+    ISSUES = list; CFG = cfg || {}; ordAdopt(); try { archSync(); } catch (e) {}
     if (first) { first = false; render(); const u = unseenMine(); if (u && R.v !== 'mine') setTimeout(() => toast(T('updatedMine'), 4000), 600); return; }
     softRender();
     if (Store.isOwner()) { clearTimeout(recordStats.t); recordStats.t = setTimeout(recordStats, 3000); ownerBadge(); }

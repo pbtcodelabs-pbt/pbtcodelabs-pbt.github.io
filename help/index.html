@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1e3a8a">
+<meta name="theme-color" content="#075e1f">
 <meta name="color-scheme" content="light">
 <title>PBT Help Desk</title>
 <meta name="description" content="اپنا مسئلہ یا مشورہ یہاں بتائیں — PBT Code Labs کی ہر ایپ کے لیے">
@@ -622,6 +622,76 @@ html.embed #nav{display:none}html.embed body{padding-bottom:0}html.embed #ov{bot
 </style>
 <style>/* HD2811SA219: ✖ Cancel بٹن */
 .zipEn .zpFt .tb.zpCx{flex:0 0 auto;margin:0;width:auto;min-width:0;height:34px;padding:0 10px;font-size:13px;font-weight:800;background:#dc2626;color:#fff;border-color:#b91c1c}.zipEn .zpFt .tb.zpRf{margin:0}.zipEn .zpFt .tb.zpCx.idle{background:#e2e8f0;color:#475569;border-color:#cbd5e1}</style>
+<style id="hd2811sa222">
+/* HD2811SA222 — ایپ صفحہ: تین ٹیبز، دوبارہ بھیجنے کا بٹن */
+.seg3 button{font-size:13.5px;padding:4px 2px;line-height:1.7}
+.seg3 button i{margin-inline-start:3px;padding:0 5px}
+.bigBtn.slim{font-size:15px;padding:8px 14px;margin-top:4px}
+.rsBox{margin-top:8px}
+.rsBtn{display:block;width:100%;border:0;border-radius:12px;padding:9px 12px;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,#ea580c,#f59e0b);box-shadow:0 3px 0 #b45309;cursor:pointer;line-height:1.6}
+.rsBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #b45309}
+.rsNote{font-size:13px;color:#7c2d12;background:#fff7ed;border-radius:10px;padding:4px 10px;margin-bottom:6px}
+</style>
+<style id="hd2811sa222b">
+/* HD2811SA222 — مالک کے ڈیزائن کے مطابق: ہرا ہیڈر + سنہری کنارہ، ایپ صفحے کے کارڈ */
+:root{--b1:#075e1f;--b2:#17a03a;--bg:#f6faef;--gold:#e2b52f}
+body{background:linear-gradient(180deg,#f3faea 0,#fffdf5 100%) fixed}
+.hd{background:linear-gradient(165deg,#064d19 0,#0d7f2c 55%,#1aa83f 100%);border-bottom:5px solid #e2b52f;border-radius:0 0 50% 50%/0 0 26px 26px;padding-bottom:40px}
+.hd .back,.hd .hBtn{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.55);border-radius:14px}
+.dApp{max-width:760px;margin:0 auto}
+.dApp0{display:flex;align-items:center;gap:8px;margin:22px 4px 10px;font-size:15px;color:#0b4a1d}
+.dApp0 .appMini,.dApp0 .em{width:30px;height:30px;border-radius:9px;object-fit:cover;font-size:20px;display:inline-flex;align-items:center;justify-content:center;background:#fff}
+.dApp button{font-family:inherit}
+.dNew{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:20px;padding:10px 18px;color:#fff;background:linear-gradient(135deg,#0a7a2b,#1fae47);box-shadow:0 6px 0 #06551d,0 10px 22px rgba(6,85,29,.25);margin-bottom:16px;cursor:pointer}
+.dNew:active{transform:translateY(4px);box-shadow:0 2px 0 #06551d}
+.dNew b{flex:1;font-size:27px;font-weight:normal;font-family:NooriK,Noori,serif;text-align:center;line-height:1.7}
+html[lang=en] .dNew b{font-family:var(--en);font-weight:700;font-size:21px}
+.dNi{font-size:30px;line-height:1}.dCh{font-size:34px;line-height:1;opacity:.9}
+.dCols{display:grid;grid-template-columns:1fr 1fr;gap:12px;direction:ltr;align-items:start;margin-bottom:16px}
+.dCol{direction:rtl;min-width:0}
+html[lang=en] .dCol{direction:ltr}
+.dColH{display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#075e1f,#12902f);color:#fff;border-radius:16px;padding:6px 10px;margin-bottom:10px;box-shadow:0 3px 8px rgba(6,85,29,.25)}
+.dColH b{flex:1;font-size:17px;font-weight:normal;font-family:NooriK,Noori,serif;line-height:1.7;text-align:center}
+html[lang=en] .dColH b{font-family:var(--en);font-weight:700;font-size:14px}
+.dIc{font-size:20px}
+.dBadge{min-width:26px;height:26px;border-radius:50%;background:#e11d2e;color:#fff;font:700 14px/26px var(--en);text-align:center;padding:0 4px}
+.dCard{background:#fffdf6;border:1.5px solid #ecdcae;border-radius:18px;padding:9px 10px;margin-bottom:10px;box-shadow:0 3px 10px rgba(120,90,10,.10)}
+.dTop{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.dNo{width:28px;height:28px;border-radius:50%;background:#0b6a25;color:#fff;font:700 14px/28px var(--en);text-align:center;flex:0 0 auto}
+.dChip{margin-inline-start:auto;display:inline-flex;align-items:center;gap:3px;border-radius:20px;padding:0 9px;font-size:12.5px;line-height:1.9;white-space:nowrap}
+.dChip.amb{background:#fde9b0;color:#8a5200}.dChip.blue{background:#dbe9ff;color:#1d4ed8}.dChip.ok{background:#cdf3d4;color:#0b6a25}.dChip.pur{background:#ece3ff;color:#6d28d9}.dChip.grey{background:#e5e7eb;color:#475569}
+.dTx{font-size:15.5px;line-height:1.95;overflow-wrap:anywhere;cursor:pointer}
+.dTx.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dSep{height:1px;background:#eadfb9;margin:6px 0}
+.dAct{display:flex;gap:6px}
+.dB{flex:1;min-width:0;border:0;border-radius:12px;padding:4px 4px;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;line-height:1.8;cursor:pointer;white-space:nowrap}
+.dB.g{background:#c9efd0;color:#0b6a25}.dB.r{background:#fddedb;color:#cf1a1a}.dB.o{background:#ffe3bd;color:#a24b00}
+.dB.wide{display:block;width:100%;margin-top:6px}
+.dB:active{transform:scale(.97)}
+.dDate{margin-top:6px;display:inline-block;background:#f4ebd0;color:#5b4a1f;border-radius:10px;padding:0 9px;font:600 12px/1.9 var(--en);direction:ltr}
+.dEmpty{text-align:center;color:var(--mut);background:#fffdf6;border:1.5px dashed #e3d6a6;border-radius:16px;padding:14px 8px;font-size:14px;margin-bottom:10px}
+.dQ{background:linear-gradient(180deg,#d9e8ff,#eef5ff);border:1.5px solid #bcd3fa;border-radius:24px;padding:10px 12px 12px;margin-bottom:14px}
+.dQH{display:flex;align-items:center;justify-content:center;gap:10px;color:#1e3a8a;margin-bottom:8px}
+.dQH span{font-size:34px}.dQH b{font-size:32px;font-weight:normal;font-family:NooriK,Noori,serif;line-height:1.5}
+html[lang=en] .dQH b{font-family:var(--en);font-weight:800;font-size:24px}
+.dQg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dQg.one{grid-template-columns:1fr}
+.dCard.q{background:#fff;border-color:#cddcf7;box-shadow:0 3px 10px rgba(30,58,138,.10);margin-bottom:0}
+.dCard.q .dNo{background:#1d4ed8}
+.dChat{display:block;width:100%;margin-top:10px;border:0;border-radius:14px;padding:7px 10px;background:#fff;color:#1d4ed8;font-size:16px;border:1.5px solid #bcd3fa;cursor:pointer}
+.dQDone{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:20px;padding:10px 18px;color:#fff;background:linear-gradient(135deg,#1d6fe6,#1646c4);box-shadow:0 6px 0 #0f2f8f,0 10px 22px rgba(22,70,196,.25);margin-bottom:14px;cursor:pointer}
+.dQDone:active{transform:translateY(4px);box-shadow:0 2px 0 #0f2f8f}
+.dQDone b{flex:1;text-align:center;font-size:26px;font-weight:normal;font-family:NooriK,Noori,serif;line-height:1.7}
+html[lang=en] .dQDone b{font-family:var(--en);font-weight:700;font-size:20px}
+.dQi{width:36px;height:36px;border-radius:50%;background:#fff;color:#1646c4;font:800 24px/36px var(--en);text-align:center}
+.dOth{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1.5px solid #cfe3c9;background:#fff;border-radius:16px;padding:5px 10px;color:#0b4a1d;font-size:16px;margin-bottom:12px;cursor:pointer}
+.dOth i{font-style:normal;font:700 12px/1.9 var(--en);background:#e3f5dd;border-radius:10px;padding:0 8px}
+.dFoot{display:flex;align-items:center;gap:10px;color:#0b6a25;font-size:19px;font-family:NooriK,Noori,serif;margin:14px 0 6px}
+.dFoot i{flex:1;height:2px;background:#1b8a3a;opacity:.8}
+.dFoot span{white-space:nowrap}
+.sheet h2 .dChip{margin-inline-start:6px}
+.dDates{font-size:13.5px;color:var(--mut);margin:0 0 6px}
+@media (min-width:640px){.dQg{grid-template-columns:repeat(4,1fr)}.dQg.one{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <header class="hd" id="hd"></header>
