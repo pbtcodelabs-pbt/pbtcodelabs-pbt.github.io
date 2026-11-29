@@ -97,60 +97,100 @@
 #mhdOv .fb button{min-height:46px;padding:4px 6px;line-height:1.25;border-radius:12px;border:0;font-weight:800;font-size:13.5px;cursor:pointer}
 #mhdOv .urt{font-family:Noori,'Jameel Noori Nastaleeq',serif;font-size:17px;line-height:2}
 #mhdOv .b1{background:#16a34a;color:#fff}#mhdOv .b2{background:#e0ecff;color:#0f3d6e}#mhdOv .b3{background:#fff;color:#334155;border:1.5px solid #cbd5e1 !important}
+
+.mhd.rtl{direction:rtl;text-align:right;font-family:Noori,'Jameel Noori Nastaleeq',serif}
+.mhd.rtl .row2{direction:ltr}.mhd.rtl .row2>*{direction:rtl;text-align:right}
+.mhd.rtl .lb,.mhd.rtl .er{font-size:15px;font-weight:400}.mhd.rtl .ct{font-weight:400;font-size:19px}
+.mhd.rtl .ty button,.mhd.rtl .att button,.mhd.rtl .ps,.mhd.rtl .bt button,.mhd.rtl .full{font-family:Noori,'Jameel Noori Nastaleeq',serif;font-weight:400;font-size:17px}
+.mhd.rtl .cn small,.mhd.rtl .it .ty2,.mhd.rtl .it .st,.mhd.rtl .em{font-family:Noori,'Jameel Noori Nastaleeq',serif;font-weight:400;font-size:14px}
+.mhd.rtl .hd .tt b{font-family:Noori,'Jameel Noori Nastaleeq',serif;font-weight:400;font-size:22px}.mhd.rtl .hd .pd{font-family:Noori,'Jameel Noori Nastaleeq',serif;font-weight:400;font-size:15px}
+.mhd .hd .tt .sub{display:block;font-size:13px;opacity:.9}.mhd .hd .pd b{font-family:Arial,sans-serif}
+.mhd .id,.mhd .cn b,.mhd input.in,.mhd textarea.in{font-family:'Segoe UI',Roboto,Arial,Noori,sans-serif}
+.mhd.rtl .sj:not(.ur),#mhdOv.rtl td:not(.urt){font-family:'Segoe UI',Roboto,Arial,Noori,sans-serif}
+.mhd .it .nr{font-style:normal;color:#b45309;font-weight:800}
+.mhd .full{display:block;width:100%;margin-top:9px;min-height:40px;border-radius:11px;border:1.5px dashed #a9cdb6;background:#f6fbf7;color:#065c2b;font-weight:700;font-size:13.5px;cursor:pointer}
+.mhd>.dQ,.mhd>.dQDone,.mhd>.dOth,.mhd>.dOthL,.mhd>.dFoot{margin-top:10px}
+#mhdOv.rtl .bx{direction:rtl;text-align:right}#mhdOv.rtl td,#mhdOv.rtl h3,#mhdOv.rtl .fb button{font-family:Noori,'Jameel Noori Nastaleeq',serif;font-weight:400}#mhdOv.rtl h3{font-size:22px}#mhdOv.rtl .fb button{font-size:16px}#mhdOv.rtl td b{font-family:Arial,sans-serif;font-weight:700}
+#mhdOv .pg{padding:0 14px}#mhdOv .fb.ac{padding-bottom:0}#mhdOv .b4{background:#fee2e2;color:#b91c1c}#mhdOv .b5{background:#fff7ed;color:#c2410c;grid-column:1/-1}
 @media(max-width:380px){.mhd .row2{grid-template-columns:1fr}#mhdOv .fb.f3{grid-template-columns:1fr}}`;
     document.head.appendChild(s);
   }
 
   function shotsHTML() { return M.shots.map((d, k) => `<span><img src="${d}" alt=""><i data-m="rmShot" data-k="${k}">✕</i></span>`).join(''); }
+  /* HD2911SU229 (مالک کا حکم — «صرف ڈیزائن نیا، کوئی فیچر خراب نہیں؛ اردو میں لکھو»): اردو پہلے (EN دبائیں تو انگلش)؛ پرانے صفحے کی سب چیزیں واپس —
+     سوالات + حل شدہ سوالات، دوسروں کے مسائل، نیا جواب 🔔، تفصیل میں پیش رفت کی پٹی، کاپی، ایڈٹ / مزید لگائیں، واپس لیں، حذف، دوبارہ بھیجیں، آواز والا مکمل فارم */
+  const UR = () => LANG !== 'en';
+  const L = (u, e) => UR() ? u : e;
+  const stL = st => ({ 'Pending': L('زیرِ التوا', 'Pending'), 'Under Review': L('جائزہ جاری', 'Under Review'), 'Solved': L('حل شدہ', 'Solved') }[st]);
+  const tyL = i => i.type === 'idea' ? L('مشورہ', 'Suggestion') : L('مسئلہ', 'Problem');
+  const isNewRep = i => { try { const seen = ls.get('seen', {}) || {}; return !!(seen[i.id] && typeof sig === 'function' && seen[i.id] !== sig(i)); } catch (e) { return false; } };
+  function extras() {
+    const E = !UR(); let qs = [], oth = [];
+    try { qs = [...ghostSent(APPID), ...myList().filter(i => i.app === APPID)].filter(i => i.type === 'ask').sort((x, y) => y.created - x.created).slice(0, 4); } catch (e) {}
+    try { oth = publicList().filter(i => i.app === APPID && isOpen(i) && i.dev !== DEV).sort((x, y) => ((y.metoo || []).length - (x.metoo || []).length) || (y.created - x.created)); } catch (e) {}
+    const unC = (typeof CHAT !== 'undefined' && CHAT.mine && CHAT.mine.unC) ? ` <span class="chip mine">🔔 ${CHAT.mine.unC} ${E ? 'new reply' : 'نیا جواب'}</span>` : '';
+    return `<section class="dQ"><div class="dQH"><span>💬</span><b>${E ? 'Questions' : 'سوالات'}</b></div>
+      ${qs.length ? `<div class="dQg">${qs.map((i, k) => dCard(i, k + 1, 'q')).join('')}</div>` : `<div class="dEmpty">${E ? 'No question yet' : 'ابھی کوئی سوال نہیں'}</div>`}
+      <button class="dChat" data-act="chat" data-id="${esc(APPID)}">💬 ${E ? 'Ask a question (chat)' : 'سوال پوچھیں / رہنمائی (چیٹ)'}${unC}</button></section>
+    <button class="dQDone" data-act="qDone" data-id="${esc(APPID)}"><span class="dQi">?</span><b>${E ? 'Answered questions' : 'حل شدہ سوالات'}</b><span class="dCh">${E ? '›' : '‹'}</span></button>
+    <button class="dOth" data-act="othersTog">👥 ${E ? "Others' problems" : 'دوسروں کے مسائل'} <i>${oth.length}</i> ${othersOpen ? '▴' : '▾'}</button>
+    ${othersOpen ? `<div class="dOthL"><div class="tip">${T('dupTip')}</div>${oth.length ? oth.map(i => issueCard(i, {})).join('') : `<div class="dEmpty">${T('noOpen')}</div>`}</div>` : ''}
+    <div class="dFoot"><i></i><span>🌿 ${E ? 'Your problems matter to us' : 'آپ کے مسائل ہمارے لیے اہم ہیں'}</span><i></i></div>`;
+  }
   function view() {
     css();
-    const L = list(), solved = L.filter(i => stOf(i) === 'Solved').length, pend = L.length - solved, who = me();
+    const Ls = list(), solved = Ls.filter(i => stOf(i) === 'Solved').length, pend = Ls.length - solved, who = me();
     const needWho = !who.name || !(typeof phoneOk === 'function' ? phoneOk(who.phone) : who.phone);
     if (needWho && !M.name && !M.phone) { M.name = who.name; M.phone = who.phone; }
     const E = M.err;
-    return `<div class="mhd">
-  <div class="hd"><span class="ic">🎧</span><div class="tt"><b>Help Desk</b><span class="ur">مدد و راہنمائی</span><small class="an">${esc(AN(appOf(APPID)))}</small></div><span class="pd">Pending: ${String(pend).padStart(2, '0')}</span></div>
-  <section class="card" id="mhdForm"><div class="ct">✏️ Submit Problem / Suggestion<span class="ur">مسئلہ / مشورہ بھیجیں</span></div>
-    <div class="lb">Help Type</div>
-    <div class="ty"><button type="button" data-m="ty" data-t="bug" class="${M.type === 'bug' ? 'on' : ''}">⚠️ Problem</button><button type="button" data-m="ty" data-t="idea" class="${M.type === 'idea' ? 'on' : ''}">💡 Suggestion</button></div>
-    <div class="er ${E.type ? 'on' : ''}">Please choose Problem or Suggestion</div>
+    return `<div class="mhd ${UR() ? 'rtl' : ''}">
+  <div class="hd"><span class="ic">🎧</span><div class="tt"><b>${L('مدد و راہنمائی', 'Help Desk')}</b><span class="sub">${L('Help Desk', 'مدد و راہنمائی')}</span><small class="an">${esc(AN(appOf(APPID)))}</small></div><span class="pd">${L('زیرِ التوا', 'Pending')}: <b>${String(pend).padStart(2, '0')}</b></span></div>
+  <section class="card" id="mhdForm"><div class="ct">✏️ ${L('اپنا مسئلہ یا مشورہ بھیجیں', 'Submit Problem / Suggestion')}</div>
+    <div class="lb">${L('کیا بتانا ہے؟', 'Help Type')}</div>
+    <div class="ty"><button type="button" data-m="ty" data-t="bug" class="${M.type === 'bug' ? 'on' : ''}">⚠️ ${L('مسئلہ', 'Problem')}</button><button type="button" data-m="ty" data-t="idea" class="${M.type === 'idea' ? 'on' : ''}">💡 ${L('مشورہ', 'Suggestion')}</button></div>
+    <div class="er ${E.type ? 'on' : ''}">${L('مسئلہ یا مشورہ — ایک چنیں', 'Please choose Problem or Suggestion')}</div>
     <div class="row2">
-      <div class="att"><div class="lb">Attachments</div><button type="button" data-m="pic">🖼️ Picture</button><button type="button" data-m="doc">📄 Documents</button><div class="th" id="mhdTh">${shotsHTML()}</div></div>
-      <div class="sb"><div class="lb">Subject</div><input class="in ${E.subj ? 'bad' : ''}" id="mhdSubj" maxlength="120" autocomplete="off" placeholder="Short title of your request" value="${esc(M.subj)}" dir="auto"><div class="er ${E.subj ? 'on' : ''}">Please write a subject</div></div>
+      <div class="att"><div class="lb">${L('تصویر / فائل', 'Attachments')}</div><button type="button" data-m="pic">🖼️ ${L('تصویر', 'Picture')}</button><button type="button" data-m="doc">📄 ${L('فائل', 'Documents')}</button><div class="th" id="mhdTh">${shotsHTML()}</div></div>
+      <div class="sb"><div class="lb">${L('عنوان', 'Subject')}</div><input class="in ${E.subj ? 'bad' : ''}" id="mhdSubj" maxlength="120" autocomplete="off" placeholder="${L('مختصر عنوان لکھیں', 'Short title of your request')}" value="${esc(M.subj)}" dir="auto"><div class="er ${E.subj ? 'on' : ''}">${L('عنوان لکھیں', 'Please write a subject')}</div></div>
     </div>
-    <div class="tl"><div class="lb" style="margin:0">${M.type === 'idea' ? 'Suggestion' : 'Problem'} details</div><button type="button" class="ps" data-m="paste">📋 Paste</button></div>
-    <textarea class="in ${E.text ? 'bad' : ''}" id="mhdText" placeholder="Write your problem or suggestion in detail…" dir="auto">${esc(M.text)}</textarea>
-    <div class="er ${E.text ? 'on' : ''}">Please write the details</div>
-    ${needWho ? `<div class="nm"><div><div class="lb">Your name</div><input class="in ${E.name ? 'bad' : ''}" id="mhdName" value="${esc(M.name)}" dir="auto"></div><div><div class="lb">Mobile number</div><input class="in ${E.phone ? 'bad' : ''}" id="mhdPhone" inputmode="tel" value="${esc(M.phone)}"></div></div><div class="er ${E.name || E.phone ? 'on' : ''}">Please write your name and a correct mobile number</div>` : ''}
-    <div class="bt"><button type="button" class="sm" data-m="submit" ${M.sending ? 'disabled' : ''}>${M.sending ? '⏳ Submitting…' : '✔ Submit'}</button><button type="button" class="cx" data-m="cancel">✕ Cancel</button></div>
+    <div class="tl"><div class="lb" style="margin:0">${M.type === 'idea' ? L('مشورے کی تفصیل', 'Suggestion details') : L('مسئلے کی تفصیل', 'Problem details')}</div><button type="button" class="ps" data-m="paste">📋 ${L('پیسٹ', 'Paste')}</button></div>
+    <textarea class="in ${E.text ? 'bad' : ''}" id="mhdText" placeholder="${L('اپنا مسئلہ یا مشورہ تفصیل سے لکھیں…', 'Write your problem or suggestion in detail…')}" dir="auto">${esc(M.text)}</textarea>
+    <div class="er ${E.text ? 'on' : ''}">${L('تفصیل لکھیں', 'Please write the details')}</div>
+    ${needWho ? `<div class="nm"><div><div class="lb">${L('آپ کا نام', 'Your name')}</div><input class="in ${E.name ? 'bad' : ''}" id="mhdName" value="${esc(M.name)}" dir="auto"></div><div><div class="lb">${L('موبائل نمبر', 'Mobile number')}</div><input class="in ${E.phone ? 'bad' : ''}" id="mhdPhone" inputmode="tel" value="${esc(M.phone)}"></div></div><div class="er ${E.name || E.phone ? 'on' : ''}">${L('نام اور درست موبائل نمبر لکھیں', 'Please write your name and a correct mobile number')}</div>` : ''}
+    <div class="bt"><button type="button" class="sm" data-m="submit" ${M.sending ? 'disabled' : ''}>${M.sending ? '⏳ ' + L('بھیج رہے ہیں…', 'Submitting…') : '✔ ' + L('بھیجیں', 'Submit')}</button><button type="button" class="cx" data-m="cancel">✕ ${L('منسوخ', 'Cancel')}</button></div>
+    <button type="button" class="full" data-act="new" data-id="${esc(APPID)}">🎙️ ${L('آواز ریکارڈ / بول کر لکھیں / تصویر پیسٹ — مکمل فارم', 'Voice note / speak to type / paste picture — full form')}</button>
   </section>
-  <section class="card"><div class="ct">🗂️ Help Desk History<span class="ur">پچھلی درخواستیں</span></div>
-    <div class="cn"><div class="t"><b>${L.length}</b><small>Total Submitted</small></div><div class="s"><b>${solved}</b><small>Solved</small></div><div class="p"><b>${pend}</b><small>Pending</small></div></div>
-    <div class="ls">${L.length ? L.map(i => { const st = stOf(i); return `<button type="button" class="it ${st.split(' ')[0]}" data-m="open" data-id="${esc(i.id)}"><span class="id">${hid(i.no)}</span><span class="ty2">${tyOf(i)}</span>${urSpan(subjOf(i), 'sj')}<span class="st">${st}</span></button>`; }).join('') : '<div class="em">No requests yet — your submitted requests will appear here.</div>'}</div>
+  <section class="card"><div class="ct">🗂️ ${L('پچھلی درخواستیں', 'Help Desk History')}</div>
+    <div class="cn"><div class="t"><b>${Ls.length}</b><small>${L('کل بھیجی گئیں', 'Total Submitted')}</small></div><div class="s"><b>${solved}</b><small>${L('حل شدہ', 'Solved')}</small></div><div class="p"><b>${pend}</b><small>${L('زیرِ التوا', 'Pending')}</small></div></div>
+    <div class="ls">${Ls.length ? Ls.map(i => { const st = stOf(i); return `<button type="button" class="it ${st.split(' ')[0]}" data-m="open" data-id="${esc(i.id)}"><span class="id">${hid(i.no)}</span><span class="ty2">${tyL(i)}${isNewRep(i) ? ` <em class="nr">🔔 ${L('نیا جواب', 'New reply')}</em>` : ''}</span>${urSpan(subjOf(i), 'sj')}<span class="st">${stL(st)}</span></button>`; }).join('') : `<div class="em">${L('ابھی کوئی درخواست نہیں — جو بھیجیں گے یہاں نظر آئے گی', 'No requests yet — your submitted requests will appear here.')}</div>`}</div>
   </section>
-  <button type="button" class="ch" data-act="chat" data-id="${esc(APPID)}">💬 Ask a question / Guidance (chat) <span class="ur">سوال پوچھیں</span></button></div>${typeof foot === 'function' ? foot() : ''}`;
+  ${extras()}</div>${typeof foot === 'function' ? foot() : ''}`;
   }
 
   /* ---------- پاپ اپ ---------- */
-  function ov(html) { let o = document.getElementById('mhdOv'); if (!o) { o = document.createElement('div'); o.id = 'mhdOv'; document.body.appendChild(o); o.addEventListener('click', e => { if (e.target === o) close(); }); } o.innerHTML = `<div class="bx">${html}</div>`; }
+  function ov(html) { let o = document.getElementById('mhdOv'); if (!o) { o = document.createElement('div'); o.id = 'mhdOv'; document.body.appendChild(o); o.addEventListener('click', e => { if (e.target === o) close(); }); } o.className = UR() ? 'rtl' : ''; o.innerHTML = `<div class="bx">${html}</div>`; }
   function close() { const o = document.getElementById('mhdOv'); if (o) o.remove(); M.det = null; }
   function okPop(no, subj) {
-    ov(`<div class="ok">✓</div><h3>Submitted Successfully</h3>
+    ov(`<div class="ok">✓</div><h3>${L('کامیابی سے جمع ہو گئی', 'Submitted Successfully')}</h3>
       <div class="ur">آپ کی درخواست کامیابی سے جمع کر دی گئی ہے۔<br>ہماری ٹیم آپ کی درخواست کا جائزہ لے رہی ہے۔</div>
-      <table><tr><td>Help ID</td><td><b>${hid(no)}</b></td></tr><tr><td>Subject</td><td dir="auto">${esc(subj)}</td></tr><tr><td>Status</td><td><span class="st Under">Under Review</span></td></tr></table>
-      <div class="fb"><button type="button" class="b1" data-m="close">Okay</button></div>`);
+      <table><tr><td>${L('ہیلپ آئی ڈی', 'Help ID')}</td><td><b>${hid(no)}</b></td></tr><tr><td>${L('عنوان', 'Subject')}</td><td dir="auto">${esc(subj)}</td></tr><tr><td>${L('حالت', 'Status')}</td><td><span class="st Under">${stL('Under Review')}</span></td></tr></table>
+      <div class="fb"><button type="button" class="b1" data-m="close">${L('ٹھیک ہے', 'Okay')}</button></div>`);
   }
   async function detail(id) {
     const i = list().find(x => x.id === id); if (!i) return;
     M.det = { i, shots: [] };
-    const draw = () => { const st = stOf(i); ov(`<div class="hdr">📄 ${hid(i.no)}</div>
-      <table><tr><td>Help ID</td><td><b>${hid(i.no)}</b></td></tr><tr><td>Submitted</td><td><b>${dt(i.created)}</b></td></tr>
-      <tr><td>Subject</td><td dir="auto" class="${hasUr(subjOf(i)) ? 'urt' : ''}">${esc(subjOf(i))}</td></tr><tr><td>Help Type</td><td>${tyOf(i)}</td></tr>
-      <tr><td>Status</td><td><span class="st ${st.split(' ')[0]}">${st}</span></td></tr>
-      <tr><td>Details</td><td class="tx${hasUr(bodyOf(i)) ? ' urt' : ''}" dir="auto">${esc(bodyOf(i))}</td></tr>
-      ${i.reply ? `<tr><td>Reply</td><td class="tx${hasUr(i.reply) ? ' urt' : ''}" dir="auto">${esc(i.reply)}</td></tr>` : ''}</table>
+    try { if (typeof sig === 'function') rememberMine(i.id, sig(i)); } catch (e) {}
+    const draw = () => { const st = stOf(i), done = i.status === 'done' || i.status === 'dup', A = (k, t, c) => `<button type="button" class="${c}" data-act="${k}" data-id="${esc(i.id)}">${t}</button>`;
+      ov(`<div class="hdr">📄 ${hid(i.no)}</div>
+      <table><tr><td>${L('ہیلپ آئی ڈی', 'Help ID')}</td><td><b>${hid(i.no)}</b></td></tr><tr><td>${L('بھیجنے کا وقت', 'Submitted')}</td><td><b>${dt(i.created)}</b></td></tr>
+      <tr><td>${L('عنوان', 'Subject')}</td><td dir="auto" class="${hasUr(subjOf(i)) ? 'urt' : ''}">${esc(subjOf(i))}</td></tr><tr><td>${L('قسم', 'Help Type')}</td><td>${tyL(i)}</td></tr>
+      <tr><td>${L('حالت', 'Status')}</td><td><span class="st ${st.split(' ')[0]}">${stL(st)}</span></td></tr>
+      <tr><td>${L('تفصیل', 'Details')}</td><td class="tx${hasUr(bodyOf(i)) ? ' urt' : ''}" dir="auto">${esc(bodyOf(i))}</td></tr>
+      <tr><td>${L('جواب', 'Reply')}</td><td class="tx${hasUr(i.reply) ? ' urt' : ''}" dir="auto">${i.reply ? esc(i.reply) : '⏳ ' + L('ابھی جواب نہیں آیا', 'No reply yet')}</td></tr></table>
+      ${!i._loc && !done && typeof custProgress === 'function' ? `<div class="pg">${custProgress(i)}</div>` : ''}
       ${M.det.shots.length ? `<div class="shots">${M.det.shots.map(d => `<img src="${d}" alt="">`).join('')}</div>` : ''}
-      <div class="fb f3"><button type="button" class="b1" data-m="pdf">📄 Share as PDF</button><button type="button" class="b2" data-m="img">🖼️ Share as Image</button><button type="button" class="b3" data-m="close">Cancel</button></div>`); };
+      <div class="fb f3 ac">${A('cpIssue', '📋 ' + L('کاپی', 'Copy'), 'b3')}${!i._loc && !done ? A('edIssue', '✏️ ' + L('ایڈٹ / مزید لگائیں', 'Edit / add'), 'b3') : ''}${i.status === 'new' && !i._loc ? A('withdraw', '↩ ' + L('واپس لیں', 'Withdraw'), 'b4') : ''}${done ? A('delMine', '🗑 ' + L('حذف کریں', 'Delete'), 'b4') : ''}${done ? A('resend', '🔁 ' + L('دوبارہ بھیجیں — حل نہیں ہوا', 'Send again — not solved'), 'b5') : ''}</div>
+      <div class="fb f3"><button type="button" class="b1" data-m="pdf">📄 ${L('PDF شیئر کریں', 'Share as PDF')}</button><button type="button" class="b2" data-m="img">🖼️ ${L('تصویر شیئر کریں', 'Share as Image')}</button><button type="button" class="b3" data-m="close">${L('واپس', 'Cancel')}</button></div>`); };
     draw();
     if (i.shots && !i._loc) { try { const b = await Store.blobs(i.id); M.det.shots = b.filter(x => x.kind === 'shot').map(x => x.data); if (M.det && M.det.i === i) draw(); } catch (e) {} }
   }
@@ -280,6 +320,7 @@
     else if (m === 'close') close();
     else if (m === 'pdf' || m === 'img') shareDet(m);
   }, true);
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#mhdOv [data-act]'); if (b) { const o = document.getElementById('mhdOv'); if (o) o.remove(); M.det = null; } }, true);
   document.addEventListener('input', e => { if (e.target.closest && e.target.closest('.mhd')) sync(); });
 
   const orig = vApp;
