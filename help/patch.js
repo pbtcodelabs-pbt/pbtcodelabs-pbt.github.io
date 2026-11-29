@@ -96,7 +96,8 @@ RULES (very important — the patch is applied by a machine, any mistake = rejec
 3. Keep every existing feature. Change as little as possible. Never delete data keys, never touch payment / subscription / licence / passwords.
 4. VERSION: ${newV ? `change the current version ${oldV} to EXACTLY ${newV} in every version line shown (APP_VERSION / badge / sw.js cache name)` : `bump the version (${oldV || 'see version lines'}) by one, same format, in every version line shown`}, and set UPDATE_NOTE(S) to one short line (Urdu) saying what changed. These lines are included below.
 5. In your reply also write 2–3 lines in Urdu for the owner: what you changed. Then the blocks.
-6. You may also put the blocks in ONE text file named patch.txt (alone or inside a zip) — the owner uploads it as it is. NEVER send whole app files back.
+6. The owner does NOT know coding and will NOT copy text. ALWAYS give your answer as a downloadable FILE named patch.txt (create the file) containing the blocks. NEVER send whole app files back.
+7. If the owner asks for more changes later in this chat, make a NEW patch.txt that contains ALL changes from the start (against the original code in this pack), with the version still ${newV || 'bumped once'} — so the LAST patch.txt is always complete on its own.
 ${out.join('\n')}
 ### END OF PACK ${pid}`;
     S.busy = ''; draw();
@@ -129,7 +130,13 @@ ${out.join('\n')}
     if (/\.html?$/i.test(name)) { const ok = new Set(scripts(before).filter(parses)); const bad = scripts(after).filter(s => !parses(s) && !ok.has(s) && !scripts(before).includes(s)); if (bad.length) return `${name}: اندر کا اسکرپٹ ٹوٹ گیا — «${bad[0].trim().slice(0, 80)}…»`; }
     return '';
   }
+  /* HD2911SU234: کئی فائلیں ترتیب سے نہ لگیں (ہر ایک مکمل پیوند تھی) تو صرف سب سے آخری فائل */
   async function check() {
+    S.pnote = '';
+    try { await check0(); }
+    catch (e) { if (S.parts && S.parts.length > 1 && !S.full) { const last = S.parts[S.parts.length - 1]; S.parts = null; S.paste = last; S.pnote = 'کئی فائلیں ترتیب سے نہ لگ سکیں — صرف سب سے آخری فائل (مکمل پیوند) لی'; return check0(); } throw e; }
+  }
+  async function check0() {
     const id = S.app; if (!id) throw new Error('ایپ چنیں');
     S.res = null; const B = S.full ? Object.keys(S.full).map(n => ({ file: n, full: S.full[n] })) : parse(S.paste);
     S.busy = '⏳ تازہ main سے جانچ…'; draw();
@@ -140,17 +147,27 @@ ${out.join('\n')}
     const F = {}; for (const n of need) { const t = await blob(R, byName[n].sha); F[n] = { before: t, after: t, blocks: 0, plus: 0, minus: 0 }; }
     // 📦 HD2911SU233: زپ میں پوری فائلیں — وہی جانچ (JS، سائز، ورژن، sw.js)
     if (S.full) B.forEach(b => { const f = F[b.file]; f.after = b.full; if (f.after !== f.before) { f.blocks = 1; const a = f.before.split('\n'), c = f.after.split('\n'); let i = 0; while (i < a.length && i < c.length && a[i] === c[i]) i++; let j = 0; while (j < a.length - i && j < c.length - i && a[a.length - 1 - j] === c[c.length - 1 - j]) j++; f.minus = a.length - i - j; f.plus = c.length - i - j; } });
-    // 🔒 1) ہر FIND بالکل ایک جگہ، ٹکراؤ نہیں — سب پہلے جانچ، پھر لگائیں
-    const spots = {};
+    // 🔒 1) HD2911SU234: بلاک ترتیب سے، ہر ایک پچھلے کے بعد والے متن پر — فری Claude کے کئی دور (113 → 114 → 115…) ایک ہی جواب / کئی فائلوں میں ہوں تب بھی؛
+    //    ہر FIND اسی لمحے کے متن میں بالکل ایک جگہ ملے، ورنہ پورا پیوند رد
+    const vRx = new RegExp(R.v, 'g'), mainV = curVer(F[R.vf].before, R.v); let bumpV = '';
     if (!S.full) B.forEach((b, k) => {
-      const t = F[b.file].before; let i = t.indexOf(b.find);
+      const f = F[b.file], t = f.after;
       if (b.find.trim().length < 12) throw new Error(`بلاک ${k + 1} (${b.file}): FIND بہت چھوٹا ہے — غلط جگہ لگ سکتا ہے، رد`);
-      if (i < 0) throw new Error(`بلاک ${k + 1} (${b.file}): FIND والا متن موجودہ کوڈ میں نہیں ملا (شاید کسی نے بیچ میں بدل دیا یا Claude نے غلط نقل کیا) — رد، کچھ نہیں بدلا`);
-      if (t.indexOf(b.find, i + 1) >= 0) throw new Error(`بلاک ${k + 1} (${b.file}): FIND والا متن ایک سے زیادہ جگہ ہے — کون سی بدلیں، پکا نہیں؛ رد`);
-      (spots[b.file] = spots[b.file] || []).push({ s: i, e: i + b.find.length, b });
+      let i = t.indexOf(b.find);
+      /* 🔢 HD2911SU234: ورژن والی لائن نہ ملی (گٹھڑی کے بعد ایپ کا ورژن آگے بڑھ گیا) — ورژن موجودہ سے بدل کر دوبارہ ڈھونڈیں، نیا ورژن خود اگلا */
+      if (i < 0 && mainV && vRx.test(b.find)) { vRx.lastIndex = 0; const fv = new Set(b.find.match(vRx) || []), f2 = b.find.replace(vRx, mainV);
+        if (t.indexOf(f2) >= 0 && t.indexOf(f2, t.indexOf(f2) + 1) < 0) { bumpV = bumpV || nextVer(mainV); if (!bumpV || ser(bumpV) <= ser(mainV)) throw new Error('ورژن خود نہیں بڑھ سکا — نئی گٹھڑی بنائیں');
+          b = { file: b.file, find: f2, rep: b.rep.replace(vRx, m => fv.has(m) ? mainV : bumpV) }; i = t.indexOf(f2); } }
+      vRx.lastIndex = 0;
+      if (i < 0) throw new Error(`بلاک ${k + 1} (${b.file}): بدلنے والی لائنیں موجودہ کوڈ میں نہیں ملیں (Claude نے غلط نقل کیا یا ایپ اس دوران بدل گئی) — رد، کچھ نہیں بدلا۔ نئی گٹھڑی بنا کر دوبارہ کروائیں`);
+      if (t.indexOf(b.find, i + 1) >= 0) throw new Error(`بلاک ${k + 1} (${b.file}): بدلنے والی لائنیں ایک سے زیادہ جگہ ہیں — کون سی بدلیں، پکا نہیں؛ رد`);
+      f.after = t.slice(0, i) + b.rep + t.slice(i + b.find.length); f.blocks++; f.minus += b.find.split('\n').length; f.plus += b.rep.split('\n').length;
     });
-    Object.entries(spots).forEach(([n, L]) => { L.sort((x, y) => x.s - y.s); for (let k = 1; k < L.length; k++) if (L[k].s < L[k - 1].e) throw new Error(`${n}: دو بلاک ایک ہی جگہ ٹکرا رہے ہیں — رد`);
-      let t = F[n].before; for (let k = L.length - 1; k >= 0; k--) { const x = L[k]; t = t.slice(0, x.s) + x.b.rep + t.slice(x.e); F[n].blocks++; F[n].minus += x.b.find.split('\n').length; F[n].plus += x.b.rep.split('\n').length; } F[n].after = t; });
+    // 🔢 HD2911SU234: اس دوران main کا ورژن آگے نکل گیا ہو (Claude نے 113 لکھا، main پہلے سے 113) تو ورژن خود اگلا — آپ کو کچھ نہیں کرنا
+    let vNote = '';
+    { const o = curVer(F[R.vf].before, R.v), nv0 = curVer(F[R.vf].after, R.v);
+      if (bumpV && nv0 === bumpV) vNote = `ورژن خود درست کیا: ایپ اس دوران ${o} تک پہنچ چکی تھی، اب ${bumpV}`;
+      else if (nv0 && nv0 !== o && ser(nv0) <= ser(o)) { const nv = nextVer(o); if (nv && ser(nv) > ser(o)) { Object.values(F).forEach(f => { if (f.after !== f.before) f.after = f.after.split(nv0).join(nv); }); if (F['sw.js'] && F['sw.js'].after === F['sw.js'].before && F['sw.js'].before.includes(o)) F['sw.js'].after = F['sw.js'].before.split(o).join(nv); vNote = `ورژن خود درست کیا: ${nv0} → ${nv} (ایپ اس دوران ${o} تک پہنچ چکی تھی)`; } } }
     // 🔒 3) 4) جانچ
     const errs = [];
     Object.entries(F).forEach(([n, f]) => { if (f.after === f.before) return;
@@ -161,7 +178,7 @@ ${out.join('\n')}
     const oldV = curVer(F[R.vf].before, R.v), newV = curVer(F[R.vf].after, R.v);
     if (!newV || newV === oldV || ser(newV) <= ser(oldV)) errs.push(`ورژن آگے نہیں بڑھا (${oldV} → ${newV || '؟'}) — Claude سے ورژن بدلوائیں؛ رد`);
     else if (F['sw.js'] && F['sw.js'].before.includes(oldV) && !F['sw.js'].after.includes(newV)) errs.push(`sw.js میں نیا ورژن ${newV} نہیں — اپڈیٹ فون تک نہیں پہنچے گی؛ رد`);
-    S.res = { ok: !errs.length, errs, F, h, oldV, newV, n: B.length };
+    S.res = { ok: !errs.length, errs, F, h, oldV, newV, n: B.length, vNote };
     S.busy = ''; draw();
   }
   async function apply() {
@@ -225,7 +242,7 @@ ${out.join('\n')}
     const isl = (typeof ISSUES !== 'undefined' ? ISSUES : []).filter(i => i.app === S.app && !['done', 'dup'].includes(i.status)).map(i => `<label class="ck"><input type="checkbox" data-pt="ick" value="${i.id}" ${S.iss.includes(i.id) ? 'checked' : ''}> #${i.no} — ${E_(String(i.text || '').replace(/^📌 Subject: /, '').slice(0, 70))}${String(i.text || '').length > 1500 ? ' <em>(لمبا پرامپٹ — Claude صرف اصل کام کرے گا)</em>' : ''}</label>`).join('');
     let body = '';
     if (!tok()) body = `<div class="tip bad">پہلے «📦 تازہ زپ» میں GitHub اجازت نامہ لگائیں — اس کے بغیر ٹکڑا / پیوند نہیں چلتا۔</div>`;
-    else if (TAB === 'cut') body = `<div class="tip">ایپ اور مسئلہ چنیں، پھر 1–3 الفاظ جو اس جگہ پر لکھے ہیں (بٹن / اسکرین کا نام، انگلش یا اردو) — صرف وہی حصہ (چند سو لائنیں) فری Claude کو جائے گا۔</div>
+    else if (TAB === 'cut') body = `<div class="tip">🟢 <b>آسان طریقہ — کوڈ کو ہاتھ نہیں لگانا:</b><br>① ایپ اور مسئلے چنیں → «🔎 الفاظ خود چنیں» → «✂️ ٹکڑا تیار کریں»<br>② «🎒 گٹھڑی (زپ)» یا «📤 شیئر» — فری Claude میں فائل لگا کر اردو میں کام لکھ دیں<br>③ Claude جو <b>patch.txt</b> فائل دے اسے ڈاؤن لوڈ کریں → «🩹 پیوند لگائیں» میں «📂 فائل چنیں» → «🔍 جانچیں» → «🚀 لائیو»</div>
       <label>ایپ</label><select data-pt="app">${A}</select>
       <label>مسئلے (ایک یا کئی — ایک ہی ایپ کی گٹھڑی)</label><div class="isl">${isl || '<div class="tip">اس ایپ کا کوئی کھلا مسئلہ نہیں — کام فری Claude میں خود لکھ دیں</div>'}</div>
       <button class="go b" data-pt="auto" style="height:36px;font-size:15px">🔎 الفاظ مسئلوں سے خود چنیں</button>
@@ -233,12 +250,12 @@ ${out.join('\n')}
       <button class="go" data-pt="make" ${S.busy ? 'disabled' : ''}>✂️ ٹکڑا تیار کریں</button>
       ${S.pack ? `<div class="tip ok">✅ ٹکڑا تیار — ${Math.round(S.pack.length / 1024)} KB (پوری ایپ کی جگہ)۔ نیا ورژن: <b>${E_(S.meta.newV || '—')}</b>۔ کاپی کر کے فری Claude میں پیسٹ کریں، اپنا کام نیچے لکھ دیں۔</div>
         <div class="row"><button class="go b" data-pt="copy">📋 کاپی</button><button class="go b" data-pt="dl">🎒 گٹھڑی (زپ)</button><button class="go b" data-pt="share">📤 شیئر</button></div><pre>${E_(S.pack.slice(0, 1500))}…</pre>` : ''}`;
-    else if (TAB === 'fix') body = `<div class="tip">فری Claude کا جواب یہاں پیسٹ کریں، یا اس کی بھیجی <b>.txt / زپ</b> فائل چنیں (زپ میں patch.txt ہو، یا Claude نے پوری فائلیں لوٹائی ہوں — دونوں اسی جانچ سے گزرتے ہیں)۔ پہلے «🔍 جانچیں» — سب ✅ ہو تبھی «لائیو کریں» کھلتا ہے۔ ایک بھی گڑبڑ ہو تو کچھ نہیں بدلتا۔</div>
+    else if (TAB === 'fix') body = `<div class="tip">📂 <b>فائل چنیں</b> — فری Claude کی دی ہوئی <b>patch.txt</b> یا <b>زپ</b> (کئی دور ہوئے ہوں تو <b>سب سے آخری</b> کافی ہے، یا ساری ایک ساتھ چن لیں — ترتیب خود)۔ متن کاپی پیسٹ کی ضرورت نہیں؛ نیچے والا خانہ صرف مجبوری کے لیے۔ پہلے «🔍 جانچیں» — سب ✅ ہو تبھی «لائیو کریں» کھلتا ہے۔ ایک بھی گڑبڑ ہو تو کچھ نہیں بدلتا۔</div>
       <label>ایپ</label><select data-pt="app">${A}</select>
       <label>Claude کا جواب</label><textarea data-pt="paste" placeholder="@@PATCH index.html&#10;<<<FIND&#10;…&#10;>>>REPLACE&#10;…&#10;<<<END">${E_(S.paste)}</textarea>
       <div class="row"><button class="go b" data-pt="file">📂 .txt / زپ فائل</button><button class="go" data-pt="check" ${S.busy ? 'disabled' : ''}>🔍 جانچیں</button></div>
       ${S.full ? `<div class="tip">📦 «${E_(S.fname)}» میں پوری فائلیں ملیں: ${Object.keys(S.full).map(E_).join('، ')} — یہی سات تالوں والی جانچ ان پر بھی ہوگی۔ <button data-pt="nofull" style="border:0;background:none;color:#b91c1c;cursor:pointer">✕ ہٹائیں</button></div>` : ''}
-      ${S.res ? (S.res.ok ? `<div class="tip ok">✅ سب جانچ پاس: ${S.res.n} بلاک، ورژن ${E_(S.res.oldV)} → <b>${E_(S.res.newV)}</b><br>${Object.entries(S.res.F).filter(([, f]) => f.after !== f.before).map(([n, f]) => `${E_(n)}: ${f.blocks} بلاک (−${f.minus} / +${f.plus} لائن) · JS ✅`).join('<br>')}</div><button class="go o" data-pt="apply">🚀 لائیو کریں</button>`
+      ${S.res ? (S.res.ok ? `<div class="tip ok">✅ سب جانچ پاس: ${S.res.n} بلاک، ورژن ${E_(S.res.oldV)} → <b>${E_(S.res.newV)}</b>${S.res.vNote ? '<br>🔢 ' + E_(S.res.vNote) : ''}${S.pnote ? '<br>📄 ' + E_(S.pnote) : ''}<br>${Object.entries(S.res.F).filter(([, f]) => f.after !== f.before).map(([n, f]) => `${E_(n)}: ${f.blocks} بلاک (−${f.minus} / +${f.plus} لائن) · JS ✅`).join('<br>')}</div><button class="go o" data-pt="apply">🚀 لائیو کریں</button>`
         : `<div class="tip bad">❌ رد — کچھ نہیں بدلا:<br>${S.res.errs.map(E_).join('<br>')}</div>`) : ''}`;
     else body = `<div class="tip">آخری 30 پیوند — ہر ایک «↩️ واپس لیں» سے پچھلی حالت پر (اگر اس کے بعد ریپو میں اور تبدیلی نہ ہوئی ہو)۔</div>` + (logGet().map((x, k) => `<div class="lg"><span>${E_(x.app)} · <b>${E_(x.old)} → ${E_(x.v)}</b>${x.n ? ' · #' + x.n : ''} · ${new Date(x.t).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>${x.undone ? '<span>↩️ واپس ہو چکا</span>' : `<button data-pt="undo" data-k="${k}">↩️ واپس لیں</button>`}</div>`).join('') || '<div class="tip">ابھی کوئی پیوند نہیں لگا</div>');
     o.innerHTML = `<div class="bx"><h2>✂️ ٹکڑا + 🩹 پیوند <button class="x" data-pt="close">✕</button></h2>
@@ -258,12 +275,20 @@ ${out.join('\n')}
     else if (k === 'dl' || k === 'share') { const nm = (S.meta ? S.meta.pid : 'pack'), f = k === 'dl' && HDZips.zip ? new File([HDZips.zip([{ name: nm + '.txt', data: new TextEncoder().encode(S.pack) }])], nm + '.zip', { type: 'application/zip' }) : new File([S.pack], nm + '.txt', { type: 'text/plain' });
       if (k === 'share' && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: f.name }).catch(() => {});
       else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); } }
-    else if (k === 'file') { const i = document.createElement('input'); i.type = 'file'; i.accept = '.txt,.md,.patch,.zip,text/plain,application/zip'; i.onchange = () => run(async () => { const f = i.files[0]; if (!f) return; S.res = null; S.full = null; S.fname = f.name;
-        if (/\.zip$/i.test(f.name) || f.type === 'application/zip') { const Z = await unzip(new Uint8Array(await f.arrayBuffer())), names = Object.keys(Z);
-          const pt = names.find(n => /\.(txt|md|patch)$/i.test(n) && Z[n].includes('@@PATCH'));
-          if (pt) S.paste = Z[pt];
-          else { const full = {}; names.forEach(n => { const b = n.split('/').pop(); if (CODE.test(b) && !SKIPF.test(b)) full[b] = Z[n].replace(/\r\n/g, '\n'); }); if (!Object.keys(full).length) throw new Error('زپ میں نہ patch.txt ملا نہ ایپ کی کوڈ فائل'); S.full = full; S.paste = ''; }
-        } else S.paste = await f.text();
+    else if (k === 'file') { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = '.txt,.md,.patch,.zip,text/plain,application/zip';
+      /* HD2911SU234: ایک یا کئی فائلیں (فری Claude کے کئی دور) — پرانی سے نئی ترتیب میں؛ پیوند والی سب جوڑ کر ترتیب سے، پوری فائلوں والی زپ میں سب سے نئی */
+      i.onchange = () => run(async () => { const L = [...i.files].sort((a, b) => a.lastModified - b.lastModified); if (!L.length) return; S.res = null; S.full = null; S.fname = L.map(f => f.name).join('، ');
+        const texts = []; let full = null;
+        for (const f of L) {
+          if (/\.zip$/i.test(f.name) || f.type === 'application/zip') { const Z = await unzip(new Uint8Array(await f.arrayBuffer())), names = Object.keys(Z);
+            const pts = names.filter(n => /\.(txt|md|patch)$/i.test(n) && Z[n].includes('@@PATCH')).sort();
+            if (pts.length) pts.forEach(n => texts.push(Z[n]));
+            else { const fl = {}; names.forEach(n => { const b = n.split('/').pop(); if (CODE.test(b) && !SKIPF.test(b)) fl[b] = Z[n].replace(/\r\n/g, '\n'); }); if (Object.keys(fl).length) full = fl; } }
+          else { const t = await f.text(); if (t.includes('@@PATCH')) texts.push(t); }
+        }
+        if (full && !texts.length) { S.full = full; S.paste = ''; }
+        else if (texts.length) { if (full) toast('زپ میں پیوند بھی تھا اور پوری فائلیں بھی — پیوند لیا'); S.parts = texts; S.paste = texts.join('\n\n'); }
+        else throw new Error('ان فائلوں میں نہ پیوند ملا نہ ایپ کی کوڈ فائل — فری Claude سے کہیں «patch.txt فائل بنا دو»');
         draw(); }); i.click(); }
     else if (k === 'nofull') { S.full = null; S.fname = ''; S.res = null; draw(); }
     else if (k === 'auto') { const T = (typeof ISSUES !== 'undefined' ? ISSUES : []).filter(x => S.iss.includes(x.id)).map(x => String(x.text || '')).join('\n'); const W = new Set();
@@ -277,6 +302,6 @@ ${out.join('\n')}
   document.addEventListener('change', e => { const t = e.target; if (!t.closest || !t.closest('#ptOv')) return; const k = t.dataset.pt;
     if (k === 'app') { S.app = t.value; S.iss = []; S.pack = ''; S.res = null; S.full = null; draw(); } else if (k === 'ick') { S.iss = S.iss.filter(x => x !== t.value); if (t.checked) S.iss.push(t.value); } }, true);
   document.addEventListener('input', e => { const t = e.target; if (!t.closest || !t.closest('#ptOv')) return; const k = t.dataset.pt;
-    if (k === 'words') S.words = t.value; else if (k === 'paste') { S.paste = t.value; S.res = null; } }, true);
+    if (k === 'words') S.words = t.value; else if (k === 'paste') { S.paste = t.value; S.parts = null; S.res = null; } }, true);
   window.HDPatch = { open, parse, nextVer, jsCheck, scripts, unzip, _S: S };
 })();
