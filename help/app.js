@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD3011MO246';
-const UPDATE_NOTE = '🎙️ نئے فارم میں لکھا عنوان، متن، قسم اور تصویریں «آواز ریکارڈ — مکمل فارم» پر خود ساتھ آتی ہیں — دوبارہ لکھنا نہیں پڑتا';
+const APP_VERSION = 'HD3011MO247';
+const UPDATE_NOTE = '🔎 تلاش کے خانے پر ٹچ کریں تو اسی فون کے اپنے مسئلے ایک ایک لائن میں: HD نمبر، عنوان اور حالت (📨 بھیجا گیا، 👁️ دیکھ لیا، 🛠️ کام جاری، ✅ حل)؛ دوسروں کے مسئلے اب کہیں نظر نہیں آتے';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -428,7 +428,7 @@ function vHome() {
   const own = Store.isOwner();
   const pub = publicList();
   // مالک کو: ہر ایپ پر جب تک حل نہ ہو نمبر (نارنجی)، نیا ان دیکھا ہو تو سرخ «نئے»
-  const open = own ? ISSUES.filter(i => !i.arch && (isOpen(i) || isHeld(i))) : pub.filter(isOpen);
+  const open = own ? ISSUES.filter(i => !i.arch && (isOpen(i) || isHeld(i))) : myList().filter(isOpen);   /* HD3011MO247 (مالک کا حکم): گاہک کو صرف اپنے مسئلوں کی گنتی — دوسروں کی نہیں */
   const un = unseenMine(), mine = myList().length;
   const hrs = (LANG === 'en' ? CFG.hoursEn : CFG.hoursUr) || T('hoursDef');
   const tiles = (own ? orderedApps(APPS.filter(a => own || !a.hide)) : APPS.filter(a => !a.hide)).map(a => {
@@ -592,8 +592,6 @@ function vApp() {
       ${qShow.length ? `<div class="dQg">${qShow.map((i, k) => dCard(i, k + 1, 'q')).join('')}</div>` : `<div class="dEmpty">${E ? 'No question yet' : 'ابھی کوئی سوال نہیں'}</div>`}
       <button class="dChat" data-act="chat" data-id="${esc(a.id)}">💬 ${E ? 'Ask a question (chat)' : 'سوال پوچھیں / رہنمائی (چیٹ)'}${unC}</button></section>
     <button class="dQDone" data-act="qDone" data-id="${esc(a.id)}"><span class="dQi">?</span><b>${E ? 'Answered questions' : 'حل شدہ سوالات'}</b><span class="dCh">${E ? '›' : '‹'}</span></button>
-    <button class="dOth" data-act="othersTog">👥 ${E ? "Others' problems" : 'دوسروں کے مسائل'} <i>${others.length}</i> ${othersOpen ? '▴' : '▾'}</button>
-    ${othersOpen ? `<div class="dOthL"><div class="tip">${T('dupTip')}</div>${others.length ? others.map(i => issueCard(i, {})).join('') : `<div class="dEmpty">${T('noOpen')}</div>`}</div>` : ''}
     <div class="dFoot"><i></i><span>🌿 ${E ? 'Your problems matter to us' : 'آپ کے مسائل ہمارے لیے اہم ہیں'}</span><i></i></div>
   </div>${foot()}`;
 }
@@ -1412,7 +1410,7 @@ async function acctSend() {
 }
 function vForm() {
   if (!F || F.app !== appOf(R.a).id) newForm(appOf(R.a).id);
-  /* HD3011MO246 (ہیلپ ڈیسک #481، صدام): نئے فارم میں لکھا عنوان / متن / قسم / تصویریں «🎙️ آواز ریکارڈ… مکمل فارم» پر ساتھ آئیں — دوبارہ لکھنا نہ پڑے */
+  /* HD3011MO247 (ہیلپ ڈیسک #481، صدام): نئے فارم میں لکھا عنوان / متن / قسم / تصویریں «🎙️ آواز ریکارڈ… مکمل فارم» پر ساتھ آئیں — دوبارہ لکھنا نہ پڑے */
   if (window.__mhdCarry) { const c = window.__mhdCarry; window.__mhdCarry = null; if (c.type) F.type = c.type; if (c.text) F.text = c.text; if (c.shots && c.shots.length) F.shots = c.shots.slice(0, MAX_SHOTS); }
   if (F.acct) return vAcct();
   const a = appOf(F.app);
