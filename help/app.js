@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD3011MO249';
+const APP_VERSION = 'HD3011MO250';
 const UPDATE_NOTE = '🔎 تلاش کے خانے پر ٹچ کریں تو اسی فون کے اپنے مسئلے ایک ایک لائن میں: HD نمبر، عنوان اور حالت (📨 بھیجا گیا، 👁️ دیکھ لیا، 🛠️ کام جاری، ✅ حل)؛ دوسروں کے مسئلے اب کہیں نظر نہیں آتے';
 const DEV_PHONE = '03206793793';
 
@@ -422,7 +422,7 @@ function playVideo(id) {
 /* HD1511SU088: ہوم پر ایپس کے اوپر — «سب مسائل» اور «ایکسپورٹ» */
 function issHomeBtns() {
   const E = LANG === 'en', all = ISSUES.filter(aiLive).length, n = ISSUES.filter(aiStanding).length, w = ISSUES.filter(i => i.fcAt && aiLive(i)).length;
-  return `<div class="issHm"><button class="issB b" data-act="expIss">🎒 ${E ? 'Free Claude bundle' : 'فری کلاڈ گٹھڑی'}${n ? ` <i>${n}</i>` : ''}${w ? ` <i class="w">⏳${w}</i>` : ''}</button><button class="issB c" data-act="zips">📦 ${E ? 'Latest zip' : 'تازہ زپ'}</button><button class="issB c" data-act="devhub" style="grid-column:1/-1;background:linear-gradient(135deg,#7c3aed,#4c1d95)">🔐 ${E ? 'Developer panels' : 'ڈویلپر پینل'}</button><button class="issB" data-act="purgeOld" style="grid-column:1/-1;background:linear-gradient(135deg,#dc2626,#991b1b)">🧹 ${E ? 'Delete solved older than ' + Math.round(KEEP_MS / 36e5) + ' hours' : Math.round(KEEP_MS / 36e5) + ' گھنٹے سے پرانے حل شدہ حذف کریں'}${oldSolved().length ? ` <i>${oldSolved().length}</i>` : ''}</button></div>`;
+  return `<div class="issHm"><button class="issB b" data-act="expIss">🎒 ${E ? 'Free Claude bundle' : 'فری کلاڈ گٹھڑی'}${n ? ` <i>${n}</i>` : ''}${w ? ` <i class="w">⏳${w}</i>` : ''}</button><button class="issB c" data-act="zips">📦 ${E ? 'Latest zip' : 'تازہ زپ'}</button><button class="issB c" data-act="devhub" style="background:linear-gradient(135deg,#7c3aed,#4c1d95)">🔐 ${E ? 'Developer panels' : 'ڈویلپر پینل'}</button><button class="issB" data-act="purgeOld" style="background:linear-gradient(135deg,#dc2626,#991b1b)">🧹 ${E ? 'Delete solved > ' + Math.round(KEEP_MS / 36e5) + 'h' : 'حذف — ' + Math.round(KEEP_MS / 36e5) + ' گھنٹے پرانے'}${oldSolved().length ? ` <i>${oldSolved().length}</i>` : ''}</button></div>`;
 }
 /* HD3011MO248 (مالک کا حکم): ہوم پر «سب مسائل» بٹن، جامنی «پارٹیاں» بٹن اور درمیان کا «کام جاری / حل شدہ» کارڈ ختم — ان کی جگہ ایک لمبی سرچ بار۔
    بار پر انگلی لگتے ہی سب مسائل کی فہرست: ہر لائن میں حالت + HD نمبر + پارٹی کا نام + ایپ کا آئیکن، نیچے مسئلے کی ایک لائن۔ ایپ چنیں تو صرف اسی ایپ کے، نہ چنیں تو سب۔
@@ -473,7 +473,7 @@ function homeSearch() {
     const n = ISSUES.filter(i => !i.arch && !isReq(i) && appOf(i.app).id === a.id && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done').length;
     return `<option value="${esc(a.id)}"${HS.app === a.id ? ' selected' : ''}>${esc(AN(a))}${n ? ' (' + n + ')' : ''}</option>`;
   }).join('');
-  return `<div class="hs"><div class="hsBar"><span class="hsI">🔎</span><div class="hsBx"><b>HD</b><input id="hsQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="${E ? 'Tap — all issues · HD no, name, text' : 'ٹچ کریں — سب مسائل · HD نمبر، نام، تفصیل'}" value="${esc(HS.q)}"></div><select id="hsApp" aria-label="apps">${opts}</select><button type="button" id="hsX" data-hs="x" style="display:${HS.on || HS.q || HS.app || HS.st ? 'block' : 'none'}">✕</button></div><div class="hsFs" id="hsFs">${hsBtns()}</div><div class="hsSug" id="hsSug">${hsSugHTML()}</div></div>`;
+  return `<div class="hs"><div class="hsBar"><select id="hsApp" aria-label="apps">${opts}</select><div class="hsBx"><span class="hsI">🔎</span><b>HD</b><input id="hsQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="${E ? 'Tap — all issues · HD no, name, text' : 'ٹچ کریں — سب مسائل · HD نمبر، نام، تفصیل'}" value="${esc(HS.q)}"></div><button type="button" id="hsX" data-hs="x" style="display:${HS.on || HS.q || HS.app || HS.st ? 'block' : 'none'}">✕</button></div><div class="hsFs" id="hsFs">${hsBtns()}</div><div class="hsSug" id="hsSug">${hsSugHTML()}</div></div>`;
 }
 function hsPaint() {
   const g = $('#hsSug'); if (g) g.innerHTML = hsSugHTML();
