@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD3011MO247';
+const APP_VERSION = 'HD3011MO248';
 const UPDATE_NOTE = '🔎 تلاش کے خانے پر ٹچ کریں تو اسی فون کے اپنے مسئلے ایک ایک لائن میں: HD نمبر، عنوان اور حالت (📨 بھیجا گیا، 👁️ دیکھ لیا، 🛠️ کام جاری، ✅ حل)؛ دوسروں کے مسئلے اب کہیں نظر نہیں آتے';
 const DEV_PHONE = '03206793793';
 
@@ -422,8 +422,67 @@ function playVideo(id) {
 /* HD1511SU088: ہوم پر ایپس کے اوپر — «سب مسائل» اور «ایکسپورٹ» */
 function issHomeBtns() {
   const E = LANG === 'en', all = ISSUES.filter(aiLive).length, n = ISSUES.filter(aiStanding).length, w = ISSUES.filter(i => i.fcAt && aiLive(i)).length;
-  return `<div class="issHm"><button class="issB a" data-act="allIss">📚 ${E ? 'All issues' : 'سب مسائل'}${all ? ` <i>${all}</i>` : ''}</button><button class="issB b" data-act="expIss">🎒 ${E ? 'Free Claude bundle' : 'فری کلاڈ گٹھڑی'}${n ? ` <i>${n}</i>` : ''}${w ? ` <i class="w">⏳${w}</i>` : ''}</button><button class="issB c" data-act="zips">📦 ${E ? 'Latest zip' : 'تازہ زپ'}</button><button class="issB c" data-act="devhub" style="background:linear-gradient(135deg,#7c3aed,#4c1d95)">🔐 ${E ? 'Developer panels' : 'ڈویلپر پینل'}</button><button class="issB" data-act="purgeOld" style="grid-column:1/-1;background:linear-gradient(135deg,#dc2626,#991b1b)">🧹 ${E ? 'Delete solved older than ' + Math.round(KEEP_MS / 36e5) + ' hours' : Math.round(KEEP_MS / 36e5) + ' گھنٹے سے پرانے حل شدہ حذف کریں'}${oldSolved().length ? ` <i>${oldSolved().length}</i>` : ''}</button></div>`;
+  return `<div class="issHm"><button class="issB b" data-act="expIss">🎒 ${E ? 'Free Claude bundle' : 'فری کلاڈ گٹھڑی'}${n ? ` <i>${n}</i>` : ''}${w ? ` <i class="w">⏳${w}</i>` : ''}</button><button class="issB c" data-act="zips">📦 ${E ? 'Latest zip' : 'تازہ زپ'}</button><button class="issB c" data-act="devhub" style="grid-column:1/-1;background:linear-gradient(135deg,#7c3aed,#4c1d95)">🔐 ${E ? 'Developer panels' : 'ڈویلپر پینل'}</button><button class="issB" data-act="purgeOld" style="grid-column:1/-1;background:linear-gradient(135deg,#dc2626,#991b1b)">🧹 ${E ? 'Delete solved older than ' + Math.round(KEEP_MS / 36e5) + ' hours' : Math.round(KEEP_MS / 36e5) + ' گھنٹے سے پرانے حل شدہ حذف کریں'}${oldSolved().length ? ` <i>${oldSolved().length}</i>` : ''}</button></div>`;
 }
+/* HD3011MO248 (مالک کا حکم): ہوم پر «سب مسائل» بٹن، جامنی «پارٹیاں» بٹن اور درمیان کا «کام جاری / حل شدہ» کارڈ ختم — ان کی جگہ ایک لمبی سرچ بار۔
+   بار پر انگلی لگتے ہی سب مسائل کی فہرست: ہر لائن میں حالت + HD نمبر + پارٹی کا نام + ایپ کا آئیکن، نیچے مسئلے کی ایک لائن۔ ایپ چنیں تو صرف اسی ایپ کے، نہ چنیں تو سب۔
+   مسئلہ دبائیں تو پوری تفصیل اور سارے بٹن (کاپی، گٹھڑی وغیرہ) کھلتے ہیں۔ 72 گھنٹے سے پرانے حل شدہ یہاں نظر نہیں آتے (🧹 حذف والا بٹن وہیں ہے) — کھلے مسئلے ہمیشہ نظر آتے ہیں۔
+   انداز گاہک والی ایپ کی HD سرچ بار جیسا (hdapp.js)، فرق: پارٹی کا نام + حالت + ایپ کا انتخاب۔ */
+const HS = { q: '', app: '', on: false };
+const hsNo = n => 'HD-' + String(n || 0).padStart(4, '0');
+function hsState(i) {
+  const E = LANG === 'en';
+  if (i.status === 'done' || i.stage === 'done') return ['d', '✅', E ? 'Solved' : 'حل'];
+  if (i.status === 'dup') return ['s', '🔗', E ? 'Duplicate' : 'ڈپلیکیٹ'];
+  if (i.hold === 'info') return ['w', '❓', E ? 'Need details' : 'تفصیل کا انتظار'];
+  if (i.hold === 'later' || i.hold === 'draft') return ['s', '⏸️', E ? 'Stopped' : 'رکا ہوا'];
+  if (i.status === 'work' || ['work', 'test', 'push', 'live'].includes(i.stage)) return ['w', '🛠️', E ? 'In progress' : 'کام جاری'];
+  if (i.hold === 'decide' || i.hold === 'approve') return ['p', '⏳', E ? 'Approval' : 'منظوری'];
+  if (i.status === 'seen') return ['b', '👁️', E ? 'Seen' : 'دیکھ لیا'];
+  return ['n', '📨', E ? 'Sent' : 'بھیجا گیا'];
+}
+function hsList() {
+  const q = digits(HS.q).trim().toLowerCase(), idm = /^(?:hd[-\s]*|#)?(\d{1,6})$/.exec(q);
+  const gone = i => (i.status === 'done' || i.status === 'dup') && Date.now() - (i.doneAt || i.upd || 0) > KEEP_MS;   // 72 گھنٹے سے پرانے حل شدہ — یہاں نہیں
+  let l = ISSUES.filter(i => !i.arch && !isReq(i) && !gone(i) && (!HS.app || appOf(i.app).id === HS.app));
+  if (q) {
+    if (idm) { const n = String(Number(idm[1])); l = l.filter(i => n === '0' || String(Number(i.no) || '').includes(n) || (idm[1].length >= 4 && digits(i.phone || '').replace(/\D/g, '').includes(idm[1]))); }
+    else l = l.filter(i => [i.name, i.phone, digits(i.phone || ''), i.text, i.reply, AN(appOf(i.app))].join(' ').toLowerCase().includes(q));
+  }
+  return l.sort((a, b) => (b.created || 0) - (a.created || 0));
+}
+function hsSugHTML() {
+  if (!(HS.on || HS.q || HS.app)) return '';
+  const E = LANG === 'en', l = hsList(), cap = 300;
+  if (!l.length) return `<div class="hsE">${E ? 'No issue found' : 'کوئی مسئلہ نہیں ملا'}</div>`;
+  return `<div class="hsH">${E ? 'Issues' : 'مسائل'}: <b class="num">${l.length}</b></div>` + l.slice(0, cap).map(i => {
+    const c = hsState(i), a = appOf(i.app), who = (i.name || '').trim() || (i.phone || '').trim() || (E ? 'No name' : 'بغیر نام');
+    const tx = String(i.text || '').replace(/^📌 Subject:\s*/, '').replace(/\s+/g, ' ').trim() || (i.audio ? '🎤' : '');
+    return `<button type="button" class="hsR ${c[0]}" data-act="open" data-id="${esc(i.id)}"><span class="hsT"><span class="hsS">${c[1]} ${c[2]}</span><span class="hsN">${hsNo(i.no)}</span><span class="hsW" dir="auto">${esc(who)}</span>${appIcon(a, 'appMini')}</span><span class="hsD" dir="auto">${esc(tx)}</span></button>`;
+  }).join('') + (l.length > cap ? `<div class="hsE">${E ? 'Type to narrow down…' : 'باقی دیکھنے کے لیے اوپر لکھ کر چھانٹیں…'}</div>` : '');
+}
+function homeSearch() {
+  const E = LANG === 'en';
+  const opts = `<option value="">${E ? 'All apps' : 'سب ایپس'}</option>` + APPS.map(a => {
+    const n = ISSUES.filter(i => !i.arch && !isReq(i) && appOf(i.app).id === a.id && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done').length;
+    return `<option value="${esc(a.id)}"${HS.app === a.id ? ' selected' : ''}>${esc(AN(a))}${n ? ' (' + n + ')' : ''}</option>`;
+  }).join('');
+  return `<div class="hs"><div class="hsBar"><span class="hsI">🔎</span><div class="hsBx"><b>HD</b><input id="hsQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="${E ? 'Tap — all issues · HD no, name, text' : 'ٹچ کریں — سب مسائل · HD نمبر، نام، تفصیل'}" value="${esc(HS.q)}"></div><select id="hsApp" aria-label="apps">${opts}</select><button type="button" id="hsX" data-hs="x" style="display:${HS.on || HS.q || HS.app ? 'block' : 'none'}">✕</button></div><div class="hsSug" id="hsSug">${hsSugHTML()}</div></div>`;
+}
+function hsPaint() {
+  const g = $('#hsSug'); if (g) g.innerHTML = hsSugHTML();
+  const x = $('#hsX'); if (x) x.style.display = HS.on || HS.q || HS.app ? 'block' : 'none';
+}
+document.addEventListener('input', e => { if (e.target.id === 'hsQ') { HS.q = e.target.value; HS.on = true; hsPaint(); } });
+document.addEventListener('focusin', e => { if (e.target.id === 'hsQ' && !HS.on) { HS.on = true; hsPaint(); } });
+document.addEventListener('change', e => { if (e.target.id === 'hsApp') { HS.app = e.target.value; HS.on = true; hsPaint(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'hsQ') e.target.blur(); });
+document.addEventListener('click', e => {
+  if (!e.target.closest || !e.target.closest('[data-hs="x"]')) return;
+  HS.q = ''; HS.app = ''; HS.on = false;
+  const q = $('#hsQ'), a = $('#hsApp'); if (q) q.value = ''; if (a) a.value = '';
+  hsPaint();
+});
 function vHome() {
   const own = Store.isOwner();
   const pub = publicList();
@@ -445,9 +504,8 @@ function vHome() {
     ${own ? `<div class="st r"><span class="v">${ISSUES.filter(i => !i.arch && i.status === 'new').length}</span><span class="l">📥 ${LANG === 'en' ? 'New, unseen' : 'نئے، ان دیکھے'}</span></div>`
       : `<div class="st b"><span class="v" style="font-size:19px">${avgReply()}</span><span class="l">⏱️ ${T('avgReply')}</span></div>`}
   </div>`}
+  ${own ? homeSearch() : ''}
   ${own ? issHomeBtns() : ''}
-  ${own ? ownMineCard() : ''}
-  ${own ? partyHomeBtn() : ''}
   ${mine && !own ? `<button class="mineBtn" data-act="mine"><span class="i">📋</span><span class="t"><b>${T('mine')} <span class="num">(${mine})</span></b><small>${T('mineSub')}</small></span>${un ? `<span class="dot">${un}</span>` : ''}<span>${LANG === 'en' ? '›' : '‹'}</span></button>` : ''}
   ${own ? urgHome() : ''}
   <div class="secT">📱 ${T('chooseApp')} <small>— ${T('chooseAppSub')}</small></div>
