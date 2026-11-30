@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD3011MO248';
+const APP_VERSION = 'HD3011MO249';
 const UPDATE_NOTE = '🔎 تلاش کے خانے پر ٹچ کریں تو اسی فون کے اپنے مسئلے ایک ایک لائن میں: HD نمبر، عنوان اور حالت (📨 بھیجا گیا، 👁️ دیکھ لیا، 🛠️ کام جاری، ✅ حل)؛ دوسروں کے مسئلے اب کہیں نظر نہیں آتے';
 const DEV_PHONE = '03206793793';
 
@@ -428,7 +428,8 @@ function issHomeBtns() {
    بار پر انگلی لگتے ہی سب مسائل کی فہرست: ہر لائن میں حالت + HD نمبر + پارٹی کا نام + ایپ کا آئیکن، نیچے مسئلے کی ایک لائن۔ ایپ چنیں تو صرف اسی ایپ کے، نہ چنیں تو سب۔
    مسئلہ دبائیں تو پوری تفصیل اور سارے بٹن (کاپی، گٹھڑی وغیرہ) کھلتے ہیں۔ 72 گھنٹے سے پرانے حل شدہ یہاں نظر نہیں آتے (🧹 حذف والا بٹن وہیں ہے) — کھلے مسئلے ہمیشہ نظر آتے ہیں۔
    انداز گاہک والی ایپ کی HD سرچ بار جیسا (hdapp.js)، فرق: پارٹی کا نام + حالت + ایپ کا انتخاب۔ */
-const HS = { q: '', app: '', on: false };
+const HS = { q: '', app: '', st: '', on: false };
+const hsGrp = i => (i.status === 'done' || i.status === 'dup' || i.stage === 'done') ? 'done' : (i.status === 'work' || ['work', 'test', 'push', 'live'].includes(i.stage)) ? 'work' : 'new';   // نئے = جن پر کام شروع نہیں
 const hsNo = n => 'HD-' + String(n || 0).padStart(4, '0');
 function hsState(i) {
   const E = LANG === 'en';
@@ -441,7 +442,7 @@ function hsState(i) {
   if (i.status === 'seen') return ['b', '👁️', E ? 'Seen' : 'دیکھ لیا'];
   return ['n', '📨', E ? 'Sent' : 'بھیجا گیا'];
 }
-function hsList() {
+function hsList(noSt) {
   const q = digits(HS.q).trim().toLowerCase(), idm = /^(?:hd[-\s]*|#)?(\d{1,6})$/.exec(q);
   const gone = i => (i.status === 'done' || i.status === 'dup') && Date.now() - (i.doneAt || i.upd || 0) > KEEP_MS;   // 72 گھنٹے سے پرانے حل شدہ — یہاں نہیں
   let l = ISSUES.filter(i => !i.arch && !isReq(i) && !gone(i) && (!HS.app || appOf(i.app).id === HS.app));
@@ -449,10 +450,11 @@ function hsList() {
     if (idm) { const n = String(Number(idm[1])); l = l.filter(i => n === '0' || String(Number(i.no) || '').includes(n) || (idm[1].length >= 4 && digits(i.phone || '').replace(/\D/g, '').includes(idm[1]))); }
     else l = l.filter(i => [i.name, i.phone, digits(i.phone || ''), i.text, i.reply, AN(appOf(i.app))].join(' ').toLowerCase().includes(q));
   }
+  if (HS.st && !noSt) l = l.filter(i => hsGrp(i) === HS.st);
   return l.sort((a, b) => (b.created || 0) - (a.created || 0));
 }
 function hsSugHTML() {
-  if (!(HS.on || HS.q || HS.app)) return '';
+  if (!(HS.on || HS.q || HS.app || HS.st)) return '';
   const E = LANG === 'en', l = hsList(), cap = 300;
   if (!l.length) return `<div class="hsE">${E ? 'No issue found' : 'کوئی مسئلہ نہیں ملا'}</div>`;
   return `<div class="hsH">${E ? 'Issues' : 'مسائل'}: <b class="num">${l.length}</b></div>` + l.slice(0, cap).map(i => {
@@ -461,25 +463,32 @@ function hsSugHTML() {
     return `<button type="button" class="hsR ${c[0]}" data-act="open" data-id="${esc(i.id)}"><span class="hsT"><span class="hsS">${c[1]} ${c[2]}</span><span class="hsN">${hsNo(i.no)}</span><span class="hsW" dir="auto">${esc(who)}</span>${appIcon(a, 'appMini')}</span><span class="hsD" dir="auto">${esc(tx)}</span></button>`;
   }).join('') + (l.length > cap ? `<div class="hsE">${E ? 'Type to narrow down…' : 'باقی دیکھنے کے لیے اوپر لکھ کر چھانٹیں…'}</div>` : '');
 }
+function hsBtns() {
+  const E = LANG === 'en', all = hsList(true), c = k => all.filter(i => hsGrp(i) === k).length;
+  return [['new', '📨', E ? 'New' : 'نئے مسائل'], ['work', '🛠️', E ? 'In progress' : 'کام جاری'], ['done', '✅', E ? 'Solved' : 'حل شدہ']].map(([k, ic, t]) => `<button type="button" class="hsF ${k}${HS.st === k ? ' on' : ''}" data-hs="st" data-k="${k}">${ic} ${t} <b class="num">${c(k)}</b></button>`).join('');
+}
 function homeSearch() {
   const E = LANG === 'en';
   const opts = `<option value="">${E ? 'All apps' : 'سب ایپس'}</option>` + APPS.map(a => {
     const n = ISSUES.filter(i => !i.arch && !isReq(i) && appOf(i.app).id === a.id && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done').length;
     return `<option value="${esc(a.id)}"${HS.app === a.id ? ' selected' : ''}>${esc(AN(a))}${n ? ' (' + n + ')' : ''}</option>`;
   }).join('');
-  return `<div class="hs"><div class="hsBar"><span class="hsI">🔎</span><div class="hsBx"><b>HD</b><input id="hsQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="${E ? 'Tap — all issues · HD no, name, text' : 'ٹچ کریں — سب مسائل · HD نمبر، نام، تفصیل'}" value="${esc(HS.q)}"></div><select id="hsApp" aria-label="apps">${opts}</select><button type="button" id="hsX" data-hs="x" style="display:${HS.on || HS.q || HS.app ? 'block' : 'none'}">✕</button></div><div class="hsSug" id="hsSug">${hsSugHTML()}</div></div>`;
+  return `<div class="hs"><div class="hsBar"><span class="hsI">🔎</span><div class="hsBx"><b>HD</b><input id="hsQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="${E ? 'Tap — all issues · HD no, name, text' : 'ٹچ کریں — سب مسائل · HD نمبر، نام، تفصیل'}" value="${esc(HS.q)}"></div><select id="hsApp" aria-label="apps">${opts}</select><button type="button" id="hsX" data-hs="x" style="display:${HS.on || HS.q || HS.app || HS.st ? 'block' : 'none'}">✕</button></div><div class="hsFs" id="hsFs">${hsBtns()}</div><div class="hsSug" id="hsSug">${hsSugHTML()}</div></div>`;
 }
 function hsPaint() {
   const g = $('#hsSug'); if (g) g.innerHTML = hsSugHTML();
-  const x = $('#hsX'); if (x) x.style.display = HS.on || HS.q || HS.app ? 'block' : 'none';
+  const x = $('#hsX'); if (x) x.style.display = HS.on || HS.q || HS.app || HS.st ? 'block' : 'none';
+  const f = $('#hsFs'); if (f) f.innerHTML = hsBtns();
 }
 document.addEventListener('input', e => { if (e.target.id === 'hsQ') { HS.q = e.target.value; HS.on = true; hsPaint(); } });
 document.addEventListener('focusin', e => { if (e.target.id === 'hsQ' && !HS.on) { HS.on = true; hsPaint(); } });
 document.addEventListener('change', e => { if (e.target.id === 'hsApp') { HS.app = e.target.value; HS.on = true; hsPaint(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'hsQ') e.target.blur(); });
 document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-hs="st"]');
+  if (b) { HS.st = HS.st === b.dataset.k ? '' : b.dataset.k; HS.on = true; hsPaint(); return; }
   if (!e.target.closest || !e.target.closest('[data-hs="x"]')) return;
-  HS.q = ''; HS.app = ''; HS.on = false;
+  HS.q = ''; HS.app = ''; HS.st = ''; HS.on = false;
   const q = $('#hsQ'), a = $('#hsApp'); if (q) q.value = ''; if (a) a.value = '';
   hsPaint();
 });
