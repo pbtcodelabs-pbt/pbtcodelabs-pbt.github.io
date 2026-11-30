@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD3011MO250';
+const APP_VERSION = 'HD3011MO251';
 const UPDATE_NOTE = '🔎 تلاش کے خانے پر ٹچ کریں تو اسی فون کے اپنے مسئلے ایک ایک لائن میں: HD نمبر، عنوان اور حالت (📨 بھیجا گیا، 👁️ دیکھ لیا، 🛠️ کام جاری، ✅ حل)؛ دوسروں کے مسئلے اب کہیں نظر نہیں آتے';
 const DEV_PHONE = '03206793793';
 
@@ -428,7 +428,7 @@ function issHomeBtns() {
    بار پر انگلی لگتے ہی سب مسائل کی فہرست: ہر لائن میں حالت + HD نمبر + پارٹی کا نام + ایپ کا آئیکن، نیچے مسئلے کی ایک لائن۔ ایپ چنیں تو صرف اسی ایپ کے، نہ چنیں تو سب۔
    مسئلہ دبائیں تو پوری تفصیل اور سارے بٹن (کاپی، گٹھڑی وغیرہ) کھلتے ہیں۔ 72 گھنٹے سے پرانے حل شدہ یہاں نظر نہیں آتے (🧹 حذف والا بٹن وہیں ہے) — کھلے مسئلے ہمیشہ نظر آتے ہیں۔
    انداز گاہک والی ایپ کی HD سرچ بار جیسا (hdapp.js)، فرق: پارٹی کا نام + حالت + ایپ کا انتخاب۔ */
-const HS = { q: '', app: '', st: '', on: false };
+const HS = { q: '', app: '', st: '', on: false, menu: false };
 const hsGrp = i => (i.status === 'done' || i.status === 'dup' || i.stage === 'done') ? 'done' : (i.status === 'work' || ['work', 'test', 'push', 'live'].includes(i.stage)) ? 'work' : 'new';   // نئے = جن پر کام شروع نہیں
 const hsNo = n => 'HD-' + String(n || 0).padStart(4, '0');
 function hsState(i) {
@@ -467,28 +467,43 @@ function hsBtns() {
   const E = LANG === 'en', all = hsList(true), c = k => all.filter(i => hsGrp(i) === k).length;
   return [['new', '📨', E ? 'New' : 'نئے مسائل'], ['work', '🛠️', E ? 'In progress' : 'کام جاری'], ['done', '✅', E ? 'Solved' : 'حل شدہ']].map(([k, ic, t]) => `<button type="button" class="hsF ${k}${HS.st === k ? ' on' : ''}" data-hs="st" data-k="${k}">${ic} ${t} <b class="num">${c(k)}</b></button>`).join('');
 }
+function hsAppBtn() {
+  const a = HS.app ? appOf(HS.app) : null;
+  return `${a ? appIcon(a, 'appMini') : '<span class="em appMini">📱</span>'}<span class="hsAN">${a ? esc(a.en) : 'All apps'}</span><span class="hsAr">▾</span>`;
+}
+function hsMenuHTML() {
+  if (!HS.menu) return '';
+  const row = (id, ic, nm, n) => `<button type="button" class="hsMi${HS.app === id ? ' on' : ''}" data-hs="pick" data-k="${esc(id)}">${ic}<span class="hsAN">${esc(nm)}</span>${n ? `<i>${n}</i>` : ''}<span class="hsRd"></span></button>`;
+  return row('', '<span class="em appMini">📱</span>', 'All apps', 0) + APPS.map(a => {
+    const n = ISSUES.filter(i => !i.arch && !isReq(i) && appOf(i.app).id === a.id && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done').length;
+    return row(a.id, appIcon(a, 'appMini'), a.en, n);
+  }).join('');
+}
 function homeSearch() {
   const E = LANG === 'en';
-  const opts = `<option value="">${E ? 'All apps' : 'سب ایپس'}</option>` + APPS.map(a => {
-    const n = ISSUES.filter(i => !i.arch && !isReq(i) && appOf(i.app).id === a.id && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done').length;
-    return `<option value="${esc(a.id)}"${HS.app === a.id ? ' selected' : ''}>${esc(AN(a))}${n ? ' (' + n + ')' : ''}</option>`;
-  }).join('');
-  return `<div class="hs"><div class="hsBar"><select id="hsApp" aria-label="apps">${opts}</select><div class="hsBx"><span class="hsI">🔎</span><b>HD</b><input id="hsQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="${E ? 'Tap — all issues · HD no, name, text' : 'ٹچ کریں — سب مسائل · HD نمبر، نام، تفصیل'}" value="${esc(HS.q)}"></div><button type="button" id="hsX" data-hs="x" style="display:${HS.on || HS.q || HS.app || HS.st ? 'block' : 'none'}">✕</button></div><div class="hsFs" id="hsFs">${hsBtns()}</div><div class="hsSug" id="hsSug">${hsSugHTML()}</div></div>`;
+  return `<div class="hs"><div class="hsBar"><button type="button" id="hsAppB" data-hs="app">${hsAppBtn()}</button><div class="hsBx"><span class="hsI">🔎</span><b>HD</b><input id="hsQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="${E ? 'Tap — all issues · HD no, name, text' : 'ٹچ کریں — سب مسائل · HD نمبر، نام، تفصیل'}" value="${esc(HS.q)}"></div><button type="button" id="hsX" data-hs="x" style="display:${HS.on || HS.q || HS.app || HS.st ? 'block' : 'none'}">✕</button></div><div class="hsMenu" id="hsMenu">${hsMenuHTML()}</div><div class="hsFs" id="hsFs">${hsBtns()}</div><div class="hsSug" id="hsSug">${hsSugHTML()}</div></div>`;
 }
 function hsPaint() {
   const g = $('#hsSug'); if (g) g.innerHTML = hsSugHTML();
   const x = $('#hsX'); if (x) x.style.display = HS.on || HS.q || HS.app || HS.st ? 'block' : 'none';
   const f = $('#hsFs'); if (f) f.innerHTML = hsBtns();
+  const ab = $('#hsAppB'); if (ab) ab.innerHTML = hsAppBtn();
+  const mn = $('#hsMenu'); if (mn) mn.innerHTML = hsMenuHTML();
 }
 document.addEventListener('input', e => { if (e.target.id === 'hsQ') { HS.q = e.target.value; HS.on = true; hsPaint(); } });
 document.addEventListener('focusin', e => { if (e.target.id === 'hsQ' && !HS.on) { HS.on = true; hsPaint(); } });
 document.addEventListener('change', e => { if (e.target.id === 'hsApp') { HS.app = e.target.value; HS.on = true; hsPaint(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'hsQ') e.target.blur(); });
 document.addEventListener('click', e => {
+  const ap = e.target.closest && e.target.closest('[data-hs="app"]');
+  if (ap) { HS.menu = !HS.menu; hsPaint(); return; }
+  const pk = e.target.closest && e.target.closest('[data-hs="pick"]');
+  if (pk) { HS.app = pk.dataset.k || ''; HS.menu = false; HS.on = true; hsPaint(); return; }
+  if (HS.menu && !(e.target.closest && e.target.closest('#hsMenu'))) { HS.menu = false; hsPaint(); }
   const b = e.target.closest && e.target.closest('[data-hs="st"]');
   if (b) { HS.st = HS.st === b.dataset.k ? '' : b.dataset.k; HS.on = true; hsPaint(); return; }
   if (!e.target.closest || !e.target.closest('[data-hs="x"]')) return;
-  HS.q = ''; HS.app = ''; HS.st = ''; HS.on = false;
+  HS.q = ''; HS.app = ''; HS.st = ''; HS.on = false; HS.menu = false;
   const q = $('#hsQ'), a = $('#hsApp'); if (q) q.value = ''; if (a) a.value = '';
   hsPaint();
 });
