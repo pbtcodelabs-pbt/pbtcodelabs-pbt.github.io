@@ -149,6 +149,12 @@
 .mhd .sr{display:flex;align-items:center;gap:6px;margin-bottom:6px;direction:ltr}.mhd .sr .bx2{flex:1;display:flex;align-items:center;height:36px;border:1.5px solid #a9cdb6;border-radius:10px;background:#fff;padding:0 10px}
 .mhd .sr .bx2 b{font:800 14px Arial,sans-serif;color:#0f3d6e}.mhd .sr input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:700 15px Arial,sans-serif;color:#13261b;direction:ltr;text-align:left;padding:0 2px}
 .mhd .sr button{width:36px;height:36px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer}
+.mhd .sg:empty{display:none}.mhd .sg{border:1.5px solid #a9cdb6;border-radius:12px;background:#fff;max-height:280px;overflow-y:auto;margin:-2px 0 8px;box-shadow:0 6px 16px rgba(15,61,40,.12)}
+.mhd .sg button{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:0;border-bottom:1px dashed #e2e8f0;background:#fff;cursor:pointer;font:inherit;color:#13261b;text-align:start}
+.mhd .sg button:last-child{border-bottom:0}.mhd .sg button:active,.mhd .sg button.on{background:#ecfdf5}
+.mhd .sg .hn{flex:none;font:800 13.5px Arial,sans-serif;color:#0f3d6e;direction:ltr}.mhd .sg .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.mhd .sg .s{flex:none;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}.mhd .sg .d .s{background:#dcfce7;color:#15803d}.mhd .sg .w .s{background:#fef3c7;color:#92400e}.mhd .sg button.n .s{background:#dbeafe;color:#1d4ed8}
+.mhd .sgE{padding:10px;font-size:13.5px;color:#64748b;text-align:center}
 .mhd #mhdRes:not(:empty){margin-bottom:8px}.mhd .wm{background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:10px;padding:5px 9px;margin-bottom:8px;font-size:13px;line-height:1.8}.mhd.rtl .wm{font-size:15px}
 @media(max-width:380px){.mhd .tb2 b{font-size:11px}.mhd.rtl .tb2 b{font-size:13px}}
 @media(max-width:380px){.mhd .row2{grid-template-columns:1fr}#mhdOv .fb.f3{grid-template-columns:1fr}}`;
@@ -166,14 +172,12 @@
   function extras() {
     const E = !UR(); let qs = [], oth = [];
     try { qs = [...ghostSent(APPID), ...myList().filter(i => i.app === APPID)].filter(i => i.type === 'ask').sort((x, y) => y.created - x.created).slice(0, 4); } catch (e) {}
-    try { oth = publicList().filter(i => i.app === APPID && isOpen(i) && i.dev !== DEV).sort((x, y) => ((y.metoo || []).length - (x.metoo || []).length) || (y.created - x.created)); } catch (e) {}
+    /* HD3011MO247 (مالک کا حکم): «دوسروں کے مسائل / میرا بھی» ختم — ہر فون پر صرف اسی فون کے مسائل؛ دہرا مسئلہ ہیلپ ڈیسک میں خود جانچا جاتا ہے */
     const unC = (typeof CHAT !== 'undefined' && CHAT.mine && CHAT.mine.unC) ? ` <span class="chip mine">🔔 ${CHAT.mine.unC} ${E ? 'new reply' : 'نیا جواب'}</span>` : '';
     return `<section class="dQ"><div class="dQH"><span>💬</span><b>${E ? 'Questions' : 'سوالات'}</b></div>
       ${qs.length ? `<div class="dQg">${qs.map((i, k) => dCard(i, k + 1, 'q')).join('')}</div>` : `<div class="dEmpty">${E ? 'No question yet' : 'ابھی کوئی سوال نہیں'}</div>`}
       <button class="dChat" data-act="chat" data-id="${esc(APPID)}">💬 ${E ? 'Ask a question (chat)' : 'سوال پوچھیں / رہنمائی (چیٹ)'}${unC}</button></section>
     <button class="dQDone" data-act="qDone" data-id="${esc(APPID)}"><span class="dQi">?</span><b>${E ? 'Answered questions' : 'حل شدہ سوالات'}</b><span class="dCh">${E ? '›' : '‹'}</span></button>
-    <button class="dOth" data-act="othersTog">👥 ${E ? "Others' problems" : 'دوسروں کے مسائل'} <i>${oth.length}</i> ${othersOpen ? '▴' : '▾'}</button>
-    ${othersOpen ? `<div class="dOthL"><div class="tip">${T('dupTip')}</div>${oth.length ? oth.map(i => issueCard(i, {})).join('') : `<div class="dEmpty">${T('noOpen')}</div>`}</div>` : ''}
     <div class="dFoot"><i></i><span>🌿 ${E ? 'Your problems matter to us' : 'آپ کے مسائل ہمارے لیے اہم ہیں'}</span><i></i></div>`;
   }
   /* HD2911SU231 (مالک کا حکم): صفحہ سمٹا ہوا؛ اوپر ٹیب «✏️ نیا · 📨 بھیجے گئے · 🛠️ کام جاری · ✅ حل شدہ» (گنتی کے ساتھ — سیدھا وہیں)؛ عنوان پورا چوڑا،
@@ -219,7 +223,8 @@
       main = `${tab === 'sent' && LL.length ? `<div class="wm">⏳ ${sentMsg()}</div>` : ''}<div class="ls2">${LL.length ? LL.map(card).join('') : `<div class="em">${{ sent: L('کوئی بھیجا گیا مسئلہ انتظار میں نہیں', 'Nothing waiting'), work: L('ابھی کسی پر کام جاری نہیں', 'Nothing in progress'), done: L('ابھی کوئی حل شدہ نہیں', 'Nothing solved yet') }[tab]}</div>`}</div>`; }
     return `<div class="mhd ${UR() ? 'rtl' : ''}">
   <div class="hd"><span class="ic">🎧</span><div class="tt"><b>${L('مدد و راہنمائی', 'Help Desk')}</b><small class="an">${esc(AN(appOf(APPID)))}</small></div><span class="pd">${L('زیرِ التوا', 'Pending')}: <b>${String(C.sent + C.work).padStart(2, '0')}</b></span></div>
-  <div class="sr"><span>🔎</span><div class="bx2"><b>HD-</b><input id="mhdQ" type="text" inputmode="numeric" autocomplete="off" placeholder="0477" value="${esc(M.q)}"></div><button type="button" data-m="qx" id="mhdQx" style="display:${M.q ? 'block' : 'none'}">✕</button></div>
+  <div class="sr"><span>🔎</span><div class="bx2"><b>HD-</b><input id="mhdQ" type="text" inputmode="numeric" autocomplete="off" placeholder="${L('ٹچ کریں — اپنے مسئلے نیچے', 'Tap — your problems below')}" value="${esc(M.q)}"></div><button type="button" data-m="qx" id="mhdQx" style="display:${M.q ? 'block' : 'none'}">✕</button></div>
+  <div class="sg" id="mhdSug">${sug()}</div>
   <div class="ls2" id="mhdRes">${results()}</div>
   <div id="mhdBody" style="display:${M.q ? 'none' : 'block'}"><div class="tabs2">${T_('new', '✏️', L('نیا', 'New'))}${T_('sent', '📨', L('بھیجے گئے', 'Sent'), C.sent)}${T_('work', '🛠️', L('کام جاری', 'In progress'), C.work)}${T_('done', '✅', L('حل شدہ', 'Solved'), C.done)}</div>
   ${main}</div></div>${typeof foot === 'function' ? foot() : ''}`;
@@ -241,7 +246,7 @@
     const add = a => { try { a().forEach(i => { if (Number(i.no) === n && !seen.has(i.id)) { seen.add(i.id); out.push(i); } }); } catch (e) {} };
     add(() => myList());
     add(() => ghostAll().map(g => Object.assign({ status: 'new' }, g)));
-    add(() => Store.isOwner() ? ISSUES : publicList());
+    if (Store.isOwner()) add(() => ISSUES);   /* HD3011MO247: گاہک کو صرف اپنے مسئلے — دوسروں کے نہیں */
     return out;
   }
   function found(i) {
@@ -252,6 +257,18 @@
       <div class="bd"${own ? ` data-act="open" data-id="${esc(i.id)}"` : ''}>${urSpan(sj, 'sj')}</div>
       ${i.reply ? `<div class="rp${hasUr(i.reply) ? ' ur' : ''}" dir="auto"><b>💬 ${L('جواب', 'Reply')}:</b> ${esc(i.reply)}</div>` : ''}</div>`;
   }
+  /* 🔎 HD3011MO247 (مالک کا حکم): تلاش کے خانے پر انگلی لگتے ہی اسی فون کے اسی ایپ کے سب مسئلے — ایک ایک لائن: HD نمبر · چھوٹا عنوان · حالت کا نشان
+     (📨 بھیجا گیا — ابھی کسی نے نہیں دیکھا، 👁️ دیکھ لیا، 🛠️ کام جاری، ✅ حل)؛ نمبر لکھیں تو وہی چھنتے ہیں؛ حذف شدہ کبھی نہیں (myList میں نہیں) */
+  const sIc = i => (i.status === 'done' || i.status === 'dup') ? ['✅', L('حل', 'Solved'), 'd'] : i.status === 'new' ? ['📨', L('بھیجا گیا', 'Sent'), 'n'] : i.status === 'seen' ? ['👁️', L('دیکھ لیا', 'Seen'), 'w'] : ['🛠️', L('کام جاری', 'In progress'), 'w'];
+  function sug() {
+    if (!M.qf) return '';
+    let L0 = []; try { L0 = list(); } catch (e) {}
+    const q = String(M.q || '').replace(/^0+/, '');
+    const R0 = L0.filter(i => !q || String(Number(i.no) || '').includes(q)).sort((a, b) => b.created - a.created);
+    if (!R0.length) return `<div class="sgE">${L0.length ? L('اس نمبر کا آپ کا کوئی مسئلہ نہیں', 'No problem of yours with this number') : L('اس فون سے ابھی کوئی مسئلہ نہیں بھیجا گیا', 'No problem sent from this phone yet')}</div>`;
+    return R0.map(i => { const c = sIc(i), sj = subjOf(i); return `<button type="button" class="${c[2]}${q && String(Number(i.no)) === q ? ' on' : ''}" data-m="qpick" data-no="${esc(String(i.no || ''))}"><span class="hn">${hid(i.no)}</span><span class="t${hasUr(sj) ? ' ur' : ''}" dir="auto">${esc(sj)}</span><span class="s">${c[0]} ${c[1]}</span></button>`; }).join('');
+  }
+  function sugPaint() { const g = document.getElementById('mhdSug'); if (g) g.innerHTML = sug(); }
   function results() {
     if (!M.q) return '';
     const r = findNo(Number(M.q));
@@ -403,7 +420,8 @@
     const b = e.target.closest('[data-m]'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
     const m = b.dataset.m;
-    if (m === 'qx') { sync(); M.q = ''; redraw(true); return; }
+    if (m === 'qx') { sync(); M.q = ''; M.qf = false; redraw(true); return; }
+    if (m === 'qpick') { sync(); M.q = String(b.dataset.no || ''); M.qf = false; redraw(true); return; }
     if (m === 'tab') { sync(); M.tab = b.dataset.t; redraw(true); window.scrollTo(0, 0); return; }
     if (m === 'ty') { sync(); M.type = b.dataset.t; M.err.type = false; redraw(); }
     else if (m === 'pic') pick('image/*');
@@ -420,7 +438,9 @@
   document.addEventListener('input', e => { if (e.target.id !== 'mhdQ') return;
     M.q = qNum(e.target.value); if (e.target.value !== M.q) e.target.value = M.q;
     const r = document.getElementById('mhdRes'), b = document.getElementById('mhdBody'), x = document.getElementById('mhdQx');
-    if (r) r.innerHTML = results(); if (b) b.style.display = M.q ? 'none' : 'block'; if (x) x.style.display = M.q ? 'block' : 'none'; });
+    if (r) r.innerHTML = results(); if (b) b.style.display = M.q ? 'none' : 'block'; if (x) x.style.display = M.q ? 'block' : 'none'; M.qf = true; sugPaint(); });
+  document.addEventListener('focusin', e => { if (e.target && e.target.id === 'mhdQ') { M.qf = true; sugPaint(); } });
+  document.addEventListener('focusout', e => { if (e.target && e.target.id === 'mhdQ') setTimeout(() => { const a = document.activeElement; if (a && a.id === 'mhdQ') return; M.qf = false; sugPaint(); }, 250); });
   document.addEventListener('input', e => { if (e.target.closest && e.target.closest('.mhd')) { sync(); const lg = document.getElementById('mhdLong'); if (lg) lg.style.display = M.text.length > 1500 ? 'block' : 'none'; } });   /* HD2911SU233: لمبے پرامپٹ پر تنبیہ */
 
   const orig = vApp;
