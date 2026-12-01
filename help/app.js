@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0112TU261';
-const UPDATE_NOTE = '📝 مسئلہ لکھنے کا ڈبہ بڑا اور چوڑا، باقی بٹن چھوٹے، لکھتے وقت ڈبہ کی بورڈ کے اوپر رہتا ہے';
+const APP_VERSION = 'HD0212WE262';
+const UPDATE_NOTE = '✅ گٹھڑی والے مسئلے اب خود بند: اسی ایپ کی نئی زپ لائیو ہوتے ہی (کسی بھی فون سے) سب انتظار والے مسئلے حل + گاہک کو جواب — کوئی ٹک / سوال نہیں';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -997,6 +997,17 @@ async function zipLatestOne(id, repo, force) {
   if (PEND[id] && (LATEST[id] === PEND[id] || (HDZips.serial(LATEST[id]) >= 0 && HDZips.serial(LATEST[id]) >= HDZips.serial(PEND[id])))) delete PEND[id];
   if (was && LATEST[id] && LATEST[id] !== was && HDZips.serial(LATEST[id]) > HDZips.serial(was) && ISSUES.some(i => i.fcAt && i.fcApp === id && i.status !== 'done' && i.status !== 'dup')) setTimeout(() => { try { if (!document.querySelector('#sheet [data-fc]')) fcAutoDone(id, LATEST[id]); } catch (e) {} }, 400);   // نئی زپ کسی بھی فون سے لائیو ہوئی — خود پوچھے
   if (LATEST[id] !== was) zipChanged = true;
+  fcSweep(id);
+}
+function fcSweep(id) {
+  try {
+    const v = LATEST[id]; if (!v || !Store.isOwner()) return;
+    const L = ISSUES.filter(i => i.fcAt && i.fcApp === id && i.status !== 'done' && i.status !== 'dup'); if (!L.length) return;
+    const done = [], fix = [];
+    L.forEach(i => { if (!i.fcVer) fix.push(i); else if (i.fcVer !== v && HDZips.serial(v) > HDZips.serial(i.fcVer)) done.push(i.id); });
+    fix.forEach(i => { i.fcVer = v; Store.update(i.id, { fcVer: v }).catch(() => {}); });   /* پرانی گٹھڑی: آج کا لائیو ورژن یاد — اگلی زپ پر خود حل */
+    if (done.length) fcMarkDone(done, v);
+  } catch (e) {}
 }
 function zipLatestAll(quiet) {
   if (!window.HDZips) return;
@@ -2963,7 +2974,7 @@ async function fcBundles() {
         files.unshift({ name: '00-READ-ME-FREE-CLAUDE.txt', data: enc.encode(readme) });
         download(HDZips.zip(files), fcZipName(a, arr, ver));
         const now = Date.now();
-        for (const i of arr) { const p = { fcAt: now, fcApp: a.id, fcRef: fcTag(a, arr, ver), status: i.status === 'new' ? 'work' : (i.status || 'work'), stage: 'claude', stageAt: now }; try { try { await Store.update(i.id, p); } catch (e0) { delete p.fcRef; await Store.update(i.id, p); } Object.assign(i, p); delete AI.sel[i.id]; } catch (e) { notes.push('#' + i.no + ': mark failed'); } }
+        for (const i of arr) { const p = { fcAt: now, fcApp: a.id, fcRef: fcTag(a, arr, ver), fcVer: ver || LATEST[a.id] || '', status: i.status === 'new' ? 'work' : (i.status || 'work'), stage: 'claude', stageAt: now }; try { try { await Store.update(i.id, p); } catch (e0) { delete p.fcRef; await Store.update(i.id, p); } Object.assign(i, p); delete AI.sel[i.id]; } catch (e) { notes.push('#' + i.no + ': mark failed'); } }
         done.push(`${nm}: ${nos}`);
         await wait(900);
       } catch (e) { fail.push(nm + ' (' + String(e && e.message || e).slice(0, 50) + ')'); }
@@ -2983,13 +2994,9 @@ function fcAutoDone(appId, ver) {
       const ids = ISSUES.filter(i => sv.nos.includes(+i.no) && appOf(i.app).id === appId && i.status !== 'done' && i.status !== 'dup').map(i => i.id);
       if (ids.length) fcMarkDone(ids, ver); else toast(LANG === 'en' ? 'Zip live — no open issue numbers in SOLVED.txt' : 'زپ لائیو — SOLVED.txt کے نمبروں میں کوئی کھلا مسئلہ نہیں', 5000);
       return; } } catch (e) {}
+  /* HD0212WE262 (مالک کا حکم — «ٹک کا امتحان نہیں»): اسی ایپ کی نئی زپ لائیو = اس کی سب گٹھڑی والے مسئلے خود «✅ حل» + گاہک کو جواب؛ کوئی سوال / ٹک نہیں — حل نہ ہوا ہو تو گاہک دوبارہ لکھ دے گا */
   const L = ISSUES.filter(i => i.fcAt && i.fcApp === appId && i.status !== 'done' && i.status !== 'dup'); if (!L.length) return;
-  FCQ = { appId, ver }; const E = LANG === 'en', a = appOf(appId);
-  sheet(`<h2>🎒 ${E ? 'Which bundle issues did this zip solve?' : 'اس زپ میں کون سے گٹھڑی والے مسئلے حل ہوئے؟'}<button class="x" data-act="close">✕</button></h2>
-    <p style="font-size:14.5px;line-height:1.9;margin:0 0 8px">${esc(ZN(a))} ${ver && ver !== 'server' ? '· <b>' + esc(ver) + '</b> ' : ''}${E ? 'is live. Free Claude told you, issue by issue, which are solved — keep ✓ only on those. Unticked ones stay with free Claude.' : 'لائیو ہو گئی۔ فری Claude نے آخر میں ہر نمبر کا بتایا تھا کہ حل ہوا یا نہیں — ✓ صرف حل والوں پر رہنے دیں۔ جن پر ✓ نہیں وہ «🎒 فری Claude کے پاس» ہی رہیں گے۔'}</p>
-    ${L.map(i => `<label class="card" style="display:flex;gap:10px;align-items:flex-start;padding:10px;margin:6px 0;box-shadow:none;border:1.5px solid #c4b5fd;cursor:pointer"><input type="checkbox" data-fc="${i.id}" checked style="width:22px;height:22px;flex:0 0 22px;margin-top:3px">${appIcon(a, 'appMini')}<span style="font-size:14px;line-height:1.7" dir="auto">${i.fcRef ? '<small dir="ltr" style="display:block;color:#6d28d9;font-weight:800">' + esc(i.fcRef) + '</small>' : ''}<b class="num">#${i.no}</b> · ${esc(String(i.text || '').slice(0, 110))}${String(i.text || '').length > 110 ? '…' : ''}</span></label>`).join('')}
-    <button class="bigBtn" data-act="fcAskOk">✅ ${E ? 'Mark ticked as solved & reply to customers' : '✓ والے حل کریں + گاہکوں کو جواب'}</button>
-    <button class="bigBtn" style="background:#64748b" data-act="close">⏳ ${E ? 'None yet — keep all with free Claude' : 'ابھی کوئی نہیں — سب فری Claude کے پاس رہیں'}</button>`);
+  fcMarkDone(L.map(i => i.id), ver);
 }
 /* HD0112TU259 (مالک کا حکم): نیا مسئلہ آتے ہی (مالک کے فون پر ہیلپ ڈیسک کھلا ہو) اسی ایپ کی گٹھڑی خود بن کر ڈاؤن لوڈ — بٹن / ٹک نہیں؛
    صرف 🐞 مسئلہ / 💡 مشورہ جو ابھی «نیا» ہو؛ ادائیگی / لائسنس / اکاؤنٹ / حذف / ڈویلپر پینل کبھی خود نہیں (مالک کی منظوری)؛ HD0112TU260 (مالک کی اجازت): ایڈمن 2 (عمران صاحب) کے مسئلے بھی خود گٹھڑی میں؛
