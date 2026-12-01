@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0112TU258';
-const UPDATE_NOTE = '📦 تازہ زپ: گول رنگین پروگریس (سرخ ← پیلا ← نیلا ← سبز، بیچ میں فیصد / ٹک)، 🔄 ریفریش الگ اور تھری ڈی (دباؤ پر جھنجھناہٹ + سچ مچ تازہ)، ایپس کی ترتیب چھوٹے ڈراپ ڈاؤن سے (ٹچ / گھسیٹ کر، خود محفوظ)';
+const APP_VERSION = 'HD0112TU259';
+const UPDATE_NOTE = '🤖 خود گٹھڑی: نیا مسئلہ آتے ہی اسی ایپ کی گٹھڑی خود بن کر ڈاؤن لوڈ (ادائیگی / اکاؤنٹ / حذف والے نہیں)؛ فری Claude کی زپ میں SOLVED.txt ہو تو زپ لائیو ہوتے ہی وہی مسئلے خود حل — لمبا ٹک والا پیغام نہیں';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -424,7 +424,7 @@ function playVideo(id) {
 /* HD1511SU088: ہوم پر ایپس کے اوپر — «سب مسائل» اور «ایکسپورٹ» */
 function issHomeBtns() {
   const E = LANG === 'en', all = ISSUES.filter(aiLive).length, n = ISSUES.filter(aiStanding).length, w = ISSUES.filter(i => i.fcAt && aiLive(i)).length;
-  return `<div class="issHm"><button class="issB b" data-act="expIss">🎒 ${E ? 'Free Claude bundle' : 'فری کلاڈ گٹھڑی'}${n ? ` <i>${n}</i>` : ''}${w ? ` <i class="w">⏳${w}</i>` : ''}</button><button class="issB c" data-act="zips">📦 ${E ? 'Latest zip' : 'تازہ زپ'}</button><button class="issB c" data-act="devhub" style="background:linear-gradient(135deg,#7c3aed,#4c1d95)">🔐 ${E ? 'Developer panels' : 'ڈویلپر پینل'}</button><button class="issB" data-act="purgeOld" style="background:linear-gradient(135deg,#dc2626,#991b1b)">🧹 ${E ? 'Delete solved > ' + Math.round(KEEP_MS / 36e5) + 'h' : 'حذف — ' + Math.round(KEEP_MS / 36e5) + ' گھنٹے پرانے'}${oldSolved().length ? ` <i>${oldSolved().length}</i>` : ''}</button></div>`;
+  return `<div class="issHm"><button class="issB b" data-act="expIss">🎒 ${E ? 'Free Claude bundle' : 'فری کلاڈ گٹھڑی'}${n ? ` <i>${n}</i>` : ''}${w ? ` <i class="w">⏳${w}</i>` : ''}</button><button class="issB c" data-act="fcAutoTog" style="${fcAutoOn() ? 'background:linear-gradient(135deg,#16a34a,#166534)' : 'background:linear-gradient(135deg,#94a3b8,#64748b)'}">🤖 ${E ? 'Auto bundle' : 'خود گٹھڑی'}: ${fcAutoOn() ? (E ? 'ON' : 'چالو') : (E ? 'OFF' : 'بند')}</button><button class="issB c" data-act="zips">📦 ${E ? 'Latest zip' : 'تازہ زپ'}</button><button class="issB c" data-act="devhub" style="background:linear-gradient(135deg,#7c3aed,#4c1d95)">🔐 ${E ? 'Developer panels' : 'ڈویلپر پینل'}</button><button class="issB" data-act="purgeOld" style="background:linear-gradient(135deg,#dc2626,#991b1b)">🧹 ${E ? 'Delete solved > ' + Math.round(KEEP_MS / 36e5) + 'h' : 'حذف — ' + Math.round(KEEP_MS / 36e5) + ' گھنٹے پرانے'}${oldSolved().length ? ` <i>${oldSolved().length}</i>` : ''}</button></div>`;
 }
 /* HD3011MO248 (مالک کا حکم): ہوم پر «سب مسائل» بٹن، جامنی «پارٹیاں» بٹن اور درمیان کا «کام جاری / حل شدہ» کارڈ ختم — ان کی جگہ ایک لمبی سرچ بار۔
    بار پر انگلی لگتے ہی سب مسائل کی فہرست: ہر لائن میں حالت + HD نمبر + پارٹی کا نام + ایپ کا آئیکن، نیچے مسئلے کی ایک لائن۔ ایپ چنیں تو صرف اسی ایپ کے، نہ چنیں تو سب۔
@@ -1395,7 +1395,39 @@ async function zipUp(id) {
 const b64 = buf => { const a = new Uint8Array(buf); let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode.apply(null, a.subarray(i, i + 32768)); return btoa(s); };
 /* چار مرحلے، آہستہ آہستہ: 25٪ زپ قبول ہو کر ریپو میں لوڈ ← 50٪ انزپ ← 75٪ گیٹ ہب (main) پر پش ← 100٪ ایپ میں لائیو (صرف تب جب لائیو صفحے پر نیا ورژن نظر آ جائے) */
 const ZSTG = { 25: '1/4 · 25% — zip accepted & uploaded to the repo. Waiting for unzip…', 50: '2/4 · 50% — unzipped. Waiting for the GitHub push…', 75: '3/4 · 75% — pushed to GitHub. Waiting to go live in the app…' };
+/* HD0112TU259 (مالک کا حکم — «لمبا ٹک والا پیغام نہیں»): زپ کے اندر SOLVED.txt (فری Claude کے حل کیے نمبر) — پڑھ کر زپ سے نکالتے ہیں، لائیو ہوتے ہی وہی خود «✅ حل» */
+async function zipRead(u) {
+  const dv = new DataView(u.buffer, u.byteOffset, u.byteLength); let e = -1;
+  for (let i = u.length - 22; i >= Math.max(0, u.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('not a zip');
+  const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true); const out = [], dec = new TextDecoder();
+  for (let k = 0; k < n && dv.getUint32(p, true) === 0x02014b50; k++) {
+    const meth = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+    const name = dec.decode(u.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+    if (/\/$/.test(name)) continue;
+    const ds = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true), raw = u.subarray(ds, ds + csz);
+    let data;
+    if (meth === 0) data = raw.slice();
+    else if (meth === 8) data = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    else throw new Error('zip method ' + meth);
+    out.push({ name, data });
+  }
+  return out;
+}
+const FCSOLVED = 'pbthd_fcSolved';
+async function zipTakeSolved(id, f) {
+  const u = new Uint8Array(await f.arrayBuffer()), names = zipNames(u);
+  if (!names.some(n => /(^|\/)SOLVED\.txt$/i.test(n))) return f;
+  const all = await zipRead(u), sol = all.find(x => /(^|\/)SOLVED\.txt$/i.test(x.name));
+  const nos = [...new Set((new TextDecoder().decode(sol.data).match(/\d{1,6}/g) || []).map(Number))];
+  const ver = f.name.replace(/\.zip$/i, '').replace(/\s*\(\d+\)$/, '');
+  zlsSet(FCSOLVED, id, { ver, nos, t: Date.now() });
+  const keep = all.filter(x => x !== sol);
+  const blob = HDZips.zip(keep);
+  return new File([blob], f.name, { type: 'application/zip' });
+}
 async function zipUpGo(id, f) {
+  try { f = await zipTakeSolved(id, f); } catch (e) { console.warn('SOLVED.txt', e); }
   const E = true, z = HDZips.ZA[id] || {}, a = id === 'HD' ? { repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io', ur: 'ہیلپ ڈیسک', en: 'PBT Help Desk' } : appOf(id);
   const repo = z.repo || a.repo, ver = f.name.replace(/\.zip$/i, '').replace(/\s*\(\d+\)$/, ''), pre = HDZips.prefix(id);
   const set = m => { ZUP[id] = m; zipSheet(); }, bad = m => { delete ZPG[id]; delete PEND[id]; set('❌ ' + m); toast('❌ ' + m, 7000); };
@@ -2923,7 +2955,8 @@ async function fcBundles() {
           `=== RULES FOR CLAUDE (must follow) ===\n1. Solve EVERY issue in issues.txt, one by one, carefully (not by guesswork). Do not change prices, payments, subscriptions, or delete data.\n2. Give back ONLY the files you actually changed. NEVER return an unchanged file.\n` +
           `3. App changed: return ONE zip named with the NEW app version${ver ? ' (same pattern as ' + ver + ', serial +1)' : ''}. Inside: only changed app files at the root (always index.html + sw.js — the version changes in both — plus the update note). No server folder, no worker.js, no screenshots, no READ-ME.\n` +
           (withSrv ? `4. Server changed: return worker.js ALONE (not zipped, not inside the app zip).\n` : '') +
-          `${withSrv ? '5' : '4'}. At the end, tell the owner in Urdu, for EACH issue number: solved or not, what you changed, and exactly which file to upload where.\n\n` +
+          `${withSrv ? '5' : '4'}. At the end, tell the owner in Urdu, for EACH issue number: solved or not, what you changed, and exactly which file to upload where.\n` +
+          `${withSrv ? '6' : '5'}. ALSO put a small file SOLVED.txt at the ROOT of the app zip: only the numbers of the issues you really solved, one per line (e.g. ${arr.map(i => i.no).slice(0, 2).join(' / ')}). The Help Desk reads it, removes it before upload, and closes those issues by itself.\n\n` +
           `=== مالک کے لیے ===\nیہ زپ فری Claude کو دیں: «سب مسئلے حل کرو»۔ واپسی: ایپ کی زپ → ہیلپ ڈیسک «📦 تازہ زپ» ← ${nm} ← «⬆️ Upload zip»${withSrv ? '؛ worker.js → اسی قطار میں «⬆️🖥️ Upload new worker.js»' : ''}۔ لائیو ہوتے ہی ہیلپ ڈیسک پوچھے گا کہ (${nos}) میں سے کون سے حل ہوئے — ✓ والے «✅ حل» اور گاہکوں کو جواب؛ باقی Claude کے پاس رہیں گے۔\n` +
           (notes.length ? '\n⚠️ ' + notes.join('\n⚠️ ') + '\n' : '');
         files.unshift({ name: 'issues.txt', data: enc.encode(title + '\n\n' + parts.join('\n\n')) });
@@ -2945,6 +2978,11 @@ async function fcBundles() {
    باقی «🎒 فری Claude کے پاس» ہی رہتے ہیں — اسی ایپ کی کسی دوسرے کام کی زپ یا آدھا کام (فری Claude کی حد ختم) پر غلط «حل» نہیں جاتا */
 let FCQ = null;
 function fcAutoDone(appId, ver) {
+  try { const sv = zlsGet(FCSOLVED)[appId];
+    if (sv && sv.ver === ver && Array.isArray(sv.nos)) { zlsSet(FCSOLVED, appId, null);
+      const ids = ISSUES.filter(i => sv.nos.includes(+i.no) && appOf(i.app).id === appId && i.status !== 'done' && i.status !== 'dup').map(i => i.id);
+      if (ids.length) fcMarkDone(ids, ver); else toast(LANG === 'en' ? 'Zip live — no open issue numbers in SOLVED.txt' : 'زپ لائیو — SOLVED.txt کے نمبروں میں کوئی کھلا مسئلہ نہیں', 5000);
+      return; } } catch (e) {}
   const L = ISSUES.filter(i => i.fcAt && i.fcApp === appId && i.status !== 'done' && i.status !== 'dup'); if (!L.length) return;
   FCQ = { appId, ver }; const E = LANG === 'en', a = appOf(appId);
   sheet(`<h2>🎒 ${E ? 'Which bundle issues did this zip solve?' : 'اس زپ میں کون سے گٹھڑی والے مسئلے حل ہوئے؟'}<button class="x" data-act="close">✕</button></h2>
@@ -2952,6 +2990,26 @@ function fcAutoDone(appId, ver) {
     ${L.map(i => `<label class="card" style="display:flex;gap:10px;align-items:flex-start;padding:10px;margin:6px 0;box-shadow:none;border:1.5px solid #c4b5fd;cursor:pointer"><input type="checkbox" data-fc="${i.id}" checked style="width:22px;height:22px;flex:0 0 22px;margin-top:3px">${appIcon(a, 'appMini')}<span style="font-size:14px;line-height:1.7" dir="auto">${i.fcRef ? '<small dir="ltr" style="display:block;color:#6d28d9;font-weight:800">' + esc(i.fcRef) + '</small>' : ''}<b class="num">#${i.no}</b> · ${esc(String(i.text || '').slice(0, 110))}${String(i.text || '').length > 110 ? '…' : ''}</span></label>`).join('')}
     <button class="bigBtn" data-act="fcAskOk">✅ ${E ? 'Mark ticked as solved & reply to customers' : '✓ والے حل کریں + گاہکوں کو جواب'}</button>
     <button class="bigBtn" style="background:#64748b" data-act="close">⏳ ${E ? 'None yet — keep all with free Claude' : 'ابھی کوئی نہیں — سب فری Claude کے پاس رہیں'}</button>`);
+}
+/* HD0112TU259 (مالک کا حکم): نیا مسئلہ آتے ہی (مالک کے فون پر ہیلپ ڈیسک کھلا ہو) اسی ایپ کی گٹھڑی خود بن کر ڈاؤن لوڈ — بٹن / ٹک نہیں؛
+   صرف 🐞 مسئلہ / 💡 مشورہ جو ابھی «نیا» ہو؛ ادائیگی / لائسنس / اکاؤنٹ / حذف / ڈویلپر پینل اور کو-ڈویلپر (ایڈمن 2) کی درخواست کبھی خود نہیں (مالک کی منظوری)؛
+   بند کرنا: «🎒» بٹن کے ساتھ «🤖 خود گٹھڑی» (pbthd_fcAuto = 'off')۔ پہلی بار چالو ہونے کے بعد صرف نئے آنے والے (پرانے کا ڈھیر نہیں)۔ */
+const FC_SENS = /ادائیگی|پیمنٹ|payment|سبسکرپشن|subscription|لائسنس|license|licence|ایکٹیویشن|activation|اکاؤنٹ|account|ڈیلیٹ|delete|حذف|مٹا|refund|ریفنڈ|ڈویلپر پینل|developer panel|devpanel|پاس ورڈ|password|پیکج|package/i;
+const fcAutoOn = () => { try { return localStorage.getItem('pbthd_fcAuto') !== 'off'; } catch (e) { return true; } };
+function fcAutoSince() { try { let v = +localStorage.getItem('pbthd_fcAutoSince') || 0; if (!v) { v = Date.now(); localStorage.setItem('pbthd_fcAutoSince', String(v)); } return v; } catch (e) { return Date.now(); } }
+let FCA_T = 0, FCA_BUSY = false;
+function fcAutoSoon() { if (!fcAutoOn()) return; clearTimeout(FCA_T); FCA_T = setTimeout(fcAutoRun, 8000); }
+async function fcAutoRun() {
+  if (FCA_BUSY || !fcAutoOn() || !Store.isOwner() || !window.HDZips || !HDZips.zip) return;
+  const since = fcAutoSince();
+  const L = ISSUES.filter(i => i.status === 'new' && !i.fcAt && !i.arch && !i.hold && i.type !== 'ask' && i.type !== 'acct' && i.type !== 'password' && !isReq(i) && (i.created || 0) > since
+    && !FC_SENS.test(String(i.text || '')) && !/3138469706/.test(String(i.phone || '') + ' ' + String(i.text || '')) && appOf(i.app).repo && HDZips.has(appOf(i.app).id));
+  if (!L.length) return;
+  FCA_BUSY = true; const keep = Object.assign({}, AI.sel);
+  try { AI.sel = {}; L.forEach(i => { AI.sel[i.id] = 1; }); await fcBundles();
+    toast('🎒 ' + (LANG === 'en' ? 'Bundle ready & downloaded: ' : 'گٹھڑی تیار ہو کر ڈاؤن لوڈ ہو گئی: ') + L.map(i => '#' + i.no).join(', '), 7000); }
+  catch (e) { console.warn('fcAuto', e); }
+  finally { AI.sel = keep; FCA_BUSY = false; }
 }
 async function fcMarkDone(ids, ver) {
   const L = ISSUES.filter(i => ids.includes(i.id) && i.status !== 'done' && i.status !== 'dup'); if (!L.length) return;
@@ -3240,6 +3298,7 @@ document.addEventListener('click', async e => {
     case 'aiTab': AI.tab = id; AI.edit = ''; AI.rest = ''; AI.conf = ''; if (id === 'arch') AI.sel = {}; if (id === 'exp' && !Object.keys(AI.sel).length) aiList().forEach(i => { AI.sel[i.id] = { t: 1, s: 1, z: 1 }; }); aiRedraw(); break;
     case 'fcBundles': fcBundles(); break;
     case 'fcBack': fcBack(id); break;
+    case 'fcAutoTog': { const on = !fcAutoOn(); try { localStorage.setItem('pbthd_fcAuto', on ? 'on' : 'off'); if (on) localStorage.setItem('pbthd_fcAutoSince', String(Date.now())); } catch (e) {} toast(on ? '🤖 ' + (LANG === 'en' ? 'Auto bundle ON — new issues will download as bundles' : 'خود گٹھڑی چالو — نئے مسئلے خود گٹھڑی بن کر اتریں گے') : '🤖 ' + (LANG === 'en' ? 'Auto bundle OFF' : 'خود گٹھڑی بند'), 4000); render(); break; }
     case 'fcAskOk': { const ids = [...document.querySelectorAll('#sheet input[data-fc]:checked')].map(x => x.dataset.fc), q = FCQ || {}; closeSheet(); FCQ = null;
       if (ids.length) await fcMarkDone(ids, q.ver); else toast(LANG === 'en' ? 'Nothing marked — all stay with free Claude' : 'کوئی حل نہیں کیا — سب فری Claude کے پاس'); break; }
     case 'bnAll': bnGo().catch(e => { BN_BUSY = false; busy(false); toast('⚠️ ' + (e && e.message || e), 5000); }); break;
@@ -3420,7 +3479,7 @@ $('#viewer').addEventListener('click', () => $('#viewer').classList.remove('on')
     ISSUES = list; CFG = cfg || {}; ordAdopt(); try { archSync(); } catch (e) {}
     if (first) { first = false; render(); const u = unseenMine(); if (u && R.v !== 'mine') setTimeout(() => toast(T('updatedMine'), 4000), 600); return; }
     softRender();
-    if (Store.isOwner()) { clearTimeout(recordStats.t); recordStats.t = setTimeout(recordStats, 3000); ownerBadge(); }
+    if (Store.isOwner()) { clearTimeout(recordStats.t); recordStats.t = setTimeout(recordStats, 3000); ownerBadge(); fcAutoSoon(); }
   });
 })();
 
