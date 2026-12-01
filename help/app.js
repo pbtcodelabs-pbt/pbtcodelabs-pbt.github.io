@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0112TU254';
-const UPDATE_NOTE = '🎬 AIO POS کی نئی تعارفی ویڈیو (اردو + انگلش، 57 سیکنڈ) — ایپ کی اصل نئی اسکرینوں سے؛ 🛠️ خالی ہو جانے والی sw.js بحال (آف لائن / اپڈیٹ دوبارہ ٹھیک)';
+const APP_VERSION = 'HD0112TU255';
+const UPDATE_NOTE = '🎬 AIO POS کا مکمل طریقہ (3 منٹ، اردو + انگلش): بل، اسکینر، پرنٹ / شیئر، گاہک، سپلائر، پراڈکٹ، اُدھار، رپورٹس، بیک اپ اور واپسی — اصل ایپ میں قدم بہ قدم، زوم کے ساتھ';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -356,6 +356,8 @@ const VIDEOS = [
   { id: 'madrasa-st', file: 'media/madrasa-status-ur.mp4', poster: 'media/madrasa-status-ur.jpg', ur: 'مدرسہ مینجمنٹ — واٹس ایپ اسٹیٹس (55 سیکنڈ، بغیر موسیقی)', en: 'Madrasa Management — WhatsApp Status (55s, no music)', dur: '0:55', dl: 'Madrasa-Management-Status', share: '🕌 مدرسہ مینجمنٹ — حفظ کے مدارس کا مکمل سافٹ ویئر\nحاضری · سبق / سبقی / منزل · رپورٹیں · والدین کا آن لائن لنک · دو موبائل ایک ڈیٹا\n🎁 تین دن بالکل مفت\n📲 ایپ ڈاؤن لوڈ: https://github.com/pbtcodelabs-pbt/Hifz-progress/releases/download/madrasa-apk/Madrasa.apk' },
   { id: 'aio-staff', file: 'media/aio-staff-join-ur.mp4', poster: 'media/aio-staff-join.jpg', ur: 'AIO POS — ملازم کا فون دکان سے کیسے جوڑیں؟ (مالک اور ملازم کے قدم)', en: 'AIO POS — connect a staff phone to your shop (Urdu)', dur: '1:37', dl: 'AIO-POS-Staff-Phone-Urdu', share: '📱 AIO POS — ملازم کا فون دکان سے جوڑنے کا آسان طریقہ\n🧑‍💼 ملازم: AIO ID بنائیں ← «I work in a shop» ← 📤 Send (مالک کو)\n👑 مالک: ☰ ← Users ← سبز ڈبے میں ID پیسٹ ← Save\n✅ ملازم کا فون: «Connect now» — جڑ گیا' },
   { id: 'aio-staff-en', file: 'media/aio-staff-join-en.mp4', poster: 'media/aio-staff-join-en.jpg', ur: 'AIO POS — ملازم کا فون جوڑیں (انگلش)', en: 'AIO POS — connect a staff phone to your shop (English)', dur: '1:37', dl: 'AIO-POS-Staff-Phone-English', share: '📱 AIO POS — connect a staff phone to your shop\n🧑‍💼 Staff: make your AIO ID → «I work in a shop» → 📤 Send (to the owner)\n👑 Owner: ☰ → Users → paste the ID in the green box → Save\n✅ Staff phone: «Connect now» — connected' },
+  { id: 'aio-tour-ur', file: 'media/aio-tour-ur.mp4', poster: 'media/aio-tour-ur.jpg', ur: 'AIO POS — مکمل طریقہ: بل، اسکینر، پرنٹ، گاہک، سپلائر، پراڈکٹ، رپورٹس، بیک اپ (اردو)', en: 'AIO POS — full how-to: bill, scanner, print, customers, suppliers, products, reports, backup (Urdu)', dur: '3:03', dl: 'AIO-POS-How-to-Urdu', share: 'AIO POS — دکان کا مکمل سافٹ ویئر، استعمال کا پورا طریقہ 🧾📱\nGoogle Play: https://play.google.com/store/apps/details?id=com.pbtcodelabs.aiopos' },
+  { id: 'aio-tour-en', file: 'media/aio-tour-en.mp4', poster: 'media/aio-tour-en.jpg', ur: 'AIO POS — مکمل طریقہ (انگلش)', en: 'AIO POS — full how-to: bill, scanner, print, customers, suppliers, products, reports, backup (English)', dur: '3:03', dl: 'AIO-POS-How-to-English', share: 'AIO POS — how to use it, step by step 🧾📱\nGoogle Play: https://play.google.com/store/apps/details?id=com.pbtcodelabs.aiopos' },
   { id: 'aio-ur', file: 'media/aio-pos-ur.mp4', poster: 'media/aio-ur.jpg', ur: 'AIO POS — تعارف (اردو)', en: 'AIO POS — introduction (Urdu)', dur: '0:57', dl: 'AIO-POS-Urdu', share: 'AIO POS — آپ کی دکان کا مکمل سافٹ ویئر 🧾📱\nGoogle Play: https://play.google.com/store/apps/details?id=com.pbtcodelabs.aiopos' },
   { id: 'aio-en', file: 'media/aio-pos-en.mp4', poster: 'media/aio-en.jpg', ur: 'AIO POS — تعارف (انگلش)', en: 'AIO POS — introduction (English)', dur: '0:57', dl: 'AIO-POS-English', share: 'AIO POS — all-in-one software for your shop 🧾📱\nGoogle Play: https://play.google.com/store/apps/details?id=com.pbtcodelabs.aiopos' }
 ];
@@ -363,7 +365,7 @@ const vName = v => (v.dl || 'PBT-Help-Desk-' + v.id) + '.mp4';
 const POST_TEXT = "❓ *نئی سہولت — PBT Help Desk*\n\nالسلام علیکم! 🌹\nاب آپ کو کوئی مسئلہ بتانے کے لیے واٹس ایپ یا کسی اور ذریعے کی ضرورت نہیں۔\n\n📱 ہماری ہر ایپ کے اندر اب ایک پیلا *Help Desk* بٹن ہے۔\nایپ میں کوئی بھی مسئلہ نظر آئے تو:\n1️⃣ *Help Desk* دبائیں\n2️⃣ اپنا مسئلہ اردو یا انگلش میں *لکھیں* (لکھنا ضروری ہے) — اسکرین شاٹ لگائیں تو اور اچھا، آواز اختیاری\n3️⃣ بھیج دیں ✅\n\n🔔 پھر ہر قدم کی خبر آپ کو ایپ ہی میں ملتی رہے گی:\n📥 موصول ← 👀 دیکھ لیا ← 🔧 کام جاری ← ✅ حل ہو گیا\n\n🗂️ آپ کا ہر مسئلہ ریکارڈ میں محفوظ رہے گا، اور بہترین طریقے سے جلد حل ہوگا۔\n💡 اگر کوئی اور بھی یہی مسئلہ بتا چکا ہو تو بس «👋 میرا بھی یہی مسئلہ ہے» دبا دیں۔\n\n🔗 https://pbtcodelabs-pbt.github.io/help/\n\n*PBT Code Labs* — آپ کی رائے سے ہماری ایپس بہتر ہوتی ہیں\n📞 0320-6793793";
 /* HD1911TH132 (مالک کا حکم): ویڈیوز ایپ وار ٹیبز میں — MCS / AIO / AIO Direct / میرا مکتبہ / Help Desk */
 const VTABS = [['MCS', 'My City Shines', 'My City Shines'], ['AIO', 'AIO POS', 'AIO POS'], ['DR', 'AIO Direct', 'AIO Direct'], ['MA', 'میرا مکتبہ', 'Mera Maktaba'], ['HD', 'Help Desk', 'Help Desk']];
-const VAPP = { 'mcs-signup': 'MCS', helpdesk: 'HD', maktaba: 'MA', 'maktaba-st': 'MA', 'aio-staff': ['AIO', 'DR'], 'aio-staff-en': ['AIO', 'DR'], 'aio-ur': 'AIO', 'aio-en': 'AIO' };
+const VAPP = { 'mcs-signup': 'MCS', helpdesk: 'HD', maktaba: 'MA', 'maktaba-st': 'MA', 'aio-staff': ['AIO', 'DR'], 'aio-staff-en': ['AIO', 'DR'], 'aio-ur': 'AIO', 'aio-en': 'AIO', 'aio-tour-ur': 'AIO', 'aio-tour-en': 'AIO' };
 const vApps = v => [].concat(v.app || VAPP[v.id] || 'HD');
 let VTAB = (() => { try { return localStorage.getItem('pbthd_vtab') || 'MCS'; } catch (_) { return 'MCS'; } })();
 function videosHTML() {
