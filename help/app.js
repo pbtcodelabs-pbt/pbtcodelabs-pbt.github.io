@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0112TU256';
-const UPDATE_NOTE = '✏️ ہیلپ ڈیسک کا اپنا آئیکن (اور ڈویلپر پینل کا پیلا «ہیلپ ڈیسک کا مسئلہ») دبائیں تو سیدھا ہیلپ ڈیسک کا مسئلہ لکھنے کا صفحہ — گٹھڑی HD سے؛ «کوئی اور» آئیکن ہٹا';
+const APP_VERSION = 'HD0112TU257';
+const UPDATE_NOTE = '✏️ ہیلپ ڈیسک کا آئیکن اب بالکل باقی ایپس جیسا صفحہ کھولتا ہے — «میرا نیا مسئلہ»، بھیجے گئے / حل شدہ مسائل؛ ڈویلپر پینل والی چیزیں وہاں نہیں';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -528,7 +528,7 @@ function vHome() {
   const tiles = (own ? orderedApps(APPS.filter(a => !a.gone)) : APPS.filter(a => !a.hide && !a.gone)).map(a => {
     const nn = own ? ISSUES.filter(i => !i.arch && i.app === a.id && i.status === 'new').length : 0;
     const n = open.filter(i => i.app === a.id).length - nn; // نیلا = جن پر کام چل رہا ہے (نئے الگ سرخ میں)
-    return `<button class="ap" data-act="${own ? (a.id === 'HD' ? 'new' : 'oapp') : 'app'}" data-id="${esc(a.id)}">${nn ? `<span class="bd2">${nn} ${LANG === 'en' ? 'new' : (nn === 1 ? 'نیا' : 'نئے')}</span>` : ''}${appIcon(a)}<span class="n ${/[a-z]/i.test(AN(a)) && LANG !== 'en' ? 'en' : ''}">${esc(AN(a))}</span>${n ? `<span class="bd">${n}</span>` : ''}</button>`;
+    return `<button class="ap" data-act="${own && a.id !== 'HD' ? 'oapp' : 'app'}" data-id="${esc(a.id)}">${nn ? `<span class="bd2">${nn} ${LANG === 'en' ? 'new' : (nn === 1 ? 'نیا' : 'نئے')}</span>` : ''}${appIcon(a)}<span class="n ${/[a-z]/i.test(AN(a)) && LANG !== 'en' ? 'en' : ''}">${esc(AN(a))}</span>${n ? `<span class="bd">${n}</span>` : ''}</button>`;
   }).join('');
   return `
   ${own ? apprStrip() : ''}
@@ -668,12 +668,14 @@ async function delMine(id) {
 }
 function vApp() {
   const a = appOf(R.a); chatMineOn(); const E = LANG === 'en';
-  const mineAll = [...ghostSent(a.id), ...myList().filter(i => i.app === a.id)];
+  /* HD0112TU257 (مالک کا حکم): ہیلپ ڈیسک کا اپنا صفحہ بالکل باقی ایپس جیسا — مالک کو ہیلپ ڈیسک کے سب اپنے مسئلے (کسی بھی فون / چیٹ سے لکھے) */
+  const hdOwn = a.id === 'HD' && Store.isOwner();
+  const mineAll = hdOwn ? ISSUES.filter(i => i.app === 'HD' && !i.arch) : [...ghostSent(a.id), ...myList().filter(i => i.app === a.id)];
   const probs = mineAll.filter(i => i.type !== 'ask'), asks = mineAll.filter(i => i.type === 'ask');
   const sent = probs.filter(i => i.status !== 'done').sort((x, y) => y.created - x.created);
   const sol = probs.filter(i => i.status === 'done').sort((x, y) => (y.doneAt || y.upd || 0) - (x.doneAt || x.upd || 0));
   const qs = asks.sort((x, y) => y.created - x.created), qShow = qs.slice(0, 4);
-  const others = publicList().filter(i => i.app === a.id && isOpen(i) && i.dev !== DEV).sort((x, y) => ((y.metoo || []).length - (x.metoo || []).length) || (y.created - x.created));
+  const others = hdOwn ? [] : publicList().filter(i => i.app === a.id && isOpen(i) && i.dev !== DEV).sort((x, y) => ((y.metoo || []).length - (x.metoo || []).length) || (y.created - x.created));
   const col = (cls, ic, ttl, L, kind) => `<section class="dCol ${cls}"><div class="dColH"><span class="dIc">${ic}</span><b>${ttl}</b><span class="dBadge">${L.length}</span></div>
       ${L.length ? L.map((i, k) => dCard(i, k + 1, kind)).join('') : `<div class="dEmpty">${E ? 'Nothing here' : 'یہاں کچھ نہیں'}</div>`}</section>`;
   const unC = CHAT.mine && CHAT.mine.unC ? ` <span class="chip mine">🔔 ${CHAT.mine.unC} ${E ? 'new reply' : 'نیا جواب'}</span>` : '';
@@ -2055,7 +2057,7 @@ function vOwner() {
   return `<div class="own">
     <div class="card" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
       <b style="font-size:19px;flex:1;white-space:nowrap">🛠️ ${LANG === 'en' ? 'Developer panel' : 'ڈویلپر پینل'}</b>
-      <button class="tb ${chatUnreadO() ? 'grn' : ''}" data-act="chats">💬 ${LANG === 'en' ? 'Questions' : 'سوالات'}${chatUnreadO() ? ` <b>(${chatUnreadO()})</b>` : ''}</button><button class="tb ${pushOn() ? 'grn' : 'pri'}" data-act="push" title="Notifications">🔔${pushOn() ? ' ✓' : ` ${LANG === 'en' ? 'Turn on alerts' : 'اطلاعات چالو کریں'}`}</button><button class="tb" data-act="new" data-id="HD" style="background:#ffd60a;color:#1a1a1a;border-color:#e0b800;font-weight:700">✏️ ${LANG === 'en' ? 'Help Desk problem' : 'ہیلپ ڈیسک کا مسئلہ'}</button><button class="tb" data-act="settings">⚙️</button><button class="tb" data-act="logout">🚪</button></div>
+      <button class="tb ${chatUnreadO() ? 'grn' : ''}" data-act="chats">💬 ${LANG === 'en' ? 'Questions' : 'سوالات'}${chatUnreadO() ? ` <b>(${chatUnreadO()})</b>` : ''}</button><button class="tb ${pushOn() ? 'grn' : 'pri'}" data-act="push" title="Notifications">🔔${pushOn() ? ' ✓' : ` ${LANG === 'en' ? 'Turn on alerts' : 'اطلاعات چالو کریں'}`}</button><button class="tb" data-act="settings">⚙️</button><button class="tb" data-act="logout">🚪</button></div>
     <div class="card stats" style="grid-template-columns:repeat(4,1fr)">
       ${countsHTML(hdCounts(ISSUES.filter(i => !O.app || i.app === O.app)))}
       <div class="st g"><span class="v">${weekSolved(ISSUES.filter(i => !O.app || i.app === O.app))}</span><span class="l">✅ ${T('solvedWeek')}</span></div></div>

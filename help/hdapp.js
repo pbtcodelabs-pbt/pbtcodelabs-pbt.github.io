@@ -20,7 +20,8 @@
   const urSpan = (s, cls) => `<span class="${cls || ''}${hasUr(s) ? ' ur' : ''}" dir="auto">${esc(s)}</span>`;
 
   function list() {
-    const mine = myList().filter(i => i.app === APPID && i.type !== 'ask');
+    /* HD0112TU257 (مالک کا حکم): ہیلپ ڈیسک کا اپنا صفحہ — مالک کو ہیلپ ڈیسک کے سب مسئلے (کسی بھی فون / چیٹ سے لکھے) */
+    const mine = (APPID === 'HD' && Store.isOwner() ? ISSUES.filter(i => !i.arch) : myList()).filter(i => i.app === APPID && i.type !== 'ask');
     const have = new Set(mine.map(i => i.id));
     const gh = ghostSent(APPID).filter(g => !have.has(g.id) && g.type !== 'ask').map(g => Object.assign({ status: 'new' }, g));
     return [...mine, ...gh].sort((a, b) => (stRank[stOf(a)] - stRank[stOf(b)]) || (b.created - a.created));
