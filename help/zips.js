@@ -92,7 +92,7 @@
     const worker = async () => { while (nx < names.length && !fail) { const i = nx++;
       try { got[i] = await getFresh(repo, dir + names[i]); } catch (e) { if (names[i] === 'index.html') fail = e; }
       dn++; onStep && onStep(`⬇️ ${dn}/${names.length}`, Math.round(dn / names.length * 100)); } };
-    await Promise.all([worker(), worker(), worker(), worker()]); if (fail) throw fail;
+    await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]); if (fail) throw fail;
     names.forEach((n, i) => { if (got[i]) out.push({ name: n, data: got[i] }); });
     onStep && onStep('📦', 100);
     const vf = out.find(f => f.name === (z.vf || 'sw.js')); if (vf) ver = pick(dec.decode(vf.data));

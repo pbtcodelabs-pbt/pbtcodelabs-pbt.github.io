@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0112TU257';
-const UPDATE_NOTE = '✏️ ہیلپ ڈیسک کا آئیکن اب بالکل باقی ایپس جیسا صفحہ کھولتا ہے — «میرا نیا مسئلہ»، بھیجے گئے / حل شدہ مسائل؛ ڈویلپر پینل والی چیزیں وہاں نہیں';
+const APP_VERSION = 'HD0112TU258';
+const UPDATE_NOTE = '📦 تازہ زپ: گول رنگین پروگریس (سرخ ← پیلا ← نیلا ← سبز، بیچ میں فیصد / ٹک)، 🔄 ریفریش الگ اور تھری ڈی (دباؤ پر جھنجھناہٹ + سچ مچ تازہ)، ایپس کی ترتیب چھوٹے ڈراپ ڈاؤن سے (ٹچ / گھسیٹ کر، خود محفوظ)';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -923,18 +923,50 @@ function zEtaHtml(id) {
   return `<div class="zEta" data-zeta="${esc(id)}"><div class="zEtaT">⏳ ${LANG === 'en' ? 'Estimated waiting time' : 'اندازاً انتظار کا وقت'}</div><div class="zEtaM${x.num ? '' : ' w'}">${x.main}</div><div class="zEtaS">${x.sub}</div></div>`;
 }
 setInterval(() => { document.querySelectorAll('#sheet [data-zeta]').forEach(el => { const id = el.getAttribute('data-zeta'), g = ZPG[id]; if (!g || g.pct >= 100) { el.remove(); return; } const x = zEtaTxt(id), m = el.querySelector('.zEtaM'), s = el.querySelector('.zEtaS'); if (m) { m.textContent = x.main; m.className = 'zEtaM' + (x.num ? '' : ' w'); } if (s) s.textContent = x.sub; }); }, 1000);
+/* HD0112TU258 (مالک کا حکم #507): گول پروگریس — خالی سے بھرتی؛ سرخ (0–25) ← پیلا (25–50) ← نیلا (50–75) ← سبز (75–100)؛ بیچ میں فیصد، 100 پر ✓ پھر غائب */
+const ZC = 113.1, ZDN = {}, ZFX = {}, ZRFB = {};
+const zCol = p => p > 75 ? '#16a34a' : p > 50 ? '#2563eb' : p > 25 ? '#eab308' : '#dc2626';
+const zOff = p => (ZC * (1 - p / 100)).toFixed(1);
+function zDoneHide(id) { if (ZDN[id]) return; ZDN[id] = Date.now(); setTimeout(() => { try { if (ZPG[id] && ZPG[id].pct >= 100) zipRefresh(); } catch (e) {} }, 2600); }
 function zpgHtml(id) {
-  const g = ZPG[id]; if (!g) return '';
-  return `<div class="zpP${g.pct >= 100 ? ' ok' : ''}" data-zp="${esc(id)}"><div class="bar"><i style="width:${g.pct}%"></i></div><span class="pc">${g.pct}%</span><span class="tk">✓</span></div>`;
+  const g = ZPG[id]; if (!g) { delete ZDN[id]; return ''; }
+  const p = Math.max(0, Math.min(100, g.pct | 0));
+  if (p >= 100) { zDoneHide(id); if (Date.now() - ZDN[id] > 2500) return ''; } else delete ZDN[id];
+  return `<div class="zpP ring${p >= 100 ? ' ok' : ''}" data-zp="${esc(id)}"><svg viewBox="0 0 44 44"><circle class="rt" cx="22" cy="22" r="18"/><circle class="rg" cx="22" cy="22" r="18" style="stroke:${zCol(p)};stroke-dasharray:${ZC};stroke-dashoffset:${zOff(p)}"/></svg><span class="pc">${p >= 100 ? '✓' : p + '%'}</span></div>`;
+}
+function zRingUpd(el, pct) {
+  pct = Math.max(0, Math.min(100, pct | 0));
+  const g = el.querySelector('.rg'), t = el.querySelector('.pc'), id = el.getAttribute('data-zp');
+  if (g) { g.style.strokeDashoffset = zOff(pct); g.style.stroke = zCol(pct); }
+  if (t) t.textContent = pct >= 100 ? '✓' : pct + '%';
+  el.classList.toggle('ok', pct >= 100);
+  if (pct >= 100) zDoneHide(id); else delete ZDN[id];
 }
 function zpg(id, pct) {
   pct = Math.max(0, Math.min(100, pct | 0)); ZPG[id] = { pct };
   const el = document.querySelector(`#sheet [data-zp="${(window.CSS && CSS.escape) ? CSS.escape(id) : id}"]`);
   if (!el) { zipSheet(); return; }
-  const i = el.querySelector('.bar i'), p = el.querySelector('.pc');
-  if (i) i.style.width = pct + '%'; if (p) p.textContent = pct + '%';
-  el.classList.toggle('ok', pct >= 100);
+  zRingUpd(el, pct);
 }
+/* ڈاؤن لوڈ کے ہر قدم پر پورا پینل دوبارہ نہ بنے (سست کرتا تھا) — صرف گول اور چھوٹی سطر بدلے */
+function zpBusy(id, st, p) {
+  ZIPC[id] = { busy: st }; if (p != null) ZPG[id] = { pct: p };
+  const row = document.querySelector(`#sheet [data-zi="${(window.CSS && CSS.escape) ? CSS.escape(id) : id}"]`); if (!row) return;
+  const bar = row.querySelector('.zpP'), nm = row.querySelector('.zpNm small');
+  if (p != null && !bar) { zipSheet(); return; }
+  if (nm) nm.textContent = '⏳ ' + st;
+  if (p != null && bar) zRingUpd(bar, p);
+}
+/* HD0112TU258 (مالک کا حکم #505): 🔄 دبانے پر اس ایپ کی پٹی جھنجھنائے + فون ہلکا ہلے + سچ مچ ریپو سے تازہ نمبر */
+function zFxApply() {
+  Object.keys(ZFX).forEach(id => {
+    if (Date.now() - ZFX[id] > 700) { delete ZFX[id]; return; }
+    const r = document.querySelector(`#sheet [data-zi="${(window.CSS && CSS.escape) ? CSS.escape(id) : id}"]`);
+    if (r) { r.classList.remove('shk'); void r.offsetWidth; r.classList.add('shk'); }
+  });
+}
+function zRfFx(id) { ZFX[id] = Date.now(); ZRFB[id] = 1; try { navigator.vibrate && navigator.vibrate(45); } catch (e) {} zFxApply();
+  const r = document.querySelector(`#sheet [data-zi="${(window.CSS && CSS.escape) ? CSS.escape(id) : id}"] .zpRf`); if (r) r.classList.add('spin'); }
 function zipHomeBtn() {
   const E = LANG === 'en';
   return `<div style="text-align:center;margin:8px 0"><button class="zipMini" data-act="zips">📦 ${E ? 'Latest zip' : 'تازہ زپ'}</button></div>`;   /* HD2911SU232: ٹکڑا + پیوند (patch.js) */
@@ -984,7 +1016,7 @@ function zpUpd(id, pct, msg) {
   if (!$('#sheet [data-zi]')) return;
   const q = s => document.querySelector(`#sheet [data-zi="${(window.CSS && CSS.escape) ? CSS.escape(id) : id}"] ${s}`), bar = q('.zpP'), u = q('.zpU');
   if ((pct != null && !bar) || (msg && !u)) { zipSheet(); return; }
-  if (pct != null) { const i = bar.querySelector('.bar i'), p = bar.querySelector('.pc'); i.style.width = pct + '%'; p.textContent = pct + '%'; bar.classList.toggle('ok', pct >= 100); }
+  if (pct != null) zRingUpd(bar, pct);
   if (msg != null && u) u.textContent = msg;
 }
 /* HD1211TH085 (مالک کا حکم): زپ فہرست — A→Z / Z→A، تیر ▲▼ سے اپنی مرضی کی ترتیب، 💾 Save دبانے پر یہ ترتیب اسی فون میں پکی (✅) */
@@ -1000,30 +1032,51 @@ function zipOrdered(L) {
   const pos = id => { const i = ord.indexOf(id); return i < 0 ? 1e6 : i; };
   return L.map((a, i) => [a, i]).sort((x, y) => pos(x[0].id) - pos(y[0].id) || x[1] - y[1]).map(x => x[0]);
 }
-function zipSort(dir) {
-  const ids = zipAll().sort((a, b) => dir * String(ZN(a)).localeCompare(String(ZN(b)), 'en', { sensitivity: 'base' })).map(a => a.id);
-  ZDRAFT = ids; ZSAVED = false; zipSheet();
-}
-function zipMove(id, d) {
-  const ids = zipOrdered(zipAll()).map(a => a.id), i = ids.indexOf(id), j = i + d;
-  if (i < 0 || j < 0 || j >= ids.length) return;
-  [ids[i], ids[j]] = [ids[j], ids[i]]; ZDRAFT = ids; ZSAVED = false; ZMOVED = id; zipSheet();
-}
-function zipSaveOrder() {
-  const ids = ZDRAFT || zipOrdered(zipAll()).map(a => a.id);
+/* HD0112TU258 (مالک کا حکم #506): ترتیب — پورے ڈبے ہلانے والے ▲▼ ختم؛ «↕ ترتیب» چھوٹا ڈراپ ڈاؤن: نمبر چنیں یا ☰ پکڑ کر گھسیٹیں، چھوڑتے ہی خود محفوظ (Save دبانا نہیں) */
+let ZORDOPEN = false;
+const zOrdIds = () => zipOrdered(zipAll()).map(a => a.id);
+function zOrdSet(ids) {
   try { localStorage.setItem(ZORD_KEY, JSON.stringify(ids)); ZDRAFT = null; ZSAVED = true; toast('✅ Order saved'); }
-  catch (e) { toast('⚠️ Could not save'); return; }
-  zipSheet();
+  catch (e) { toast('⚠️ Could not save'); }
 }
+function zipSort(dir) {
+  zOrdSet(zipAll().sort((a, b) => dir * String(ZN(a)).localeCompare(String(ZN(b)), 'en', { sensitivity: 'base' })).map(a => a.id)); zipSheet();
+}
+function zOrdMoveTo(id, pos) {
+  const ids = zOrdIds(), i = ids.indexOf(id); if (i < 0) return;
+  ids.splice(i, 1); ids.splice(Math.max(0, Math.min(ids.length, pos)), 0, id); zOrdSet(ids); zipSheet();
+}
+function zipMove(id, d) { const ids = zOrdIds(), i = ids.indexOf(id); if (i >= 0) zOrdMoveTo(id, i + d); }
+function zipSaveOrder() { zOrdSet(zOrdIds()); zipSheet(); }
+function zOrdPanel(L) {
+  return `<div class="zOrd">${L.map((a, ix) => `<div class="zOr" data-oid="${esc(a.id)}"><select class="zOs" data-oid="${esc(a.id)}">${L.map((_, k) => `<option value="${k}"${k === ix ? ' selected' : ''}>${k + 1}</option>`).join('')}</select><span class="zOn">${esc(ZN(a))}</span><span class="zOh">☰</span></div>`).join('')}</div>`;
+}
+document.addEventListener('change', e => { const s = e.target && e.target.closest && e.target.closest('select.zOs'); if (s) zOrdMoveTo(s.getAttribute('data-oid'), +s.value); });
+(function () {
+  let d = null;
+  const place = () => { if (!d) return; let before = null; for (const r of d.box.querySelectorAll('.zOr')) { if (r === d.row) continue; const b = r.getBoundingClientRect(); if (d.y < b.top + b.height / 2) { before = r; break; } } if (before !== d.row.nextSibling && before !== d.row) d.box.insertBefore(d.row, before); };
+  document.addEventListener('pointerdown', e => {
+    const h = e.target && e.target.closest && e.target.closest('.zOh'); if (!h) return;
+    const row = h.closest('.zOr'); e.preventDefault();
+    d = { row, box: row.parentNode, y: e.clientY }; row.classList.add('drg');
+    try { h.setPointerCapture(e.pointerId); } catch (x) {}
+    d.t = setInterval(() => { const r = d.box.getBoundingClientRect(); if (d.y < r.top + 34) d.box.scrollTop -= 10; else if (d.y > r.bottom - 34) d.box.scrollTop += 10; place(); }, 30);
+  });
+  document.addEventListener('pointermove', e => { if (d) { d.y = e.clientY; place(); } });
+  const end = () => { if (!d) return; const x = d; d = null; clearInterval(x.t); x.row.classList.remove('drg');
+    const ids = [...x.box.querySelectorAll('.zOr')].map(r => r.getAttribute('data-oid'));
+    if (ids.join('|') !== zOrdIds().join('|')) zOrdSet(ids); zipSheet(); };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+})();
 function zipSheet() {
   if (!window.HDZips) { toast('⚠️'); return; }
-  const L = zipOrdered(zipAll());
+  const L = zipOrdered(zipAll()), oso = document.querySelector('#sheet .zOrd'), osT = oso ? oso.scrollTop : 0;
   sheet(`<div class="zipEn" dir="ltr"><h2>📦 Latest zip<button class="x" data-act="close">✕</button></h2>
     ${ghTok() ? '' : `<div class="zpTok"><button class="tb" data-act="ghTok">🔑 Add GitHub permission (once) — for Upload</button></div>`}
-    <div class="zpBar"><button class="tb" data-act="zAZ">A → Z</button><button class="tb" data-act="zZA">Z → A</button><button class="tb zSv${ZDRAFT ? ' dirty' : ''}" data-act="zSave">${ZDRAFT ? '💾 Save order' : ZSAVED ? '✅ Saved' : '💾 Save order'}</button></div>
+    <div class="zpBar"><button class="tb" data-act="zAZ">A → Z</button><button class="tb" data-act="zZA">Z → A</button><button class="tb zSv${ZORDOPEN ? ' dirty' : ''}" data-act="zOrd">↕ ${ZORDOPEN ? '▲' : '▼'}</button></div>${ZORDOPEN ? zOrdPanel(L) : ''}
     <div class="zpL">${L.map((a, ix) => { const c = ZIPC[a.id]; return `<div class="zpR${ZMOVED === a.id ? ' mvd' : ''}" data-zi="${esc(a.id)}">
       <div class="zpTop">
-        <div class="zpMv"><button type="button" data-act="zUp" data-id="${esc(a.id)}" aria-label="Up"${ix === 0 ? ' disabled' : ''}>▲</button><button type="button" data-act="zDn" data-id="${esc(a.id)}" aria-label="Down"${ix === L.length - 1 ? ' disabled' : ''}>▼</button></div>
+        <span class="zpNo">${ix + 1}</span>
         <div class="zpIc">${appIcon(a, 'appMini')}</div>
         <div class="zpNm"><b>${esc(ZN(a))}</b><small class="num">${c && c.err ? '⚠️ ' + esc(c.err) : c && c.busy ? '⏳ ' + esc(c.busy) : zipLbl(a.id, c).replace('⬇️ Download latest zip', '📦 Latest zip')}</small></div>
         ${(a.id === 'AIO' || a.id === 'MCS' || a.id === 'AIO-POS-DIRECT' || a.id === 'SM' || a.id === 'MA' || a.id === 'Hifz-progress') ? `<div class="zpLic"><div class="zpLicBox"><button class="zpLicB" data-act="lic" data-id="${esc(a.id === 'AIO-POS-DIRECT' ? 'DR' : a.id === 'Hifz-progress' ? 'MD' : a.id)}">${a.id === 'MCS' ? '✅ Activate business (1 year)' : a.id === 'SM' ? '✅ Activate package (SM ID)' : a.id === 'Hifz-progress' ? '✅ Activate package (MD ID)' : a.id === 'MA' ? '✅ Activate package (MA ID)' : '✅ Activate package (AIO ID)'}</button></div></div>` : ''}
@@ -1040,9 +1093,10 @@ function zipSheet() {
         </div>
       </div>
       ${apkRow(a)}
-      ${zEtaHtml(a.id)}<div class="zpFt"><div class="zpFtL">${zpgHtml(a.id)}</div><button class="tb zpCx${(PEND[a.id] || ZTRK[a.id] || ZXHR[a.id] || zlsGet(ZPK)[a.id] || ZPG[a.id]) ? '' : ' idle'}" data-act="zipCx" data-id="${esc(a.id)}">✖ Cancel</button><button class="tb zpRf" data-act="zipRf" data-id="${esc(a.id)}">🔄</button></div>
+      ${zEtaHtml(a.id)}<div class="zpFt"><div class="zpFtL">${zpgHtml(a.id)}</div><button class="tb zpCx${(PEND[a.id] || ZTRK[a.id] || ZXHR[a.id] || zlsGet(ZPK)[a.id] || ZPG[a.id]) ? '' : ' idle'}" data-act="zipCx" data-id="${esc(a.id)}">✖ Cancel</button><button class="tb zpRf${ZRFB[a.id] ? ' spin' : ''}" data-act="zipRf" data-id="${esc(a.id)}"><span class="zri">🔄</span></button></div>
       ${ZUP[a.id] ? `<div class="zpU" dir="auto">${esc(ZUP[a.id])}</div>` : ''}
     </div>`; }).join('')}</div></div>`, true);
+  { const o2 = document.querySelector('#sheet .zOrd'); if (o2 && osT) o2.scrollTop = osT; zFxApply(); }
   if (ZMOVED) { const r = document.querySelector(`#sheet [data-zi="${(window.CSS && CSS.escape) ? CSS.escape(ZMOVED) : ZMOVED}"]`); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' }); ZMOVED = ''; }
 }
 /* HD1111WE079 (مالک کا حکم): غلطی سے ہاتھ لگنے پر کام شروع نہ ہو — ایک بار «Are you sure?»؛ پن / کوڈ نہیں، صرف OK */
@@ -1122,7 +1176,7 @@ async function zipGo(id) {
   try { await Promise.race([zipLatestOne(id, a.repo, true), sleep(2500)]); } catch (e) {}   /* پوچھنے سے پہلے تازہ ترین نمبر */
   if (!(await zipAsk(a, 'dl', LATEST[id] || ''))) return;
   const g = ZGEN[id] || 0; ZIPC[id] = { busy: '…' }; ZPG[id] = { pct: 0 }; zipSheet();
-  try { const r = await HDZips.build(id, a.repo, (st, p) => { if ((ZGEN[id] || 0) !== g) return; ZIPC[id] = { busy: st }; if (p != null) ZPG[id] = { pct: p }; zipSheet(); }); if ((ZGEN[id] || 0) !== g) return; ZIPC[id] = r; if (r.ver) LATEST[id] = r.ver; ZPG[id] = { pct: 100 }; zipSheet(); zipDl(id, true); }
+  try { const r = await HDZips.build(id, a.repo, (st, p) => { if ((ZGEN[id] || 0) !== g) return; zpBusy(id, st, p); }); if ((ZGEN[id] || 0) !== g) return; ZIPC[id] = r; if (r.ver) LATEST[id] = r.ver; ZPG[id] = { pct: 100 }; zipSheet(); zipDl(id, true); }
   catch (e) { if ((ZGEN[id] || 0) !== g) return; delete ZPG[id]; ZIPC[id] = { err: (navigator.onLine ? '' : (LANG === 'en' ? 'offline — ' : 'انٹرنیٹ نہیں — ')) + String(e && e.message || e).slice(0, 60) }; zipSheet(); }
 }
 /* HD1411SA086 (مالک کا حکم): ہر زپ کے آگے 🔄 Refresh — اٹکی ہوئی اپلوڈ / ڈاؤن لوڈ کو روک کر صاف کرتا ہے اور ریپو سے تازہ نمبر دوبارہ پڑھتا ہے */
@@ -1144,13 +1198,15 @@ async function zipCx(id) {
 }
 async function zipRf(id) {
   const a = id === 'HD' ? { id: 'HD', en: 'PBT Help Desk', repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io' } : appOf(id);
+  zRfFx(id); const t0 = Date.now();
+  const fin = async () => { const w = 900 - (Date.now() - t0); if (w > 0) await sleep(w); delete ZRFB[id]; zipSheet(); toast('🔄 Refreshed' + (LATEST[id] ? ' · ' + LATEST[id] : '')); };
   /* HD2211SU150 (مالک کا حکم): اپلوڈ چل رہی ہو تو 🔄 اسے روکتا / صاف نہیں کرتا — فوراً چیک کر کے تیز کرتا ہے */
-  if (ZXHR[id]) { toast('⬆️ Upload is still going — please wait…'); return; }
+  if (ZXHR[id]) { zipLatestOne(id, a.repo, true).then(fin); return; }
   const pend = zlsGet(ZPK)[id];
   if (pend && pend.ver && Date.now() - pend.t0 < 2 * 3600e3) {
-    if (ZTRK[id]) { if (ZWAKE[id]) ZWAKE[id](); zipLatestOne(id, a.repo, true).then(zipRefresh); return; }
+    if (ZTRK[id]) { if (ZWAKE[id]) ZWAKE[id](); zipLatestOne(id, a.repo, true).then(fin); return; }
     zlsSet(ZPK, id, pend); PEND[id] = pend.ver; if (!ZPG[id]) ZPG[id] = { pct: 25 }; ZUP[id] = '⏳ Checking ' + pend.ver + '…';
-    zipSheet(); zipTrack(id, pend.ver, ZGEN[id] || 0); return;
+    zipSheet(); zipTrack(id, pend.ver, ZGEN[id] || 0); fin(); return;
   }
   ZGEN[id] = (ZGEN[id] || 0) + 1;
   try { if (ZXHR[id]) ZXHR[id].abort(); } catch (e) {} delete ZXHR[id];
@@ -1158,7 +1214,7 @@ async function zipRf(id) {
   zipSheet();
   await Promise.race([zipLatestOne(id, a.repo, true), sleep(6000)]);
   if (LATEST[id] === undefined) LATEST[id] = '';
-  zipSheet();
+  fin();
 }
 async function zipDl(id, noAsk) {
   const c = ZIPC[id]; if (!c || !c.blob) return;
@@ -1397,11 +1453,11 @@ async function zipTrack(id, ver, g) {
       try { const x = await fetch(`https://api.github.com/repos/${repo}/contents/${encodeURIComponent(name)}?ref=main`, { headers: H, cache: 'no-store' }); if (x.status === 404) return 50; } catch (e) {}
       return 25;
     };
-    const advance = async to => { while (cur < to) { cur += 25; if (cur >= 100) break; zpUpd(id, cur, '⏳ ' + ZSTG[cur]); await sleep(400); } };
+    const advance = async to => { while (cur < to) { cur += 25; if (cur >= 100) break; zpUpd(id, cur, '⏳ ' + ZSTG[cur]); await sleep(250); } };
     while (cur < 100) {
       if (!live()) return;
       if (Date.now() - t0 > 10 * 60e3) { zpUpd(id, null, `⏳ ${cur}% — not live yet after 10 minutes. Press 🔄 to keep checking.`); return; }
-      await zWait(id, first ? 1500 : (Date.now() - t0 < 60e3 ? 3000 : 5000)); first = false; if (!live()) return;
+      await zWait(id, first ? 800 : (Date.now() - t0 < 90e3 ? 2000 : 4000)); first = false; if (!live()) return;
       let reach = cur; try { reach = Math.max(cur, await probe()); } catch (e) {}
       if (reach >= 75) { zlsSet(ZFLK, id, { ver, t: Date.now() }); if (LATEST[id] !== ver) { LATEST[id] = ver; delete PEND[id]; zipRefresh(); } }   /* main پر پہنچتے ہی لسٹ میں نیا نمبر پکا */
       if (reach > cur) { await advance(reach); if (reach < 100) continue; cur = 100; }
@@ -3042,6 +3098,7 @@ document.addEventListener('click', async e => {
     case 'zUp': zipMove(id, -1); break;
     case 'zDn': zipMove(id, 1); break;
     case 'zSave': zipSaveOrder(); break;
+    case 'zOrd': ZORDOPEN = !ZORDOPEN; zipSheet(); break;
     case 'zipGo': zipGo(id); break;
     case 'zipDl': zipDl(id); break;
     case 'zipUp': zipUp(id); break;

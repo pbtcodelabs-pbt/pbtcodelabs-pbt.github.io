@@ -748,13 +748,38 @@ html[lang=en] .dQDone b{font-family:var(--en);font-weight:700;font-size:20px}
 <div id="toast"></div>
 <nav id="nav"></nav>
 <div id="busy"><div class="spin"></div><div id="busyT"></div></div>
+<style id="zpNew">
+.zpTop .zpNo{flex:0 0 auto;min-width:22px;height:22px;border-radius:11px;background:#e2e8f0;color:#334155;font:800 12px/22px var(--en,sans-serif);text-align:center}
+.zpBar .tb{padding:7px 6px!important;font-size:13px}
+.zOrd{max-height:44vh;overflow-y:auto;border:1.5px solid #cbd5e1;border-radius:10px;background:#f8fafc;margin:0 0 8px;padding:3px;direction:ltr;-webkit-overflow-scrolling:touch}
+.zOr{display:flex;align-items:center;gap:8px;padding:3px 6px;border-radius:8px;background:#fff;margin:2px 0;border:1px solid #e2e8f0}
+.zOr.drg{background:#dbeafe;border-color:#2563eb;box-shadow:0 3px 10px rgba(37,99,235,.35);position:relative;z-index:2}
+.zOs{flex:0 0 auto;width:54px;height:30px;font:800 14px var(--en,sans-serif);border:1.5px solid #1d4ed8;border-radius:8px;background:#eff6ff;color:#1d4ed8;padding:0 2px}
+.zOn{flex:1;min-width:0;font:700 14px var(--en,sans-serif);color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zOh{flex:0 0 auto;width:40px;height:30px;line-height:30px;text-align:center;font-size:20px;color:#475569;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.zpP.ring{position:relative}
+.zpFt .zpFtL>.zpP.ring{flex:0 0 48px;width:48px;height:48px;margin:0;display:block}
+.zpP.ring svg{width:48px;height:48px;transform:rotate(-90deg);display:block}
+.zpP.ring circle{fill:none;stroke-width:5}
+.zpP.ring .rt{stroke:#e2e8f0}
+.zpP.ring .rg{stroke-linecap:round;transition:stroke-dashoffset .25s ease,stroke .25s ease}
+.zpP.ring .pc{position:absolute;left:0;top:0;width:48px;height:48px;display:flex;align-items:center;justify-content:center;min-width:0;text-align:center;font:800 12px var(--en,sans-serif);color:#0f172a}
+.zpP.ring.ok .pc{display:flex;color:#16a34a;font-size:24px}
+.zipEn .zpFt button.tb.zpRf{flex:0 0 auto;width:52px;height:42px;margin:0 0 4px 26px;padding:0;border:0;border-radius:14px;font-size:20px;background:linear-gradient(#34d399,#059669);color:#fff;box-shadow:0 5px 0 #047857,0 8px 12px rgba(0,0,0,.28);transition:transform .08s,box-shadow .08s}
+.zipEn .zpFt button.tb.zpRf:active{transform:translateY(4px);box-shadow:0 1px 0 #047857,0 2px 4px rgba(0,0,0,.28)}
+.zpRf .zri{display:inline-block}
+.zpRf.spin .zri{animation:zSpin .7s linear infinite}
+@keyframes zSpin{to{transform:rotate(360deg)}}
+.zpR.shk{animation:zShk .55s ease}
+@keyframes zShk{0%,100%{transform:translateX(0)}15%{transform:translateX(-8px) rotate(-.7deg)}30%{transform:translateX(7px) rotate(.6deg)}45%{transform:translateX(-6px)}60%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+</style>
 <script src="upd.js"></script>
 <script src="cloud-config.js"></script>
 <script src="store.js"></script>
 <script src="zips.js"></script>
 <script src="faq.js"></script>
 <script src="app.js"></script>
-<!-- HD0112TU257 -->
+<!-- HD0112TU258 -->
 <script src="hdapp.js"></script>
 <script src="lic.js"></script>
 <script src="aioid.js"></script>
