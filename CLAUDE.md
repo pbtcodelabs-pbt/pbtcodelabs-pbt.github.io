@@ -12,6 +12,7 @@
 > **🗂️ اس ریپو کی زپ:** `.github/workflows/auto-unzip.yml` — `AGP….zip` → `agent/`، `HD….zip` → `help/`، `PBT….zip` → جڑ؛ زپ میں اسی ایپ کا ورژن ہونا ضروری۔
 
 ## pbtcodelabs-pbt.github.io — بنیادی معلومات
+- **🗺️ ماسٹر پلان `PBT-PLAN.md` (مالک کا حکم، 1 دسمبر 2026):** ایپس کی حفاظت، الگ گھر (ہر بڑی ایپ کا الگ مفت پتہ — SM، FM، AIO، MCS سے شروع) اور خودکار نظام — مالک «ماسٹر پلان پر کام» کہیں تو یہی پڑھ کر پہلا ⬜ کام، مکمل ہونے پر ✅ + تاریخ / ورژن۔ الگ گھر کا کام فری Claude کو نہیں۔
 - جڑ: ویب سائٹ کا ہوم؛ ورژن `PBT…` (`index.html` `APP_VERSION` + `UPDATE_NOTE`، `sw.js` `CACHE_NAME` `pbt-home-<ورژن>`)۔
 - **`help/` — PBT Help Desk:** ورژن `HD…` (`help/app.js` `APP_VERSION` + `UPDATE_NOTE`، `help/sw.js` `CACHE_NAME` `pbt-helpdesk-…`)؛ فائلیں `app.js` (اسکرینیں، `DICT`، `APPS`)، `store.js` (فائربیس `pbt-help-desk`، asia-south1)، `widget.js` (ہر ایپ کا بٹن / پاپ اپ)، `zips.js` («📦 تازہ زپ»، `ZA`)، `lic.js` (License Keys)، `devhub.html` (🔐 ڈویلپر پینل)؛ اصول `help/firestore.rules` (کنسول میں ہاتھ سے Publish)۔ کلیدیں `pbthd_`۔
 - **`agent/` — MCS Agent پورٹل** (ورژن `AGP…`؛ `index.html` + `ui2.js` + `ui2.css`)؛ حساب سرور `/fin2` (AIO `cloudflare-worker`) سے — پورٹل خود نہیں گنتا۔
