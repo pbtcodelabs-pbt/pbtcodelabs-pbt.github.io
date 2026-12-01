@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0112TU260';
-const UPDATE_NOTE = '🤖 خود گٹھڑی میں اب Admin 2 (عمران صاحب) کے مسئلے بھی خود جاتے ہیں (مالک کی اجازت)';
+const APP_VERSION = 'HD0112TU261';
+const UPDATE_NOTE = '📝 مسئلہ لکھنے کا ڈبہ بڑا اور چوڑا، باقی بٹن چھوٹے، لکھتے وقت ڈبہ کی بورڈ کے اوپر رہتا ہے';
 const DEV_PHONE = '03206793793';
 
 const APPS = [

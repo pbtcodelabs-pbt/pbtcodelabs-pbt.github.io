@@ -58,7 +58,7 @@
 .mhd input.in,.mhd textarea.in{width:100%;box-sizing:border-box;border:1.5px solid var(--bd);border-radius:12px;padding:10px 11px;font-size:15px;font-family:inherit;background:#fff;color:#13261b;outline:0}
 .mhd .sb input.in{flex:1}
 .mhd input.in:focus,.mhd textarea.in:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(14,122,60,.12)}
-.mhd textarea.in{min-height:130px;resize:vertical;line-height:1.6}
+.mhd textarea.in{min-height:230px;max-height:60vh;resize:vertical;line-height:1.7}
 .mhd .in.bad{border-color:#dc2626;background:#fff7f7}
 .mhd .er{color:#dc2626;font-size:12.5px;font-weight:700;margin:4px 2px 0;display:none}.mhd .er.on{display:block}
 .mhd .tl{display:flex;justify-content:space-between;align-items:center;margin:8px 0 2px}
@@ -109,7 +109,7 @@
 .mhd .id,.mhd .cn b,.mhd input.in,.mhd textarea.in{font-family:'Segoe UI',Roboto,Arial,Noori,sans-serif}
 .mhd.rtl .sj:not(.ur),#mhdOv.rtl td:not(.urt){font-family:'Segoe UI',Roboto,Arial,Noori,sans-serif}
 .mhd .it .nr{font-style:normal;color:#b45309;font-weight:800}
-.mhd .full{display:block;width:100%;margin-top:9px;min-height:40px;border-radius:11px;border:1.5px dashed #a9cdb6;background:#f6fbf7;color:#065c2b;font-weight:700;font-size:13.5px;cursor:pointer}
+.mhd .full{display:block;width:100%;margin-top:7px;min-height:30px;border-radius:11px;border:1.5px dashed #a9cdb6;background:#f6fbf7;color:#065c2b;font-weight:700;font-size:12px;cursor:pointer}
 .mhd>.dQ,.mhd>.dQDone,.mhd>.dOth,.mhd>.dOthL,.mhd>.dFoot{margin-top:10px}
 #mhdOv.rtl .bx{direction:rtl;text-align:right}#mhdOv.rtl td,#mhdOv.rtl h3,#mhdOv.rtl .fb button{font-family:Noori,'Jameel Noori Nastaleeq',serif;font-weight:400}#mhdOv.rtl h3{font-size:22px}#mhdOv.rtl .fb button{font-size:16px}#mhdOv.rtl td b{font-family:Arial,sans-serif;font-weight:700}
 #mhdOv .pg{padding:0 14px}#mhdOv .fb.ac{padding-bottom:0}#mhdOv .b4{background:#fee2e2;color:#b91c1c}#mhdOv .b5{background:#fff7ed;color:#c2410c;grid-column:1/-1}
@@ -118,20 +118,20 @@
 .mhd .hd{padding:8px 12px;margin:4px 0 8px;border-radius:14px}.mhd .hd .ic{width:32px;height:32px;font-size:18px}.mhd .hd .tt b{font-size:17px}
 .mhd .card{padding:10px;margin-bottom:8px}
 .mhd .tabs2{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px;position:sticky;top:0;z-index:5;background:var(--bg,#f6faf7);padding:2px 0 4px}
-.mhd .tb2{display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:12px;border:1.5px solid #d5e9dc;background:#fff;padding:5px 2px;cursor:pointer;font-family:inherit;color:#13261b;min-height:54px}
+.mhd .tb2{display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:12px;border:1.5px solid #d5e9dc;background:#fff;padding:3px 2px;cursor:pointer;font-family:inherit;color:#13261b;min-height:44px}
 .mhd .tb2 span{font-size:17px;line-height:1.1}.mhd .tb2 b{font-size:12.5px;line-height:1.3}.mhd .tb2 i{font-style:normal;font:800 12px Arial,sans-serif;background:#eef2f6;border-radius:9px;padding:0 7px}
 .mhd .tb2.on{background:#0e7a3c;border-color:#0e7a3c;color:#fff}.mhd .tb2.on i{background:#fff;color:#0e7a3c}
 .mhd .tb2.t-sent i{color:#b91c1c}.mhd .tb2.t-work i{color:#92400e}.mhd .tb2.t-done i{color:#15803d}
 .mhd.rtl .tb2 b{font-family:Noori,'Jameel Noori Nastaleeq',serif;font-weight:400;font-size:15px}
-.mhd .ty{margin-bottom:6px}.mhd .ty button{height:40px}
+.mhd .ty{margin-bottom:6px}.mhd .ty button{height:34px;font-size:13.5px}
 .mhd .lb{margin:4px 2px 3px}
-.mhd input.in{padding:9px 11px}.mhd textarea.in{min-height:110px}
+.mhd input.in{padding:6px 10px}.mhd textarea.in{min-height:230px;padding:10px 12px}.mhd #mhdForm.card{padding-left:8px;padding-right:8px}
 .mhd .lng{margin-top:6px;background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:10px;padding:6px 9px;font-size:13px;line-height:1.8}.mhd.rtl .lng{font-size:15px}
 .mhd .att2{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
-.mhd .att2>button{height:34px;border-radius:9px;border:1px dashed #a9cdb6;background:#f6fbf7;font-weight:700;font-size:13px;color:#065c2b;cursor:pointer;padding:0 12px}
+.mhd .att2>button{height:30px;border-radius:9px;border:1px dashed #a9cdb6;background:#f6fbf7;font-weight:700;font-size:13px;color:#065c2b;cursor:pointer;padding:0 12px}
 .mhd.rtl .att2>button{font-family:Noori,'Jameel Noori Nastaleeq',serif;font-weight:400;font-size:16px}
 .mhd .att2 .th{display:flex;flex-wrap:wrap;gap:4px}.mhd .att2 .th span{position:relative;width:34px;height:34px;border-radius:7px;overflow:hidden;border:1px solid #bcd9c6}.mhd .att2 .th img{width:100%;height:100%;object-fit:cover}.mhd .att2 .th i{position:absolute;top:0;right:0;background:rgba(185,28,28,.9);color:#fff;font-style:normal;font-size:11px;line-height:14px;width:14px;text-align:center;cursor:pointer}
-.mhd .bt{margin-top:10px}.mhd .bt button{height:44px}
+.mhd .bt{margin-top:8px}.mhd .bt button{height:38px}
 .mhd .ls2{display:flex;flex-direction:column;gap:8px}
 .mhd .it2{border-radius:13px;border:1px solid;padding:8px 10px}
 .mhd .it2.Pending{background:#fff5f5;border-color:#fecaca}.mhd .it2.Under{background:#fffaeb;border-color:#fde68a}.mhd .it2.Solved{background:#f0fbf3;border-color:#bbf7d0}
@@ -442,8 +442,13 @@
     if (r) r.innerHTML = results(); if (b) b.style.display = M.q ? 'none' : 'block'; if (x) x.style.display = M.q ? 'block' : 'none'; M.qf = true; sugPaint(); });
   document.addEventListener('focusin', e => { if (e.target && e.target.id === 'mhdQ') { M.qf = true; sugPaint(); } });
   document.addEventListener('focusout', e => { if (e.target && e.target.id === 'mhdQ') setTimeout(() => { const a = document.activeElement; if (a && a.id === 'mhdQ') return; M.qf = false; sugPaint(); }, 250); });
-  document.addEventListener('input', e => { if (e.target.closest && e.target.closest('.mhd')) { sync(); const lg = document.getElementById('mhdLong'); if (lg) lg.style.display = M.text.length > 1500 ? 'block' : 'none'; } });   /* HD2911SU233: لمبے پرامپٹ پر تنبیہ */
+  document.addEventListener('input', e => { if (e.target.closest && e.target.closest('.mhd')) { sync(); if (e.target.id === 'mhdText') mhdGrow(e.target); const lg = document.getElementById('mhdLong'); if (lg) lg.style.display = M.text.length > 1500 ? 'block' : 'none'; } });   /* HD2911SU233: لمبے پرامپٹ پر تنبیہ */
 
+  /* HD0112TU261 (#521): تفصیل کا ڈبہ بڑا — لکھتے ہوئے خود بڑھے، کی بورڈ کے اوپر ہی رہے */
+  function mhdGrow(t) { try { const vh = (window.visualViewport ? visualViewport.height : innerHeight) * 0.6; t.style.height = 'auto'; t.style.height = Math.min(Math.max(t.scrollHeight + 4, 230), Math.max(230, vh)) + 'px'; } catch (x) {} }
+  function mhdKb(t) { setTimeout(() => { try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {} }, 320); }
+  document.addEventListener('focusin', e => { if (e.target && e.target.id === 'mhdText') { mhdGrow(e.target); mhdKb(e.target); } });
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => { const a = document.activeElement; if (a && a.id === 'mhdText') { mhdGrow(a); mhdKb(a); } });
   const orig = vApp;
   vApp = function () { let a = null; try { a = appOf(R.a); } catch (e) {} if (!a || !a.id) return orig.apply(this, arguments);
     if (APPID !== a.id) { Object.assign(M, { type: '', subj: '', text: '', shots: [], err: {}, name: '', phone: '', q: '' }); APPID = a.id; } else sync();
