@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0112TU259';
-const UPDATE_NOTE = '🤖 خود گٹھڑی: نیا مسئلہ آتے ہی اسی ایپ کی گٹھڑی خود بن کر ڈاؤن لوڈ (ادائیگی / اکاؤنٹ / حذف والے نہیں)؛ فری Claude کی زپ میں SOLVED.txt ہو تو زپ لائیو ہوتے ہی وہی مسئلے خود حل — لمبا ٹک والا پیغام نہیں';
+const APP_VERSION = 'HD0112TU260';
+const UPDATE_NOTE = '🤖 خود گٹھڑی میں اب Admin 2 (عمران صاحب) کے مسئلے بھی خود جاتے ہیں (مالک کی اجازت)';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -2992,7 +2992,7 @@ function fcAutoDone(appId, ver) {
     <button class="bigBtn" style="background:#64748b" data-act="close">⏳ ${E ? 'None yet — keep all with free Claude' : 'ابھی کوئی نہیں — سب فری Claude کے پاس رہیں'}</button>`);
 }
 /* HD0112TU259 (مالک کا حکم): نیا مسئلہ آتے ہی (مالک کے فون پر ہیلپ ڈیسک کھلا ہو) اسی ایپ کی گٹھڑی خود بن کر ڈاؤن لوڈ — بٹن / ٹک نہیں؛
-   صرف 🐞 مسئلہ / 💡 مشورہ جو ابھی «نیا» ہو؛ ادائیگی / لائسنس / اکاؤنٹ / حذف / ڈویلپر پینل اور کو-ڈویلپر (ایڈمن 2) کی درخواست کبھی خود نہیں (مالک کی منظوری)؛
+   صرف 🐞 مسئلہ / 💡 مشورہ جو ابھی «نیا» ہو؛ ادائیگی / لائسنس / اکاؤنٹ / حذف / ڈویلپر پینل کبھی خود نہیں (مالک کی منظوری)؛ HD0112TU260 (مالک کی اجازت): ایڈمن 2 (عمران صاحب) کے مسئلے بھی خود گٹھڑی میں؛
    بند کرنا: «🎒» بٹن کے ساتھ «🤖 خود گٹھڑی» (pbthd_fcAuto = 'off')۔ پہلی بار چالو ہونے کے بعد صرف نئے آنے والے (پرانے کا ڈھیر نہیں)۔ */
 const FC_SENS = /ادائیگی|پیمنٹ|payment|سبسکرپشن|subscription|لائسنس|license|licence|ایکٹیویشن|activation|اکاؤنٹ|account|ڈیلیٹ|delete|حذف|مٹا|refund|ریفنڈ|ڈویلپر پینل|developer panel|devpanel|پاس ورڈ|password|پیکج|package/i;
 const fcAutoOn = () => { try { return localStorage.getItem('pbthd_fcAuto') !== 'off'; } catch (e) { return true; } };
@@ -3003,7 +3003,7 @@ async function fcAutoRun() {
   if (FCA_BUSY || !fcAutoOn() || !Store.isOwner() || !window.HDZips || !HDZips.zip) return;
   const since = fcAutoSince();
   const L = ISSUES.filter(i => i.status === 'new' && !i.fcAt && !i.arch && !i.hold && i.type !== 'ask' && i.type !== 'acct' && i.type !== 'password' && !isReq(i) && (i.created || 0) > since
-    && !FC_SENS.test(String(i.text || '')) && !/3138469706/.test(String(i.phone || '') + ' ' + String(i.text || '')) && appOf(i.app).repo && HDZips.has(appOf(i.app).id));
+    && !FC_SENS.test(String(i.text || '')) && appOf(i.app).repo && HDZips.has(appOf(i.app).id));
   if (!L.length) return;
   FCA_BUSY = true; const keep = Object.assign({}, AI.sel);
   try { AI.sel = {}; L.forEach(i => { AI.sel[i.id] = 1; }); await fcBundles();
