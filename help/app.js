@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0212WE268';
+const APP_VERSION = 'HD0212WE269';
 const UPDATE_NOTE = '✨ اسٹور پیج میں «سرچ والی تجویز» — My City Shines کا انگلش اور اردو نام / تفصیل (MyCityShines، مائی سٹی شائنز، PBT CodeLabs) ایک ٹچ سے خانوں میں';
 const DEV_PHONE = '03206793793';
 
@@ -1208,6 +1208,10 @@ const PLAY_DRAFT = {
   }
 };
 const PLAY_EN_DRAFT = { MCS: PLAY_DRAFT.MCS['en-US'] };
+/* پہلے سے موجود تحریر کے آخر میں صرف یہ ایک لائن (سرچ کے سب انداز) */
+const PLAY_TAIL = { MCS: {
+  'en-US': 'My City Shines by PBT CodeLabs (also written MyCityShines, PBTCodeLabs) - in Urdu: مائی سٹی شائنز.',
+  ur: 'مائی سٹی شائنز (مائی سٹی شائن، My City Shines / MyCityShines) — پی بی ٹی کوڈ لیبز (PBT CodeLabs) کی طرف سے۔' } };
 /* مالک کا حکم: اسٹور پیج پر گوگل پلے کا اپنا رنگین تکون آئیکن (گیلری / تصویر والا نہیں) */
 const PLAY_ICO = '<svg viewBox="0 0 24 26" width="18" height="19" style="vertical-align:-4px;margin-inline-end:4px" aria-hidden="true"><path d="M1.2 0.6 13.4 12.8 1.2 25.1C.8 24.8.6 24.3.6 23.7V2C.6 1.4.8.9 1.2.6z" fill="#00a0ff"/><path d="M17.5 16.9 13.4 12.8 17.5 8.7 22.4 11.5C23.8 12.3 23.8 13.4 22.4 14.2z" fill="#ffc800"/><path d="M17.5 16.9 13.4 12.8 1.2 25.1C1.7 25.6 2.4 25.6 3.2 25.2z" fill="#ff3a44"/><path d="M17.5 8.7 3.2.4C2.4 0 1.7 0 1.2.6L13.4 12.8z" fill="#00d26a"/></svg>';
 let PST = null;
@@ -1238,7 +1242,7 @@ function playStoreDraw() {
     <label>چھوٹی تفصیل (80 حروف) ${cnt('shortDescription', 80)}</label><input id="pstS" maxlength="80" dir="auto" style="${inp}" value="${esc(L.shortDescription || '')}" data-k="shortDescription">
     <label>لمبی تفصیل (4000 حروف) ${cnt('fullDescription', 4000)}</label><textarea id="pstL" maxlength="4000" rows="7" dir="auto" style="${inp}" data-k="fullDescription">${esc(L.fullDescription || '')}</textarea>
     <label>تعارفی ویڈیو — YouTube کا لنک (گوگل پلے صرف YouTube لنک لیتا ہے)</label><input id="pstV" dir="ltr" placeholder="https://www.youtube.com/watch?v=…" style="${inp}" value="${esc(L.video || '')}">
-    ${(PLAY_DRAFT[PST.id] || {})[PST.lang] ? `<button class="tb" data-act="pstDraft" style="background:#fef3c7;color:#92400e;margin:6px 0">✨ سرچ والی تجویز خانوں میں لگائیں (ابھی بھیجے گا نہیں)</button>` : ''}
+    ${(PLAY_DRAFT[PST.id] || {})[PST.lang] ? `<button class="tb" data-act="pstDraft" style="background:#fef3c7;color:#92400e;margin:6px 0">${L._new ? '✨ سرچ والی تجویز خانوں میں لگائیں (ابھی بھیجے گا نہیں)' : '✨ لمبی تفصیل کے آخر میں سرچ والی ایک لائن جوڑیں (آپ کی تحریر ویسی، ابھی بھیجے گا نہیں)'}</button>` : ''}
     <button class="bigBtn" style="background:#16a34a" data-act="pstTxt">📝 تحریر بھیجیں (${esc(PST.lang)})</button>
     <div id="pstR" style="margin:8px 0;min-height:20px"></div>
     ${imgBox('phoneScreenshots', '📱 سکرین شاٹ', '2 سے 8، PNG / JPG، لمبا کنارہ چھوٹے کا زیادہ سے زیادہ دگنا — پرانے سب ہٹ کر یہی لگیں گے', true)}
@@ -3352,7 +3356,11 @@ document.addEventListener('click', async e => {
     case 'playStore': playStoreOpen(id); break;
     case 'pstLang': if (PST) { PST.lang = id; playStoreDraw(); } break;
     case 'pstTxt': playStoreText(); break;
-    case 'pstDraft': if (PST) { const D = (PLAY_DRAFT[PST.id] || {})[PST.lang], L = PST.ls.find(l => l.language === PST.lang); if (D && L) { Object.assign(L, D); playStoreDraw(); } } break;
+    case 'pstDraft': if (PST) { const D = (PLAY_DRAFT[PST.id] || {})[PST.lang], L = PST.ls.find(l => l.language === PST.lang); if (D && L) {
+      /* HD0212WE269 (مالک کا حکم): اسٹور پر پہلے سے لکھی تحریر کبھی نہ بدلے — صرف آخر میں نام والی ایک لائن جڑے (پہلے سے ہو تو کچھ نہیں) */
+      if (L._new) Object.assign(L, D);
+      else { const line = (PLAY_TAIL[PST.id] || {})[PST.lang]; const cur = L.fullDescription || ''; if (line && cur.indexOf(line) < 0 && (cur + '\n\n' + line).length <= 4000) L.fullDescription = cur.replace(/\s+$/, '') + '\n\n' + line; }
+      playStoreDraw(); } } break;
     case 'pstImg': playStoreImg(id); break;
     case 'ghTok': ghTokSheet(); break;
     case 'ghTokSave': ghTokSave(); break;
