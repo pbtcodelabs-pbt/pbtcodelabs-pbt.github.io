@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0212WE282';
-const UPDATE_NOTE = '🎬 ویڈیوز میں نیا ٹیب «مدرسہ»: مکمل رہنمائی کی ویڈیو + اشتہار (نمبر کے ساتھ، صرف مالک کو)';
+const APP_VERSION = 'HD0212WE283';
+const UPDATE_NOTE = '💳 «پیکج و سبسکرپشن» کا لال بٹن اب سامنے — «تازہ زپ» کے ساتھ (اندر سب ایپس کے ٹیب)';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -432,7 +432,7 @@ function playVideo(id) {
 /* HD1511SU088: ہوم پر ایپس کے اوپر — «سب مسائل» اور «ایکسپورٹ» */
 function issHomeBtns() {
   const E = LANG === 'en', all = ISSUES.filter(aiLive).length, n = ISSUES.filter(aiStanding).length, w = ISSUES.filter(i => i.fcAt && aiLive(i)).length;
-  return `<div class="issHm"><button class="issB b" data-act="expIss">🎒 ${E ? 'Free Claude bundle' : 'فری کلاڈ گٹھڑی'}${n ? ` <i>${n}</i>` : ''}${w ? ` <i class="w">⏳${w}</i>` : ''}</button><button class="issB c" data-act="fcAutoTog" style="${fcAutoOn() ? 'background:linear-gradient(135deg,#16a34a,#166534)' : 'background:linear-gradient(135deg,#94a3b8,#64748b)'}">🤖 ${E ? 'Auto bundle' : 'خود گٹھڑی'}: ${fcAutoOn() ? (E ? 'ON' : 'چالو') : (E ? 'OFF' : 'بند')}</button><button class="issB c" data-act="zips">📦 ${E ? 'Latest zip' : 'تازہ زپ'}</button><button class="issB c" data-act="devhub" style="background:linear-gradient(135deg,#7c3aed,#4c1d95)">🔐 ${E ? 'Developer panels' : 'ڈویلپر پینل'}</button><button class="issB" data-act="purgeOld" style="background:linear-gradient(135deg,#dc2626,#991b1b)">🧹 ${E ? 'Delete solved > ' + Math.round(KEEP_MS / 36e5) + 'h' : 'حذف — ' + Math.round(KEEP_MS / 36e5) + ' گھنٹے پرانے'}${oldSolved().length ? ` <i>${oldSolved().length}</i>` : ''}</button></div>`;
+  return `<div class="issHm"><button class="issB b" data-act="expIss">🎒 ${E ? 'Free Claude bundle' : 'فری کلاڈ گٹھڑی'}${n ? ` <i>${n}</i>` : ''}${w ? ` <i class="w">⏳${w}</i>` : ''}</button><button class="issB c" data-act="fcAutoTog" style="${fcAutoOn() ? 'background:linear-gradient(135deg,#16a34a,#166534)' : 'background:linear-gradient(135deg,#94a3b8,#64748b)'}">🤖 ${E ? 'Auto bundle' : 'خود گٹھڑی'}: ${fcAutoOn() ? (E ? 'ON' : 'چالو') : (E ? 'OFF' : 'بند')}</button><button class="issB c" data-act="zips">📦 ${E ? 'Latest zip' : 'تازہ زپ'}</button><button class="issB c" data-act="pkgs" style="background:linear-gradient(135deg,#dc2626,#991b1b)">💳 ${E ? 'Packages & subscriptions' : 'پیکج و سبسکرپشن'}</button><button class="issB c" data-act="devhub" style="background:linear-gradient(135deg,#7c3aed,#4c1d95)">🔐 ${E ? 'Developer panels' : 'ڈویلپر پینل'}</button><button class="issB" data-act="purgeOld" style="background:linear-gradient(135deg,#dc2626,#991b1b)">🧹 ${E ? 'Delete solved > ' + Math.round(KEEP_MS / 36e5) + 'h' : 'حذف — ' + Math.round(KEEP_MS / 36e5) + ' گھنٹے پرانے'}${oldSolved().length ? ` <i>${oldSolved().length}</i>` : ''}</button></div>`;
 }
 /* HD3011MO248 (مالک کا حکم): ہوم پر «سب مسائل» بٹن، جامنی «پارٹیاں» بٹن اور درمیان کا «کام جاری / حل شدہ» کارڈ ختم — ان کی جگہ ایک لمبی سرچ بار۔
    بار پر انگلی لگتے ہی سب مسائل کی فہرست: ہر لائن میں حالت + HD نمبر + پارٹی کا نام + ایپ کا آئیکن، نیچے مسئلے کی ایک لائن۔ ایپ چنیں تو صرف اسی ایپ کے، نہ چنیں تو سب۔
