@@ -195,16 +195,22 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   async function wlLoad(){ if (WLB) return; WLB = true; try { const r = await call({ op: 'shopwaits', app: 'SM', aio: '' }); WL = r.list || []; } catch (e) { WL = WL || []; } WLB = false; if (!BUSY) draw(); }
   function failTxt(f){ if (!f) return ''; const w = String(f.r || ''), why = /pin/.test(w) ? 'گاہک کے فون پر نئے ریکارڈ کی وجہ سے ایڈمن PIN مانگا گیا اور نہیں لگا — گاہک ایپ میں «پرانی دکان واپس لائیں» خود دبا کر PIN لکھے' : /same|503/.test(w) ? 'پرانی ایپ کی خرابی (نئے فون پر کلاؤڈ کی جانچ رکی ہوئی تھی) — گاہک ایپ ایک بار بند کر کے کھولے (نئی اپڈیٹ SM2411TU315)، پھر دوبارہ بھیجیں، دکان آ جائے گی' : /auth|net/.test(w) ? 'فون پر انٹرنیٹ / کلاؤڈ لاگ اِن نہیں ہوا — گاہک نیٹ چیک کرے، پھر دوبارہ بھیجیں' : /403/.test(w) ? 'کلاؤڈ نے اجازت نہیں دی' : 'اس موبائل + کوڈ کی دکان کلاؤڈ میں نہیں — نمبر یا کوڈ غلط ہے (منشی / ملازم کے فون والا «دکان سے جڑیں» پیغام سب سے درست)';
     return '<span class="aSub" style="display:block;color:#b91c1c;font-weight:800">❌ پچھلی بار بھیجی دکان نہیں کھلی' + (f.m || f.c ? ' (<span dir="ltr">' + esc(f.m || '') + (f.c ? ' · ' + esc(String(f.c).slice(0, 4) + '-' + String(f.c).slice(4)) : '') + '</span>)' : '') + ' — ' + why + '</span>'; }
+  /* HD0212WE263 (مالک کا حکم — «چل رہی ہے تو چالو کا بٹن کیوں»): انتظار والا فون صرف 3 گھنٹے تک (یا ابھی کھلا ہو)؛ اس فون پر دکھی ID پہلے سے ٹرائل / پیکج پر ہو تو سبز «🟢 یہ ID چل رہی ہے» */
+  const idRun = id => { try { const a = (AIDS || []).find(x => x && x.aio === id); if (!a) return ''; const st = idState(a); return st && (live(st) || st.k === 'trial') ? chip(st)[1] : ''; } catch (e) { return ''; } };
   function wlHTML(){ if (WL === null) { setTimeout(wlLoad, 0); return '<div class="aSub" style="margin-top:8px">⏳ انتظار والے فون لا رہا ہوں…</div>'; }
+    const WLall = WL; WL = WLall.filter(x => x && (x.live || x.done || Date.now() - (x.ts || 0) < 3 * 3600e3));
+    try { return wlHTML0(WLall.length - WL.length); } finally { WL = WLall; } }
+  function wlHTML0(hid){
     const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'ابھی' : m < 60 ? m + ' منٹ پہلے' : Math.round(m / 60) + ' گھنٹے پہلے'; };
     return '<div style="margin-top:10px"><b>📲 رجسٹریشن صفحے پر انتظار والے فون (' + WL.length + ')</b><div class="aSub">گاہک کے نارنجی ڈبے والے 4 حروف یا اس کا لکھا موبائل ملائیں ← «✅ اس فون پر چالو» ← دکان کا پیغام پیسٹ کریں۔</div>'
       + (WL.length ? WL.map(x => '<div class="aRow" style="margin-top:7px;padding:6px;border:1px solid #fcd34d;border-radius:10px;background:#fff;flex-wrap:nowrap"><b dir="ltr" style="flex:0 0 auto;margin-inline-end:8px;padding:2px 8px;border:2px dashed #b45309;border-radius:8px;background:#fffbeb;font:900 20px/1.3 Arial,sans-serif;letter-spacing:3px;color:#7c2d12">' + esc(String(x.w || '').slice(-4)) + '</b><span style="flex:1;min-width:0"><b>' + esc(x.ua || 'فون') + '</b><span class="aSub" style="display:block">' + (x.live ? '🟢 ابھی کھلا ہے' : '⚪ ' + ago(x.ts)) + (x.sent ? ' · 📨 بھیج دیا' : '') + '</span>'
           + (x.mob || x.nm ? '<span class="aSub" style="display:block;color:#0f172a">✍️ فارم میں لکھا: <b dir="ltr">' + esc(x.mob || '') + '</b>' + (x.nm ? ' · ' + esc(x.nm) : '') + '</span>' : '')
-          + ((x.idn || []).length ? '<span class="aSub" style="display:block;color:#0f172a">🆔 ' + x.idn.map(i => '<b>' + esc(i.id) + '</b> ' + esc(i.name || '')).join('، ') + '</span>' : '')
+          + ((x.idn || []).length ? '<span class="aSub" style="display:block;color:#0f172a">🆔 ' + x.idn.map(i => '<b>' + esc(i.id) + '</b> ' + esc(i.name || '') + (idRun(i.id) ? ' <b style="color:#15803d">— 🟢 یہ ID چل رہی ہے: ' + esc(idRun(i.id)) + '</b>' : '')).join('، ') + '</span>' : '')
           + ((x.alt || []).length ? '<span class="aSub" style="display:block;color:#7c3aed">🔁 اسی فون کی پرانی پہچان: <b dir="ltr">' + x.alt.map(esc).join('، ') + '</b></span>' : '')
           + (x.done ? '<span style="display:block;margin-top:4px;padding:6px 8px;border-radius:9px;background:#16a34a;color:#fff;font-weight:800">✅ دکان لائیو ہو گئی — «' + esc(x.done.shop || '') + '» · ' + ago(x.done.at) + '</span>' : failTxt(x.fail))
           + '</span><button class="aBtn grn" data-a="rpushq" data-v="' + esc(x.w) + '" style="flex:0 0 auto">✅ اس فون پر چالو</button></div>').join('')
         : '<div class="aSub" style="color:#b45309;margin-top:6px">⏳ ابھی کوئی فون انتظار میں نہیں — گاہک سبزی منڈی ایپ کھول کر رجسٹریشن صفحہ کھلا رکھے، پھر «🔄 تازہ کریں»</div>')
+      + (hid ? '<div class="aSub" style="margin-top:4px">🕘 ' + hid + ' پرانے انتظار والے فون (3 گھنٹے سے زیادہ) چھپا دیے — گاہک دوبارہ رجسٹریشن صفحہ کھولے تو پھر نظر آئیں گے</div>' : '')
       + '<button class="aBtn" data-a="wlr" style="width:100%;margin-top:8px">🔄 تازہ کریں</button></div>'; }
   function rcHTML(){ let h = ''; if (!RC && APP === 'SM') return wlHTML();
     if (RC) {   /* HD2411TU174 (مالک کا حکم — گاہک کوئی کوڈ نہ لکھے): رجسٹریشن صفحے پر کھلے (انتظار والے) فون — ایک ٹچ سے دکان اسی فون پر */
@@ -281,7 +287,10 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   function trial(a) {
     /* HD2611TH189 (مالک کا حکم — فروٹ منڈی / صدام): ایپ میں پہلے سے چلتا پیکج (پرانا کوڈ) — ایپ اپنی آخری تاریخ (`exp0`) بھیجتی ہے؛ ہیلپ ڈیسک کا پیکج لگنے تک وہی دن باقی دکھیں */
     if (APP === 'FM' && (a.exp0 || 0) > 0) { const l0 = dayLeft(a.exp0); return l0 > 0 ? { k: 'app', left: l0, exp: a.exp0 } : { k: 'tend', exp: a.exp0 }; }
-    const end = (a.made || 0) + TD() * 864e5, left = dayLeft(end); return left > 0 ? { k: 'trial', left, exp: end } : { k: 'tend', exp: end }; }
+    /* HD0212WE263 (مالک کا حکم): سبزی منڈی کا ٹرائل موبائل نمبر پر — اسی نمبر کی سب سے پہلی ID سے (ایپ / سرور بھی یہی گنتے ہیں)؛ نئی ID سے نیا ٹرائل نہیں */
+    let made = a.made || 0;
+    if (APP === 'SM') { const m = String(a.mobile || '').replace(/\D/g, '').slice(-10); if (m.length === 10) (AIDS || []).forEach(x => { if (x && x.made > 1.7e12 && String(x.mobile || '').replace(/\D/g, '').slice(-10) === m) made = Math.min(made || x.made, x.made); }); }
+    const end = made + TD() * 864e5, left = dayLeft(end); return left > 0 ? { k: 'trial', left, exp: end } : { k: 'tend', exp: end }; }
   const actAt = e => { const h = (e.hist || [])[(e.hist || []).length - 1]; return (h && h.at) || e.usedAt || e.redeemed || e.at || 0; };
   const live = s => !!s && (s.k === 'act' || s.k === 'life' || s.k === 'app');   /* HD2611TH189: فروٹ منڈی کا ایپ والا پرانا پیکج بھی چالو */
   function chip(s) {
