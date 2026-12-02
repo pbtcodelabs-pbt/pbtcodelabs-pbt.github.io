@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0212WE263';
-const UPDATE_NOTE = '🖍️ اسکرین شاٹ ایڈیٹر (قلم، ہائی لائٹر، گول، ڈبہ، تیر، رنگ) سب ایپس میں — بڑی تصویر ہلکے ٹچ سے بند نہیں ہوتی؛ ✅ حل شدہ مسئلے فون میں پرانے «Pending» پر نہیں رکتے';
+const APP_VERSION = 'HD0212WE264';
+const UPDATE_NOTE = '📦 گٹھڑی کا نیا عنوان GTRMCS(3)0705AM جیسا (ریپو + مسائل + وقت)؛ زپ کا نام ورژن نہیں — ورژن زپ کے اندر سے پڑھا جاتا ہے۔ 🖍️ اسکرین شاٹ ایڈیٹر (قلم، ہائی لائٹر، گول، ڈبہ، تیر، رنگ) سب ایپس میں — بڑی تصویر ہلکے ٹچ سے بند نہیں ہوتی؛ ✅ حل شدہ مسئلے فون میں پرانے «Pending» پر نہیں رکتے';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1431,13 +1431,24 @@ async function zipRead(u) {
   }
   return out;
 }
+/* HD0212WE264 (#523، مالک کا حکم، پکا): ایپ کی زپ کا ورژن زپ کے نام سے نہیں، زپ کے اندر کی فائلوں (sw.js کا CACHE_NAME، پھر app.js / index.html کا APP_VERSION) سے پڑھا جاتا ہے۔ زپ / گٹھڑی کا عنوان صرف عنوان ہے، ورژن نہیں */
+function zipInnerVer(id, entries) {
+  const z = HDZips.ZA[id]; if (!z) return '';
+  const dec = new TextDecoder(), base = n => String(n).split('/').pop().toLowerCase();
+  const rx = new RegExp('(?:APP_VERSION|CACHE_VERSION|CACHE_NAME|VERSION|CACHE)\\s*=\\s*[\'"`][^\'"`]*?(' + z.v + ')');
+  for (const fn of ['sw.js', 'app.js', 'index.html']) {
+    const e = entries.find(x => base(x.name) === fn); if (!e) continue;
+    const m = dec.decode(e.data).match(rx); if (m) return m[1];
+  }
+  return '';
+}
 const FCSOLVED = 'pbthd_fcSolved';
 async function zipTakeSolved(id, f) {
   const u = new Uint8Array(await f.arrayBuffer()), names = zipNames(u);
   if (!names.some(n => /(^|\/)SOLVED\.txt$/i.test(n))) return f;
   const all = await zipRead(u), sol = all.find(x => /(^|\/)SOLVED\.txt$/i.test(x.name));
   const nos = [...new Set((new TextDecoder().decode(sol.data).match(/\d{1,6}/g) || []).map(Number))];
-  const ver = f.name.replace(/\.zip$/i, '').replace(/\s*\(\d+\)$/, '');
+  const ver = zipInnerVer(id, all);   /* HD0212WE264: ورژن زپ کے اندر سے، نام سے نہیں */
   zlsSet(FCSOLVED, id, { ver, nos, t: Date.now() });
   const keep = all.filter(x => x !== sol);
   const blob = HDZips.zip(keep);
@@ -1446,12 +1457,15 @@ async function zipTakeSolved(id, f) {
 async function zipUpGo(id, f) {
   try { f = await zipTakeSolved(id, f); } catch (e) { console.warn('SOLVED.txt', e); }
   const E = true, z = HDZips.ZA[id] || {}, a = id === 'HD' ? { repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io', ur: 'ہیلپ ڈیسک', en: 'PBT Help Desk' } : appOf(id);
-  const repo = z.repo || a.repo, ver = f.name.replace(/\.zip$/i, '').replace(/\s*\(\d+\)$/, ''), pre = HDZips.prefix(id);
+  const repo = z.repo || a.repo, pre = HDZips.prefix(id);
+  let ver = '';
+  try { ver = zipInnerVer(id, await zipRead(new Uint8Array(await f.arrayBuffer()))); } catch (e) {}   /* HD0212WE264 (#523): ورژن زپ کے اندر (sw.js / app.js / index.html) سے؛ زپ کا نام ورژن نہیں */
   const set = m => { ZUP[id] = m; zipSheet(); }, bad = m => { delete ZPG[id]; delete PEND[id]; set('❌ ' + m); toast('❌ ' + m, 7000); };
   // ① پری فکس: صرف اسی ایپ کی زپ (مثلاً MCS…) — ورنہ قبول ہی نہیں
   try { const zn = zipNames(new Uint8Array(await f.arrayBuffer())); if (zn.some(n => /^server\/|(^|\/)worker\.js$|^READ-ME\.txt$/i.test(n))) return bad(`“${f.name}” contains server/worker.js or READ-ME — this zip must have ONLY the changed app files. Upload worker.js separately from «🖥️ Server file».`); } catch (e) {}   /* HD1511SU097 */
-  if (/server/i.test(ver)) return bad(`“${f.name}” has the server inside — upload the app zip (without the server folder) here, and worker.js from «🖥️ Server file».`);   /* HD1511SU096 */
-  if (!ver.startsWith(pre)) return bad(`“${f.name}” rejected — a ${ZN(a)} zip must start with “${pre}”.`);
+  if (/server/i.test(f.name)) return bad(`“${f.name}” has the server inside — upload the app zip (without the server folder) here, and worker.js from «🖥️ Server file».`);   /* HD1511SU096 */
+  if (!ver) return bad(`“${f.name}” rejected — no ${ZN(a)} version (${pre}…) found inside the zip (sw.js / app.js / index.html). The zip name is only a title, not the version.`);
+  if (!ver.startsWith(pre)) return bad(`“${f.name}” rejected — a ${ZN(a)} zip must have a version starting with “${pre}” inside it.`);
   const other = HDZips.whose(ver);
   if (other && other !== id) return bad(`“${f.name}” rejected — this looks like another app's version (${other}), not ${ZN(a)}.`);
   const okName = new RegExp('^(' + z.v + ')$').test(ver), old = LATEST[id] || '';
@@ -2924,9 +2938,9 @@ const fcCode = a => { const id = String(a && a.id || ''); return id === 'AIO' ? 
 /* HD2711FR210 (مالک کا حکم): زپ کے نام کے شروع میں ہر ایپ کا اپنا رنگ دار نشان — فائل مینجر میں زپ کا آئیکن بدلنا ممکن نہیں، اس لیے نام میں ایموجی؛ کئی ایپس ہوں تو سب کے نشان ساتھ */
 const GTR_ICON = { AIOPOS: '🔵', AIOPOSDIRECT: '🟦', FFPOS: '🟠', SM: '🟢', FM: '🔴', AB: '🟤', DG: '🟡', DDL: '⚪', HIFZPROGRESS: '🟣', HAFIZMUSABAPP: '🟪', MA: '🟫', MS: '🟥', STYLISHLISTING: '🟨', MT: '🟧', MCS: '🟩', PBTPORTAL: '🔷', PALMEARN: '🔶', URDUFONTSSTUDIO: '⬛', HD: '🔺', OTHER: '⬜' };
 const gtrIcons = code => String(code || '').split('-').filter(Boolean).map(c => GTR_ICON[c] || '🔻').join('');
-function gtrTag(n, code) {   /* HD2711FR209 (مالک کا حکم، پکا): GTR + وقت (24 گھنٹے HHMM) + دن کا کوڈ + تاریخ DDMM + ریپو کا نام + (مسائل) — مثال GTR1306FR2711AIOPOS(4)؛ کئی ایپس ہوں تو نام - سے جڑتے ہیں، «Multi» کبھی نہیں */
-  const d = new Date(), p2 = x => String(x).padStart(2, '0'), day = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'][d.getDay()];
-  return `${gtrIcons(code || 'APP')}GTR${p2(d.getHours())}${p2(d.getMinutes())}${day}${p2(d.getDate())}${p2(d.getMonth() + 1)}${code || 'APP'}(${n})`;
+function gtrTag(n, code) {   /* HD0212WE264 (#523، مالک کا حکم، پکا): گٹھڑی کا عنوان = GTR + ریپو کا نام (کئی ہوں تو - سے جڑے) + (مسائل کی تعداد) + وقت 12 گھنٹے HHMM + AM/PM — مثال GTRMCS(3)0705AM۔ یہ عنوان صرف نام ہے، ورژن نمبر نہیں؛ ورژن ہمیشہ ایپ کی زپ کے اندر (sw.js / app.js / index.html) سے پڑھا جاتا ہے */
+  const d = new Date(), p2 = x => String(x).padStart(2, '0'), h = d.getHours() % 12 || 12, ap = d.getHours() < 12 ? 'AM' : 'PM';
+  return `${gtrIcons(code || 'APP')}GTR${code || 'APP'}(${n})${p2(h)}${p2(d.getMinutes())}${ap}`;
 }
 function fcTag(a, arr, ver) { return gtrTag(arr.length, fcCode(a)); }
 function fcZipName(a, arr, ver) { return fcTag(a, arr, ver) + '.zip'; }
