@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0212WE266';
-const UPDATE_NOTE = '▶️ «📦 تازہ زپ» میں ہر پلے اسٹور ایپ (MCS، AIO، FFPOS، کھاتہ بک، حفظ پرو) کا «اسٹور پیج» — نام، تفصیل، YouTube ویڈیو، سکرین شاٹ، فیچرڈ تصویر، آئیکن سیدھا Google Play پر';
+const APP_VERSION = 'HD0212WE267';
+const UPDATE_NOTE = '✨ اسٹور پیج میں «سرچ والی تجویز» — My City Shines کا انگلش اور اردو نام / تفصیل (MyCityShines، مائی سٹی شائنز، PBT CodeLabs) ایک ٹچ سے خانوں میں';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1197,10 +1197,17 @@ async function playRun(act) {
 }
 /* HD0212WE266 (مالک کا حکم، 2 دسمبر): «🖼️ اسٹور پیج» — ہر پلے اسٹور ایپ کا نام، چھوٹی / لمبی تفصیل، YouTube ویڈیو، سکرین شاٹ، فیچرڈ تصویر، آئیکن
    ہیلپ ڈیسک سے (AIO worker `/playrel` — listing_get / listing_set / img_begin + img_add + img_commit)؛ ہر زبان الگ (en-US، ur…)؛ گوگل ریویو کے بعد اسٹور پر۔ */
-const PLAY_EN_DRAFT = {
-  MCS: { title: 'My City Shines: Local Business', shortDescription: 'Find local shops, doctors and services in your city. Call or WhatsApp directly.',
-    fullDescription: 'My City Shines (MyCityShines) is your local business directory.\n\nFind shops, doctors, clinics, schools, workshops and every kind of service in your own city and area - with name, address, phone and WhatsApp in one place.\n\n• Search any business by name, category or area\n• Call or WhatsApp the business directly with one tap\n• Doctors with timings and clinic details\n• Business cards with photos, address and map\n• Register your own business so people in your city can find you\n• Works in English and Urdu\n\nMy City Shines helps people find trusted local businesses quickly, and helps local businesses reach more customers in their city.' }
+/* HD0212WE267 (مالک کا حکم): سرچ کے لیے تجویز — «My City Shines»، «MyCityShines»، «مائی سٹی شائنز»، «PBT CodeLabs» سب قدرتی انداز میں (گوگل کی پالیسی: الفاظ کی بھرمار نہیں)؛
+   «✨ سرچ والی تجویز» صرف خانے بھرتی ہے، بھیجتا «📝 تحریر بھیجیں» ہی ہے */
+const PLAY_DRAFT = {
+  MCS: {
+    'en-US': { title: 'My City Shines: Local Business', shortDescription: 'Find local shops, doctors and services in your city. Call or WhatsApp directly.',
+      fullDescription: 'My City Shines (also written MyCityShines) by PBT CodeLabs is your local business directory - in Urdu: مائی سٹی شائنز.\n\nFind shops, doctors, clinics, schools, workshops and every kind of service in your own city and area - with name, address, phone and WhatsApp in one place.\n\n• Search any business by name, category or area\n• Call or WhatsApp the business directly with one tap\n• Doctors with timings and clinic details\n• Business cards with photos, address and map\n• Register your own business so people in your city can find you\n• Works in English and Urdu\n\nMy City Shines helps people find trusted local businesses quickly, and helps local businesses reach more customers in their city.\n\nMy City Shines - made in Pakistan by PBT CodeLabs.' },
+    ur: { title: 'My City Shines مائی سٹی شائنز', shortDescription: 'اپنے شہر کی دکانیں، ڈاکٹر اور سروسز ڈھونڈیں — فون یا واٹس ایپ ایک ٹچ سے',
+      fullDescription: 'مائی سٹی شائنز (My City Shines / MyCityShines) — PBT CodeLabs کی طرف سے آپ کے شہر کی کاروباری ڈائریکٹری۔\n\nاپنے شہر اور علاقے کی دکانیں، ڈاکٹر، کلینک، اسکول، ورکشاپ اور ہر طرح کی سروس — نام، پتہ، فون اور واٹس ایپ ایک جگہ۔\n\n• کسی بھی کاروبار کو نام، قسم یا علاقے سے تلاش کریں\n• ایک ٹچ سے سیدھا فون یا واٹس ایپ\n• ڈاکٹروں کے اوقات اور کلینک کی تفصیل\n• تصویر، پتہ اور نقشے کے ساتھ کاروباری کارڈ\n• اپنا کاروبار درج کریں تاکہ آپ کے شہر کے لوگ آپ کو ڈھونڈ سکیں\n• انگلش اور اردو دونوں میں\n\nMy City Shines — پاکستان میں PBT CodeLabs کی تیار کردہ۔' }
+  }
 };
+const PLAY_EN_DRAFT = { MCS: PLAY_DRAFT.MCS['en-US'] };
 /* مالک کا حکم: اسٹور پیج پر گوگل پلے کا اپنا رنگین تکون آئیکن (گیلری / تصویر والا نہیں) */
 const PLAY_ICO = '<svg viewBox="0 0 24 26" width="18" height="19" style="vertical-align:-4px;margin-inline-end:4px" aria-hidden="true"><path d="M1.2 0.6 13.4 12.8 1.2 25.1C.8 24.8.6 24.3.6 23.7V2C.6 1.4.8.9 1.2.6z" fill="#00a0ff"/><path d="M17.5 16.9 13.4 12.8 17.5 8.7 22.4 11.5C23.8 12.3 23.8 13.4 22.4 14.2z" fill="#ffc800"/><path d="M17.5 16.9 13.4 12.8 1.2 25.1C1.7 25.6 2.4 25.6 3.2 25.2z" fill="#ff3a44"/><path d="M17.5 8.7 3.2.4C2.4 0 1.7 0 1.2.6L13.4 12.8z" fill="#00d26a"/></svg>';
 let PST = null;
@@ -1231,6 +1238,7 @@ function playStoreDraw() {
     <label>چھوٹی تفصیل (80 حروف) ${cnt('shortDescription', 80)}</label><input id="pstS" maxlength="80" dir="auto" style="${inp}" value="${esc(L.shortDescription || '')}" data-k="shortDescription">
     <label>لمبی تفصیل (4000 حروف) ${cnt('fullDescription', 4000)}</label><textarea id="pstL" maxlength="4000" rows="7" dir="auto" style="${inp}" data-k="fullDescription">${esc(L.fullDescription || '')}</textarea>
     <label>تعارفی ویڈیو — YouTube کا لنک (گوگل پلے صرف YouTube لنک لیتا ہے)</label><input id="pstV" dir="ltr" placeholder="https://www.youtube.com/watch?v=…" style="${inp}" value="${esc(L.video || '')}">
+    ${(PLAY_DRAFT[PST.id] || {})[PST.lang] ? `<button class="tb" data-act="pstDraft" style="background:#fef3c7;color:#92400e;margin:6px 0">✨ سرچ والی تجویز خانوں میں لگائیں (ابھی بھیجے گا نہیں)</button>` : ''}
     <button class="bigBtn" style="background:#16a34a" data-act="pstTxt">📝 تحریر بھیجیں (${esc(PST.lang)})</button>
     <div id="pstR" style="margin:8px 0;min-height:20px"></div>
     ${imgBox('phoneScreenshots', '📱 سکرین شاٹ', '2 سے 8، PNG / JPG، لمبا کنارہ چھوٹے کا زیادہ سے زیادہ دگنا — پرانے سب ہٹ کر یہی لگیں گے', true)}
@@ -3344,6 +3352,7 @@ document.addEventListener('click', async e => {
     case 'playStore': playStoreOpen(id); break;
     case 'pstLang': if (PST) { PST.lang = id; playStoreDraw(); } break;
     case 'pstTxt': playStoreText(); break;
+    case 'pstDraft': if (PST) { const D = (PLAY_DRAFT[PST.id] || {})[PST.lang], L = PST.ls.find(l => l.language === PST.lang); if (D && L) { Object.assign(L, D); playStoreDraw(); } } break;
     case 'pstImg': playStoreImg(id); break;
     case 'ghTok': ghTokSheet(); break;
     case 'ghTokSave': ghTokSave(); break;
