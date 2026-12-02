@@ -829,7 +829,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   /* HD0212WE280 (مالک کا حکم — «تین الگ پٹیاں، ہر ایک کا پورا رنگ الگ، پتلی»): 🔴 پیکج 7 دن یا کم · 🟠 مفت ٹرائل چل رہا / پچھلے 7 دن میں ختم · 🔵 نئے سائن اپ (7 دن)؛
      ہر پٹی میں نام · موبائل · پیکج / ٹرائل کے دن — سب سے کم دن والا سب سے آگے؛ خالی پٹی چھپی؛ ٹچ = اسی گاہک کی پوری تفصیل؛ «👁️» سے تینوں چھپائیں / دکھائیں */
   let TK = { pk: [], tr: [], su: [] }, TKAT = 0, TKBUSY = false;
-  const TKH = 22, TK_ROWS = [['pk', '🔴 پیکج', '#b91c1c', '#fee2e2'], ['tr', '🟠 ٹرائل', '#c2410c', '#ffedd5'], ['su', '🔵 نئے', '#1d4ed8', '#dbeafe']];
+  const TKH = 22, TK_ROWS = [['pk', '🔴 پیکج', '#b91c1c', '#fee2e2'], ['tr', '🟢 ٹرائل', '#15803d', '#dcfce7'], ['su', '🔵 نئے', '#1d4ed8', '#dbeafe']];
   async function tkLoad() {
     if (TKBUSY || document.getElementById('aiOv')) return; TKBUSY = true;
     const keep = { APP, AIDS, ENTS, GRP }, out = { pk: [], tr: [], su: [] }, now = Date.now();
@@ -851,17 +851,35 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     out.pk.sort((p, q) => p.left - q.left); out.tr.sort((p, q) => p.left - q.left); out.su.sort((p, q) => (q.made || 0) - (p.made || 0));
     TK = out; TKAT = Date.now(); tkDraw();
   }
+  /* HD0212WE281 (مالک کا حکم): ہر پٹی کی اپنی سمت (⬅️ / ➡️ — اردو والی پہلے سے بائیں سے دائیں) اور رفتار (🐢 / 🐇)؛ پٹی کا نام دبائیں تو چھوٹا مینو */
+  function tkCfg() { let c = {}; try { c = JSON.parse(localStorage.getItem('pbthd_tkcfg') || '{}') || {}; } catch (e) {} TK_ROWS.forEach(r => { c[r[0]] = Object.assign({ dir: 'lr', sp: 1 }, c[r[0]] || {}); }); return c; }
+  function tkCfgSet(k, f) { const c = tkCfg(); f(c[k]); c[k].sp = Math.max(0.25, Math.min(4, Math.round(c[k].sp * 100) / 100)); try { localStorage.setItem('pbthd_tkcfg', JSON.stringify(c)); } catch (e) {} const b = document.getElementById('tkBar'); if (b) b.dataset.h = ''; tkDraw(); }
   function tkHidden() { try { return localStorage.getItem('pbthd_tkhide') === '1'; } catch (e) { return false; } }
+  function tkMenu(k, at) {
+    const o0 = document.getElementById('tkMenu'); if (o0) { o0.remove(); if (o0.dataset.k === k) return; }
+    const r = TK_ROWS.find(x => x[0] === k); if (!r) return; const c = tkCfg()[k];
+    const m = document.createElement('div'); m.id = 'tkMenu'; m.dataset.k = k; m.dir = 'rtl';
+    const rc = at.getBoundingClientRect(); m.style.top = (rc.bottom + 4) + 'px'; m.style.right = '6px';
+    m.innerHTML = '<b style="color:' + r[2] + '">' + r[1] + ' — رفتار ' + c.sp + 'x · ' + (c.dir === 'rl' ? 'دائیں ← سے بائیں' : 'بائیں سے → دائیں') + '</b>'
+      + '<button data-tkm="lr">➡️ بائیں سے دائیں</button><button data-tkm="rl">⬅️ دائیں سے بائیں</button>'
+      + '<button data-tkm="slow">🐢 آہستہ</button><button data-tkm="fast">🐇 تیز</button><button data-tkm="reset">↺ پہلے جیسی</button><button data-tkm="load">🔄 ابھی تازہ</button>';
+    m.addEventListener('click', ev => { const b = ev.target.closest('[data-tkm]'); if (!b) return; ev.stopPropagation(); const a = b.dataset.tkm;
+      if (a === 'load') { m.remove(); tkLoad(); return; }
+      tkCfgSet(k, x => { if (a === 'lr' || a === 'rl') x.dir = a; else if (a === 'slow') x.sp = x.sp / 1.4; else if (a === 'fast') x.sp = x.sp * 1.4; else if (a === 'reset') { x.dir = 'lr'; x.sp = 1; } });
+      m.remove(); tkMenu(k, document.querySelector('#tkBar .tkL[data-k="' + k + '"]') || at); });
+    document.body.appendChild(m);
+    setTimeout(() => { const off = e => { if (!m.contains(e.target) && !e.target.closest('.tkL')) { m.remove(); document.removeEventListener('click', off, true); } }; document.addEventListener('click', off, true); }, 0);
+  }
   function tkDraw() {
     let b = document.getElementById('tkBar');
     if (!window.Store || !Store.isOwner || !Store.isOwner()) { if (b) { b.remove(); document.body.style.paddingTop = ''; } return; }
     if (!b) {
-      const st = document.createElement('style'); st.textContent = '#tkBar{position:fixed;top:0;left:0;right:0;z-index:2147483000;box-shadow:0 2px 5px rgba(0,0,0,.25);font:700 12.5px/1 Arial,sans-serif}#tkBar .tkR{height:' + TKH + 'px;display:flex;align-items:center;overflow:hidden;color:#fff}#tkBar .tkL{flex:0 0 auto;height:100%;display:flex;align-items:center;padding:0 6px;font-weight:900;background:rgba(0,0,0,.22);white-space:nowrap}#tkBar .tkW{flex:1;overflow:hidden;white-space:nowrap;direction:ltr}#tkBar .tkT{display:inline-block;padding-left:100%;animation:tkM linear infinite}#tkBar .tkR:active .tkT,#tkBar .tkT:hover{animation-play-state:paused}#tkBar .tkI{display:inline-block;margin:0 12px;cursor:pointer;direction:rtl}#tkBar .tkI b{font-family:Arial,sans-serif}#tkBar .tkE{flex:0 0 auto;height:100%;display:flex;align-items:center;padding:0 7px;background:#0f172a;color:#fff;cursor:pointer;font-size:12px}#tkBar.min .tkR{display:none}#tkBar.min{background:#0f172a;height:' + TKH + 'px;width:34px;left:auto;border-radius:0 0 0 10px}#tkBar.min .tkE{display:flex}body:has(#aiOv) #tkBar,body:has(#licOv) #tkBar{display:none}@keyframes tkM{from{transform:translateX(0)}to{transform:translateX(-100%)}}';
+      const st = document.createElement('style'); st.textContent = '#tkBar{position:fixed;top:0;left:0;right:0;z-index:2147483000;box-shadow:0 2px 5px rgba(0,0,0,.25);font:700 12.5px/1 Arial,sans-serif}#tkBar .tkR{height:' + TKH + 'px;display:flex;align-items:center;overflow:hidden;color:#fff}#tkBar .tkL{flex:0 0 auto;height:100%;display:flex;align-items:center;padding:0 6px;font-weight:900;background:rgba(0,0,0,.22);white-space:nowrap}#tkBar .tkW{flex:1;overflow:hidden;white-space:nowrap;direction:ltr}#tkBar .tkT{display:inline-block;padding-left:100%;animation:tkM linear infinite}#tkBar .tkR:active .tkT,#tkBar .tkT:hover{animation-play-state:paused}#tkBar .tkI{display:inline-block;margin:0 12px;cursor:pointer;direction:rtl}#tkBar .tkI b{font-family:Arial,sans-serif}#tkBar .tkE{flex:0 0 auto;height:100%;display:flex;align-items:center;padding:0 7px;background:#0f172a;color:#fff;cursor:pointer;font-size:12px}#tkBar.min .tkR{display:none}#tkBar.min{background:#0f172a;height:' + TKH + 'px;width:34px;left:auto;border-radius:0 0 0 10px}#tkBar.min .tkE{display:flex}body:has(#aiOv) #tkBar,body:has(#licOv) #tkBar{display:none}@keyframes tkM{from{transform:translateX(0)}to{transform:translateX(-100%)}}@keyframes tkMr{from{transform:translateX(-100%)}to{transform:translateX(0)}}#tkMenu{position:fixed;z-index:2147483001;background:#fff;color:#0f172a;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3);padding:6px;display:flex;gap:5px;flex-wrap:wrap;max-width:300px;font:700 13px/1.2 Arial,sans-serif}#tkMenu button{border:1px solid #cbd5e1;background:#f8fafc;border-radius:9px;padding:6px 9px;font:inherit;cursor:pointer}#tkMenu b{width:100%;text-align:center;padding:2px 0}';
       document.head.appendChild(st);
       b = document.createElement('div'); b.id = 'tkBar'; b.dir = 'rtl';
       b.addEventListener('click', ev => {
         if (ev.target.closest('.tkE')) { try { localStorage.setItem('pbthd_tkhide', tkHidden() ? '0' : '1'); } catch (e) {} b.dataset.h = ''; tkDraw(); return; }
-        const t = ev.target.closest('[data-tk]'); if (!t) { if (ev.target.closest('.tkL')) tkLoad(); return; }
+        const lb = ev.target.closest('.tkL'); if (lb) { tkMenu(lb.dataset.k, lb); return; } const t = ev.target.closest('[data-tk]'); if (!t) return;
         const [ap, aio] = t.dataset.tk.split('|'); window.licOpen(ap); setTimeout(() => { try { pick(aio); } catch (e) {} }, 350);
       });
       document.body.appendChild(b);
@@ -869,7 +887,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     const hide = tkHidden(), rows = TK_ROWS.filter(r => (TK[r[0]] || []).length);
     b.classList.toggle('min', hide);
     const it = x => '<span class="tkI" data-tk="' + esc(x.ap + '|' + x.aio) + '">' + esc(x.nm) + ': ' + esc(x.name) + (x.mob ? ' · <b>' + esc(aPh(x.mob)) + '</b>' : '') + ' · ' + esc(x.pkg || '') + (x.made ? '' : ' — ' + (x.end ? (x.left === 0 ? 'آج ختم' : Math.abs(x.left) + ' دن پہلے ختم') : x.left <= 0 ? 'آج ختم' : x.left + ' دن')) + '</span>';
-    const html = (hide ? '' : rows.map((r, i) => { const L = TK[r[0]]; return '<div class="tkR" style="background:' + r[2] + '"><span class="tkL">' + r[1] + ' ' + L.length + '</span><div class="tkW"><span class="tkT" style="color:' + r[3] + ';animation-duration:' + Math.max(16, L.length * 6) + 's">' + L.map(it).join('·') + '</span></div>' + (i === 0 ? '<span class="tkE">👁️</span>' : '') + '</div>'; }).join(''))
+    const cf = tkCfg(); const html = (hide ? '' : rows.map((r, i) => { const L = TK[r[0]], c = cf[r[0]]; return '<div class="tkR" style="background:' + r[2] + '"><span class="tkL" data-k="' + r[0] + '">' + r[1] + ' ' + L.length + ' ⚙️</span><div class="tkW"><span class="tkT" style="color:' + r[3] + ';animation-name:' + (c.dir === 'rl' ? 'tkM' : 'tkMr') + ';animation-duration:' + Math.round(Math.max(16, L.length * 6) / c.sp) + 's">' + L.map(it).join('·') + '</span></div>' + (i === 0 ? '<span class="tkE">👁️</span>' : '') + '</div>'; }).join(''))
       + (hide || !rows.length ? '<span class="tkE">' + (hide ? '👁️' : '✅') + '</span>' : '');
     if (b.dataset.h !== html) { b.innerHTML = html; b.dataset.h = html; }
     document.body.style.paddingTop = hide ? '' : (rows.length * TKH) + 'px';
