@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0212WE279';
-const UPDATE_NOTE = '💳 ایک ہی «پیکج و سبسکرپشن» بٹن — اندر ہر ایپ کا ٹیب (اب FFPOS اور کھاتہ بک بھی)؛ ہر ایپ کی قطار والے لال ڈبے ختم؛ چلتی پٹی میں بھی دونوں';
+const APP_VERSION = 'HD0212WE280';
+const UPDATE_NOTE = '📺 تین پتلی رنگین پٹیاں: 🔴 پیکج 7 دن یا کم · 🟠 ٹرائل (چل رہا / 7 دن میں ختم) · 🔵 نئے سائن اپ — نام، موبائل، دن؛ سب سے کم دن آگے؛ ٹچ پر پوری تفصیل؛ 👁️ سے چھپائیں';
 const DEV_PHONE = '03206793793';
 
 const APPS = [

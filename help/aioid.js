@@ -826,35 +826,53 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   /* 📺 HD0212WE277 (مالک کا حکم — «ٹی وی کی پٹی کی طرح»): ہیلپ ڈیسک کے اوپر ہر وقت چلتی پٹی — سب ایپس (AIO، Direct، سبزی منڈی، فروٹ منڈی، مدرسہ، مکتبہ)
      کے وہ گاہک جن کا پیکج یا مفت ٹرائل 7 دن یا کم رہ گیا؛ نام دبائیں تو اسی ایپ کی «Activate package» میں اسی ID کی پوری تفصیل کھلے۔ صرف مالک؛ ہر 10 منٹ تازہ۔ */
   const TK_APPS = [['AIO', 'AIO'], ['DR', 'Direct'], ['SM', 'سبزی منڈی'], ['FM', 'فروٹ منڈی'], ['MD', 'مدرسہ'], ['MA', 'مکتبہ'], ['FF', 'FFPOS'], ['DG', 'کھاتہ بک']];
-  let TK = [], TKAT = 0, TKBUSY = false;
+  /* HD0212WE280 (مالک کا حکم — «تین الگ پٹیاں، ہر ایک کا پورا رنگ الگ، پتلی»): 🔴 پیکج 7 دن یا کم · 🟠 مفت ٹرائل چل رہا / پچھلے 7 دن میں ختم · 🔵 نئے سائن اپ (7 دن)؛
+     ہر پٹی میں نام · موبائل · پیکج / ٹرائل کے دن — سب سے کم دن والا سب سے آگے؛ خالی پٹی چھپی؛ ٹچ = اسی گاہک کی پوری تفصیل؛ «👁️» سے تینوں چھپائیں / دکھائیں */
+  let TK = { pk: [], tr: [], su: [] }, TKAT = 0, TKBUSY = false;
+  const TKH = 22, TK_ROWS = [['pk', '🔴 پیکج', '#b91c1c', '#fee2e2'], ['tr', '🟠 ٹرائل', '#c2410c', '#ffedd5'], ['su', '🔵 نئے', '#1d4ed8', '#dbeafe']];
   async function tkLoad() {
     if (TKBUSY || document.getElementById('aiOv')) return; TKBUSY = true;
-    const keep = { APP, AIDS, ENTS, GRP }, out = [];
+    const keep = { APP, AIDS, ENTS, GRP }, out = { pk: [], tr: [], su: [] }, now = Date.now();
     try {
       for (const [ap, nm] of TK_APPS) {
         try {
           APP = ap; const l = await call({ op: 'list' }), n = await call({ op: 'aionew' });
           ENTS = l.list || []; AIDS = n.list || []; buildGroups();
           AIDS.forEach(a => { const s = idState(a); if (!s || s.extra) return;
-            if ((s.k === 'act' || s.k === 'app' || s.k === 'trial') && s.left <= 7) out.push({ ap, nm, aio: a.aio, name: a.name || a.aio, left: s.left, tr: s.k === 'trial' }); });
+            const base = { ap, nm, aio: a.aio, name: a.name || a.aio, mob: a.mobile || '' };
+            if ((s.k === 'act' || s.k === 'app') && s.left <= 7) out.pk.push(Object.assign({ left: s.left, pkg: (s.ent && s.ent.pkgName) || (s.k === 'app' ? 'ایپ کا پیکج' : 'پیکج') }, base));
+            else if (s.k === 'trial') out.tr.push(Object.assign({ left: s.left, pkg: 'ٹرائل' }, base));
+            else if (s.k === 'tend' && s.exp && now - s.exp <= 7 * 864e5) out.tr.push(Object.assign({ left: dayLeft(s.exp), pkg: ap === 'FM' && a.exp0 ? 'پیکج ختم' : 'ٹرائل ختم', end: true }, base));
+            if ((a.made || 0) > now - 7 * 864e5) out.su.push(Object.assign({ left: -Math.floor((now - a.made) / 864e5), pkg: 'سائن اپ ' + dmy(a.made), made: a.made }, base));
+          });
         } catch (e) {}
       }
     } finally { APP = keep.APP; AIDS = keep.AIDS; ENTS = keep.ENTS; GRP = keep.GRP; TKBUSY = false; }
-    TK = out.sort((p, q) => p.left - q.left); TKAT = Date.now(); tkDraw();
+    out.pk.sort((p, q) => p.left - q.left); out.tr.sort((p, q) => p.left - q.left); out.su.sort((p, q) => (q.made || 0) - (p.made || 0));
+    TK = out; TKAT = Date.now(); tkDraw();
   }
+  function tkHidden() { try { return localStorage.getItem('pbthd_tkhide') === '1'; } catch (e) { return false; } }
   function tkDraw() {
     let b = document.getElementById('tkBar');
     if (!window.Store || !Store.isOwner || !Store.isOwner()) { if (b) { b.remove(); document.body.style.paddingTop = ''; } return; }
     if (!b) {
-      const st = document.createElement('style'); st.textContent = '#tkBar{position:fixed;top:0;left:0;right:0;height:30px;z-index:2147483000;background:#7f1d1d;color:#fff;overflow:hidden;display:flex;align-items:center;font:700 14px/1 Arial,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25)}#tkBar .tkL{flex:0 0 auto;background:#facc15;color:#7f1d1d;height:100%;display:flex;align-items:center;padding:0 8px;font-weight:900;z-index:1}#tkBar .tkW{flex:1;overflow:hidden;white-space:nowrap;direction:ltr}#tkBar .tkT{display:inline-block;padding-left:100%;animation:tkM linear infinite}#tkBar:active .tkT,#tkBar .tkT:hover{animation-play-state:paused}#tkBar .tkI{display:inline-block;margin:0 14px;cursor:pointer;direction:rtl}#tkBar .tkI b{color:#fde68a}@keyframes tkM{from{transform:translateX(0)}to{transform:translateX(-100%)}}';
+      const st = document.createElement('style'); st.textContent = '#tkBar{position:fixed;top:0;left:0;right:0;z-index:2147483000;box-shadow:0 2px 5px rgba(0,0,0,.25);font:700 12.5px/1 Arial,sans-serif}#tkBar .tkR{height:' + TKH + 'px;display:flex;align-items:center;overflow:hidden;color:#fff}#tkBar .tkL{flex:0 0 auto;height:100%;display:flex;align-items:center;padding:0 6px;font-weight:900;background:rgba(0,0,0,.22);white-space:nowrap}#tkBar .tkW{flex:1;overflow:hidden;white-space:nowrap;direction:ltr}#tkBar .tkT{display:inline-block;padding-left:100%;animation:tkM linear infinite}#tkBar .tkR:active .tkT,#tkBar .tkT:hover{animation-play-state:paused}#tkBar .tkI{display:inline-block;margin:0 12px;cursor:pointer;direction:rtl}#tkBar .tkI b{font-family:Arial,sans-serif}#tkBar .tkE{flex:0 0 auto;height:100%;display:flex;align-items:center;padding:0 7px;background:#0f172a;color:#fff;cursor:pointer;font-size:12px}#tkBar.min .tkR{display:none}#tkBar.min{background:#0f172a;height:' + TKH + 'px;width:34px;left:auto;border-radius:0 0 0 10px}#tkBar.min .tkE{display:flex}body:has(#aiOv) #tkBar,body:has(#licOv) #tkBar{display:none}@keyframes tkM{from{transform:translateX(0)}to{transform:translateX(-100%)}}';
       document.head.appendChild(st);
       b = document.createElement('div'); b.id = 'tkBar'; b.dir = 'rtl';
-      b.addEventListener('click', ev => { const t = ev.target.closest('[data-tk]'); if (!t) { if (ev.target.closest('.tkL')) tkLoad(); return; } const [ap, aio] = t.dataset.tk.split('|'); window.licOpen(ap); setTimeout(() => { try { pick(aio); } catch (e) {} }, 350); });
-      document.body.appendChild(b); document.body.style.paddingTop = '30px';
+      b.addEventListener('click', ev => {
+        if (ev.target.closest('.tkE')) { try { localStorage.setItem('pbthd_tkhide', tkHidden() ? '0' : '1'); } catch (e) {} b.dataset.h = ''; tkDraw(); return; }
+        const t = ev.target.closest('[data-tk]'); if (!t) { if (ev.target.closest('.tkL')) tkLoad(); return; }
+        const [ap, aio] = t.dataset.tk.split('|'); window.licOpen(ap); setTimeout(() => { try { pick(aio); } catch (e) {} }, 350);
+      });
+      document.body.appendChild(b);
     }
-    const items = TK.map(x => '<span class="tkI" data-tk="' + esc(x.ap + '|' + x.aio) + '">' + (x.tr ? '🎁' : '⚠️') + ' ' + esc(x.nm) + ': ' + esc(x.name) + ' <b>' + esc(x.aio) + '</b> — ' + (x.left <= 0 ? 'آج ختم' : x.left + ' دن') + (x.tr ? ' (ٹرائل)' : '') + '</span>').join('·');
-    const html = '<span class="tkL">⏳ ' + TK.length + '</span><div class="tkW"><span class="tkT" style="animation-duration:' + Math.max(18, TK.length * 7) + 's">' + (TK.length ? items : '<span class="tkI">✅ کسی کا پیکج / ٹرائل 7 دن سے کم نہیں</span>') + '</span></div>';
+    const hide = tkHidden(), rows = TK_ROWS.filter(r => (TK[r[0]] || []).length);
+    b.classList.toggle('min', hide);
+    const it = x => '<span class="tkI" data-tk="' + esc(x.ap + '|' + x.aio) + '">' + esc(x.nm) + ': ' + esc(x.name) + (x.mob ? ' · <b>' + esc(aPh(x.mob)) + '</b>' : '') + ' · ' + esc(x.pkg || '') + (x.made ? '' : ' — ' + (x.end ? (x.left === 0 ? 'آج ختم' : Math.abs(x.left) + ' دن پہلے ختم') : x.left <= 0 ? 'آج ختم' : x.left + ' دن')) + '</span>';
+    const html = (hide ? '' : rows.map((r, i) => { const L = TK[r[0]]; return '<div class="tkR" style="background:' + r[2] + '"><span class="tkL">' + r[1] + ' ' + L.length + '</span><div class="tkW"><span class="tkT" style="color:' + r[3] + ';animation-duration:' + Math.max(16, L.length * 6) + 's">' + L.map(it).join('·') + '</span></div>' + (i === 0 ? '<span class="tkE">👁️</span>' : '') + '</div>'; }).join(''))
+      + (hide || !rows.length ? '<span class="tkE">' + (hide ? '👁️' : '✅') + '</span>' : '');
     if (b.dataset.h !== html) { b.innerHTML = html; b.dataset.h = html; }
+    document.body.style.paddingTop = hide ? '' : (rows.length * TKH) + 'px';
   }
   setTimeout(function tk() { try { if (window.Store && Store.isOwner && Store.isOwner()) { if (Date.now() - TKAT > 10 * 60e3) tkLoad(); else tkDraw(); } else tkDraw(); } catch (e) {} setTimeout(tk, 20e3); }, 4000);
   window.aioTicker = tkLoad;
