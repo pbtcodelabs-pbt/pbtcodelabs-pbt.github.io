@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0212WE264';
-const UPDATE_NOTE = '📦 گٹھڑی کا نیا عنوان GTRMCS(3)0705AM جیسا (ریپو + مسائل + وقت)؛ زپ کا نام ورژن نہیں — ورژن زپ کے اندر سے پڑھا جاتا ہے۔ 🖍️ اسکرین شاٹ ایڈیٹر (قلم، ہائی لائٹر، گول، ڈبہ، تیر، رنگ) سب ایپس میں — بڑی تصویر ہلکے ٹچ سے بند نہیں ہوتی؛ ✅ حل شدہ مسئلے فون میں پرانے «Pending» پر نہیں رکتے';
+const APP_VERSION = 'HD0212WE265';
+const UPDATE_NOTE = '🚀 «📦 تازہ زپ» میں پلے اسٹور ایپس (MCS، AIO، FFPOS) کی قطار میں «Play پر بھیجیں» — تازہ AAB ایک بٹن سے سیدھا Google Play Production پر (پہلے «اجازت جانچیں»)';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1145,7 +1145,53 @@ function apkRow(a) {
   return `<div class="zpApk"><div class="zpH">📲 ${k.play ? 'PLAY STORE' : k.apk ? 'APK (always latest)' : 'WEB APP'}</div><div class="zpAB">${main}
     <button class="tb apkS" data-act="apkSh" data-id="${i}">📤 Share</button>
     <button class="tb apkC" data-act="apkCp" data-id="${i}">🔗 Copy</button>
-    ${k.web ? `<a class="tb apkW" href="${esc(k.web)}" target="_blank" rel="noopener">🌐 Web</a>` : ''}</div></div>`;
+    ${k.web ? `<a class="tb apkW" href="${esc(k.web)}" target="_blank" rel="noopener">🌐 Web</a>` : ''}
+    ${k.play && PLAY_PKG[a.id] ? `<button class="tb apkR" data-act="playRel" data-id="${i}" style="background:#16a34a;color:#fff">🚀 Play پر بھیجیں</button>` : ''}</div></div>`;
+}
+/* HD0212WE259 (مالک کا حکم، PBT-PLAN کام 12): نئی AAB سیدھا Google Play پر — GitHub Release کی تازہ AAB → AIO worker `/playrel` (صرف مالک کا لاگ اِن)؛
+   «🔍 اجازت جانچیں» کچھ نہیں بدلتا؛ «🚀 Production پر بھیجیں» دو تصدیقوں کے بعد۔ Play Console میں سروس اکاؤنٹ کو ریلیز کی اجازت ایک بار مالک دیں۔ */
+const PLAY_PKG = { MCS: 'com.pbtcodelabs.mycityshines', AIO: 'com.pbtcodelabs.aiopos', FFPOS: 'com.pbtcodelabs.ffpos' };
+const PLAY_API = 'https://aio-pos-verify.pbtcodelabs.workers.dev/playrel';
+let PLAYR = null;
+async function playCall(body) {
+  const tok = await Store.idToken(); if (!tok) throw new Error('پہلے مالک کے طور پر لاگ اِن کریں');
+  const r = await fetch(PLAY_API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify(body) });
+  return r.json();
+}
+function playWhy(j) {
+  if (j.reason === 'no_permission') return 'گوگل نے اجازت نہیں دی — Play Console ← Users and permissions میں سروس اکاؤنٹ کو اس ایپ کے لیے «Release to production» کی اجازت دیں۔';
+  if (j.reason === 'owner_only') return 'صرف مالک کے لاگ اِن سے۔';
+  return (j.reason || 'خرابی') + (j.msg ? ' — ' + j.msg : '');
+}
+async function playRelOpen(id) {
+  const a = appOf(id), repo = a.repo, pkg = PLAY_PKG[id]; PLAYR = { id, pkg, aab: '', name: '' };
+  sheet(`<h2>🚀 ${esc(ZN(a))} — Google Play<button class="x" data-act="close">✕</button></h2><div id="plyB" style="font-size:14.5px;line-height:1.9">⏳ تازہ AAB ڈھونڈ رہا ہوں…</div>`);
+  let txt = '';
+  try {
+    const r = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { cache: 'no-store' }); const j = await r.json();
+    const as = (j.assets || []).find(x => /\.aab$/i.test(x.name));
+    if (as) { PLAYR.aab = as.browser_download_url; PLAYR.name = as.name; txt = `📦 تازہ AAB: <b dir="ltr">${esc(as.name)}</b><br><small>${esc(new Date(j.published_at).toLocaleString('en-GB'))}</small>`; }
+    else txt = '⚠️ اس ایپ کی کسی GitHub Release میں AAB نہیں ملی۔';
+  } catch (e) { txt = '⚠️ GitHub سے AAB کی معلومات نہیں ملیں۔'; }
+  const b = document.getElementById('plyB'); if (!b) return;
+  b.innerHTML = txt + `<div id="plyR" style="margin:10px 0;min-height:20px"></div>
+    <button class="bigBtn" style="background:#0e7490" data-act="playChk">🔍 اجازت جانچیں (کچھ نہیں بدلے گا)</button>
+    ${PLAYR.aab ? `<label style="display:block;margin:10px 0 4px">اس اپڈیٹ میں کیا نیا (انگلش، گاہک کو Play پر دکھے گا):</label><textarea id="plyN" rows="2" style="width:100%;box-sizing:border-box;border-radius:10px;padding:8px" dir="ltr">Improvements and fixes.</textarea>
+    <button class="bigBtn" style="background:#16a34a" data-act="playGo">🚀 Production پر بھیجیں</button>` : ''}`;
+}
+async function playRun(act) {
+  const out = document.getElementById('plyR'); if (!PLAYR || !out) return;
+  if (act === 'release') {
+    if (!confirm('یہ AAB سیدھا گوگل پلے Production پر جائے گی (گوگل کے ریویو کے بعد سب گاہکوں کو)۔ آگے بڑھیں؟')) return;
+    if (!confirm('دوبارہ تصدیق: ' + PLAYR.name + ' — بھیج دیں؟')) return;
+  }
+  out.innerHTML = '⏳ گوگل پلے سے بات ہو رہی ہے…';
+  try {
+    const j = await playCall({ pkg: PLAYR.pkg, act, aab: PLAYR.aab, notes: ((document.getElementById('plyN') || {}).value || '').trim() });
+    if (!j.ok) { out.innerHTML = '❌ ' + esc(playWhy(j)); return; }
+    if (act === 'check') out.innerHTML = '✅ اجازت ٹھیک ہے۔ Production پر ابھی: ' + esc((j.releases || []).map(r => (r.name || '') + ' [' + (r.versionCodes || []).join(',') + '] ' + r.status).join(' · ') || '—');
+    else out.innerHTML = '🎉 بھیج دی! ورژن کوڈ ' + esc(j.versionCode) + ' — گوگل کے ریویو کے بعد گاہکوں کو خود ملے گی۔';
+  } catch (e) { out.innerHTML = '❌ ' + esc(e.message || e); }
 }
 function apkText(id) {
   const a = id === 'HD' ? { ur: 'ہیلپ ڈیسک', en: 'PBT Help Desk' } : (appOf(id) || { ur: id, en: id }), k = APKS[id] || {}, en = a.lang === 'en';
@@ -3199,6 +3245,9 @@ document.addEventListener('click', async e => {
     case 'zipCx': zipCx(id); break;
     case 'apkSh': apkShare(id); break;
     case 'apkCp': apkCopy(id); break;
+    case 'playRel': playRelOpen(id); break;
+    case 'playChk': playRun('check'); break;
+    case 'playGo': playRun('release'); break;
     case 'ghTok': ghTokSheet(); break;
     case 'ghTokSave': ghTokSave(); break;
     case 'ghTokDel': try { localStorage.removeItem('pbthd_ghtok'); } catch (e) {} ghWho = ''; toast('🗑️'); zipSheet(); break;
