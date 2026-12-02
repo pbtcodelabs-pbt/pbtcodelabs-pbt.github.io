@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0312TH284';
-const UPDATE_NOTE = '📱 اوپر کی پٹیاں ایپ کے حساب سے: «📱 ایپ ▾» سے ایک ایپ چنیں (یا ہیلپ ڈیسک میں چنی ایپ خود) — سب ایپس پر بھی ہر ایپ کے گاہک الگ گروپ میں';
+const APP_VERSION = 'HD0312TH285';
+const UPDATE_NOTE = '▶️ پلے اسٹور: ہر ایپ کا ایک ہی بٹن (صرف گوگل پلے کا آئیکن) — نیچے «نئی AAB بھیجیں» اور «اسٹور پیج»؛ AAB اب APP-BUILDER کی ریلیز میں بھی ڈھونڈی جاتی ہے (AIO کی «AAB نہیں ملی» ٹھیک)';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1149,8 +1149,14 @@ function apkRow(a) {
     <button class="tb apkS" data-act="apkSh" data-id="${i}">📤 Share</button>
     <button class="tb apkC" data-act="apkCp" data-id="${i}">🔗 Copy</button>
     ${k.web ? `<a class="tb apkW" href="${esc(k.web)}" target="_blank" rel="noopener">🌐 Web</a>` : ''}
-    ${PLAY_PKG[a.id] ? `<button class="tb apkR" data-act="playRel" data-id="${i}" style="background:#16a34a;color:#fff">🚀 Play پر بھیجیں</button>
-    <button class="tb apkR" data-act="playStore" data-id="${i}" style="background:#fff;color:#0f172a;border:1.5px solid #cbd5e1">${PLAY_ICO} اسٹور پیج</button>` : ''}</div></div>`;
+    ${PLAY_PKG[a.id] ? `<button class="tb apkR" data-act="playHub" data-id="${i}" title="Google Play" aria-label="Google Play" style="background:#fff;border:1.5px solid #cbd5e1;display:flex;align-items:center;justify-content:center">${PLAY_ICO.replace('width="18" height="19"', 'width="30" height="32"').replace('margin-inline-end:4px', 'margin:0')}</button>` : ''}</div></div>`;
+}
+/* HD0312TH285 (مالک کا حکم، 3 دسمبر): ہر پلے اسٹور ایپ کا ایک ہی بٹن (صرف گوگل پلے کا آئیکن) — نیچے دونوں کام: نئی AAB بھیجنا اور اسٹور پیج (تفصیل، سکرین شاٹ، تصویریں) */
+function playHubOpen(id) {
+  const a = appOf(id), i = esc(id);
+  sheet(`<h2>${PLAY_ICO} ${esc(ZN(a))} — Google Play<button class="x" data-act="close">✕</button></h2>
+    <button class="bigBtn" style="background:#16a34a" data-act="playRel" data-id="${i}">🚀 نئی AAB — Play پر بھیجیں</button>
+    <button class="bigBtn" style="background:#7c3aed;margin-top:10px" data-act="playStore" data-id="${i}">🖼️ اسٹور پیج — نام، تفصیل، سکرین شاٹ، تصویریں</button>`);
 }
 /* HD0212WE259 (مالک کا حکم، PBT-PLAN کام 12): نئی AAB سیدھا Google Play پر — GitHub Release کی تازہ AAB → AIO worker `/playrel` (صرف مالک کا لاگ اِن)؛
    «🔍 اجازت جانچیں» کچھ نہیں بدلتا؛ «🚀 Production پر بھیجیں» دو تصدیقوں کے بعد۔ Play Console میں سروس اکاؤنٹ کو ریلیز کی اجازت ایک بار مالک دیں۔ */
@@ -1173,9 +1179,13 @@ async function playRelOpen(id) {
   sheet(`<h2>🚀 ${esc(ZN(a))} — Google Play<button class="x" data-act="close">✕</button></h2><div id="plyB" style="font-size:14.5px;line-height:1.9">⏳ تازہ AAB ڈھونڈ رہا ہوں…</div>`);
   let txt = '';
   try {
-    const r = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { cache: 'no-store' }); const j = await r.json();
-    const as = (j.assets || []).find(x => /\.aab$/i.test(x.name));
-    if (as) { PLAYR.aab = as.browser_download_url; PLAYR.name = as.name; txt = `📦 تازہ AAB: <b dir="ltr">${esc(as.name)}</b><br><small>${esc(new Date(j.published_at).toLocaleString('en-GB'))}</small>`; }
+    /* HD0312TH285: AAB ایپ کے اپنے ریپو میں بھی اور APP-BUILDER کی ریلیز (app-<پیکج>) میں بھی دیکھیں — جو تازہ ہو وہ (پہلے صرف ایپ کا ریپو — AIO کی نئی AAB «نہیں ملی» آتی تھی) */
+    const get = u => fetch(u, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+    const L = (await Promise.all([get(`https://api.github.com/repos/${repo}/releases/latest`), get(`https://api.github.com/repos/pbtcodelabs-pbt/app-builder/releases/tags/app-${pkg}`)]))
+      .map(j => j && { j, as: (j.assets || []).filter(x => /\.aab$/i.test(x.name)).sort((x, y) => String(y.updated_at || '').localeCompare(String(x.updated_at || '')))[0] })
+      .filter(x => x && x.as).sort((x, y) => String(y.as.updated_at || y.j.published_at || '').localeCompare(String(x.as.updated_at || x.j.published_at || '')));
+    const j = L[0] && L[0].j, as = L[0] && L[0].as;
+    if (as) { PLAYR.aab = as.browser_download_url; PLAYR.name = as.name; txt = `📦 تازہ AAB: <b dir="ltr">${esc(as.name)}</b><br><small>${esc(new Date(as.updated_at || j.published_at).toLocaleString('en-GB'))}</small>`; }
     else txt = '⚠️ اس ایپ کی کسی GitHub Release میں AAB نہیں ملی۔';
   } catch (e) { txt = '⚠️ GitHub سے AAB کی معلومات نہیں ملیں۔'; }
   const b = document.getElementById('plyB'); if (!b) return;
@@ -3396,6 +3406,7 @@ document.addEventListener('click', async e => {
     case 'zipCx': zipCx(id); break;
     case 'apkSh': apkShare(id); break;
     case 'apkCp': apkCopy(id); break;
+    case 'playHub': playHubOpen(id); break;
     case 'playRel': playRelOpen(id); break;
     case 'playChk': playRun('check'); break;
     case 'playGo': playRun('release'); break;
