@@ -58,7 +58,7 @@
 .mhd input.in,.mhd textarea.in{width:100%;box-sizing:border-box;border:1.5px solid var(--bd);border-radius:12px;padding:10px 11px;font-size:15px;font-family:inherit;background:#fff;color:#13261b;outline:0}
 .mhd .sb input.in{flex:1}
 .mhd input.in:focus,.mhd textarea.in:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(14,122,60,.12)}
-.mhd textarea.in{min-height:230px;max-height:60vh;resize:vertical;line-height:1.7}
+.mhd textarea.in{min-height:230px;max-height:88vh;resize:vertical;line-height:1.7}
 .mhd .in.bad{border-color:#dc2626;background:#fff7f7}
 .mhd .er{color:#dc2626;font-size:12.5px;font-weight:700;margin:4px 2px 0;display:none}.mhd .er.on{display:block}
 .mhd .tl{display:flex;justify-content:space-between;align-items:center;margin:8px 0 2px}
@@ -453,7 +453,7 @@
   document.addEventListener('input', e => { if (e.target.closest && e.target.closest('.mhd')) { sync(); if (e.target.id === 'mhdText') mhdGrow(e.target); const lg = document.getElementById('mhdLong'); if (lg) lg.style.display = M.text.length > 1500 ? 'block' : 'none'; } });   /* HD2911SU233: لمبے پرامپٹ پر تنبیہ */
 
   /* HD0112TU261 (#521): تفصیل کا ڈبہ بڑا — لکھتے ہوئے خود بڑھے، کی بورڈ کے اوپر ہی رہے */
-  function mhdGrow(t) { try { const vh = (window.visualViewport ? visualViewport.height : innerHeight) * 0.6; t.style.height = 'auto'; t.style.height = Math.min(Math.max(t.scrollHeight + 4, 230), Math.max(230, vh)) + 'px'; } catch (x) {} }
+  function mhdGrow(t) { try { const vh = (window.visualViewport ? visualViewport.height : innerHeight) * 0.6; const cur = t.offsetHeight; t.style.height = 'auto'; t.style.height = Math.max(cur, Math.min(Math.max(t.scrollHeight + 4, 230), Math.max(230, vh))) + 'px'; } catch (x) {} }
   function mhdKb(t) { setTimeout(() => { try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {} }, 320); }
   document.addEventListener('focusin', e => { if (e.target && e.target.id === 'mhdText') { mhdGrow(e.target); mhdKb(e.target); } });
   if (window.visualViewport) visualViewport.addEventListener('resize', () => { const a = document.activeElement; if (a && a.id === 'mhdText') { mhdGrow(a); mhdKb(a); } });

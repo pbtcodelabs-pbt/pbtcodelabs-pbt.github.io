@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0212WE273';
+const APP_VERSION = 'HD0212WE274';
 const UPDATE_NOTE = '✨ اسٹور پیج میں «سرچ والی تجویز» — My City Shines کا انگلش اور اردو نام / تفصیل (MyCityShines، مائی سٹی شائنز، PBT CodeLabs) ایک ٹچ سے خانوں میں';
 const DEV_PHONE = '03206793793';
 
@@ -1924,7 +1924,8 @@ const SPK_LANGS = [['ur-PK', 'اردو', 'Urdu'], ['en-US', 'انگلش', 'Engli
 const spkLang = () => ls.get('spk', LANG === 'en' ? 'en-US' : 'ur-PK');
 let SR = null;
 /* HD0411WE037 (#62): لکھنے کا خانہ لکھائی کے ساتھ بڑا ہو — آخری لائن ہمیشہ نظر آئے */
-function fitText(ta) { if (!ta) return; ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 4, Math.round(innerHeight * 0.6)) + 'px'; ta.scrollTop = ta.scrollHeight; }
+/* HD0212WE274 (مالک کا حکم): لکھنے کا ڈبہ ہاتھ سے (کونے کی دو لکیریں) بڑا / چھوٹا — خودکار بڑھنا اب ہاتھ سے کیا سائز کبھی واپس چھوٹا نہیں کرتا */
+function fitText(ta) { if (!ta) return; const cur = ta.offsetHeight; ta.style.height = 'auto'; ta.style.height = Math.max(cur, Math.min(ta.scrollHeight + 4, Math.round(innerHeight * 0.6))) + 'px'; ta.scrollTop = ta.scrollHeight; }
 function pvTextSheet() {
   const t = (F && F.text || '').trim();
   sheet(`<h2>👁️ ${T('pvT')}<button class="x" data-act="close">✕</button></h2>
@@ -2814,7 +2815,7 @@ async function chatSend(owner, uid) {
 .chM{display:flex}.chM.me{justify-content:flex-end}.chM .b{max-width:80%;padding:7px 11px 4px;border-radius:14px;font-size:15.5px;line-height:1.7;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12);word-wrap:break-word}
 .chM.me .b{background:#d9fdd3}.chM .b i{display:block;font-style:normal;font-size:11.5px;color:#0f766e;font-weight:700}.chM .tm{display:block;font:11px Arial;color:#64748b;text-align:end;margin-top:2px;direction:ltr;unicode-bidi:isolate}
 .chEmpty{margin:auto;color:#64748b;text-align:center;font-size:15px}
-.chIn{display:flex;gap:6px;align-items:flex-end}.chIn textarea{flex:1;border:1.5px solid #cbd5e1;border-radius:14px;padding:8px 10px;font:inherit;font-size:16px;resize:none;max-height:140px}
+.chIn{display:flex;gap:6px;align-items:flex-end}.chIn textarea{flex:1;border:1.5px solid #cbd5e1;border-radius:14px;padding:8px 10px;font:inherit;font-size:16px;resize:vertical;max-height:60vh}
 .chSend{width:48px;height:48px;border-radius:50%;border:0;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-size:20px;flex:none;cursor:pointer}
 .chRow{display:flex;align-items:center;gap:10px;cursor:pointer}.chRow .t{flex:1;min-width:0}.chRow .x{color:var(--mut);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chRow .r{text-align:center}.chRow .r small{display:block;font:11px Arial;color:var(--mut)}.chRow .r i{display:inline-block;font:700 12px Arial;background:#dc2626;color:#fff;border-radius:999px;padding:1px 8px;font-style:normal}
