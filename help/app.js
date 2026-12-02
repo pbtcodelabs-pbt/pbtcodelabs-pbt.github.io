@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0212WE278';
-const UPDATE_NOTE = '📺 اوپر چلتی سرخ پٹی: سب ایپس کے گاہک جن کا پیکج یا مفت ٹرائل 7 دن یا کم رہ گیا — نام دبائیں تو اسی کی پوری تفصیل کھلے؛ 🏷️ ہر گاہک کی خاص قیمت';
+const APP_VERSION = 'HD0212WE279';
+const UPDATE_NOTE = '💳 ایک ہی «پیکج و سبسکرپشن» بٹن — اندر ہر ایپ کا ٹیب (اب FFPOS اور کھاتہ بک بھی)؛ ہر ایپ کی قطار والے لال ڈبے ختم؛ چلتی پٹی میں بھی دونوں';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -975,7 +975,8 @@ function zRfFx(id) { ZFX[id] = Date.now(); ZRFB[id] = 1; try { navigator.vibrate
   const r = document.querySelector(`#sheet [data-zi="${(window.CSS && CSS.escape) ? CSS.escape(id) : id}"] .zpRf`); if (r) r.classList.add('spin'); }
 function zipHomeBtn() {
   const E = LANG === 'en';
-  return `<div style="text-align:center;margin:8px 0"><button class="zipMini" data-act="zips">📦 ${E ? 'Latest zip' : 'تازہ زپ'}</button></div>`;   /* HD2911SU232: ٹکڑا + پیوند (patch.js) */
+  /* HD0212WE279 (مالک کا حکم): سب پیسوں والی ایپس کا ایک ہی «💳 پیکج و سبسکرپشن» — اندر ہر ایپ کا اپنا ٹیب (aioid.js)؛ ہر ایپ کی قطار والا لال ڈبہ ختم */
+  return `<div style="text-align:center;margin:8px 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="zipMini" data-act="zips">📦 ${E ? 'Latest zip' : 'تازہ زپ'}</button>${window.Store && Store.isOwner && Store.isOwner() ? `<button class="zipMini" data-act="pkgs" style="background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff">💳 ${E ? 'Packages & subscriptions' : 'پیکج و سبسکرپشن'}</button>` : ''}</div>`;   /* HD2911SU232: ٹکڑا + پیوند (patch.js) */
 }
 const ZN = a => a.en || a.ur;   /* HD1111WE079: زپ پینل میں ایپ کا اصل (انگلش) نام ہی */
 /* HD1111WE081 (مالک کا حکم): ہر ایپ کی ریپو میں ابھی موجود زپ کا نمبر — لسٹ میں «⬇️ Download latest zip · نمبر»؛ اسی پر ٹچ → ڈاؤن لوڈ */
@@ -3310,6 +3311,7 @@ document.addEventListener('click', async e => {
   const t = e.target.closest('[data-act]'); if (!t) { if (e.target.id === 'ov') closeSheet(); return; }
   const act = t.dataset.act, id = t.dataset.id;
   switch (act) {
+    case 'pkgs': if (window.licOpen) { let a0 = 'SM'; try { a0 = localStorage.getItem('lic_app') || 'SM'; } catch (e) {} licOpen(a0); } break;   // 💳 HD0212WE279: ایک ہی پیکج / سبسکرپشن (اندر ہر ایپ کا ٹیب)
     case 'lic': if (window.licOpen) licOpen(id); break;   // 🔑 HD1711TU114: لائسنس کیز (ایکٹیویشن کوڈ)
     case 'lang': setLang(LANG === 'en' ? 'ur' : 'en'); break;
     case 'back': if (EMBED || history.length <= 1) go(R.v === 'app' ? '#/' : (R.v === 'new' ? '#/app/' + encodeURIComponent(R.a) : '#/')); else history.back(); break;
