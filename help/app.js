@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0212WE271';
+const APP_VERSION = 'HD0212WE272';
 const UPDATE_NOTE = '✨ اسٹور پیج میں «سرچ والی تجویز» — My City Shines کا انگلش اور اردو نام / تفصیل (MyCityShines، مائی سٹی شائنز، PBT CodeLabs) ایک ٹچ سے خانوں میں';
 const DEV_PHONE = '03206793793';
 
@@ -1242,7 +1242,7 @@ function playStoreDraw() {
     <label>چھوٹی تفصیل (80 حروف) ${cnt('shortDescription', 80)}</label><input id="pstS" maxlength="80" dir="auto" style="${inp}" value="${esc(L.shortDescription || '')}" data-k="shortDescription">
     <label>لمبی تفصیل (4000 حروف) ${cnt('fullDescription', 4000)}</label><textarea id="pstL" maxlength="4000" rows="7" dir="auto" style="${inp}" data-k="fullDescription">${esc(L.fullDescription || '')}</textarea>
     <label>تعارفی ویڈیو — YouTube کا لنک (گوگل پلے صرف YouTube لنک لیتا ہے)</label><input id="pstV" dir="ltr" placeholder="https://www.youtube.com/watch?v=…" style="${inp}" value="${esc(L.video || '')}">
-    <button class="bigBtn" style="background:#16a34a" data-act="pstTxt">📝 تحریر بھیجیں (${esc(PST.lang)})</button>
+    <button class="bigBtn" style="background:#16a34a" data-act="pstTxt">👁️ پیش نظارہ — دیکھیں اور بھیجیں (${esc(PST.lang)})</button>
     <div id="pstR" style="margin:8px 0;min-height:20px"></div>
     ${imgBox('phoneScreenshots', '📱 سکرین شاٹ', '2 سے 8، PNG / JPG، لمبا کنارہ چھوٹے کا زیادہ سے زیادہ دگنا — پرانے سب ہٹ کر یہی لگیں گے', true)}
     ${imgBox('featureGraphic', '🖼️ فیچرڈ تصویر (بڑی پٹی)', 'بالکل 1024 × 500', false)}
@@ -1263,15 +1263,47 @@ async function playStoreText() {
   let added = '';
   if (tail && body.fullDescription && body.fullDescription.indexOf(tail) < 0 && (body.fullDescription + '\n\n' + tail).length <= 4000) {
     body.fullDescription += '\n\n' + tail; added = tail;
-    /* HD0212WE271 (مالک کا حکم): بھیجنے سے پہلے پیش نظارہ — لائن خانے میں نظر آئے، خانہ آخر تک، تصدیق میں بھی */
-    const ta = document.getElementById('pstL'); if (ta) { ta.value = body.fullDescription; ta.scrollTop = ta.scrollHeight; ta.scrollIntoView({ block: 'center' }); }
   }
-  if (!body.title || !body.shortDescription || !body.fullDescription) { out.innerHTML = '⚠️ نام، چھوٹی اور لمبی تفصیل تینوں لازمی ہیں۔'; return; }
-  if (body.video && !/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(body.video)) { out.innerHTML = '⚠️ ویڈیو کا لنک YouTube کا ہونا چاہیے۔'; return; }
-  await new Promise(r => setTimeout(r, 400));
-  if (!confirm('👁️ پیش نظارہ (' + PST.lang + ')\n\nنام: ' + body.title + '\nچھوٹی تفصیل: ' + body.shortDescription + '\n\nلمبی تفصیل: آپ کی تحریر ویسی' + (added ? '، آخر میں صرف یہ لائن جڑی ہے:\n«' + added + '»' : ' (کوئی نئی لائن نہیں)') + '\n\nٹھیک ہے تو OK — ورنہ Cancel (کچھ نہیں جائے گا)')) return;
-  out.innerHTML = '⏳ گوگل پلے پر بھیج رہا ہوں…';
-  try { const j = await playCall(body); if (j.ok) { Object.assign(L, body); delete L._new; } out.innerHTML = pstDone(j, 'نام / تفصیل'); } catch (e) { out.innerHTML = '❌ ' + esc(e.message || e); }
+  /* HD0212WE272 (مالک کا حکم): پیش نظارہ اسی صفحے پر، اسی میں ترمیم — «💾 محفوظ کریں» (واپس فارم میں، کچھ نہیں جاتا) / «📤 بھیجیں» (تب ہی گوگل پلے پر) */
+  pstPrev(body, added);
+}
+function pstPrev(body, added) {
+  document.getElementById('pstPv')?.remove();
+  const inp = 'width:100%;box-sizing:border-box;border-radius:10px;padding:8px;border:1.5px solid #a78bfa;font:15px Arial,sans-serif;background:#fff';
+  const d = document.createElement('div'); d.id = 'pstPv';
+  d.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+  d.innerHTML = `<div style="background:#f5f3ff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px;box-sizing:border-box;font-size:14.5px;line-height:1.8">
+    <h3 style="margin:0 0 6px">👁️ پیش نظارہ (${esc(PST.lang)}) — یہیں ترمیم کر سکتے ہیں</h3>
+    ${added ? `<div style="background:#dcfce7;border-radius:10px;padding:6px 10px;margin-bottom:6px">✅ آپ کی تحریر ویسی — لمبی تفصیل کے <b>آخر میں</b> صرف سرچ والی ایک لائن جڑی ہے (نیچے سبز)۔</div>` : ''}
+    <label>ایپ کا نام</label><input id="pvT" maxlength="30" dir="auto" style="${inp}" value="${esc(body.title)}">
+    <label>چھوٹی تفصیل</label><textarea id="pvS" maxlength="80" rows="2" dir="auto" style="${inp}">${esc(body.shortDescription)}</textarea>
+    <label>لمبی تفصیل <small id="pvC" dir="ltr">${body.fullDescription.length}/4000</small></label><textarea id="pvL" maxlength="4000" rows="12" dir="auto" style="${inp}">${esc(body.fullDescription)}</textarea>
+    ${added ? `<div style="background:#bbf7d0;border-radius:8px;padding:6px 8px;margin:4px 0;font-size:13px" dir="auto">➕ جڑی لائن: ${esc(added)}</div>` : ''}
+    <label>YouTube ویڈیو</label><input id="pvV" dir="ltr" style="${inp}" value="${esc(body.video)}" placeholder="—">
+    <div id="pvR" style="min-height:18px;margin:6px 0"></div>
+    <div style="display:flex;gap:8px;position:sticky;bottom:0;background:#f5f3ff;padding-top:6px">
+      <button class="bigBtn" id="pvSave" style="flex:1;background:#475569">💾 محفوظ کریں</button>
+      <button class="bigBtn" id="pvSend" style="flex:1;background:#16a34a">📤 بھیجیں</button></div>
+    <small style="color:#64748b">«محفوظ کریں» = ترمیم فارم میں رکھ کر واپس (گوگل کو کچھ نہیں جاتا)؛ «بھیجیں» = ابھی گوگل پلے پر۔</small></div>`;
+  document.body.appendChild(d);
+  const pl = d.querySelector('#pvL'); pl.scrollTop = pl.scrollHeight;
+  pl.addEventListener('input', () => { d.querySelector('#pvC').textContent = pl.value.length + '/4000'; });
+  const read = () => Object.assign(body, { title: d.querySelector('#pvT').value.trim(), shortDescription: d.querySelector('#pvS').value.trim(), fullDescription: pl.value.trim(), video: d.querySelector('#pvV').value.trim() });
+  const back = () => { read(); const L = PST.ls.find(l => l.language === body.lang); if (L) Object.assign(L, { title: body.title, shortDescription: body.shortDescription, fullDescription: body.fullDescription, video: body.video }); d.remove(); playStoreDraw(); };
+  d.querySelector('#pvSave').onclick = () => { back(); const o = document.getElementById('pstR'); if (o) o.innerHTML = '💾 ترمیم محفوظ — گوگل کو ابھی کچھ نہیں گیا۔ دوبارہ سبز بٹن دبا کر پیش نظارہ دیکھیں اور «📤 بھیجیں»۔'; };
+  d.addEventListener('click', e => { if (e.target === d) back(); });
+  d.querySelector('#pvSend').onclick = async () => {
+    read(); const r = d.querySelector('#pvR');
+    if (!body.title || !body.shortDescription || !body.fullDescription) { r.innerHTML = '⚠️ نام، چھوٹی اور لمبی تفصیل تینوں لازمی ہیں۔'; return; }
+    if (body.video && !/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(body.video)) { r.innerHTML = '⚠️ ویڈیو کا لنک YouTube کا ہونا چاہیے۔'; return; }
+    const btn = d.querySelector('#pvSend'); btn.disabled = true; r.innerHTML = '⏳ گوگل پلے پر بھیج رہا ہوں…';
+    try {
+      const j = await playCall(body);
+      if (!j.ok) { btn.disabled = false; r.innerHTML = '❌ ' + esc(playWhy(j)); return; }
+      const L = PST.ls.find(l => l.language === body.lang); if (L) { Object.assign(L, { title: body.title, shortDescription: body.shortDescription, fullDescription: body.fullDescription, video: body.video }); delete L._new; }
+      d.remove(); playStoreDraw(); const o = document.getElementById('pstR'); if (o) o.innerHTML = pstDone(j, 'نام / تفصیل');
+    } catch (e) { btn.disabled = false; r.innerHTML = '❌ ' + esc(e.message || e); }
+  };
 }
 const pstB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(f); });
 async function pstDim(f) { try { const bm = await createImageBitmap(f); const d = [bm.width, bm.height]; bm.close && bm.close(); return d; } catch (e) { return [0, 0]; } }
