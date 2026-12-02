@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0212WE283';
-const UPDATE_NOTE = '💳 «پیکج و سبسکرپشن» کا لال بٹن اب سامنے — «تازہ زپ» کے ساتھ (اندر سب ایپس کے ٹیب)';
+const APP_VERSION = 'HD0312TH284';
+const UPDATE_NOTE = '📱 اوپر کی پٹیاں ایپ کے حساب سے: «📱 ایپ ▾» سے ایک ایپ چنیں (یا ہیلپ ڈیسک میں چنی ایپ خود) — سب ایپس پر بھی ہر ایپ کے گاہک الگ گروپ میں';
 const DEV_PHONE = '03206793793';
 
 const APPS = [

@@ -854,6 +854,22 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   /* HD0212WE281 (مالک کا حکم): ہر پٹی کی اپنی سمت (⬅️ / ➡️ — اردو والی پہلے سے بائیں سے دائیں) اور رفتار (🐢 / 🐇)؛ پٹی کا نام دبائیں تو چھوٹا مینو */
   function tkCfg() { let c = {}; try { c = JSON.parse(localStorage.getItem('pbthd_tkcfg') || '{}') || {}; } catch (e) {} TK_ROWS.forEach(r => { c[r[0]] = Object.assign({ dir: 'lr', sp: 1 }, c[r[0]] || {}); }); return c; }
   function tkCfgSet(k, f) { const c = tkCfg(); f(c[k]); c[k].sp = Math.max(0.25, Math.min(4, Math.round(c[k].sp * 100) / 100)); try { localStorage.setItem('pbthd_tkcfg', JSON.stringify(c)); } catch (e) {} const b = document.getElementById('tkBar'); if (b) b.dataset.h = ''; tkDraw(); }
+  const TK_HSMAP = { AIO: 'AIO', 'AIO-POS-DIRECT': 'DR', SM: 'SM', FM: 'FM', 'Hifz-progress': 'MD', MA: 'MA', FFPOS: 'FF', DG: 'DG' };
+  function tkPick() { try { return localStorage.getItem('pbthd_tkapp') || ''; } catch (e) { return ''; } }
+  function tkSel() { const p = tkPick(); if (p === 'ALL') return ''; if (p) return p; try { return TK_HSMAP[(typeof HS !== 'undefined' && HS.app) || ''] || ''; } catch (e) { return ''; } }
+  function tkAppMenu(at) {
+    const o0 = document.getElementById('tkMenu'); if (o0) { o0.remove(); if (o0.dataset.k === 'app') return; }
+    const m = document.createElement('div'); m.id = 'tkMenu'; m.dataset.k = 'app'; m.dir = 'rtl';
+    const rc = at.getBoundingClientRect(); m.style.top = (rc.bottom + 4) + 'px'; m.style.right = '6px';
+    const p = tkPick(), cnt = a => TK_ROWS.reduce((s, r) => s + (TK[r[0]] || []).filter(x => !a || x.ap === a).length, 0);
+    m.innerHTML = '<b>📱 کس ایپ کی پٹیاں؟</b>' + [['', '🔁 خود (ہیلپ ڈیسک میں چنی ایپ)', null], ['ALL', '🌐 سب ایپس (ایپ وار)', '']].concat(TK_APPS.map(([a, n]) => [a, n, a]))
+      .map(([k, n, a]) => '<button data-tka="' + k + '" style="' + (p === k ? 'background:#dcfce7;border-color:#16a34a' : '') + '">' + (p === k ? '✓ ' : '') + esc(n) + (a !== null ? ' (' + cnt(a) + ')' : '') + '</button>').join('');
+    m.addEventListener('click', ev => { const b = ev.target.closest('[data-tka]'); if (!b) return; ev.stopPropagation();
+      try { localStorage.setItem('pbthd_tkapp', b.dataset.tka); } catch (e) {} m.remove(); const bb = document.getElementById('tkBar'); if (bb) bb.dataset.h = ''; tkDraw(); });
+    document.body.appendChild(m);
+    setTimeout(() => { const off = e => { if (!m.contains(e.target) && !e.target.closest('.tkA')) { m.remove(); document.removeEventListener('click', off, true); } }; document.addEventListener('click', off, true); }, 0);
+  }
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-hs="pick"]')) setTimeout(() => { try { tkDraw(); } catch (x) {} }, 80); });
   function tkHidden() { try { return localStorage.getItem('pbthd_tkhide') === '1'; } catch (e) { return false; } }
   function tkMenu(k, at) {
     const o0 = document.getElementById('tkMenu'); if (o0) { o0.remove(); if (o0.dataset.k === k) return; }
@@ -874,26 +890,32 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     let b = document.getElementById('tkBar');
     if (!window.Store || !Store.isOwner || !Store.isOwner()) { if (b) { b.remove(); document.body.style.paddingTop = ''; } return; }
     if (!b) {
-      const st = document.createElement('style'); st.textContent = '#tkBar{position:fixed;top:0;left:0;right:0;z-index:2147483000;box-shadow:0 2px 5px rgba(0,0,0,.25);font:700 12.5px/1 Arial,sans-serif}#tkBar .tkR{height:' + TKH + 'px;display:flex;align-items:center;overflow:hidden;color:#fff}#tkBar .tkL{flex:0 0 auto;height:100%;display:flex;align-items:center;padding:0 6px;font-weight:900;background:rgba(0,0,0,.22);white-space:nowrap}#tkBar .tkW{flex:1;overflow:hidden;white-space:nowrap;direction:ltr}#tkBar .tkT{display:inline-block;padding-left:100%;animation:tkM linear infinite}#tkBar .tkR:active .tkT,#tkBar .tkT:hover{animation-play-state:paused}#tkBar .tkI{display:inline-block;margin:0 12px;cursor:pointer;direction:rtl}#tkBar .tkI b{font-family:Arial,sans-serif}#tkBar .tkE{flex:0 0 auto;height:100%;display:flex;align-items:center;padding:0 7px;background:#0f172a;color:#fff;cursor:pointer;font-size:12px}#tkBar.min .tkR{display:none}#tkBar.min{background:#0f172a;height:' + TKH + 'px;width:34px;left:auto;border-radius:0 0 0 10px}#tkBar.min .tkE{display:flex}body:has(#aiOv) #tkBar,body:has(#licOv) #tkBar{display:none}@keyframes tkM{from{transform:translateX(0)}to{transform:translateX(-100%)}}@keyframes tkMr{from{transform:translateX(-100%)}to{transform:translateX(0)}}#tkMenu{position:fixed;z-index:2147483001;background:#fff;color:#0f172a;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3);padding:6px;display:flex;gap:5px;flex-wrap:wrap;max-width:300px;font:700 13px/1.2 Arial,sans-serif}#tkMenu button{border:1px solid #cbd5e1;background:#f8fafc;border-radius:9px;padding:6px 9px;font:inherit;cursor:pointer}#tkMenu b{width:100%;text-align:center;padding:2px 0}';
+      const st = document.createElement('style'); st.textContent = '#tkBar{position:fixed;top:0;left:0;right:0;z-index:2147483000;box-shadow:0 2px 5px rgba(0,0,0,.25);font:700 12.5px/1 Arial,sans-serif}#tkBar .tkR{height:' + TKH + 'px;display:flex;align-items:center;overflow:hidden;color:#fff}#tkBar .tkL{flex:0 0 auto;height:100%;display:flex;align-items:center;padding:0 6px;font-weight:900;background:rgba(0,0,0,.22);white-space:nowrap}#tkBar .tkW{flex:1;overflow:hidden;white-space:nowrap;direction:ltr}#tkBar .tkT{display:inline-block;padding-left:100%;animation:tkM linear infinite}#tkBar .tkR:active .tkT,#tkBar .tkT:hover{animation-play-state:paused}#tkBar .tkI{display:inline-block;margin:0 12px;cursor:pointer;direction:rtl}#tkBar .tkI b{font-family:Arial,sans-serif}#tkBar .tkA{flex:0 0 auto;height:100%;display:flex;align-items:center;padding:0 7px;background:#0f172a;color:#fde68a;cursor:pointer;white-space:nowrap;font-weight:900}#tkBar .tkE{flex:0 0 auto;height:100%;display:flex;align-items:center;padding:0 7px;background:#0f172a;color:#fff;cursor:pointer;font-size:12px}#tkBar.min .tkR{display:none}#tkBar.min{background:#0f172a;height:' + TKH + 'px;width:34px;left:auto;border-radius:0 0 0 10px}#tkBar.min .tkE{display:flex}body:has(#aiOv) #tkBar,body:has(#licOv) #tkBar{display:none}@keyframes tkM{from{transform:translateX(0)}to{transform:translateX(-100%)}}@keyframes tkMr{from{transform:translateX(-100%)}to{transform:translateX(0)}}#tkMenu{position:fixed;z-index:2147483001;background:#fff;color:#0f172a;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3);padding:6px;display:flex;gap:5px;flex-wrap:wrap;max-width:300px;font:700 13px/1.2 Arial,sans-serif}#tkMenu button{border:1px solid #cbd5e1;background:#f8fafc;border-radius:9px;padding:6px 9px;font:inherit;cursor:pointer}#tkMenu b{width:100%;text-align:center;padding:2px 0}';
       document.head.appendChild(st);
       b = document.createElement('div'); b.id = 'tkBar'; b.dir = 'rtl';
       b.addEventListener('click', ev => {
         if (ev.target.closest('.tkE')) { try { localStorage.setItem('pbthd_tkhide', tkHidden() ? '0' : '1'); } catch (e) {} b.dataset.h = ''; tkDraw(); return; }
+        const ab = ev.target.closest('.tkA'); if (ab) { tkAppMenu(ab); return; }
         const lb = ev.target.closest('.tkL'); if (lb) { tkMenu(lb.dataset.k, lb); return; } const t = ev.target.closest('[data-tk]'); if (!t) return;
         const [ap, aio] = t.dataset.tk.split('|'); window.licOpen(ap); setTimeout(() => { try { pick(aio); } catch (e) {} }, 350);
       });
       document.body.appendChild(b);
     }
-    const hide = tkHidden(), rows = TK_ROWS.filter(r => (TK[r[0]] || []).length);
+    /* HD0312TH284 (مالک کا مشورہ #535): پٹیاں ایپ کے حساب سے — اوپر «📱 ایپ ▾» سے ایک ایپ چنیں (یا ہیلپ ڈیسک کی «All apps» فہرست میں جو ایپ چنی ہو وہی خود)؛ «سب ایپس» ہوں تو بھی ہر ایپ کے گاہک الگ گروپ میں، ایپ کا نام آگے */
+    const selAp = tkSel(), TKF = {}; TK_ROWS.forEach(r => { const L = (TK[r[0]] || []).filter(x => !selAp || x.ap === selAp); TKF[r[0]] = selAp ? L : TK_APPS.flatMap(([a]) => L.filter(x => x.ap === a)); });
+    const hide = tkHidden(), rows = TK_ROWS.filter(r => TKF[r[0]].length);
     b.classList.toggle('min', hide);
-    const it = x => '<span class="tkI" data-tk="' + esc(x.ap + '|' + x.aio) + '">' + esc(x.nm) + ': ' + esc(x.name) + (x.mob ? ' · <b>' + esc(aPh(x.mob)) + '</b>' : '') + ' · ' + esc(x.pkg || '') + (x.made ? '' : ' — ' + (x.end ? (x.left === 0 ? 'آج ختم' : Math.abs(x.left) + ' دن پہلے ختم') : x.left <= 0 ? 'آج ختم' : x.left + ' دن')) + '</span>';
-    const cf = tkCfg(); const html = (hide ? '' : rows.map((r, i) => { const L = TK[r[0]], c = cf[r[0]]; return '<div class="tkR" style="background:' + r[2] + '"><span class="tkL" data-k="' + r[0] + '">' + r[1] + ' ' + L.length + ' ⚙️</span><div class="tkW"><span class="tkT" style="color:' + r[3] + ';animation-name:' + (c.dir === 'rl' ? 'tkM' : 'tkMr') + ';animation-duration:' + Math.round(Math.max(16, L.length * 6) / c.sp) + 's">' + L.map(it).join('·') + '</span></div>' + (i === 0 ? '<span class="tkE">👁️</span>' : '') + '</div>'; }).join(''))
-      + (hide || !rows.length ? '<span class="tkE">' + (hide ? '👁️' : '✅') + '</span>' : '');
+    const apNm = selAp ? (TK_APPS.find(x => x[0] === selAp) || [0, selAp])[1] : 'سب ایپس', chip = '<span class="tkA">📱 ' + esc(apNm) + ' ▾</span>';
+    const it = x => '<span class="tkI" data-tk="' + esc(x.ap + '|' + x.aio) + '">' + (selAp ? '' : '<b style="background:rgba(255,255,255,.22);border-radius:6px;padding:1px 5px">' + esc(x.nm) + '</b> ') + esc(x.name) + (x.mob ? ' · <b>' + esc(aPh(x.mob)) + '</b>' : '') + ' · ' + esc(x.pkg || '') + (x.made ? '' : ' — ' + (x.end ? (x.left === 0 ? 'آج ختم' : Math.abs(x.left) + ' دن پہلے ختم') : x.left <= 0 ? 'آج ختم' : x.left + ' دن')) + '</span>';
+    const cf = tkCfg(); const html = (hide ? '' : rows.map((r, i) => { const L = TKF[r[0]], c = cf[r[0]]; return '<div class="tkR" style="background:' + r[2] + '">' + (i === 0 ? chip : '') + '<span class="tkL" data-k="' + r[0] + '">' + r[1] + ' ' + L.length + ' ⚙️</span><div class="tkW"><span class="tkT" style="color:' + r[3] + ';animation-name:' + (c.dir === 'rl' ? 'tkM' : 'tkMr') + ';animation-duration:' + Math.round(Math.max(16, L.length * 6) / c.sp) + 's">' + L.map(it).join('·') + '</span></div>' + (i === 0 ? '<span class="tkE">👁️</span>' : '') + '</div>'; }).join(''))
+      + (!hide && !rows.length && selAp ? '<div class="tkR" style="background:#334155">' + chip + '<div class="tkW" style="direction:rtl;padding:0 8px;color:#e2e8f0">✅ اس ایپ میں 7 دن والا کوئی گاہک نہیں</div><span class="tkE">👁️</span></div>' : '')
+      + (hide || (!rows.length && !selAp) ? '<span class="tkE">' + (hide ? '👁️' : '✅') + '</span>' : '');
     if (b.dataset.h !== html) { b.innerHTML = html; b.dataset.h = html; }
-    document.body.style.paddingTop = hide ? '' : (rows.length * TKH) + 'px';
+    document.body.style.paddingTop = hide ? '' : (Math.max(rows.length, selAp ? 1 : 0) * TKH) + 'px';
   }
   setTimeout(function tk() { try { if (window.Store && Store.isOwner && Store.isOwner()) { if (Date.now() - TKAT > 10 * 60e3) tkLoad(); else tkDraw(); } else tkDraw(); } catch (e) {} setTimeout(tk, 20e3); }, 4000);
   window.aioTicker = tkLoad;
+  window.__tkSet = o => { TK = o; TKAT = Date.now(); tkDraw(); };   /* جانچ کے لیے */
   /* پرانی (MCS) سکرین کے اندر AIO Direct / AIO POS کے ٹیب دبیں تو نئی سکرین کھلے — پرانی سکرین سے آئے ہوں (پیکج سیٹنگ) تو نہیں */
   document.addEventListener('click', ev => {
     const t = ev.target && ev.target.closest && ev.target.closest('#licOv [data-l="app"]');
