@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0212WE270';
+const APP_VERSION = 'HD0212WE271';
 const UPDATE_NOTE = '✨ اسٹور پیج میں «سرچ والی تجویز» — My City Shines کا انگلش اور اردو نام / تفصیل (MyCityShines، مائی سٹی شائنز، PBT CodeLabs) ایک ٹچ سے خانوں میں';
 const DEV_PHONE = '03206793793';
 
@@ -1260,10 +1260,16 @@ async function playStoreText() {
   const v = s => (document.getElementById(s) || {}).value || '';
   const body = { pkg: PST.pkg, act: 'listing_set', lang: PST.lang, title: v('pstT').trim(), shortDescription: v('pstS').trim(), fullDescription: v('pstL').trim(), video: v('pstV').trim() };
   const tail = (PLAY_TAIL[PST.id] || {})[PST.lang];
-  if (tail && body.fullDescription && body.fullDescription.indexOf(tail) < 0 && (body.fullDescription + '\n\n' + tail).length <= 4000) body.fullDescription += '\n\n' + tail;
+  let added = '';
+  if (tail && body.fullDescription && body.fullDescription.indexOf(tail) < 0 && (body.fullDescription + '\n\n' + tail).length <= 4000) {
+    body.fullDescription += '\n\n' + tail; added = tail;
+    /* HD0212WE271 (مالک کا حکم): بھیجنے سے پہلے پیش نظارہ — لائن خانے میں نظر آئے، خانہ آخر تک، تصدیق میں بھی */
+    const ta = document.getElementById('pstL'); if (ta) { ta.value = body.fullDescription; ta.scrollTop = ta.scrollHeight; ta.scrollIntoView({ block: 'center' }); }
+  }
   if (!body.title || !body.shortDescription || !body.fullDescription) { out.innerHTML = '⚠️ نام، چھوٹی اور لمبی تفصیل تینوں لازمی ہیں۔'; return; }
   if (body.video && !/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(body.video)) { out.innerHTML = '⚠️ ویڈیو کا لنک YouTube کا ہونا چاہیے۔'; return; }
-  if (!confirm('«' + body.title + '» (' + PST.lang + ') کا نام / تفصیل گوگل پلے پر بھیج دیں؟')) return;
+  await new Promise(r => setTimeout(r, 400));
+  if (!confirm('👁️ پیش نظارہ (' + PST.lang + ')\n\nنام: ' + body.title + '\nچھوٹی تفصیل: ' + body.shortDescription + '\n\nلمبی تفصیل: آپ کی تحریر ویسی' + (added ? '، آخر میں صرف یہ لائن جڑی ہے:\n«' + added + '»' : ' (کوئی نئی لائن نہیں)') + '\n\nٹھیک ہے تو OK — ورنہ Cancel (کچھ نہیں جائے گا)')) return;
   out.innerHTML = '⏳ گوگل پلے پر بھیج رہا ہوں…';
   try { const j = await playCall(body); if (j.ok) { Object.assign(L, body); delete L._new; } out.innerHTML = pstDone(j, 'نام / تفصیل'); } catch (e) { out.innerHTML = '❌ ' + esc(e.message || e); }
 }
