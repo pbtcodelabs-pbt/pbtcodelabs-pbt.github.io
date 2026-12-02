@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0212WE262';
-const UPDATE_NOTE = '✅ گٹھڑی والے مسئلے اب خود بند: اسی ایپ کی نئی زپ لائیو ہوتے ہی (کسی بھی فون سے) سب انتظار والے مسئلے حل + گاہک کو جواب — کوئی ٹک / سوال نہیں';
+const APP_VERSION = 'HD0212WE263';
+const UPDATE_NOTE = '🖍️ اسکرین شاٹ ایڈیٹر (قلم، ہائی لائٹر، گول، ڈبہ، تیر، رنگ) سب ایپس میں — بڑی تصویر ہلکے ٹچ سے بند نہیں ہوتی؛ ✅ حل شدہ مسئلے فون میں پرانے «Pending» پر نہیں رکتے';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -256,6 +256,7 @@ const tyChip = t => `<span class="chip">${TYPES[t] || '🐞'} ${T(t)}</span>`;
 
 /* ---------- ڈیٹا ---------- */
 let ISSUES = [], CFG = {};
+let LIVE_OK = false, LIVE_T = 0;   /* HD0212WE263 (#522): سرور کی اصل فہرست آ چکی؟ (پہلی خالی فہرست سے دھوکا نہ کھائیں) */
 const keepDays = () => +CFG.keepDays || 7;
 const KEEP_MS = 72 * 36e5;   /* HD2811SA218 (مالک کا حکم): حل شدہ 72 گھنٹے (HD2811SA222: 24 سے بڑھا کر)، پھر مین ہیلپ ڈیسک سے حذف؛ گاہک کے فون میں اس کی محفوظ نقل رہتی ہے */
 const isOpen = i => ['new', 'seen', 'work'].includes(i.status);
@@ -277,7 +278,12 @@ function archSync() {
 }
 const myList = () => {
   const own = ISSUES.filter(i => i.dev === DEV), have = new Set(ISSUES.map(i => i.id));
-  const loc = Object.values(archGet()).filter(o => o && o.id && !have.has(o.id)).map(o => Object.assign({}, o, { dev: DEV, pub: false, metoo: [], _loc: true }));
+  /* HD0212WE263 (#522 — «حل شدہ مسئلے پینڈنگ شو ہوتے ہیں»): فون کی محفوظ نقل صرف اسی وقت بدلتی ہے جب مسئلہ سرور کی فہرست میں ہو۔ حل ہونے کے بعد مالک اسے مین ہیلپ ڈیسک سے
+     حذف کر دے (72 گھنٹے بعد صفائی) تو نقل میں آخری حالت «نیا / Pending» ہی اٹکی رہ جاتی تھی۔ اب: سرور کی فہرست آ چکی ہو اور مسئلہ اس میں نہ ہو (حل ہو کر صاف ہو چکا) تو نقل «✅ حل» دکھے۔ */
+  const loc = Object.values(archGet()).filter(o => o && o.id && !have.has(o.id)).map(o => {
+    const gone = LIVE_OK && o.status !== 'done' && o.status !== 'dup' ? { status: 'done', doneAt: o.doneAt || o.upd || o.created || 0, _gone: true } : {};
+    return Object.assign({}, o, gone, { dev: DEV, pub: false, metoo: [], _loc: true });
+  });
   return [...own, ...loc].sort((a, b) => b.created - a.created);
 };
 const ptext = i => i.ptext || i.text || '';
@@ -1647,7 +1653,7 @@ function vForm() {
 
   <div class="sendBar"><button class="bigBtn green" data-act="send">📨 ${T('send')}</button></div></div>`;
 }
-const shotsHTML = () => F.shots.map((s, k) => `<div class="shot"><img src="${s}" data-view="${k}" alt=""><b data-act="rmShot" data-id="${k}">✕</b></div>`).join('');
+const shotsHTML = () => F.shots.map((s, k) => `<div class="shot"><img src="${s}" data-view="${k}" alt=""><u class="shEd" data-view="${k}">✏️</u><b data-act="rmShot" data-id="${k}">✕</b></div>`).join('');
 function recHTML() {
   if (REC.on) return `<button type="button" class="tb mic2 on" data-act="rec">⏹ <b id="recT">0:00</b></button>`;
   if (F.audio) return `<button type="button" class="tb mic2" data-act="rec" title="again">🎤 ✅ ${fmtMs(F.audioMs)}</button><button type="button" class="tb red" data-act="rmAudio">🗑️</button><audio controls src="${F.audio}"></audio>`;
@@ -3090,7 +3096,9 @@ async function fcBundlesOld() {
 
 document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.aiapp) { AI.app = e.target.value; aiRedraw(); } });
 document.addEventListener('click', async e => {
-  const v = e.target.closest('[data-view]'); if (v && F) { showImg(F.shots[+v.dataset.view]); return; }
+  const v = e.target.closest('[data-view]');
+  if (v && F) { const k = +v.dataset.view, src = F.shots[k];   /* HD0212WE263 (#522): تصویر پر ٹچ = ایڈیٹر (قلم، ہائی لائٹر، گول، ڈبہ، تیر، رنگ) */
+    if (window.PBTShotEdit) PBTShotEdit.edit(src, out => { F.shots[k] = out; const el = $('#shots'); if (el) el.innerHTML = shotsHTML(); }); else showImg(src); return; }
   const vs = e.target.closest('[data-viewsrc]'); if (vs) { showImg(vs.src); return; }
   const t = e.target.closest('[data-act]'); if (!t) { if (e.target.id === 'ov') closeSheet(); return; }
   const act = t.dataset.act, id = t.dataset.id;
@@ -3237,7 +3245,7 @@ document.addEventListener('click', async e => {
     case 'camera': $('#camIn').click(); break;
     case 'embedClose': try { parent.postMessage({ pbthd: 'close' }, '*'); } catch (_) {} break;
     case 'pasteImg': { const b = await clipImages(); if (b.length) { await addShots(b.map(x => new File([x], 'p.png', { type: x.type }))); toast('📋 ' + T('pasted')); } break; }
-    case 'rmShot': F.shots.splice(+id, 1); $('#shots').innerHTML = shotsHTML(); break;
+    case 'rmShot': if (!confirm(LANG === 'en' ? 'Remove this picture?' : 'یہ تصویر ہٹائیں؟')) break; F.shots.splice(+id, 1); $('#shots').innerHTML = shotsHTML(); break;
     case 'rec': toggleRec(); break;
     case 'rmAudio': F.audio = null; F.audioMs = 0; $('#recBox').innerHTML = recHTML(); break;
     case 'pastePhone': { const s = await clipText(); if (s) { F.phone = normPhone(s); document.querySelector('[data-in=phone]').value = F.phone; } break; }
@@ -3458,8 +3466,9 @@ document.addEventListener('paste', e => {
   const files = [...(e.clipboardData && e.clipboardData.files || [])].filter(f => /^image\//.test(f.type));
   if (files.length) { e.preventDefault(); addShots(files); toast('🖼️ ' + T('pasted')); }
 });
-function showImg(src) { $('#vimg').src = src; $('#viewer').classList.add('on'); }
-$('#viewer').addEventListener('click', () => $('#viewer').classList.remove('on'));
+/* HD0212WE263 (#522): بڑی تصویر اب shotedit.js کے ویور میں — بند صرف بڑے «✕ بند» بٹن سے، تصویر پر ہلکے ٹچ سے نہیں (پرانا ویور نیچے صرف بیک اپ) */
+function showImg(src) { if (window.PBTShotEdit) { PBTShotEdit.view(src); return; } $('#vimg').src = src; $('#viewer').classList.add('on'); }
+$('#vclose').addEventListener('click', () => $('#viewer').classList.remove('on'));
 
 /* ---------- شروع ---------- */
 (async function boot() {
@@ -3483,7 +3492,7 @@ $('#viewer').addEventListener('click', () => $('#viewer').classList.remove('on')
   busy(false);
   let first = true;
   Store.watch((list, cfg) => {
-    ISSUES = list; CFG = cfg || {}; ordAdopt(); try { archSync(); } catch (e) {}
+    ISSUES = list; CFG = cfg || {}; if (list && list.length && !LIVE_T) LIVE_T = setTimeout(() => { LIVE_OK = true; try { softRender(); } catch (e) {} }, 5000); ordAdopt(); try { archSync(); } catch (e) {}
     if (first) { first = false; render(); const u = unseenMine(); if (u && R.v !== 'mine') setTimeout(() => toast(T('updatedMine'), 4000), 600); return; }
     softRender();
     if (Store.isOwner()) { clearTimeout(recordStats.t); recordStats.t = setTimeout(recordStats, 3000); ownerBadge(); fcAutoSoon(); }

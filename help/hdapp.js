@@ -158,11 +158,17 @@
 .mhd .sgE{padding:10px;font-size:13.5px;color:#64748b;text-align:center}
 .mhd #mhdRes:not(:empty){margin-bottom:8px}.mhd .wm{background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:10px;padding:5px 9px;margin-bottom:8px;font-size:13px;line-height:1.8}.mhd.rtl .wm{font-size:15px}
 @media(max-width:380px){.mhd .tb2 b{font-size:11px}.mhd.rtl .tb2 b{font-size:13px}}
-@media(max-width:380px){.mhd .row2{grid-template-columns:1fr}#mhdOv .fb.f3{grid-template-columns:1fr}}`;
+@media(max-width:380px){.mhd .row2{grid-template-columns:1fr}#mhdOv .fb.f3{grid-template-columns:1fr}}
+/* HD0212WE263 (#522): تصویر بڑی (64px)، ٹچ = ایڈیٹر؛ ✕ الگ گول بٹن باہر کونے میں (تصویر کے کنارے پر ہاتھ لگنے سے نہیں ہٹتی) + ہٹانے سے پہلے تصدیق */
+.mhd .att2 .th{gap:12px;margin:6px 8px 4px}.mhd .att2 .th span{width:64px;height:64px;border-radius:10px;overflow:visible;border:1px solid #bcd9c6}
+.mhd .att2 .th img{border-radius:10px;cursor:pointer}
+.mhd .att2 .th i{top:-9px;right:-9px;width:26px;height:26px;line-height:22px;font-size:14px;border-radius:50%;border:2px solid #fff;box-sizing:border-box;background:#dc2626}
+.mhd .att2 .th u{position:absolute;bottom:3px;left:3px;background:rgba(15,23,42,.72);color:#fff;border-radius:8px;font-size:12px;line-height:1;padding:4px 5px;text-decoration:none;pointer-events:none}
+#mhdOv .shots img{width:84px;height:84px;cursor:zoom-in}`;
     document.head.appendChild(s);
   }
 
-  function shotsHTML() { return M.shots.map((d, k) => `<span><img src="${d}" alt=""><i data-m="rmShot" data-k="${k}">✕</i></span>`).join(''); }
+  function shotsHTML() { return M.shots.map((d, k) => `<span><img src="${d}" alt="" data-m="shotEdit" data-k="${k}"><u>✏️</u><i data-m="rmShot" data-k="${k}">✕</i></span>`).join(''); }
   /* HD2911SU229 (مالک کا حکم — «صرف ڈیزائن نیا، کوئی فیچر خراب نہیں؛ اردو میں لکھو»): اردو پہلے (EN دبائیں تو انگلش)؛ پرانے صفحے کی سب چیزیں واپس —
      سوالات + حل شدہ سوالات، دوسروں کے مسائل، نیا جواب 🔔، تفصیل میں پیش رفت کی پٹی، کاپی، ایڈٹ / مزید لگائیں، واپس لیں، حذف، دوبارہ بھیجیں، آواز والا مکمل فارم */
   const UR = () => LANG !== 'en';
@@ -294,7 +300,7 @@
       <tr><td>${L('تفصیل', 'Details')}</td><td class="tx${hasUr(bodyOf(i)) ? ' urt' : ''}" dir="auto">${esc(bodyOf(i))}</td></tr>
       <tr><td>${L('جواب', 'Reply')}</td><td class="tx${hasUr(i.reply) ? ' urt' : ''}" dir="auto">${i.reply ? esc(i.reply) : '⏳ ' + L('ابھی جواب نہیں آیا', 'No reply yet')}</td></tr></table>
       ${!i._loc && !done && typeof custProgress === 'function' ? `<div class="pg">${custProgress(i)}</div>` : ''}
-      ${M.det.shots.length ? `<div class="shots">${M.det.shots.map(d => `<img src="${d}" alt="">`).join('')}</div>` : ''}
+      ${M.det.shots.length ? `<div class="shots">${M.det.shots.map((d, k) => `<img src="${d}" alt="" data-m="shotView" data-k="${k}">`).join('')}</div>` : ''}
       <div class="fb f3 ac">${A('cpIssue', '📋 ' + L('کاپی', 'Copy'), 'b3')}${!i._loc && !done ? A('edIssue', '✏️ ' + L('ایڈٹ / مزید لگائیں', 'Edit / add'), 'b3') : ''}${i.status === 'new' && !i._loc ? A('withdraw', '↩ ' + L('واپس لیں', 'Withdraw'), 'b4') : ''}${done ? A('delMine', '🗑 ' + L('حذف کریں', 'Delete'), 'b4') : ''}${done ? A('resend', '🔁 ' + L('دوبارہ بھیجیں — حل نہیں ہوا', 'Send again — not solved'), 'b5') : ''}</div>
       <div class="fb f3"><button type="button" class="b1" data-m="pdf">📄 ${L('PDF شیئر کریں', 'Share as PDF')}</button><button type="button" class="b2" data-m="img">🖼️ ${L('تصویر شیئر کریں', 'Share as Image')}</button><button type="button" class="b3" data-m="close">${L('واپس', 'Cancel')}</button></div>`); };
     draw();
@@ -427,7 +433,9 @@
     if (m === 'ty') { sync(); M.type = b.dataset.t; M.err.type = false; redraw(); }
     else if (m === 'pic') pick('image/*');
     else if (m === 'doc') pick('image/*,.png,.jpg,.jpeg,.webp');
-    else if (m === 'rmShot') { M.shots.splice(+b.dataset.k, 1); const th = document.getElementById('mhdTh'); if (th) th.innerHTML = shotsHTML(); }
+    else if (m === 'rmShot') { if (!confirm(L('یہ تصویر ہٹائیں؟', 'Remove this picture?'))) return; M.shots.splice(+b.dataset.k, 1); const th = document.getElementById('mhdTh'); if (th) th.innerHTML = shotsHTML(); }
+    else if (m === 'shotEdit') { const k = +b.dataset.k, src = M.shots[k]; if (window.PBTShotEdit) PBTShotEdit.edit(src, out => { M.shots[k] = out; const th = document.getElementById('mhdTh'); if (th) th.innerHTML = shotsHTML(); }); }
+    else if (m === 'shotView') { const src = M.det && M.det.shots && M.det.shots[+b.dataset.k]; if (src && window.PBTShotEdit) PBTShotEdit.view(src); }
     else if (m === 'paste') { const t = document.getElementById('mhdText'); let c = null; try { c = await navigator.clipboard.readText(); } catch (x) {} if (!c) { toast('Nothing to paste — or long-press the box and choose Paste', 3500); t && t.focus(); return; } if (t) { const s = t.selectionStart ?? t.value.length, en = t.selectionEnd ?? s; t.value = t.value.slice(0, s) + c + t.value.slice(en); t.selectionStart = t.selectionEnd = s + c.length; t.focus(); M.text = t.value; } }
     else if (m === 'submit') submit();
     else if (m === 'cancel') { Object.assign(M, { type: '', subj: '', text: '', shots: [], err: {} }); redraw(true); }
