@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0212WE265';
-const UPDATE_NOTE = '🚀 «📦 تازہ زپ» میں پلے اسٹور ایپس (MCS، AIO، FFPOS) کی قطار میں «Play پر بھیجیں» — تازہ AAB ایک بٹن سے سیدھا Google Play Production پر (پہلے «اجازت جانچیں»)';
+const APP_VERSION = 'HD0212WE266';
+const UPDATE_NOTE = '▶️ «📦 تازہ زپ» میں ہر پلے اسٹور ایپ (MCS، AIO، FFPOS، کھاتہ بک، حفظ پرو) کا «اسٹور پیج» — نام، تفصیل، YouTube ویڈیو، سکرین شاٹ، فیچرڈ تصویر، آئیکن سیدھا Google Play پر';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1146,11 +1146,13 @@ function apkRow(a) {
     <button class="tb apkS" data-act="apkSh" data-id="${i}">📤 Share</button>
     <button class="tb apkC" data-act="apkCp" data-id="${i}">🔗 Copy</button>
     ${k.web ? `<a class="tb apkW" href="${esc(k.web)}" target="_blank" rel="noopener">🌐 Web</a>` : ''}
-    ${k.play && PLAY_PKG[a.id] ? `<button class="tb apkR" data-act="playRel" data-id="${i}" style="background:#16a34a;color:#fff">🚀 Play پر بھیجیں</button>` : ''}</div></div>`;
+    ${PLAY_PKG[a.id] ? `<button class="tb apkR" data-act="playRel" data-id="${i}" style="background:#16a34a;color:#fff">🚀 Play پر بھیجیں</button>
+    <button class="tb apkR" data-act="playStore" data-id="${i}" style="background:#fff;color:#0f172a;border:1.5px solid #cbd5e1">${PLAY_ICO} اسٹور پیج</button>` : ''}</div></div>`;
 }
 /* HD0212WE259 (مالک کا حکم، PBT-PLAN کام 12): نئی AAB سیدھا Google Play پر — GitHub Release کی تازہ AAB → AIO worker `/playrel` (صرف مالک کا لاگ اِن)؛
    «🔍 اجازت جانچیں» کچھ نہیں بدلتا؛ «🚀 Production پر بھیجیں» دو تصدیقوں کے بعد۔ Play Console میں سروس اکاؤنٹ کو ریلیز کی اجازت ایک بار مالک دیں۔ */
-const PLAY_PKG = { MCS: 'com.pbtcodelabs.mycityshines', AIO: 'com.pbtcodelabs.aiopos', FFPOS: 'com.pbtcodelabs.ffpos' };
+/* HD0212WE266: نئی پلے اسٹور ایپ آئے تو یہاں ایک لائن (ایپ کا id: پیکج) — «🚀 Play پر بھیجیں» اور «🖼️ اسٹور پیج» دونوں خود */
+const PLAY_PKG = { MCS: 'com.pbtcodelabs.mycityshines', AIO: 'com.pbtcodelabs.aiopos', FFPOS: 'com.pbtcodelabs.ffpos', DG: 'com.pbtcodelabs.ggkhatabook', 'hafiz-musab-app': 'io.github.pbtcodelabs_pbt.twa' };
 const PLAY_API = 'https://aio-pos-verify.pbtcodelabs.workers.dev/playrel';
 let PLAYR = null;
 async function playCall(body) {
@@ -1191,6 +1193,97 @@ async function playRun(act) {
     if (!j.ok) { out.innerHTML = '❌ ' + esc(playWhy(j)); return; }
     if (act === 'check') out.innerHTML = '✅ اجازت ٹھیک ہے۔ Production پر ابھی: ' + esc((j.releases || []).map(r => (r.name || '') + ' [' + (r.versionCodes || []).join(',') + '] ' + r.status).join(' · ') || '—');
     else out.innerHTML = '🎉 بھیج دی! ورژن کوڈ ' + esc(j.versionCode) + ' — گوگل کے ریویو کے بعد گاہکوں کو خود ملے گی۔';
+  } catch (e) { out.innerHTML = '❌ ' + esc(e.message || e); }
+}
+/* HD0212WE266 (مالک کا حکم، 2 دسمبر): «🖼️ اسٹور پیج» — ہر پلے اسٹور ایپ کا نام، چھوٹی / لمبی تفصیل، YouTube ویڈیو، سکرین شاٹ، فیچرڈ تصویر، آئیکن
+   ہیلپ ڈیسک سے (AIO worker `/playrel` — listing_get / listing_set / img_begin + img_add + img_commit)؛ ہر زبان الگ (en-US، ur…)؛ گوگل ریویو کے بعد اسٹور پر۔ */
+const PLAY_EN_DRAFT = {
+  MCS: { title: 'My City Shines: Local Business', shortDescription: 'Find local shops, doctors and services in your city. Call or WhatsApp directly.',
+    fullDescription: 'My City Shines (MyCityShines) is your local business directory.\n\nFind shops, doctors, clinics, schools, workshops and every kind of service in your own city and area - with name, address, phone and WhatsApp in one place.\n\n• Search any business by name, category or area\n• Call or WhatsApp the business directly with one tap\n• Doctors with timings and clinic details\n• Business cards with photos, address and map\n• Register your own business so people in your city can find you\n• Works in English and Urdu\n\nMy City Shines helps people find trusted local businesses quickly, and helps local businesses reach more customers in their city.' }
+};
+/* مالک کا حکم: اسٹور پیج پر گوگل پلے کا اپنا رنگین تکون آئیکن (گیلری / تصویر والا نہیں) */
+const PLAY_ICO = '<svg viewBox="0 0 24 26" width="18" height="19" style="vertical-align:-4px;margin-inline-end:4px" aria-hidden="true"><path d="M1.2 0.6 13.4 12.8 1.2 25.1C.8 24.8.6 24.3.6 23.7V2C.6 1.4.8.9 1.2.6z" fill="#00a0ff"/><path d="M17.5 16.9 13.4 12.8 17.5 8.7 22.4 11.5C23.8 12.3 23.8 13.4 22.4 14.2z" fill="#ffc800"/><path d="M17.5 16.9 13.4 12.8 1.2 25.1C1.7 25.6 2.4 25.6 3.2 25.2z" fill="#ff3a44"/><path d="M17.5 8.7 3.2.4C2.4 0 1.7 0 1.2.6L13.4 12.8z" fill="#00d26a"/></svg>';
+let PST = null;
+async function playStoreOpen(id) {
+  const a = appOf(id), pkg = PLAY_PKG[id]; PST = { id, pkg, ls: [], lang: '' };
+  sheet(`<h2>${PLAY_ICO} ${esc(ZN(a))} — اسٹور پیج<button class="x" data-act="close">✕</button></h2><div id="pstB" style="font-size:14.5px;line-height:1.9">⏳ گوگل پلے سے موجودہ اسٹور پیج لا رہا ہوں…</div>`);
+  let j; try { j = await playCall({ pkg, act: 'listing_get' }); } catch (e) { j = { ok: false, msg: e.message }; }
+  const b = document.getElementById('pstB'); if (!b) return;
+  if (!j.ok) { b.innerHTML = '❌ ' + esc(playWhy(j)); return; }
+  PST.ls = j.listings || []; PST.def = j.defaultLanguage || '';
+  if (!PST.ls.find(l => l.language === 'en-US')) PST.ls.push(Object.assign({ language: 'en-US', video: '', images: {}, _new: true }, PLAY_EN_DRAFT[id] || { title: '', shortDescription: '', fullDescription: '' }));
+  PST.lang = (PST.ls.find(l => l.language === 'en-US') || PST.ls[0]).language;
+  playStoreDraw();
+}
+function playStoreDraw() {
+  const b = document.getElementById('pstB'); if (!b || !PST) return;
+  const L = PST.ls.find(l => l.language === PST.lang) || {}, im = L.images || {};
+  const inp = 'width:100%;box-sizing:border-box;border-radius:10px;padding:8px;border:1px solid #cbd5e1;font:15px Arial,sans-serif';
+  const cnt = (k, n) => `<small id="pstC_${k}" style="float:left;color:#64748b" dir="ltr">${(L[k] || '').length}/${n}</small>`;
+  const thumbs = t => (im[t] || []).length ? `<div style="display:flex;gap:4px;overflow-x:auto;margin:4px 0">${(im[t] || []).map(u => `<img src="${esc(u)}=w120" style="height:60px;border-radius:6px;border:1px solid #e2e8f0" loading="lazy">`).join('')}</div>` : '<small style="color:#94a3b8">ابھی کوئی نہیں</small>';
+  const imgBox = (t, ttl, hint, multi) => `<div style="border:1px solid #e2e8f0;border-radius:12px;padding:8px;margin:8px 0">
+      <b>${ttl}</b> <small style="color:#64748b">${hint}</small>${thumbs(t)}
+      <input type="file" id="pstF_${t}" accept="image/png,image/jpeg" ${multi ? 'multiple' : ''} style="display:block;margin:6px 0;font-size:13px">
+      <button class="tb" data-act="pstImg" data-id="${t}" style="background:#7c3aed;color:#fff">⬆️ ${multi ? 'یہ سکرین شاٹ' : 'یہ تصویر'} Play پر بھیجیں</button></div>`;
+  b.innerHTML = `<div style="margin:4px 0 8px">زبان: ${PST.ls.map(l => `<button class="tb" data-act="pstLang" data-id="${esc(l.language)}" style="${l.language === PST.lang ? 'background:#7c3aed;color:#fff' : ''}" dir="ltr">${esc(l.language)}${l.language === PST.def ? ' ★' : ''}${l._new ? ' ＋' : ''}</button>`).join(' ')}</div>
+    ${L._new ? '<div style="background:#fef9c3;border-radius:10px;padding:6px 10px;margin:6px 0">🆕 یہ زبان ابھی اسٹور پر نہیں — نیچے لکھا متن دیکھ کر «📝 تحریر بھیجیں» دبائیں۔</div>' : ''}
+    <label>ایپ کا نام (30 حروف) ${cnt('title', 30)}</label><input id="pstT" maxlength="30" dir="auto" style="${inp}" value="${esc(L.title || '')}" data-k="title">
+    <label>چھوٹی تفصیل (80 حروف) ${cnt('shortDescription', 80)}</label><input id="pstS" maxlength="80" dir="auto" style="${inp}" value="${esc(L.shortDescription || '')}" data-k="shortDescription">
+    <label>لمبی تفصیل (4000 حروف) ${cnt('fullDescription', 4000)}</label><textarea id="pstL" maxlength="4000" rows="7" dir="auto" style="${inp}" data-k="fullDescription">${esc(L.fullDescription || '')}</textarea>
+    <label>تعارفی ویڈیو — YouTube کا لنک (گوگل پلے صرف YouTube لنک لیتا ہے)</label><input id="pstV" dir="ltr" placeholder="https://www.youtube.com/watch?v=…" style="${inp}" value="${esc(L.video || '')}">
+    <button class="bigBtn" style="background:#16a34a" data-act="pstTxt">📝 تحریر بھیجیں (${esc(PST.lang)})</button>
+    <div id="pstR" style="margin:8px 0;min-height:20px"></div>
+    ${imgBox('phoneScreenshots', '📱 سکرین شاٹ', '2 سے 8، PNG / JPG، لمبا کنارہ چھوٹے کا زیادہ سے زیادہ دگنا — پرانے سب ہٹ کر یہی لگیں گے', true)}
+    ${imgBox('featureGraphic', '🖼️ فیچرڈ تصویر (بڑی پٹی)', 'بالکل 1024 × 500', false)}
+    ${imgBox('icon', '⭐ آئیکن', 'بالکل 512 × 512، PNG', false)}
+    <small style="color:#64748b">ہر تبدیلی گوگل کے ریویو کے بعد اسٹور پر دکھتی ہے (عام طور پر چند گھنٹے سے دو دن)۔</small>`;
+  b.querySelectorAll('[data-k]').forEach(el => el.addEventListener('input', () => { L[el.dataset.k] = el.value; const c = document.getElementById('pstC_' + el.dataset.k); if (c) c.textContent = el.value.length + '/' + el.maxLength; }));
+}
+function pstDone(j, what) {
+  if (!j.ok) return '❌ ' + esc(playWhy(j));
+  return '🎉 ' + what + ' — گوگل پلے پر بھیج دیا۔ ' + (j.review === false ? '⚠️ گوگل نے خود ریویو میں نہیں بھیجا — Play Console ← Publishing overview ← «Send for review» دبائیں۔' : 'گوگل کے ریویو کے بعد اسٹور پر دکھے گا۔');
+}
+async function playStoreText() {
+  const out = document.getElementById('pstR'); if (!PST || !out) return;
+  const L = PST.ls.find(l => l.language === PST.lang) || {};
+  const v = s => (document.getElementById(s) || {}).value || '';
+  const body = { pkg: PST.pkg, act: 'listing_set', lang: PST.lang, title: v('pstT').trim(), shortDescription: v('pstS').trim(), fullDescription: v('pstL').trim(), video: v('pstV').trim() };
+  if (!body.title || !body.shortDescription || !body.fullDescription) { out.innerHTML = '⚠️ نام، چھوٹی اور لمبی تفصیل تینوں لازمی ہیں۔'; return; }
+  if (body.video && !/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(body.video)) { out.innerHTML = '⚠️ ویڈیو کا لنک YouTube کا ہونا چاہیے۔'; return; }
+  if (!confirm('«' + body.title + '» (' + PST.lang + ') کا نام / تفصیل گوگل پلے پر بھیج دیں؟')) return;
+  out.innerHTML = '⏳ گوگل پلے پر بھیج رہا ہوں…';
+  try { const j = await playCall(body); if (j.ok) { Object.assign(L, body); delete L._new; } out.innerHTML = pstDone(j, 'نام / تفصیل'); } catch (e) { out.innerHTML = '❌ ' + esc(e.message || e); }
+}
+const pstB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(f); });
+async function pstDim(f) { try { const bm = await createImageBitmap(f); const d = [bm.width, bm.height]; bm.close && bm.close(); return d; } catch (e) { return [0, 0]; } }
+async function playStoreImg(t) {
+  const out = document.getElementById('pstR'), inp = document.getElementById('pstF_' + t); if (!PST || !out || !inp) return;
+  const fs = [...(inp.files || [])];
+  if (!fs.length) { out.innerHTML = '⚠️ پہلے فون سے تصویر چنیں۔'; return; }
+  const multi = t === 'phoneScreenshots';
+  if (multi && (fs.length < 2 || fs.length > 8)) { out.innerHTML = '⚠️ سکرین شاٹ 2 سے 8 تک چنیں (ابھی ' + fs.length + ')۔'; return; }
+  if (!multi && fs.length !== 1) { out.innerHTML = '⚠️ صرف ایک تصویر چنیں۔'; return; }
+  for (const f of fs) {
+    if (!/^image\/(png|jpeg)$/.test(f.type)) { out.innerHTML = '⚠️ ' + esc(f.name) + ' — صرف PNG یا JPG۔'; return; }
+    if (f.size > 8e6) { out.innerHTML = '⚠️ ' + esc(f.name) + ' — 8MB سے بڑی ہے۔'; return; }
+    const [w, h] = await pstDim(f);
+    if (t === 'featureGraphic' && !(w === 1024 && h === 500)) { out.innerHTML = '⚠️ فیچرڈ تصویر بالکل 1024 × 500 ہو (یہ ' + w + ' × ' + h + ' ہے)۔'; return; }
+    if (t === 'icon' && !(w === 512 && h === 512 && f.type === 'image/png')) { out.innerHTML = '⚠️ آئیکن بالکل 512 × 512 PNG ہو (یہ ' + w + ' × ' + h + ' ہے)۔'; return; }
+    if (multi && (Math.min(w, h) < 320 || Math.max(w, h) > 3840 || Math.max(w, h) > 2 * Math.min(w, h))) { out.innerHTML = '⚠️ ' + esc(f.name) + ' (' + w + ' × ' + h + ') — سکرین شاٹ 320 سے 3840 کے بیچ اور لمبا کنارہ چھوٹے کا زیادہ سے زیادہ دگنا۔'; return; }
+  }
+  if (!confirm((multi ? fs.length + ' سکرین شاٹ' : 'یہ تصویر') + ' (' + PST.lang + ') گوگل پلے پر بھیج دیں؟ اس قسم کی پرانی تصویریں ہٹ جائیں گی۔')) return;
+  try {
+    out.innerHTML = '⏳ تیاری…';
+    let j = await playCall({ pkg: PST.pkg, act: 'img_begin', lang: PST.lang, type: t }); if (!j.ok) { out.innerHTML = '❌ ' + esc(playWhy(j)); return; }
+    const editId = j.editId;
+    for (let i = 0; i < fs.length; i++) {
+      out.innerHTML = '⏳ تصویر ' + (i + 1) + ' / ' + fs.length + ' بھیج رہا ہوں…';
+      j = await playCall({ pkg: PST.pkg, act: 'img_add', editId, lang: PST.lang, type: t, mime: fs[i].type, data: await pstB64(fs[i]) });
+      if (!j.ok) { out.innerHTML = '❌ تصویر ' + (i + 1) + ': ' + esc(playWhy(j)) + ' — اسٹور پر کچھ نہیں بدلا۔'; return; }
+    }
+    out.innerHTML = '⏳ آخری قدم…';
+    j = await playCall({ pkg: PST.pkg, act: 'img_commit', editId });
+    out.innerHTML = pstDone(j, multi ? 'سکرین شاٹ' : 'تصویر');
   } catch (e) { out.innerHTML = '❌ ' + esc(e.message || e); }
 }
 function apkText(id) {
@@ -3248,6 +3341,10 @@ document.addEventListener('click', async e => {
     case 'playRel': playRelOpen(id); break;
     case 'playChk': playRun('check'); break;
     case 'playGo': playRun('release'); break;
+    case 'playStore': playStoreOpen(id); break;
+    case 'pstLang': if (PST) { PST.lang = id; playStoreDraw(); } break;
+    case 'pstTxt': playStoreText(); break;
+    case 'pstImg': playStoreImg(id); break;
     case 'ghTok': ghTokSheet(); break;
     case 'ghTokSave': ghTokSave(); break;
     case 'ghTokDel': try { localStorage.removeItem('pbthd_ghtok'); } catch (e) {} ghWho = ''; toast('🗑️'); zipSheet(); break;
