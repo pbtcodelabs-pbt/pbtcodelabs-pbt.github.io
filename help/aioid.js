@@ -40,6 +40,21 @@
   /* HD2311MO170 (مالک کا حکم): گاہک نے ایپ میں جو پیکج چنا (سرور want) — فہرست میں نظر، تفصیل کھولیں تو پہلے سے چنا */
   function wantTag(w){ if(!w || !w.pkg) return ''; const p = PK.find(x => x.id === w.pkg), pr = PRICE[w.pkg] || (p && p.price) || '';
     return '<div class="aSub" style="margin-top:3px;font-weight:800;color:#7c2d12;background:#ffedd5;border-radius:8px;padding:2px 8px;display:inline-block">📩 گاہک نے مانگا: ' + esc(p ? p.name : w.pkg) + ((w.amt || pr) ? ' · ' + Number(String(w.amt || pr).replace(/,/g, '')).toLocaleString('en-US') + ' روپے' : '') + (w.at ? ' · ' + dmy(w.at) : '') + '</div>'; }
+  /* HD0212WE276 (مالک کا حکم — صدام / سبزی منڈی): اسی گاہک کی رعایتی قیمت (سرور `disc` — صرف مالک دیکھتا ہے؛ ایپ میں سب کو پوری قیمت)؛
+     ایکٹیو پر وصولی یہی، اصل قیمت ریکارڈ (`full`) میں — پیغام / مبارکباد میں «اصل قیمت · رعایت · وصول» */
+  const fullOf = id => Number(String(PRICE[id] || ((PK.find(x => x.id === id) || {}).price) || '').replace(/[^0-9]/g, '')) || 0;
+  function discOf(w, id) { const d = w && w.disc; const v = d && d[id]; return v > 0 ? Number(v) : 0; }
+  function discHTML(w) {
+    if (!(APP === 'SM' || APP === 'FM')) return '';
+    const act = PK.filter(p => p.active !== false), d = w.disc || {}, n = Object.keys(d).length;
+    const open = !!(SEL && SEL.discOpen);
+    return '<div class="aBox" style="border:1.5px solid #a78bfa;background:#f5f3ff">'
+      + '<div class="aRow" style="justify-content:space-between"><b>🏷️ اس گاہک کی خاص قیمت' + (n ? ' (' + n + ')' : '') + '</b><button class="aBtn" data-a="dtoggle">' + (open ? '▲ چھپائیں' : '▼ کھولیں') + '</button></div>'
+      + '<div class="aSub">صرف آپ کو نظر آتی ہے — ایپ میں ہر کسی کو پوری قیمت۔ ایکٹیو کرتے وقت وصولی یہی لکھی آئے گی اور پیغام میں «اصل قیمت · رعایت · وصول»۔</div>'
+      + (open ? act.map(p => { const f = fullOf(p.id); return '<div class="aRow" style="flex-wrap:nowrap;margin-top:5px"><span style="flex:1;min-width:0;font-size:13px"><b>' + esc(p.name) + '</b><br><span class="aSub">اصل: ' + (f ? 'Rs ' + f.toLocaleString('en-US') : '—') + '</span></span><input type="text" inputmode="numeric" data-dc="' + esc(p.id) + '" value="' + esc(d[p.id] || '') + '" placeholder="خاص قیمت" style="width:96px;flex:0 0 96px;text-align:center;font-weight:800"></div>'; }).join('')
+        + '<div class="aRow" style="margin-top:8px"><button class="aBtn pri" data-a="dsave" style="flex:1" ' + (BUSY ? 'disabled' : '') + '>💾 خاص قیمتیں محفوظ</button></div>' : '')
+      + '<button class="aBtn grn" data-a="dlist" style="width:100%;margin-top:6px">📤 پیکجوں کی قیمتیں گاہک کو بھیجیں (واٹس ایپ)</button></div>';
+  }
   function slTag(aio, full) {
     const a = SLOG[APP + '|' + aio] || [];
     if (!a.length) return '<div class="aSub" style="margin-top:3px;color:#64748b">📭 ابھی تک پیغام نہیں بھیجا</div>';
@@ -402,7 +417,12 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     const h = (e.hist || [])[(e.hist || []).length - 1] || {};
     if (APP === 'MD') return ['✅ مدرسہ سافٹ ویئر — آپ کا پیکج چالو ہو گیا', '', '🕌 ' + (w.name || e.name || ''), '🆔 MD ID: ' + w.aio, w.mobile ? '📱 موبائل: ' + aPh(w.mobile) : '', '📦 پیکج: ' + (h.pkg || e.pkgName || ''), '📅 شروع: ' + dmy(h.at || Date.now()), e.life ? '♾️ لائف ٹائم' : '⏳ ختم: ' + dmy(e.exp), e.revoked ? '⛔ معطل' : '', '', 'اپنے فون پر مدرسہ ایپ کھولیں — پیکج خود لگ جائے گا، کوئی کوڈ نہیں۔'].filter((x, i) => x || i === 1 || i === 9).join('\n');
     if (APP === 'MA') return ['✅ میرا مکتبہ — آپ کا پیکج چالو ہو گیا', '', '👤 نام: ' + (w.name || e.name || ''), '🆔 MA ID: ' + w.aio, w.mobile ? '📱 موبائل: ' + aPh(w.mobile) : '', w.district ? '📍 ضلع: ' + w.district : '', '📦 پیکج: ' + (h.pkg || e.pkgName || ''), '📅 شروع: ' + dmy(h.at || Date.now()), e.life ? '♾️ لائف ٹائم' : '⏳ ختم: ' + dmy(e.exp), e.revoked ? '⛔ معطل' : '', '', 'اپنے فون پر میرا مکتبہ ایپ کھولیں — پیکج خود لگ جائے گا، کوئی کوڈ نہیں۔'].filter((x, i) => x || i === 1 || i === 10).join('\n');
-    if (APP === 'SM') return ['✅ سبزی منڈی — آپ کا پیکج چالو ہو گیا', '', '👤 نام: ' + (w.name || e.name || ''), '🆔 SM ID: ' + w.aio, w.mobile ? '📱 موبائل: ' + aPh(w.mobile) : '', '📦 پیکج: ' + (h.pkg || e.pkgName || ''), '📅 شروع: ' + dmy(h.at || Date.now()), e.life ? '♾️ لائف ٹائم' : '⏳ ختم: ' + dmy(e.exp), e.revoked ? '⛔ معطل' : '', '', 'اپنے فون پر سبزی منڈی ایپ کھولیں — پیکج خود لگ جائے گا، کوئی کوڈ نہیں۔'].filter((x, i) => x || i === 1 || i === 9).join('\n');
+    if (APP === 'SM' || APP === 'FM') {   /* HD0212WE276 (مالک کا حکم): فروٹ منڈی بھی اردو میں؛ رعایت ہو تو اصل قیمت / رعایت / وصول */
+      const nm = APP === 'FM' ? 'فروٹ منڈی' : 'سبزی منڈی', fN = Number(String(h.full || '').replace(/[^0-9]/g, '')) || 0, pN = Number(String(h.price || '').replace(/[^0-9]/g, '')) || 0;
+      const money = fN > pN && pN > 0 ? ['💰 اصل قیمت: Rs ' + fN.toLocaleString('en-US'), '🎁 آپ کے لیے رعایت: Rs ' + (fN - pN).toLocaleString('en-US'), '✅ آپ سے وصول: Rs ' + pN.toLocaleString('en-US')] : pN > 0 ? ['✅ وصول: Rs ' + pN.toLocaleString('en-US')] : [];
+      const body = ['👤 نام: ' + (w.name || e.name || ''), '🆔 ' + APP + ' ID: ' + w.aio, w.mobile ? '📱 موبائل: ' + aPh(w.mobile) : '', '📦 پیکج: ' + (h.pkg || e.pkgName || ''), '📅 شروع: ' + dmy(h.at || Date.now()), e.life ? '♾️ لائف ٹائم' : '⏳ ختم: ' + dmy(e.exp)].concat(money, [e.revoked ? '⛔ معطل' : '']).filter(Boolean);
+      return ['✅ ' + nm + ' — آپ کا پیکج چالو ہو گیا', ''].concat(body, ['', 'اپنے فون پر ' + nm + ' ایپ کھولیں — پیکج خود لگ جائے گا، کوئی کوڈ نہیں۔ شکریہ 🌹']).join('\n');
+    }
     const L1 = ['✅ ' + (APP === 'DR' ? 'AIO POS Direct' : 'AIO POS') + ' — package activated', '', '👤 Name: ' + (w.name || e.name || ''), '🆔 AIO ID: ' + w.aio];
     if (w.mobile) L1.push('📱 Mobile: ' + aPh(w.mobile)); if (w.gmail) L1.push('✉️ Gmail: ' + w.gmail);
     L1.push('📦 Package: ' + (h.pkg || e.pkgName || ''), '📅 Activated on: ' + dmy(h.at || Date.now()), e.life ? '♾️ Valid: Lifetime' : '⏳ Valid till: ' + dmy(e.exp), '📱 Total phones: ' + (e.devices || 1));
@@ -498,7 +518,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       '<div class="aSub" style="font-size:12px;color:#0f172a;direction:ltr;text-align:right">📱 ' + esc(aPh(w.mobile)) + (w.district ? ' · 📍 ' + esc(w.district) : '') + (w.gmail ? ' · ✉️ ' + esc(w.gmail) : '') + '</div>' +
       capsHTML(w, own) + wantTag(w.want) +
       '<div class="aSub">🗓️ بنی ' + dmy(w.made) + ' ' + hm(w.made) + (w.replacedBy ? ' · 🔁 ' + esc(w.replacedBy) : '') + '</div>' + hist + othHTML +
-      (APP === 'SM' ? shopHTML(w) : '') +
+      (APP === 'SM' ? shopHTML(w) : '') + discHTML(w) +
       (APP === 'SM' && w.mobile ? '<div class="aBox" style="border:1px solid #fca5a5;background:#fef2f2"><b>🎁 مفت ٹرائل (موبائل <span dir="ltr">' + esc(w.mobile) + '</span>)</b><div class="aSub">ٹرائل اسی نمبر پر یاد ہے — دوبارہ انسٹال / نیا براؤزر کر کے نیا 7 دن نہیں ملتا۔ پیکج والے گاہک پر کوئی اثر نہیں۔</div>'
         + (SEL && SEL.trial ? '<div class="aSub" style="color:#0f172a">پہلا ٹرائل: <b>' + (SEL.trial.first ? dmy(SEL.trial.first) : '—') + '</b>' + (SEL.trial.endAt ? ' · <b style="color:#b91c1c">⛔ ' + dmy(SEL.trial.endAt) + ' کو ختم کیا گیا</b>' : '') + '</div>' : '')
         + '<button class="aBtn" data-a="trend" data-v="' + esc(w.mobile) + '" style="width:100%;margin-top:6px;border-color:#dc2626;color:#b91c1c">⛔ اس موبائل کا مفت ٹرائل ابھی ختم کریں</button></div>' : '') +
@@ -701,10 +721,32 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     if (!SEL) return;
     const w = SEL.who, name = (w.name || '');
     if (a === 'ashare') { SHARE = aioMsg(w, SEL.ent); draw(); return; }
+    if (a === 'dtoggle') { SEL.discOpen = !SEL.discOpen; draw(); return; }
+    if (a === 'dsave') {   /* HD0212WE276: اس گاہک کی خاص قیمتیں سرور پر */
+      const d = {}; document.querySelectorAll('#licOv [data-dc]').forEach(i => { const n = parseInt(String(pn(i.value)).replace(/[^0-9]/g, ''), 10); if (n > 0) d[i.dataset.dc] = n; });
+      BUSY = true; draw();
+      try { const r = await call({ op: 'aiodisc', aio: w.aio, disc: d }); w.disc = r.disc || null; say('💾 ' + Object.keys(d).length + ' خاص قیمتیں محفوظ — ' + (name || w.aio), true); }
+      catch (e) { say('❌ ' + (e.message || e), false); }
+      BUSY = false; draw(); return;
+    }
+    if (a === 'dlist') {   /* HD0212WE276: ایک کلک میں پیکجوں کی قیمتیں (خاص قیمت ہو تو وہی) — گاہک کے واٹس ایپ پر */
+      const nm = APP === 'FM' ? 'فروٹ منڈی' : 'سبزی منڈی', d = w.disc || {}, keys = Object.keys(d);
+      const list = PK.filter(p => p.active !== false && (keys.length ? keys.includes(p.id) : fullOf(p.id) > 0));
+      if (!list.length) { say('پہلے پیکجوں کی قیمت یا اس گاہک کی خاص قیمت لکھیں', false); return; }
+      const fmt = n => Number(n).toLocaleString('en-US');
+      const L = ['📦 ' + nm + ' — پیکج اور قیمتیں', '👤 ' + (name || '') + ' · 🆔 ' + w.aio, ''];
+      list.forEach(p => { const f = fullOf(p.id), dc = discOf(w, p.id); L.push('▪️ ' + p.name + ': ' + (dc && f > dc ? 'Rs ' + fmt(f) + ' ← آپ کے لیے Rs ' + fmt(dc) : 'Rs ' + fmt(dc || f))); });
+      L.push('', 'اپنی ایپ میں «📦 پیکج منگوائیں» سے پیکج چنیں، رقم بھیج کر اسکرین شاٹ بھیج دیں — تصدیق ہوتے ہی پیکج خود لگ جائے گا، کوئی کوڈ نہیں۔');
+      const msg = L.join('\n'); SHARE = msg; draw();
+      const n = String(w.mobile || '').replace(/\D/g, '').slice(-10);
+      try { window.open('https://wa.me/' + (n.length === 10 ? '92' + n : '') + '?text=' + encodeURIComponent(msg), '_blank'); } catch (e) {}
+      return;
+    }
     if (a === 'apay') {
       const p = PK.find(x => x.id === APK); if (!p) return;
       if (APP === 'MD') { SHARE = ['مدرسہ سافٹ ویئر — ' + p.name, '🆔 MD ID: ' + w.aio, '🕌 ' + name, '⏳ ' + p.days + ' دن · 📱 ' + (p.devices > 1 ? 'دو موبائل (منتظم + استاد، والدین کا لنک)' : 'ایک موبائل'), PRICE[p.id] ? '💰 رقم: ' + PRICE[p.id] + ' روپے' : '', '', 'رقم بھیج کر اسکرین شاٹ بھیج دیں — تصدیق کے بعد پیکج آپ کی ایپ میں خود لگ جائے گا، کوئی کوڈ نہیں۔'].filter((x, i) => x || i === 5).join('\n'); draw(); return; }
       if (APP === 'MA') { SHARE = ['میرا مکتبہ — ' + p.name, '🆔 MA ID: ' + w.aio, '👤 ' + name, '⏳ ' + p.days + ' دن', PRICE[p.id] ? '💰 رقم: ' + PRICE[p.id] + ' روپے' : '', '', 'رقم بھیج کر اسکرین شاٹ بھیج دیں — پیکج فوراً آپ کی ایپ میں خود لگ جائے گا، کوئی کوڈ نہیں۔'].filter((x, i) => x || i === 5).join('\n'); draw(); return; }
+      if (APP === 'FM') { const dc = discOf(w, p.id); SHARE = ['فروٹ منڈی — ' + p.name, '🆔 FM ID: ' + w.aio, '👤 ' + name, '⏳ ' + p.days + ' دن · 👥 مالک' + (p.devices > 1 ? ' + ' + (p.devices - 1) + ' ملازم' : ''), PRICE[p.id] ? '💰 پیکج کی قیمت: ' + Number(String(PRICE[p.id]).replace(/[^0-9]/g, '')).toLocaleString('en-US') + ' روپے' : '', dc ? '🎁 آپ کے لیے: ' + dc.toLocaleString('en-US') + ' روپے' : '', '', 'رقم بھیج کر اسکرین شاٹ بھیج دیں — پیکج فوراً آپ کی ایپ میں خود لگ جائے گا، کوئی کوڈ نہیں۔'].filter((x, i) => x || i === 6).join('\n'); draw(); return; }
       if (APP === 'SM') { SHARE = ['سبزی منڈی — ' + p.name, '🆔 SM ID: ' + w.aio, '👤 ' + name, (p.life ? '♾️ لائف ٹائم' : '⏳ ' + p.days + ' دن') + ' · 👥 مالک' + (p.devices > 1 ? ' + ' + (p.devices - 1) + ' ملازم' : ''), PRICE[p.id] ? '💰 رقم: ' + PRICE[p.id] + ' روپے' : '', '', 'رقم بھیج کر اسکرین شاٹ بھیج دیں — پیکج فوراً آپ کی ایپ میں خود لگ جائے گا، کوئی کوڈ نہیں۔'].filter((x, i) => x || i === 5).join('\n'); draw(); return; }
       SHARE = [(APP === 'DR' ? 'AIO POS Direct — ' : 'AIO POS — ') + p.name, '🆔 AIO ID: ' + w.aio, '👤 ' + name, (p.life ? '♾️ Lifetime' : '⏳ ' + p.days + ' days') + ' · 📱 ' + p.devices + ' phone(s)', PRICE[p.id] ? '💰 Amount: Rs ' + PRICE[p.id] : '', '', 'Please send the payment and a screenshot. Your package will be switched on right after — no code needed.'].filter((x, i) => x || i === 5).join('\n');
       draw(); return;
@@ -722,9 +764,10 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       const p = PK.find(x => x.id === APK); if (!p) return;
       /* MD2311MO028 (مالک کا حکم — سب ایپس): پیسے وصول ہونے سے پہلے ایکٹیو نہیں — پہلے پیسوں کی تصدیق، پھر ایکٹیو کی دوسری تصدیق */
       /* HD2411TU185 (مالک کا حکم — «کتنی رقم وصول کی ہے، دو دفعہ تصدیق»): (1/2) پہلے پوچھیں کتنی رقم وصول ہوئی (پیکج کی رقم / گاہک کی مانگی رقم پہلے سے لکھی)؛ کم ہو تو الگ تنبیہ؛ پھر (2/2) پاس ورڈ */
-      const wa = (w.want && w.want.pkg === p.id && w.want.amt) ? String(w.want.amt) : '', due = String(PRICE[p.id] || wa || '').replace(/[^0-9]/g, '');
+      const wa = (w.want && w.want.pkg === p.id && w.want.amt) ? String(w.want.amt) : '', dc0 = discOf(w, p.id), full0 = fullOf(p.id) || Number(String(wa).replace(/[^0-9]/g, '')) || 0;
+      const due = dc0 ? String(dc0) : String(PRICE[p.id] || wa || '').replace(/[^0-9]/g, '');   /* HD0212WE276: خاص قیمت ہو تو وصولی وہی، اصل قیمت ریکارڈ میں */
       /* HD2411TU186 (مالک کا حکم — «دو تین دفعہ کنفرم، اور پیسے باقی ہوں تب بھی چالو مگر بار بار یاد»): (1/3) کتنی رقم وصول ہوئی (0 = ابھی کچھ نہیں) → (2/3) «واقعی Rs X وصول؟» → کم ہو تو «باقی Rs Y ادھار — پھر بھی چالو؟» → (3/3) پاس ورڈ؛ باقی رقم سرور پر (`due`) — فہرست میں «⏳ پیسے باقی» ہر بار */
-      const got0 = window.prompt('💰 پیسوں کی تصدیق (1/3)\n\n' + (name || w.aio) + ' (' + w.aio + ')' + (w.mobile ? ' · ' + aPh(w.mobile) : '') + '\nپیکج: ' + p.name + (due ? '\nپیکج کی رقم: ' + Number(due).toLocaleString('en-US') + ' روپے' : '') + (wa && wa !== due ? '\nگاہک کو ایپ میں دکھی رقم: ' + Number(wa).toLocaleString('en-US') + ' روپے' : '') + '\n\nآپ کے اکاؤنٹ میں کتنی رقم واقعی وصول ہو چکی ہے؟ (روپے لکھیں — ابھی کچھ نہیں آیا تو 0)', due);
+      const got0 = window.prompt('💰 پیسوں کی تصدیق (1/3)\n\n' + (name || w.aio) + ' (' + w.aio + ')' + (w.mobile ? ' · ' + aPh(w.mobile) : '') + '\nپیکج: ' + p.name + (dc0 && full0 > dc0 ? '\nاصل قیمت: ' + full0.toLocaleString('en-US') + ' روپے\n🏷️ اس گاہک کی خاص قیمت: ' + dc0.toLocaleString('en-US') + ' روپے' : due ? '\nپیکج کی رقم: ' + Number(due).toLocaleString('en-US') + ' روپے' : '') + (wa && wa !== due ? '\nگاہک کو ایپ میں دکھی رقم: ' + Number(wa).toLocaleString('en-US') + ' روپے' : '') + '\n\nآپ کے اکاؤنٹ میں کتنی رقم واقعی وصول ہو چکی ہے؟ (روپے لکھیں — ابھی کچھ نہیں آیا تو 0)', due);
       if (got0 === null) { say('⏸️ پیکج نہیں لگا', false); return; }
       const got = Number(String(pn(got0)).replace(/[^0-9]/g, '') || 0), dueN = Number(due || 0);
       /* HD2511WE187 (مالک کا حکم — اپنا / ٹیسٹ مدرسہ): 0 لکھیں تو پوچھے «مفت؟» — ہاں = کوئی باقی (ادھار) نہیں لکھا جاتا */
@@ -734,7 +777,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       if (left && !window.confirm('⏳ پیسے باقی (ادھار)\n\n' + left.toLocaleString('en-US') + ' روپے ابھی باقی ہیں۔\n\nپھر بھی پیکج ابھی چالو کرنا ہے؟\n(ہیلپ ڈیسک میں «⏳ پیسے باقی» کی یاد دہانی تب تک آتی رہے گی جب تک آپ «✅ باقی رقم وصول» نہ کریں)')) { say('⏸️ پیکج نہیں لگا', false); return; }
       PRICE[p.id] = PRICE[p.id] || due;
       guarded('<b>' + esc(w.aio) + '</b> (' + esc(name) + ') پر <b>«' + esc(p.name) + '»</b> · 💰 وصول: <b>Rs ' + esc(got.toLocaleString('en-US')) + '</b>' + (left ? ' · <b style="color:#b91c1c">⏳ باقی Rs ' + esc(left.toLocaleString('en-US')) + '</b>' : '') + (free ? ' · <b style="color:#15803d">🎁 مفت</b>' : '') + ' — ایکٹیو ہو گا (3/3 — آخری تصدیق)۔ پاس ورڈ لکھیں:', async () => {
-        const r = await call({ op: 'aiogrant', aio: w.aio, pkgId: p.id, price: free ? '0 (مفت)' : String(got), got, due: left });
+        const r = await call({ op: 'aiogrant', aio: w.aio, pkgId: p.id, price: free ? '0 (مفت)' : String(got), full: full0 ? String(full0) : '', got, due: left });
         APK = ''; SHOWPK = false; SHARE = aioMsg(r.who, r.ent); await refresh(w.aio); makeRes('✅ پیکج ایکٹیو ہو گیا' + (left ? ' — ⏳ باقی ' + left.toLocaleString('en-US') + ' روپے' : ''), SEL && SEL.ent ? SEL : r); MSG = '';
       });
       return;
