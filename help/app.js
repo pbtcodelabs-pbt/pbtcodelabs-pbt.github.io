@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0212WE267';
+const APP_VERSION = 'HD0212WE268';
 const UPDATE_NOTE = '✨ اسٹور پیج میں «سرچ والی تجویز» — My City Shines کا انگلش اور اردو نام / تفصیل (MyCityShines، مائی سٹی شائنز، PBT CodeLabs) ایک ٹچ سے خانوں میں';
 const DEV_PHONE = '03206793793';
 
@@ -1202,9 +1202,9 @@ async function playRun(act) {
 const PLAY_DRAFT = {
   MCS: {
     'en-US': { title: 'My City Shines: Local Business', shortDescription: 'Find local shops, doctors and services in your city. Call or WhatsApp directly.',
-      fullDescription: 'My City Shines (also written MyCityShines) by PBT CodeLabs is your local business directory - in Urdu: مائی سٹی شائنز.\n\nFind shops, doctors, clinics, schools, workshops and every kind of service in your own city and area - with name, address, phone and WhatsApp in one place.\n\n• Search any business by name, category or area\n• Call or WhatsApp the business directly with one tap\n• Doctors with timings and clinic details\n• Business cards with photos, address and map\n• Register your own business so people in your city can find you\n• Works in English and Urdu\n\nMy City Shines helps people find trusted local businesses quickly, and helps local businesses reach more customers in their city.\n\nMy City Shines - made in Pakistan by PBT CodeLabs.' },
+      fullDescription: 'My City Shines by PBT CodeLabs (also written MyCityShines, PBTCodeLabs) is your local business directory - in Urdu: مائی سٹی شائنز.\n\nFind shops, doctors, clinics, schools, workshops and every kind of service in your own city and area - with name, address, phone and WhatsApp in one place.\n\n• Search any business by name, category or area\n• Call or WhatsApp the business directly with one tap\n• Doctors with timings and clinic details\n• Business cards with photos, address and map\n• Register your own business so people in your city can find you\n• Works in English and Urdu\n\nMy City Shines helps people find trusted local businesses quickly, and helps local businesses reach more customers in their city.\n\nMy City Shines - made in Pakistan by PBT CodeLabs.' },
     ur: { title: 'My City Shines مائی سٹی شائنز', shortDescription: 'اپنے شہر کی دکانیں، ڈاکٹر اور سروسز ڈھونڈیں — فون یا واٹس ایپ ایک ٹچ سے',
-      fullDescription: 'مائی سٹی شائنز (My City Shines / MyCityShines) — PBT CodeLabs کی طرف سے آپ کے شہر کی کاروباری ڈائریکٹری۔\n\nاپنے شہر اور علاقے کی دکانیں، ڈاکٹر، کلینک، اسکول، ورکشاپ اور ہر طرح کی سروس — نام، پتہ، فون اور واٹس ایپ ایک جگہ۔\n\n• کسی بھی کاروبار کو نام، قسم یا علاقے سے تلاش کریں\n• ایک ٹچ سے سیدھا فون یا واٹس ایپ\n• ڈاکٹروں کے اوقات اور کلینک کی تفصیل\n• تصویر، پتہ اور نقشے کے ساتھ کاروباری کارڈ\n• اپنا کاروبار درج کریں تاکہ آپ کے شہر کے لوگ آپ کو ڈھونڈ سکیں\n• انگلش اور اردو دونوں میں\n\nMy City Shines — پاکستان میں PBT CodeLabs کی تیار کردہ۔' }
+      fullDescription: 'مائی سٹی شائنز (مائی سٹی شائن، My City Shines / MyCityShines) — پی بی ٹی کوڈ لیبز (PBT CodeLabs) کی طرف سے آپ کے شہر کی کاروباری ڈائریکٹری۔\n\nاپنے شہر اور علاقے کی دکانیں، ڈاکٹر، کلینک، اسکول، ورکشاپ اور ہر طرح کی سروس — نام، پتہ، فون اور واٹس ایپ ایک جگہ۔\n\n• کسی بھی کاروبار کو نام، قسم یا علاقے سے تلاش کریں\n• ایک ٹچ سے سیدھا فون یا واٹس ایپ\n• ڈاکٹروں کے اوقات اور کلینک کی تفصیل\n• تصویر، پتہ اور نقشے کے ساتھ کاروباری کارڈ\n• اپنا کاروبار درج کریں تاکہ آپ کے شہر کے لوگ آپ کو ڈھونڈ سکیں\n• انگلش اور اردو دونوں میں\n\nMy City Shines — پاکستان میں PBT CodeLabs کی تیار کردہ۔' }
   }
 };
 const PLAY_EN_DRAFT = { MCS: PLAY_DRAFT.MCS['en-US'] };
