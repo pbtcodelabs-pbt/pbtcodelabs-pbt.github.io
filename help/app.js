@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0212WE277';
-const UPDATE_NOTE = '🥬 سبزی منڈی: ٹرائل کے دن اب موبائل نمبر کے حساب سے (پہلی ID سے، جیسے ایپ گنتی ہے)؛ «انتظار والے فون» میں 3 گھنٹے سے پرانے چھپ گئے اور جو ID چل رہی ہو اس پر «🟢 یہ ID چل رہی ہے»';
+const APP_VERSION = 'HD0212WE278';
+const UPDATE_NOTE = '📺 اوپر چلتی سرخ پٹی: سب ایپس کے گاہک جن کا پیکج یا مفت ٹرائل 7 دن یا کم رہ گیا — نام دبائیں تو اسی کی پوری تفصیل کھلے؛ 🏷️ ہر گاہک کی خاص قیمت';
 const DEV_PHONE = '03206793793';
 
 const APPS = [

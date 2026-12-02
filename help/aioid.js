@@ -732,7 +732,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     if (a === 'ashare') { SHARE = aioMsg(w, SEL.ent); draw(); return; }
     if (a === 'dtoggle') { SEL.discOpen = !SEL.discOpen; draw(); return; }
     if (a === 'dsave') {   /* HD0212WE276: اس گاہک کی خاص قیمتیں سرور پر */
-      const d = {}; document.querySelectorAll('#licOv [data-dc]').forEach(i => { const n = parseInt(String(pn(i.value)).replace(/[^0-9]/g, ''), 10); if (n > 0) d[i.dataset.dc] = n; });
+      const d = {}; document.querySelectorAll('#aiOv [data-dc]').forEach(i => { const n = parseInt(String(pn(i.value)).replace(/[^0-9]/g, ''), 10); if (n > 0) d[i.dataset.dc] = n; });
       BUSY = true; draw();
       try { const r = await call({ op: 'aiodisc', aio: w.aio, disc: d }); w.disc = r.disc || null; say('💾 ' + Object.keys(d).length + ' خاص قیمتیں محفوظ — ' + (name || w.aio), true); }
       catch (e) { say('❌ ' + (e.message || e), false); }
@@ -822,6 +822,41 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     BUSY = true; draw();
     loadAll().finally(() => { BUSY = false; draw(); });
   };
+  /* 📺 HD0212WE277 (مالک کا حکم — «ٹی وی کی پٹی کی طرح»): ہیلپ ڈیسک کے اوپر ہر وقت چلتی پٹی — سب ایپس (AIO، Direct، سبزی منڈی، فروٹ منڈی، مدرسہ، مکتبہ)
+     کے وہ گاہک جن کا پیکج یا مفت ٹرائل 7 دن یا کم رہ گیا؛ نام دبائیں تو اسی ایپ کی «Activate package» میں اسی ID کی پوری تفصیل کھلے۔ صرف مالک؛ ہر 10 منٹ تازہ۔ */
+  const TK_APPS = [['AIO', 'AIO'], ['DR', 'Direct'], ['SM', 'سبزی منڈی'], ['FM', 'فروٹ منڈی'], ['MD', 'مدرسہ'], ['MA', 'مکتبہ']];
+  let TK = [], TKAT = 0, TKBUSY = false;
+  async function tkLoad() {
+    if (TKBUSY || document.getElementById('aiOv')) return; TKBUSY = true;
+    const keep = { APP, AIDS, ENTS, GRP }, out = [];
+    try {
+      for (const [ap, nm] of TK_APPS) {
+        try {
+          APP = ap; const l = await call({ op: 'list' }), n = await call({ op: 'aionew' });
+          ENTS = l.list || []; AIDS = n.list || []; buildGroups();
+          AIDS.forEach(a => { const s = idState(a); if (!s || s.extra) return;
+            if ((s.k === 'act' || s.k === 'app' || s.k === 'trial') && s.left <= 7) out.push({ ap, nm, aio: a.aio, name: a.name || a.aio, left: s.left, tr: s.k === 'trial' }); });
+        } catch (e) {}
+      }
+    } finally { APP = keep.APP; AIDS = keep.AIDS; ENTS = keep.ENTS; GRP = keep.GRP; TKBUSY = false; }
+    TK = out.sort((p, q) => p.left - q.left); TKAT = Date.now(); tkDraw();
+  }
+  function tkDraw() {
+    let b = document.getElementById('tkBar');
+    if (!window.Store || !Store.isOwner || !Store.isOwner()) { if (b) { b.remove(); document.body.style.paddingTop = ''; } return; }
+    if (!b) {
+      const st = document.createElement('style'); st.textContent = '#tkBar{position:fixed;top:0;left:0;right:0;height:30px;z-index:2147483000;background:#7f1d1d;color:#fff;overflow:hidden;display:flex;align-items:center;font:700 14px/1 Arial,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25)}#tkBar .tkL{flex:0 0 auto;background:#facc15;color:#7f1d1d;height:100%;display:flex;align-items:center;padding:0 8px;font-weight:900;z-index:1}#tkBar .tkW{flex:1;overflow:hidden;white-space:nowrap;direction:ltr}#tkBar .tkT{display:inline-block;padding-left:100%;animation:tkM linear infinite}#tkBar:active .tkT,#tkBar .tkT:hover{animation-play-state:paused}#tkBar .tkI{display:inline-block;margin:0 14px;cursor:pointer;direction:rtl}#tkBar .tkI b{color:#fde68a}@keyframes tkM{from{transform:translateX(0)}to{transform:translateX(-100%)}}';
+      document.head.appendChild(st);
+      b = document.createElement('div'); b.id = 'tkBar'; b.dir = 'rtl';
+      b.addEventListener('click', ev => { const t = ev.target.closest('[data-tk]'); if (!t) { if (ev.target.closest('.tkL')) tkLoad(); return; } const [ap, aio] = t.dataset.tk.split('|'); window.licOpen(ap); setTimeout(() => { try { pick(aio); } catch (e) {} }, 350); });
+      document.body.appendChild(b); document.body.style.paddingTop = '30px';
+    }
+    const items = TK.map(x => '<span class="tkI" data-tk="' + esc(x.ap + '|' + x.aio) + '">' + (x.tr ? '🎁' : '⚠️') + ' ' + esc(x.nm) + ': ' + esc(x.name) + ' <b>' + esc(x.aio) + '</b> — ' + (x.left <= 0 ? 'آج ختم' : x.left + ' دن') + (x.tr ? ' (ٹرائل)' : '') + '</span>').join('·');
+    const html = '<span class="tkL">⏳ ' + TK.length + '</span><div class="tkW"><span class="tkT" style="animation-duration:' + Math.max(18, TK.length * 7) + 's">' + (TK.length ? items : '<span class="tkI">✅ کسی کا پیکج / ٹرائل 7 دن سے کم نہیں</span>') + '</span></div>';
+    if (b.dataset.h !== html) { b.innerHTML = html; b.dataset.h = html; }
+  }
+  setTimeout(function tk() { try { if (window.Store && Store.isOwner && Store.isOwner()) { if (Date.now() - TKAT > 10 * 60e3) tkLoad(); else tkDraw(); } else tkDraw(); } catch (e) {} setTimeout(tk, 20e3); }, 4000);
+  window.aioTicker = tkLoad;
   /* پرانی (MCS) سکرین کے اندر AIO Direct / AIO POS کے ٹیب دبیں تو نئی سکرین کھلے — پرانی سکرین سے آئے ہوں (پیکج سیٹنگ) تو نہیں */
   document.addEventListener('click', ev => {
     const t = ev.target && ev.target.closest && ev.target.closest('#licOv [data-l="app"]');
