@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0212WE272';
+const APP_VERSION = 'HD0212WE273';
 const UPDATE_NOTE = '✨ اسٹور پیج میں «سرچ والی تجویز» — My City Shines کا انگلش اور اردو نام / تفصیل (MyCityShines، مائی سٹی شائنز، PBT CodeLabs) ایک ٹچ سے خانوں میں';
 const DEV_PHONE = '03206793793';
 
@@ -1220,7 +1220,7 @@ async function playStoreOpen(id) {
   sheet(`<h2>${PLAY_ICO} ${esc(ZN(a))} — اسٹور پیج<button class="x" data-act="close">✕</button></h2><div id="pstB" style="font-size:14.5px;line-height:1.9">⏳ گوگل پلے سے موجودہ اسٹور پیج لا رہا ہوں…</div>`);
   let j; try { j = await playCall({ pkg, act: 'listing_get' }); } catch (e) { j = { ok: false, msg: e.message }; }
   const b = document.getElementById('pstB'); if (!b) return;
-  if (!j.ok) { b.innerHTML = '❌ ' + esc(playWhy(j)); return; }
+  if (!j.ok) { b.innerHTML = '❌ ' + esc(pstWhy(j)); return; }
   PST.ls = j.listings || []; PST.def = j.defaultLanguage || '';
   if (!PST.ls.find(l => l.language === 'en-US')) PST.ls.push(Object.assign({ language: 'en-US', video: '', images: {}, _new: true }, PLAY_EN_DRAFT[id] || { title: '', shortDescription: '', fullDescription: '' }));
   PST.lang = (PST.ls.find(l => l.language === 'en-US') || PST.ls[0]).language;
@@ -1250,8 +1250,10 @@ function playStoreDraw() {
     <small style="color:#64748b">ہر تبدیلی گوگل کے ریویو کے بعد اسٹور پر دکھتی ہے (عام طور پر چند گھنٹے سے دو دن)۔</small>`;
   b.querySelectorAll('[data-k]').forEach(el => el.addEventListener('input', () => { L[el.dataset.k] = el.value; const c = document.getElementById('pstC_' + el.dataset.k); if (c) c.textContent = el.value.length + '/' + el.maxLength; }));
 }
+/* HD0212WE273: اسٹور پیج کے لیے الگ اجازت — «Manage store presence» */
+const pstWhy = j => j.reason === 'no_permission' ? 'گوگل نے اسٹور پیج بدلنے کی اجازت نہیں دی — Play Console ← Users and permissions میں سروس اکاؤنٹ کو «Manage store presence» کی اجازت دیں (ریلیز والی اجازت الگ ہے)۔' : playWhy(j);
 function pstDone(j, what) {
-  if (!j.ok) return '❌ ' + esc(playWhy(j));
+  if (!j.ok) return '❌ ' + esc(pstWhy(j));
   return '🎉 ' + what + ' — گوگل پلے پر بھیج دیا۔ ' + (j.review === false ? '⚠️ گوگل نے خود ریویو میں نہیں بھیجا — Play Console ← Publishing overview ← «Send for review» دبائیں۔' : 'گوگل کے ریویو کے بعد اسٹور پر دکھے گا۔');
 }
 async function playStoreText() {
@@ -1299,7 +1301,7 @@ function pstPrev(body, added) {
     const btn = d.querySelector('#pvSend'); btn.disabled = true; r.innerHTML = '⏳ گوگل پلے پر بھیج رہا ہوں…';
     try {
       const j = await playCall(body);
-      if (!j.ok) { btn.disabled = false; r.innerHTML = '❌ ' + esc(playWhy(j)); return; }
+      if (!j.ok) { btn.disabled = false; r.innerHTML = '❌ ' + esc(pstWhy(j)); return; }
       const L = PST.ls.find(l => l.language === body.lang); if (L) { Object.assign(L, { title: body.title, shortDescription: body.shortDescription, fullDescription: body.fullDescription, video: body.video }); delete L._new; }
       d.remove(); playStoreDraw(); const o = document.getElementById('pstR'); if (o) o.innerHTML = pstDone(j, 'نام / تفصیل');
     } catch (e) { btn.disabled = false; r.innerHTML = '❌ ' + esc(e.message || e); }
@@ -1325,12 +1327,12 @@ async function playStoreImg(t) {
   if (!confirm((multi ? fs.length + ' سکرین شاٹ' : 'یہ تصویر') + ' (' + PST.lang + ') گوگل پلے پر بھیج دیں؟ اس قسم کی پرانی تصویریں ہٹ جائیں گی۔')) return;
   try {
     out.innerHTML = '⏳ تیاری…';
-    let j = await playCall({ pkg: PST.pkg, act: 'img_begin', lang: PST.lang, type: t }); if (!j.ok) { out.innerHTML = '❌ ' + esc(playWhy(j)); return; }
+    let j = await playCall({ pkg: PST.pkg, act: 'img_begin', lang: PST.lang, type: t }); if (!j.ok) { out.innerHTML = '❌ ' + esc(pstWhy(j)); return; }
     const editId = j.editId;
     for (let i = 0; i < fs.length; i++) {
       out.innerHTML = '⏳ تصویر ' + (i + 1) + ' / ' + fs.length + ' بھیج رہا ہوں…';
       j = await playCall({ pkg: PST.pkg, act: 'img_add', editId, lang: PST.lang, type: t, mime: fs[i].type, data: await pstB64(fs[i]) });
-      if (!j.ok) { out.innerHTML = '❌ تصویر ' + (i + 1) + ': ' + esc(playWhy(j)) + ' — اسٹور پر کچھ نہیں بدلا۔'; return; }
+      if (!j.ok) { out.innerHTML = '❌ تصویر ' + (i + 1) + ': ' + esc(pstWhy(j)) + ' — اسٹور پر کچھ نہیں بدلا۔'; return; }
     }
     out.innerHTML = '⏳ آخری قدم…';
     j = await playCall({ pkg: PST.pkg, act: 'img_commit', editId });
