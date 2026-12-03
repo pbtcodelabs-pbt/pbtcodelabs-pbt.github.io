@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0312TH286';
-const UPDATE_NOTE = '🔄 فریش بٹن گول اور ابھرا ہوا، گھومتے تیر اور صفحہ تازہ ہوتا نظر آئے؛ 🔠 چیٹ / مسئلے کی تحریر کے ساتھ A+ / A− سائز؛ 🎒 نیا مسئلہ آتے ہی گٹھڑی فوراً بنتی ہے (ہر 15 سیکنڈ اور ایپ کھلتے ہی جانچ)';
+const APP_VERSION = 'HD0312TH287';
+const UPDATE_NOTE = '🚀 «Play پر بھیجیں»: AIO کی نئی ایپ (نئے پتے والی v49) اب ملتی ہے — ریپو کے play فولڈر سے';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1189,6 +1189,12 @@ async function playRelOpen(id) {
     if (as) { PLAYR.aab = as.browser_download_url; PLAYR.name = as.name; txt = `📦 تازہ AAB: <b dir="ltr">${esc(as.name)}</b><br><small>${esc(new Date(as.updated_at || j.published_at).toLocaleString('en-GB'))}</small>`; }
     else txt = '⚠️ اس ایپ کی کسی GitHub Release میں AAB نہیں ملی۔';
   } catch (e) { txt = '⚠️ GitHub سے AAB کی معلومات نہیں ملیں۔'; }
+  /* HD0312TH287: ریپو کے `play/` فولڈر کی AAB (مثلاً AIO — APP-BUILDER کی بنی، وہاں رکھی) — ہو تو یہی (سب سے بڑا ورژن نمبر) */
+  try {
+    const r2 = await fetch(`https://api.github.com/repos/${repo}/contents/play?ref=main`, { cache: 'no-store' });
+    if (r2.ok) { const L = (await r2.json()).filter(x => x && /\.aab$/i.test(x.name)).sort((x, y) => (parseInt((y.name.match(/v(\d+)/) || [])[1], 10) || 0) - (parseInt((x.name.match(/v(\d+)/) || [])[1], 10) || 0));
+      if (L[0]) { PLAYR.aab = `https://raw.githubusercontent.com/${repo}/main/play/${L[0].name}`; PLAYR.name = L[0].name; txt = `📦 تازہ AAB: <b dir="ltr">${esc(L[0].name)}</b><br><small>${(L[0].size / 1048576).toFixed(1)} MB</small>`; } }
+  } catch (e) {}
   const b = document.getElementById('plyB'); if (!b) return;
   b.innerHTML = txt + `<div id="plyR" style="margin:10px 0;min-height:20px"></div>
     <button class="bigBtn" style="background:#0e7490" data-act="playChk">🔍 اجازت جانچیں (کچھ نہیں بدلے گا)</button>
