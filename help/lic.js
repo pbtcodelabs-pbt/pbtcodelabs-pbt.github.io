@@ -122,7 +122,7 @@
     return j;
   }
   function errText(c) {
-    const m = { no_aio: ['This AIO ID was not found — ask the customer to check it on the login screen', 'یہ AIO ID نہیں ملی — گاہک لاگ اِن صفحے پر دیکھ کر دوبارہ بتائے'], bad_id: ['Write an AIO ID like AIO12345', 'AIO ID لکھیں، مثلاً AIO12345'], no_biz: ['No business card yet for this MCS ID — the person must fill the business form in the app first', 'اس MCS نمبر کا ابھی کوئی کاروبار نہیں — بندہ پہلے ایپ میں کاروبار کا فارم بھرے'], no_sid: ['MCS ID not found', 'یہ MCS نمبر نہیں ملا'], no_pkg: ['Package not found / switched off', 'پیکج نہیں ملا / بند ہے'], bad_prefix: ['Name (code start) too short', 'نام (کوڈ کا شروع) بہت چھوٹا ہے'], prefix_taken: ['This name is already used by another package', 'یہ نام کسی اور پیکج کا ہے'], no_days: ['Enter days or choose Lifetime', 'دن لکھیں یا لائف ٹائم چنیں'], no_sid: ['No person with this MCS ID', 'اس MCS نمبر کا کوئی بندہ نہیں ملا'], not_ready: ['Server not ready', 'سرور تیار نہیں'], bad_op: ['Server is old — upload the new worker.js', 'سرور پرانا ہے — نیا worker.js اپلوڈ کریں'] };
+    const m = { no_aio: ['This AIO ID was not found — ask the customer to check it on the login screen', 'یہ AIO ID نہیں ملی — گاہک لاگ اِن صفحے پر دیکھ کر دوبارہ بتائے'], bad_id: ['Write an AIO ID like AIO12345', 'AIO ID لکھیں، مثلاً AIO12345'], no_biz: ['No business card yet for this MCS ID — the person must fill the business form in the app first', 'اس MCS نمبر کا ابھی کوئی کاروبار نہیں — بندہ پہلے ایپ میں کاروبار کا فارم بھرے'], no_sid: ['MCS ID not found', 'یہ MCS نمبر نہیں ملا'], no_pkg: ['Package not found / switched off', 'پیکج نہیں ملا / بند ہے'], bad_prefix: ['Name (code start) too short', 'نام (کوڈ کا شروع) بہت چھوٹا ہے'], prefix_taken: ['This name is already used by another package', 'یہ نام کسی اور پیکج کا ہے'], no_days: ['Enter days or choose Lifetime', 'دن لکھیں یا لائف ٹائم چنیں'], no_sid: ['No person with this MCS ID', 'اس MCS نمبر کا کوئی بندہ نہیں ملا'], staff: ['This is an Admin / staff ID — it cannot be deleted', 'یہ ایڈمن / اسٹاف کا نمبر ہے — ڈیلیٹ نہیں ہو سکتا'], not_ready: ['Server not ready', 'سرور تیار نہیں'], bad_op: ['Server is old — upload the new worker.js', 'سرور پرانا ہے — نیا worker.js اپلوڈ کریں'] };
     return m[c] ? L(m[c][0], m[c][1]) : String(c || 'error');
   }
 
@@ -411,11 +411,12 @@ ${list.length > ASHOW ? `<button class="lcBtn" data-l="amore" style="width:100%;
     }
     if (a === 'mdel' && LOOK && !LOOK.test) {
       const sid = LOOK.sid;
-      if (!confirm(L('DELETE ' + sid + ' (' + (LOOK.name || '') + ') permanently? Its ID, registration, membership and account are removed and the ID becomes free for the next person. This cannot be undone.', sid + ' (' + (LOOK.name || '') + ') کو مستقل ڈیلیٹ کریں؟ اس کی ID، رجسٹریشن، ممبرشپ اور اکاؤنٹ ختم ہو جائیں گے اور ID اگلے بندے کے لیے خالی ہو جائے گی۔ یہ واپس نہیں آئے گا۔'))) return;
+      /* HD0412FR288 (مالک کا حکم): سرور `mcsdel` (MCS0412FR766) — رجسٹریشن ختم، فروخت حساب سے باہر (void)، نمبر خالی؛ لاگ اِن ویسا */
+      if (!confirm(L('DELETE ' + sid + ' (' + (LOOK.name || '') + ')?\n\n• Registration / 1-year membership ends now\n• Its sales leave the money accounts (kept under «Removed entries»)\n• The MCS ID becomes free\n• Login stays — a normal free user', sid + ' (' + (LOOK.name || '') + ') کو ڈیلیٹ کریں؟\n\n• رجسٹریشن / ایک سال کی ممبرشپ ابھی ختم\n• اس کی فروخت پیسوں کے حساب سے باہر («Removed entries» میں محفوظ)\n• MCS نمبر خالی\n• لاگ اِن ویسا — عام مفت صارف'))) return;
       const t = (prompt(L('Type the ID to confirm: ' + sid, 'تصدیق کے لیے ID لکھیں: ' + sid)) || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
       if (t !== sid) { say('⚠️ ' + L('ID did not match — nothing deleted', 'ID نہیں ملی — کچھ ڈیلیٹ نہیں ہوا'), false); return; }
       BUSY = true; draw();
-      try { await call({ op: 'mcsdel', sid }); LOOK = null; await loadAll(); say('🗑️ ' + sid + ' — ' + L('deleted; the ID is free now', 'ڈیلیٹ ہو گیا؛ ID اب خالی ہے'), true); }
+      try { await call({ op: 'mcsdel', sid }); LOOK = null; await loadAll(); say('🗑️ ' + sid + ' — ' + L('deleted; out of the money accounts, the ID is free now', 'ڈیلیٹ ہو گیا؛ پیسوں کے حساب سے نکل گیا، ID اب خالی ہے'), true); }
       catch (e) { say('⚠️ ' + e.message, false); }
       finally { BUSY = false; draw(); }
       return;
