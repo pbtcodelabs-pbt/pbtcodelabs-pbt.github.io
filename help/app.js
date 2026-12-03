@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0412FR288';
-const UPDATE_NOTE = '🗑️ «Activate business» میں MCS نمبر کا «ڈیلیٹ» اب چلتا ہے — رجسٹریشن ختم، پیسوں کے حساب سے باہر، نمبر خالی';
+const APP_VERSION = 'HD0412FR289';
+const UPDATE_NOTE = '🚀 «Production پر بھیجیں»: گوگل «edit expired» کہے تو سرور خود نئی edit سے دوبارہ بھیجتا ہے';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1212,7 +1212,7 @@ async function playRun(act) {
     const j = await playCall({ pkg: PLAYR.pkg, act, aab: PLAYR.aab, notes: ((document.getElementById('plyN') || {}).value || '').trim() });
     if (!j.ok) { out.innerHTML = '❌ ' + esc(playWhy(j)); return; }
     if (act === 'check') out.innerHTML = '✅ اجازت ٹھیک ہے۔ Production پر ابھی: ' + esc((j.releases || []).map(r => (r.name || '') + ' [' + (r.versionCodes || []).join(',') + '] ' + r.status).join(' · ') || '—');
-    else out.innerHTML = '🎉 بھیج دی! ورژن کوڈ ' + esc(j.versionCode) + ' — گوگل کے ریویو کے بعد گاہکوں کو خود ملے گی۔';
+    else out.innerHTML = '🎉 بھیج دی! ورژن کوڈ ' + esc(j.versionCode) + (j.review === false ? ' — ⚠️ Play Console ← Publishing overview میں «Send for review» ایک بار دبائیں، پھر گاہکوں کو ملے گی۔' : ' — گوگل کے ریویو کے بعد گاہکوں کو خود ملے گی۔');
   } catch (e) { out.innerHTML = '❌ ' + esc(e.message || e); }
 }
 /* HD0212WE266 (مالک کا حکم، 2 دسمبر): «🖼️ اسٹور پیج» — ہر پلے اسٹور ایپ کا نام، چھوٹی / لمبی تفصیل، YouTube ویڈیو، سکرین شاٹ، فیچرڈ تصویر، آئیکن
