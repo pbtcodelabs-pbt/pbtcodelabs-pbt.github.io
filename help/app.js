@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0312TH287';
-const UPDATE_NOTE = '🚀 «Play پر بھیجیں»: AIO کی نئی ایپ (نئے پتے والی v49) اب ملتی ہے — ریپو کے play فولڈر سے';
+const APP_VERSION = 'HD0412FR288';
+const UPDATE_NOTE = '🗑️ «Activate business» میں MCS نمبر کا «ڈیلیٹ» اب چلتا ہے — رجسٹریشن ختم، پیسوں کے حساب سے باہر، نمبر خالی';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
