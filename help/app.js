@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0312TH285';
-const UPDATE_NOTE = '▶️ پلے اسٹور: ہر ایپ کا ایک ہی بٹن (صرف گوگل پلے کا آئیکن) — نیچے «نئی AAB بھیجیں» اور «اسٹور پیج»؛ AAB اب APP-BUILDER کی ریلیز میں بھی ڈھونڈی جاتی ہے (AIO کی «AAB نہیں ملی» ٹھیک)';
+const APP_VERSION = 'HD0312TH286';
+const UPDATE_NOTE = '🔄 فریش بٹن گول اور ابھرا ہوا، گھومتے تیر اور صفحہ تازہ ہوتا نظر آئے؛ 🔠 چیٹ / مسئلے کی تحریر کے ساتھ A+ / A− سائز؛ 🎒 نیا مسئلہ آتے ہی گٹھڑی فوراً بنتی ہے (ہر 15 سیکنڈ اور ایپ کھلتے ہی جانچ)';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -974,7 +974,8 @@ function zFxApply() {
   });
 }
 function zRfFx(id) { ZFX[id] = Date.now(); ZRFB[id] = 1; try { navigator.vibrate && navigator.vibrate(45); } catch (e) {} zFxApply();
-  const r = document.querySelector(`#sheet [data-zi="${(window.CSS && CSS.escape) ? CSS.escape(id) : id}"] .zpRf`); if (r) r.classList.add('spin'); }
+  const r = document.querySelector(`#sheet [data-zi="${(window.CSS && CSS.escape) ? CSS.escape(id) : id}"] .zpRf`); if (r) r.classList.add('spin');
+  const row = document.querySelector(`#sheet [data-zi="${(window.CSS && CSS.escape) ? CSS.escape(id) : id}"]`); if (row) row.classList.add('rfing'); }
 function zipHomeBtn() {
   const E = LANG === 'en';
   /* HD0212WE279 (مالک کا حکم): سب پیسوں والی ایپس کا ایک ہی «💳 پیکج و سبسکرپشن» — اندر ہر ایپ کا اپنا ٹیب (aioid.js)؛ ہر ایپ کی قطار والا لال ڈبہ ختم */
@@ -1094,7 +1095,7 @@ function zipSheet() {
   sheet(`<div class="zipEn" dir="ltr"><h2>📦 Latest zip<button class="x" data-act="close">✕</button></h2>
     ${ghTok() ? '' : `<div class="zpTok"><button class="tb" data-act="ghTok">🔑 Add GitHub permission (once) — for Upload</button></div>`}
     <div class="zpBar"><button class="tb" data-act="zAZ">A → Z</button><button class="tb" data-act="zZA">Z → A</button><button class="tb zSv${ZORDOPEN ? ' dirty' : ''}" data-act="zOrd">↕ ${ZORDOPEN ? '▲' : '▼'}</button></div>${ZORDOPEN ? zOrdPanel(L) : ''}
-    <div class="zpL">${L.map((a, ix) => { const c = ZIPC[a.id]; return `<div class="zpR${ZMOVED === a.id ? ' mvd' : ''}" data-zi="${esc(a.id)}">
+    <div class="zpL">${L.map((a, ix) => { const c = ZIPC[a.id]; return `<div class="zpR${ZMOVED === a.id ? ' mvd' : ''}${ZRFB[a.id] ? ' rfing' : ''}" data-zi="${esc(a.id)}">
       <div class="zpTop">
         <span class="zpNo">${ix + 1}</span>
         <div class="zpIc">${appIcon(a, 'appMini')}</div>
@@ -1113,7 +1114,7 @@ function zipSheet() {
         </div>
       </div>
       ${apkRow(a)}
-      ${zEtaHtml(a.id)}<div class="zpFt"><div class="zpFtL">${zpgHtml(a.id)}</div><button class="tb zpCx${(PEND[a.id] || ZTRK[a.id] || ZXHR[a.id] || zlsGet(ZPK)[a.id] || ZPG[a.id]) ? '' : ' idle'}" data-act="zipCx" data-id="${esc(a.id)}">✖ Cancel</button><button class="tb zpRf${ZRFB[a.id] ? ' spin' : ''}" data-act="zipRf" data-id="${esc(a.id)}"><span class="zri">🔄</span></button></div>
+      ${zEtaHtml(a.id)}<div class="zpFt"><div class="zpFtL">${zpgHtml(a.id)}</div><button class="tb zpCx${(PEND[a.id] || ZTRK[a.id] || ZXHR[a.id] || zlsGet(ZPK)[a.id] || ZPG[a.id]) ? '' : ' idle'}" data-act="zipCx" data-id="${esc(a.id)}">✖ Cancel</button><button class="tb zpRf${ZRFB[a.id] ? ' spin' : ''}" data-act="zipRf" data-id="${esc(a.id)}"><svg class="zri" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button></div>
       ${ZUP[a.id] ? `<div class="zpU" dir="auto">${esc(ZUP[a.id])}</div>` : ''}
     </div>`; }).join('')}</div></div>`, true);
   { const o2 = document.querySelector('#sheet .zOrd'); if (o2 && osT) o2.scrollTop = osT; zFxApply(); }
@@ -1421,7 +1422,7 @@ async function zipCx(id) {
 async function zipRf(id) {
   const a = id === 'HD' ? { id: 'HD', en: 'PBT Help Desk', repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io' } : appOf(id);
   zRfFx(id); const t0 = Date.now();
-  const fin = async () => { const w = 900 - (Date.now() - t0); if (w > 0) await sleep(w); delete ZRFB[id]; zipSheet(); toast('🔄 Refreshed' + (LATEST[id] ? ' · ' + LATEST[id] : '')); };
+  const fin = async () => { const w = 1600 - (Date.now() - t0); if (w > 0) await sleep(w); delete ZRFB[id]; zipSheet(); toast('🔄 Refreshed' + (LATEST[id] ? ' · ' + LATEST[id] : '')); };
   /* HD2211SU150 (مالک کا حکم): اپلوڈ چل رہی ہو تو 🔄 اسے روکتا / صاف نہیں کرتا — فوراً چیک کر کے تیز کرتا ہے */
   if (ZXHR[id]) { zipLatestOne(id, a.repo, true).then(fin); return; }
   const pend = zlsGet(ZPK)[id];
@@ -1844,6 +1845,7 @@ function vForm() {
     <div class="types">${['bug', 'idea', 'ask'].map(t => `<button type="button" class="ty ${F.type === t ? 'on' : ''}" data-act="type" data-id="${t}"><span class="e">${TYPES[t]}</span><b>${T(t)}</b><small>${DICT[t][LANG === 'en' ? 0 : 1]}</small></button>`).join('')}</div></div>
 
   <div class="fs"><div class="fh"><span class="n">2</span>${T('q2')} <b class="req">*</b> <small>— ${T('q2s')}</small></div>
+    <div class="tzRow">${tzBar()}</div>
     <textarea class="big" id="fText" dir="auto" data-in="text" placeholder="${T('ph')}">${esc(F.text)}</textarea>
     <div class="tools"><button type="button" class="tb" data-act="pasteText">📋 ${T('paste')}</button>
       ${sr ? `<button type="button" class="tb" id="spkBtn" data-act="speak">🎙️ ${T('speak')}</button><select class="tb" id="spkLang" aria-label="language">${SPK_LANGS.map(([c, l, e]) => `<option value="${c}" ${c === spkLang() ? 'selected' : ''}>${l === e ? l : l + ' — ' + e}</option>`).join('')}</select>` : ''}
@@ -2750,11 +2752,17 @@ function chatPaint() {
   if (R.v === 'ochat' && d && d.unO && Store.chatSeen) Store.chatSeen(d.id, 'o').catch(() => {});
   if (R.v === 'chats') { const l = $('#chatList'); if (l) l.innerHTML = chatListHTML(); }
 }
+/* HD0312TH278 (#532، مالک کا حکم): چیٹ / مسئلے کی تحریر کا سائز — A+ / A−؛ فون میں پکا یاد رہتا ہے۔ ہیلپ ڈیسک ہر ایپ میں یہی کھلتا ہے، اس لیے ہر ایپ میں خود */
+let TZ = 1; try { TZ = Math.min(1.8, Math.max(0.8, parseFloat(localStorage.getItem('pbthd_tz')) || 1)); } catch (e) {}
+function tzApply() { try { document.documentElement.style.setProperty('--tz', String(TZ)); document.documentElement.classList.toggle('tzOn', Math.abs(TZ - 1) > 0.01); } catch (e) {} }
+function tzStep(d) { TZ = Math.round(Math.min(1.8, Math.max(0.8, TZ + d)) * 100) / 100; try { localStorage.setItem('pbthd_tz', String(TZ)); } catch (e) {} tzApply(); document.querySelectorAll('.tzV').forEach(e => { e.textContent = Math.round(TZ * 100) + '%'; }); }
+function tzBar() { return `<span class="tzBar"><button type="button" class="tzB" data-act="tzm" aria-label="smaller">A−</button><span class="tzV">${Math.round(TZ * 100)}%</span><button type="button" class="tzB" data-act="tzp" aria-label="bigger">A+</button></span>`; }
+tzApply();
 function vChat() {
   chatMineOn();
   const a = appOf(R.a), me = ls.get('me', {}), E = chatE();
   setTimeout(chatPaint, 30);
-  return `<div class="card chBox"><div class="chH">${appIcon(a, 'appMini')}<div><b>💬 ${E ? 'Ask a question' : 'سوال پوچھیں / رہنمائی'}</b><small>${E ? 'Not a problem report — just ask. The reply comes here.' : 'یہ مسئلہ رپورٹ نہیں — بس پوچھیں؛ جواب اسی جگہ آئے گا'}</small></div></div>
+  return `<div class="card chBox"><div class="chH">${appIcon(a, 'appMini')}<div><b>💬 ${E ? 'Ask a question' : 'سوال پوچھیں / رہنمائی'}</b><small>${E ? 'Not a problem report — just ask. The reply comes here.' : 'یہ مسئلہ رپورٹ نہیں — بس پوچھیں؛ جواب اسی جگہ آئے گا'}</small></div>${tzBar()}</div>
     <div id="chatMsgs" class="chMsgs"></div>
     <div id="chSug" class="chSug"></div>
     ${me.name ? '' : `<input id="chName" class="inp" maxlength="40" placeholder="${E ? 'Your name' : 'آپ کا نام'}" value="${esc(new URLSearchParams(location.search).get('name') || '')}">`}
@@ -2779,7 +2787,7 @@ function vOChat() {
   chatAllOn();
   const c = CHAT.all.find(x => x.id === R.a) || {}, a = appOf(c.app || ''), E = chatE();
   setTimeout(chatPaint, 30);
-  return `<div class="card chBox"><div class="chH">${appIcon(a, 'appMini')}<div><b>${esc(c.name || '—')} <span class="num">${esc(c.phone || '')}</span></b><small>${esc(AN(a))}${c.ver ? ' · ' + esc(c.ver) : ''}</small></div><button class="tb" data-act="chats" style="margin-inline-start:auto">←</button></div>
+  return `<div class="card chBox"><div class="chH">${appIcon(a, 'appMini')}<div><b>${esc(c.name || '—')} <span class="num">${esc(c.phone || '')}</span></b><small>${esc(AN(a))}${c.ver ? ' · ' + esc(c.ver) : ''}</small></div>${tzBar()}<button class="tb" data-act="chats">←</button></div>
     <div id="chatMsgs" class="chMsgs"></div>
     <div class="chIn"><textarea id="chTx" dir="auto" rows="2" maxlength="1000" placeholder="${E ? 'Reply…' : 'جواب لکھیں…'}"></textarea><button class="chSend" data-act="ocSend" data-id="${esc(R.a)}" aria-label="send">➤</button></div></div>${foot()}`;
 }
@@ -3202,7 +3210,7 @@ async function fcBundles() {
         const now = Date.now();
         for (const i of arr) { const p = { fcAt: now, fcApp: a.id, fcRef: fcTag(a, arr, ver), fcVer: ver || LATEST[a.id] || '', status: i.status === 'new' ? 'work' : (i.status || 'work'), stage: 'claude', stageAt: now }; try { try { await Store.update(i.id, p); } catch (e0) { delete p.fcRef; await Store.update(i.id, p); } Object.assign(i, p); delete AI.sel[i.id]; } catch (e) { notes.push('#' + i.no + ': mark failed'); } }
         done.push(`${nm}: ${nos}`);
-        await wait(900);
+        if (k < jobs.length - 1) await wait(900);
       } catch (e) { fail.push(nm + ' (' + String(e && e.message || e).slice(0, 50) + ')'); }
     }
     busy(false);
@@ -3231,18 +3239,20 @@ const FC_SENS = /ادائیگی|پیمنٹ|payment|سبسکرپشن|subscription
 const fcAutoOn = () => { try { return localStorage.getItem('pbthd_fcAuto') !== 'off'; } catch (e) { return true; } };
 function fcAutoSince() { try { let v = +localStorage.getItem('pbthd_fcAutoSince') || 0; if (!v) { v = Date.now(); localStorage.setItem('pbthd_fcAutoSince', String(v)); } return v; } catch (e) { return Date.now(); } }
 let FCA_T = 0, FCA_BUSY = false;
-function fcAutoSoon() { if (!fcAutoOn()) return; clearTimeout(FCA_T); FCA_T = setTimeout(fcAutoRun, 8000); }
+const FCA_FAIL = {};   /* HD0312TH278 (#532): ناکام مسئلہ 2 منٹ آرام، پھر دوبارہ */
+function fcAutoSoon() { if (!fcAutoOn() || FCA_T) return; FCA_T = setTimeout(() => { FCA_T = 0; fcAutoRun(); }, 600); }   /* پہلے 8 سیکنڈ رکتا تھا اور ہر تبدیلی گھڑی دوبارہ شروع کر دیتی تھی؛ اب 0.6 سیکنڈ اور گھڑی ری سیٹ نہیں */
 async function fcAutoRun() {
   if (FCA_BUSY || !fcAutoOn() || !Store.isOwner() || !window.HDZips || !HDZips.zip) return;
   const since = fcAutoSince();
   const L = ISSUES.filter(i => i.status === 'new' && !i.fcAt && !i.arch && !i.hold && i.type !== 'ask' && i.type !== 'acct' && i.type !== 'password' && !isReq(i) && (i.created || 0) > since
-    && !FC_SENS.test(String(i.text || '')) && appOf(i.app).repo && HDZips.has(appOf(i.app).id));
+    && !FC_SENS.test(String(i.text || '')) && appOf(i.app).repo && HDZips.has(appOf(i.app).id) && !(FCA_FAIL[i.id] && Date.now() - FCA_FAIL[i.id] < 120000));
   if (!L.length) return;
   FCA_BUSY = true; const keep = Object.assign({}, AI.sel);
   try { AI.sel = {}; L.forEach(i => { AI.sel[i.id] = 1; }); await fcBundles();
-    toast('🎒 ' + (LANG === 'en' ? 'Bundle ready & downloaded: ' : 'گٹھڑی تیار ہو کر ڈاؤن لوڈ ہو گئی: ') + L.map(i => '#' + i.no).join(', '), 7000); }
-  catch (e) { console.warn('fcAuto', e); }
-  finally { AI.sel = keep; FCA_BUSY = false; }
+    const ok = L.filter(i => i.fcAt); L.forEach(i => { if (!i.fcAt) FCA_FAIL[i.id] = Date.now(); });
+    if (ok.length) toast('🎒 ' + (LANG === 'en' ? 'Bundle ready & downloaded: ' : 'گٹھڑی تیار ہو کر ڈاؤن لوڈ ہو گئی: ') + ok.map(i => '#' + i.no).join(', '), 7000); }
+  catch (e) { console.warn('fcAuto', e); L.forEach(i => { FCA_FAIL[i.id] = Date.now(); }); }
+  finally { AI.sel = keep; FCA_BUSY = false; setTimeout(fcAutoSoon, 1500); }
 }
 async function fcMarkDone(ids, ver) {
   const L = ISSUES.filter(i => ids.includes(i.id) && i.status !== 'done' && i.status !== 'dup'); if (!L.length) return;
@@ -3256,6 +3266,10 @@ async function fcMarkDone(ids, ver) {
   }
   if (n) { toast('✅ ' + n + (LANG === 'en' ? ' bundle issue(s) marked solved — customers can see the reply' : ' گٹھڑی والے مسئلے حل — گاہکوں کو جواب نظر آ گیا'), 6000); try { render(); ownerBadge(); } catch (e) {} }
 }
+/* HD0312TH278 (#532): ایپ کھلی رہے، فون میں واپس آئے یا نیٹ لوٹے — فوراً جانچ؛ آئیکن بار بار کھولنے بند کرنے کی ضرورت نہیں */
+setInterval(() => { try { if (!document.hidden && Store.isOwner()) fcAutoSoon(); } catch (e) {} }, 15000);
+document.addEventListener('visibilitychange', () => { try { if (!document.hidden && Store.isOwner()) fcAutoSoon(); } catch (e) {} });
+window.addEventListener('online', () => { try { if (Store.isOwner()) fcAutoSoon(); } catch (e) {} });
 /* Claude کے پاس گیا مسئلہ واپس کھڑی فہرست میں */
 async function fcBack(id) { const i = ISSUES.find(x => x.id === id); if (!i) return; const p = { fcAt: 0, fcApp: '', fcRef: '' }; try { await Store.update(i.id, p); Object.assign(i, p); aiRedraw(); } catch (e) { toast('⚠️ ' + (e.message || e), 4000); } }
 async function fcBundlesOld() {
@@ -3407,6 +3421,8 @@ document.addEventListener('click', async e => {
     case 'apkSh': apkShare(id); break;
     case 'apkCp': apkCopy(id); break;
     case 'playHub': playHubOpen(id); break;
+    case 'tzp': tzStep(0.1); break;
+    case 'tzm': tzStep(-0.1); break;
     case 'playRel': playRelOpen(id); break;
     case 'playChk': playRun('check'); break;
     case 'playGo': playRun('release'); break;
@@ -3727,7 +3743,7 @@ $('#vclose').addEventListener('click', () => $('#viewer').classList.remove('on')
   let first = true;
   Store.watch((list, cfg) => {
     ISSUES = list; CFG = cfg || {}; if (list && list.length && !LIVE_T) LIVE_T = setTimeout(() => { LIVE_OK = true; try { softRender(); } catch (e) {} }, 5000); ordAdopt(); try { archSync(); } catch (e) {}
-    if (first) { first = false; render(); const u = unseenMine(); if (u && R.v !== 'mine') setTimeout(() => toast(T('updatedMine'), 4000), 600); return; }
+    if (first) { first = false; render(); const u = unseenMine(); if (u && R.v !== 'mine') setTimeout(() => toast(T('updatedMine'), 4000), 600); try { if (Store.isOwner()) fcAutoSoon(); } catch (e) {} return; }
     softRender();
     if (Store.isOwner()) { clearTimeout(recordStats.t); recordStats.t = setTimeout(recordStats, 3000); ownerBadge(); fcAutoSoon(); }
   });
