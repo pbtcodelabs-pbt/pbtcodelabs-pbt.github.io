@@ -11,7 +11,9 @@
   const API = 'https://aio-pos-verify.pbtcodelabs.workers.dev/entadmin';
   const TD = () => APP === 'MD' || APP === 'MA' ? 3 : 7;   /* ⚠️ مفت ٹرائل کے دن — ID بننے کی تاریخ سے؛ MD2311MO028: مدرسہ 3 دن */
   const TABS = [['MCS', 'My City Shines'], ['SM', 'سبزی منڈی'], ['MD', 'مدرسہ'], ['FM', 'فروٹ منڈی'], ['MA', 'مکتبہ'], ['DR', 'AIO Direct'], ['AIO', 'AIO POS'], ['FF', 'FFPOS'], ['DG', 'کھاتہ بک']];   /* MD2311MO028 (مالک کا حکم): مدرسہ سافٹ ویئر بھی MD ID پر — سبزی منڈی جیسا */   /* HD2211SU163 (مالک کا حکم): سبزی منڈی بھی SM ID پر — AIO Direct جیسا */
-  window.PBT_ACT_TABS = TABS;   /* HD0412FR297: My City Shines والی سکرین بھی یہی آئیکن قطار دکھائے */
+  window.PBT_ACT_TABS = TABS;
+  /* HD0412FR298: ARCHIVE والی ایپ یہاں کی قطار میں نہیں (app.js hdArchived) */
+  window.PBT_TAB_ARC = k => { try { const m = { MD: 'Hifz-progress', DR: 'AIO-POS-DIRECT', FF: 'FFPOS' }; return !!(window.hdArchived && window.hdArchived().includes(m[k] || k)); } catch (e) { return false; } };   /* HD0412FR297: My City Shines والی سکرین بھی یہی آئیکن قطار دکھائے */
   const IDN = () => APP === 'SM' ? 'SM ID' : APP === 'MD' ? 'MD ID' : APP === 'FM' ? 'FM ID' : APP === 'MA' ? 'MA ID' : APP === 'FF' ? 'FF ID' : APP === 'DG' ? 'GG ID' : 'AIO ID';
   const PNM = () => APP === 'FF' ? 'FFPOS' : APP === 'DG' ? 'GG Khatabook' : 'AIO POS';   /* HD0212WE279: پلے اسٹور ایپس کا نام پیغاموں میں */
   let SFIND = null, RC = null;   /* HD2411TU173: دکان کی بحالی (SM) */
@@ -626,7 +628,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   function draw() {
     const o = document.getElementById('aiOv'); if (!o) return;
     o.innerHTML = '<div class="aTop"><b>✅ ' + IDN() + ' — پیکج ایکٹیو کریں</b><button class="aX" data-a="aref" ' + (BUSY ? 'disabled' : '') + ' aria-label="تازہ کریں">🔄</button><button class="aX" data-a="close">✕</button></div>' +
-      '<div class="aBox" style="padding:8px"><div class="aTabs">' + TABS.map(([k, t]) => { const ic = window.PBTRemind && PBTRemind.icon && PBTRemind.icon(k); return '<button class="' + (APP === k ? 'on' : '') + '" data-a="tab" data-v="' + k + '" title="' + esc(t) + '">' + (ic ? '<img src="' + esc(ic) + '" alt="" loading="lazy">' : '') + '<span>' + t + '</span></button>'; }).join('') + '</div></div>' +
+      '<div class="aBox" style="padding:8px"><div class="aTabs">' + TABS.filter(([k]) => k === APP || !window.PBT_TAB_ARC(k)).map(([k, t]) => { const ic = window.PBTRemind && PBTRemind.icon && PBTRemind.icon(k); return '<button class="' + (APP === k ? 'on' : '') + '" data-a="tab" data-v="' + k + '" title="' + esc(t) + '">' + (ic ? '<img src="' + esc(ic) + '" alt="" loading="lazy">' : '') + '<span>' + t + '</span></button>'; }).join('') + '</div></div>' +
       (MSG ? '<div class="aMsg ' + (OK ? 'ok' : 'bad') + '">' + esc(MSG) + '</div>' : '') + (!SEL ? rqHTML() : '') + (APP === 'SM' && !SEL ? '<div class="aBox" style="border:2px solid #b45309"><button class="aBtn" data-a="rpaste" style="width:100%;border-color:#b45309;color:#92400e">🛟 دکان بحال کریں — دکان کا پیغام (موبائل + کوڈ) پیسٹ کریں</button>' + rcHTML() + '</div>' : '') + detailHTML() +
       '<div class="aBox">' + filHTML() +
       '<div class="aRow" style="flex-wrap:nowrap"><input type="text" id="aiQ" maxlength="40" value="' + esc(AQ) + '" placeholder="تلاش: نام / ' + IDN() + ' / موبائل" style="direction:ltr"><button class="aBtn" data-a="aref" ' + (BUSY ? 'disabled' : '') + '>🔄</button></div><div id="aiList">' + listHTML() + '</div></div>' +

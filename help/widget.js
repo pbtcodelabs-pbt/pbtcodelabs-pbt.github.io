@@ -46,7 +46,10 @@
     + '.pbthd-help .pbthd-tx b{font-size:0}.pbthd-help .pbthd-tx b:after{content:"Help";font-size:11.5px}'
     + '.pbthd-sos.pbthd-tiny{padding:0 3px;gap:0}.pbthd-tiny .pbthd-tx{display:none}'
     + '@keyframes pbthdSos{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 0 rgba(180,83,9,.35),0 3px 0 #b45309,0 0 0 4px rgba(250,204,21,.35),0 4px 10px rgba(0,0,0,.28)}}'
-    + '.pbthd-host{background:transparent !important;box-shadow:none !important;border:0 !important;width:auto !important;min-width:0 !important;max-width:none !important;padding:0 2px !important;overflow:visible !important}'
+    + '.pbthd-host{background:transparent !important;background-image:none !important;box-shadow:none !important;border:0 !important;width:auto !important;min-width:0 !important;max-width:none !important;height:auto !important;min-height:0 !important;padding:0 2px !important;overflow:visible !important;display:inline-flex !important;align-items:center;justify-content:center;outline:0 !important}'
+    + '.pbthd-wrap{background:transparent !important;background-image:none !important;box-shadow:none !important;border:0 !important;padding:0 !important;width:auto !important;height:auto !important;min-width:0 !important;min-height:0 !important;transform:none !important;overflow:visible !important;display:inline-flex !important;align-items:center;justify-content:center}'
+    + '.pbthd-solo>:not(.pbthd-wrap):not(.pbthd-sos){display:none !important}.pbthd-solo{display:flex !important;width:100% !important;margin-left:auto !important;margin-right:auto !important}'
+    + '.pbthd-sos[data-ok]{transform:none !important;margin:0 !important;font-size:inherit}.pbthd-sos[data-ok]:active{transform:translateY(2px) !important}'
     /* کنارے والی پٹی (data-float): بائیں کنارے پر، درمیان میں، آدھی باہر */
     + '.pbthd-tab{position:fixed;left:0;top:46%;z-index:2147483000;border:0;cursor:pointer;padding:8px 6px 8px 4px;border-radius:0 16px 16px 0;'
     + 'background:linear-gradient(135deg,#1e3a8a,#0f766e);box-shadow:0 4px 14px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;gap:3px;'
@@ -127,11 +130,13 @@
   var SOS_TITLE = EN_APPS[CFG.app] ? 'Help Desk — Report problems & issues' : 'Help Desk — مسائل و تجاویز';
   var SOS_HTML = '<span class="pbthd-ic">?</span><span class="pbthd-tx"><b>Help Desk</b><i>' + SOS_CAP + '</i></span>';
   var SOS_SEL = '[onclick*="elpDesk"],[data-nav-id="22"],.pbthd-host';
+  /* HD0412FR298 (مالک کا حکم — «ہر ایپ میں Help Desk کا بٹن ایک جیسا»): بٹن کے اندر Help Desk کے سوا کچھ نہ لکھا ہو تو باہر کا ڈبہ (کالا / لمبا پس منظر، چھوٹا بڑا) ہٹ کر صرف یہی ایک پیلا بٹن؛ ایپ کی اپنی کلاس / سائز (scale) بھی نہیں */
+  function bare(t) { try { return String(t || '').replace(/[\s\u200d\uFE0F\u2022\u00b7|\-–—:]/g, '').replace(/\p{Extended_Pictographic}/gu, ''); } catch (e) { return String(t || '').trim(); } }
   function sos() {
     var hosts = document.querySelectorAll(SOS_SEL), added = 0;
     // HD0511TH047: ایپ میں پہلے سے رکھا پیلا «Help Desk» (بغیر widget کے بھی پیلا، `pbthd-sos` + inline style) — یہاں اصل انداز میں
     var pre = document.querySelectorAll('.pbthd-sos:not([data-ok])');
-    for (var q0 = 0; q0 < pre.length; q0++) { var sp = pre[q0]; sp.removeAttribute('style'); sp.innerHTML = SOS_HTML; sp.title = SOS_TITLE; sp.setAttribute('data-ok', '1'); var hh = sp.closest(SOS_SEL) || sp.parentElement; if (hh) { var only0 = hh.cloneNode(true), q1 = only0.querySelector('.pbthd-sos'); if (q1) q1.remove(); if (hh.tagName === 'BUTTON' && !only0.textContent.trim()) hh.classList.add('pbthd-host'); watch(hh.parentElement); watch(hh.parentElement && hh.parentElement.parentElement); } added = 1; }
+    for (var q0 = 0; q0 < pre.length; q0++) { var sp = pre[q0]; sp.removeAttribute('style'); sp.className = 'pbthd-sos'; sp.innerHTML = SOS_HTML; sp.title = SOS_TITLE; sp.setAttribute('data-ok', '1'); var hh = sp.closest('button,a,[onclick],[data-nav-id="22"],.pbthd-host') || sp.closest(SOS_SEL) || sp.parentElement; if (hh) { var only0 = hh.cloneNode(true), q1 = only0.querySelector('.pbthd-sos'); if (q1) q1.remove(); var bt = bare(only0.textContent), solo = bt && bt.length <= 60 && /^(PBTHelpDesk|HelpDesk|Help|ہیلپڈیسک|مدد|مسائلوتجاویز|مسائل|تجاویز|اپنامسئلہیامشورہیہاںبتائیں|اپنامسئلہیامشورہبتائیں|مسئلہبتائیں|مددکےلیے|Reportproblems(&|and)?issues|Reportaproblem|Support|مددومشورہ)+$/i.test(bt); if (hh !== document.body && (!bt || solo)) { hh.classList.add('pbthd-host'); if (solo) hh.classList.add('pbthd-solo'); for (var wp = sp.parentElement; wp && wp !== hh; wp = wp.parentElement) wp.classList.add('pbthd-wrap'); } watch(hh.parentElement); watch(hh.parentElement && hh.parentElement.parentElement); } added = 1; }
     for (var k = 0; k < hosts.length; k++) {
       var h = hosts[k];
       if (h.querySelector('.pbthd-sos') || h.textContent.indexOf('\uD83C\uDD98') < 0) continue;
