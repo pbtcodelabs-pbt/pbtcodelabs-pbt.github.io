@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0412FR299';
-const UPDATE_NOTE = '🗄️ ARCHIVE کا نیا لکڑی کی الماری والا آئیکن؛ آڑھت بک اور FFPOS الماری میں؛ ہوم کی ہر ایپ پر الماری کا چھوٹا بٹن، واپسی ایک ٹچ';
+const APP_VERSION = 'HD0412FR300';
+const UPDATE_NOTE = '🗄️ ہوم کی ایپس کے اوپر سے الماری کا بٹن ہٹایا — اب ایپ کھولیں تو اندر «ARCHIVE میں رکھیں» بٹن';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -536,7 +536,7 @@ function vHome() {
   const tiles = (own ? orderedApps(APPS.filter(a => !a.gone && !isArc(a.id))) : APPS.filter(a => !a.hide && !a.gone)).map(a => {
     const nn = own ? ISSUES.filter(i => !i.arch && i.app === a.id && i.status === 'new').length : 0;
     const n = open.filter(i => i.app === a.id).length - nn; // نیلا = جن پر کام چل رہا ہے (نئے الگ سرخ میں)
-    return `<button class="ap" data-act="${own && a.id !== 'HD' ? 'oapp' : 'app'}" data-id="${esc(a.id)}">${nn ? `<span class="bd2">${nn} ${LANG === 'en' ? 'new' : (nn === 1 ? 'نیا' : 'نئے')}</span>` : ''}${appIcon(a)}<span class="n ${/[a-z]/i.test(AN(a)) && LANG !== 'en' ? 'en' : ''}">${esc(AN(a))}</span>${n ? `<span class="bd">${n}</span>` : ''}${own && a.id !== 'HD' ? `<span class="tArc" data-act="arcIn" data-id="${esc(a.id)}" title="ARCHIVE">${ARC_ICO(18)}</span>` : ''}</button>`;
+    return `<button class="ap" data-act="${own && a.id !== 'HD' ? 'oapp' : 'app'}" data-id="${esc(a.id)}">${nn ? `<span class="bd2">${nn} ${LANG === 'en' ? 'new' : (nn === 1 ? 'نیا' : 'نئے')}</span>` : ''}${appIcon(a)}<span class="n ${/[a-z]/i.test(AN(a)) && LANG !== 'en' ? 'en' : ''}">${esc(AN(a))}</span>${n ? `<span class="bd">${n}</span>` : ''}</button>`;
   }).join('');
   return `
   ${own ? apprStrip() : ''}
@@ -2447,6 +2447,7 @@ function vOwner() {
     <div class="row"><select class="inp" data-oin="app">${opts}</select>
       <select class="inp" data-oin="sort"><option value="old" ${O.sort === 'old' ? 'selected' : ''}>⏳ ${LANG === 'en' ? 'Oldest first' : 'پرانے پہلے'}</option><option value="new" ${O.sort === 'new' ? 'selected' : ''}>🕒 ${LANG === 'en' ? 'Newest' : 'نئے پہلے'}</option><option value="votes" ${O.sort === 'votes' ? 'selected' : ''}>👋 ${LANG === 'en' ? 'Most voted' : 'زیادہ لوگ پہلے'}</option></select>
       <input class="inp" data-oin="q" value="${esc(O.q)}" placeholder="🔍 ${LANG === 'en' ? 'HD no, name, phone, text' : 'HD نمبر، نام، موبائل، متن'}"></div>
+    ${O.app && O.app !== 'HD' ? `<div class="arcBar">${isArc(O.app) ? `<button class="tb" data-act="arcOut" data-id="${esc(O.app)}">${ARC_ICO(22)} ↩️ ${LANG === 'en' ? 'Back to list' : 'فہرست میں واپس'}</button>` : `<button class="tb" data-act="arcIn" data-id="${esc(O.app)}">${ARC_ICO(22)} ${LANG === 'en' ? 'Move to ARCHIVE' : 'ARCHIVE میں رکھیں'}</button>`}</div>` : ''}
     <div class="ownGrid">${cards || `<div class="card empty"><span class="e">🎉</span>${LANG === 'en' ? 'Nothing here' : 'یہاں کچھ نہیں'}</div>`}</div>
   </div>${foot()}`;
 }
