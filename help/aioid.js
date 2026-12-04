@@ -287,7 +287,8 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   }
   function trial(a) {
     /* HD2611TH189 (مالک کا حکم — فروٹ منڈی / صدام): ایپ میں پہلے سے چلتا پیکج (پرانا کوڈ) — ایپ اپنی آخری تاریخ (`exp0`) بھیجتی ہے؛ ہیلپ ڈیسک کا پیکج لگنے تک وہی دن باقی دکھیں */
-    if (APP === 'FM' && (a.exp0 || 0) > 0) { const l0 = dayLeft(a.exp0); return l0 > 0 ? { k: 'app', left: l0, exp: a.exp0 } : { k: 'tend', exp: a.exp0 }; }
+    if ((APP === 'FM' || APP === 'SM') && (a.exp0 || 0) > 0) {   /* HD0412FR295: سبزی منڈی کا اپنا (پرانا کوڈ) پیکج بھی */
+      const l0 = dayLeft(a.exp0); return l0 > 0 ? { k: 'app', left: l0, exp: a.exp0 } : { k: 'tend', exp: a.exp0 }; }
     /* HD0212WE263 (مالک کا حکم): سبزی منڈی کا ٹرائل موبائل نمبر پر — اسی نمبر کی سب سے پہلی ID سے (ایپ / سرور بھی یہی گنتے ہیں)؛ نئی ID سے نیا ٹرائل نہیں */
     let made = a.made || 0;
     if (APP === 'SM') { const m = String(a.mobile || '').replace(/\D/g, '').slice(-10); if (m.length === 10) (AIDS || []).forEach(x => { if (x && x.made > 1.7e12 && String(x.mobile || '').replace(/\D/g, '').slice(-10) === m) made = Math.min(made || x.made, x.made); }); }
@@ -376,6 +377,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   function howMade(w, others) {
     const same = others.filter(o => o.dev && o.dev === w.dev), diff = others.filter(o => o.dev && o.dev !== w.dev), unk = others.filter(o => !o.dev);
     const L = ['🗓️ بنی: ' + dmy(w.made) + ' ' + hm(w.made) + (w.app ? ' · ایپ: ' + esc(w.app) : '')];
+    { const u0 = (AIDS.find(x => x.aio === w.aio) || {}).upd || 0; if (u0 > (w.made || 0) + 6e4) L.push('🔄 ایپ آخری بار کھلی (سرور سے رابطہ): <b>' + dmy(u0) + ' ' + hm(u0) + '</b>'); else if (APP === 'SM' || APP === 'FM') L.push('🔄 بننے کے بعد ایپ نے ابھی سرور سے دوبارہ رابطہ نہیں کیا (نئی اپڈیٹ کے بعد ہر 6 گھنٹے)'); }   /* HD0412FR295 */
     if (w.replacedBy) L.push('🔁 نیا فون: اس کی جگہ نئی ID <b>' + esc(w.replacedBy) + '</b> بنی');
     if (!others.length) L.push('1️⃣ اس موبائل / جی میل کی یہی پہلی اور واحد ID ہے');
     if (same.length) L.push('📱 اسی فون پر ' + same.length + ' اور ID بھی بنی — ایپ صاف کی یا دوبارہ انسٹال کی گئی');
@@ -387,7 +389,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     return (e.claims || []).map(c => (devMap[c.dev] ? '<b data-a="pick" data-v="' + esc(devMap[c.dev]) + '" style="color:#0e7490;text-decoration:underline;cursor:pointer">' + esc(devMap[c.dev]) + '</b>' : '📱 دوسرا فون') + ' (' + dmy(c.at) + ')').join('، ') || 'ابھی کسی فون پر جڑا نہیں';
   }
   function bannerHTML(w, own, rel, devMap) {
-    const a = { aio: w.aio, made: w.made, mobile: w.mobile, gmail: w.gmail, name: w.name };
+    const a = { aio: w.aio, made: w.made, mobile: w.mobile, gmail: w.gmail, name: w.name, exp0: w.exp0 || 0 };
     let s = own ? stOne(own) : null;
     if (!s) s = idState(a, w.dev);
     const own1 = !!(own && stOne(own)), e = s.ent, rows = [];
@@ -406,7 +408,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     } else if (s.k === 'app') {
       cls = s.left <= 7 ? 'r' : s.left <= 15 ? 'd' : 'u'; head = '✅ ایپ میں پرانا پیکج چل رہا ہے — ' + s.left + ' دن باقی';
       rows.push('⏳ ایکسپائری: <b>' + dmy(s.exp) + '</b> · باقی <b>' + s.left + ' دن</b> <small>(ایپ کا اپنا پرانا کوڈ والا پیکج — یہاں سے نیا پیکج لگائیں تو آگے سے جڑے گا، پرانا کم نہیں ہو گا)</small>');
-      rows.push('📥 FM ID بنی: <b>' + dmy(w.made) + '</b>');
+      rows.push('📥 ' + IDN() + ' بنی: <b>' + dmy(w.made) + '</b>');
       if (s.left <= 15) btn = '<div class="aRow" style="margin-top:8px"><button class="aBtn grn" data-a="trialmsg" data-v="' + esc(w.aio) + '">💬 پیکج کی یاد دہانی (پوسٹر)</button></div>';
     } else if (s.k === 'trial') {
       cls = 't'; head = '🎁 ٹرائل چل رہا ہے — ' + s.left + ' دن باقی';
@@ -493,7 +495,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     return out.map(x => '<div class="aStf">👷 ' + (x.aio ? esc(x.name || '—') + ' · <span style="direction:ltr;unicode-bidi:plaintext">' + esc(aPh(x.mobile) || '—') + '</span> · ' + esc(x.aio) : 'دوسرا فون (' + dmy(x.at) + ') — نام نہیں ملا') + '</div>').join('');
   }
   function capsHTML(w, own) {
-    const a = { aio: w.aio, made: w.made, mobile: w.mobile, gmail: w.gmail, name: w.name };
+    const a = { aio: w.aio, made: w.made, mobile: w.mobile, gmail: w.gmail, name: w.name, exp0: w.exp0 || 0 };
     let s = own ? stOne(own) : null; if (!s) s = idState(a, w.dev);
     const bt = (act, lbl, cl) => '<button class="aBtn ' + cl + '" data-a="' + act + '" data-v="' + esc(w.aio) + '" style="padding:2px 8px;font-size:11px">' + lbl + '</button>';
     let cls = 'u', txt = '', btn = '', e = null;
