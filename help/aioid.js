@@ -11,6 +11,7 @@
   const API = 'https://aio-pos-verify.pbtcodelabs.workers.dev/entadmin';
   const TD = () => APP === 'MD' || APP === 'MA' ? 3 : 7;   /* ⚠️ مفت ٹرائل کے دن — ID بننے کی تاریخ سے؛ MD2311MO028: مدرسہ 3 دن */
   const TABS = [['MCS', 'My City Shines'], ['SM', 'سبزی منڈی'], ['MD', 'مدرسہ'], ['FM', 'فروٹ منڈی'], ['MA', 'مکتبہ'], ['DR', 'AIO Direct'], ['AIO', 'AIO POS'], ['FF', 'FFPOS'], ['DG', 'کھاتہ بک']];   /* MD2311MO028 (مالک کا حکم): مدرسہ سافٹ ویئر بھی MD ID پر — سبزی منڈی جیسا */   /* HD2211SU163 (مالک کا حکم): سبزی منڈی بھی SM ID پر — AIO Direct جیسا */
+  window.PBT_ACT_TABS = TABS;   /* HD0412FR297: My City Shines والی سکرین بھی یہی آئیکن قطار دکھائے */
   const IDN = () => APP === 'SM' ? 'SM ID' : APP === 'MD' ? 'MD ID' : APP === 'FM' ? 'FM ID' : APP === 'MA' ? 'MA ID' : APP === 'FF' ? 'FF ID' : APP === 'DG' ? 'GG ID' : 'AIO ID';
   const PNM = () => APP === 'FF' ? 'FFPOS' : APP === 'DG' ? 'GG Khatabook' : 'AIO POS';   /* HD0212WE279: پلے اسٹور ایپس کا نام پیغاموں میں */
   let SFIND = null, RC = null;   /* HD2411TU173: دکان کی بحالی (SM) */

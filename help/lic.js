@@ -96,6 +96,8 @@
 #licOv .lcSl{margin-top:5px;font-size:12px;font-weight:800;line-height:1.7}#licOv .lcSl.n{color:#64748b}#licOv .lcSl.w{color:#b45309;background:#fef3c7;border-radius:8px;padding:1px 8px;display:inline-block}#licOv .lcSl.s{color:#1e40af;background:#dbeafe;border-radius:8px;padding:1px 8px;display:inline-block}
 #licOv .lcTabs{display:flex;gap:6px;margin-bottom:6px}#licOv .lcTabs button{flex:1;border:0;border-radius:10px;padding:9px 4px;font-weight:800;background:#e2e8f0}
 #licOv .lcTabs button.on{background:#1e293b;color:#fff}
+#licOv .lcIco{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}#licOv .lcIco::-webkit-scrollbar{display:none}#licOv .lcIco button{flex:0 0 auto;width:62px;border:2px solid transparent;border-radius:14px;padding:4px 2px 3px;background:#f1f5f9;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:800;line-height:1.25;color:#334155}#licOv .lcIco button.on{border-color:#1e293b;background:#e2e8f0}#licOv .lcIco img{width:40px;height:40px;border-radius:10px;object-fit:cover;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+#licOv .lcItem.lcC{padding:6px 8px;cursor:pointer;border:2px solid #7e22ce;border-radius:14px;margin-top:8px;position:relative;background:#fff}#licOv .lcItem.lcC.lcOn{background:#dcfce7;border-color:#15803d;padding-top:24px}#licOv .lcRib{position:absolute;top:-2px;left:-2px;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:linear-gradient(90deg,#15803d,#16a34a);color:#fff;font-size:11.5px;font-weight:900;padding:3px 10px 3px 8px;border-radius:14px 0 12px 0;box-shadow:0 2px 4px rgba(0,0,0,.25)}#licOv .lcL2{font-size:12px;color:#334155;line-height:1.6}#licOv .lcIc{border:1.5px solid #cbd5e1;background:#fff;border-radius:9px;min-width:32px;height:30px;padding:0 3px;font-size:15px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}#licOv .lcIc.g{border-color:#86efac;background:#f0fdf4}#licOv .lcIc small{font-size:10px;font-weight:800}
 /* HD2111SA148 (مالک کا حکم): MCS اسکرین — AIO POS / AIO Direct جیسے باریک بٹن اور چھوٹے خانے */
 #licOv.lcCmp .lcTop{padding:7px 12px;font-size:14px}#licOv.lcCmp .lcBox{margin:5px;padding:7px;border-radius:10px}#licOv.lcCmp .lcMsg{margin:5px;padding:6px 9px;font-size:12px}
 #licOv.lcCmp .lcTabs{gap:4px;margin-bottom:4px}#licOv.lcCmp .lcTabs button{padding:5px 2px;font-size:12px;border-radius:8px;line-height:1.3;white-space:nowrap}
@@ -190,7 +192,7 @@
     const list = CODES.filter(x => FILTER === 'all' || (FILTER === 'unused' && !x.redeemed && !x.revoked) || (FILTER === 'used' && x.redeemed));
     const cnt = f => CODES.filter(x => f === 'all' || (f === 'unused' && !x.redeemed && !x.revoked) || (f === 'used' && x.redeemed)).length;
     o.innerHTML = `<div class="lcTop"><b>${APP === 'MCS' ? '✅ ' + L('Activate business', 'کاروبار ایکٹیو کریں') : '✅ ' + L('Activate package on AIO ID', 'AIO ID پر پیکج ایکٹیو کریں')} — ${APP === 'MCS' ? 'My City Shines' : APP === 'DR' ? 'AIO Direct' : 'AIO POS'}</b><button class="lcX" data-l="close">✕</button></div>
-<div class="lcBox" style="padding:8px"><div class="lcTabs" style="margin:0">${APPS.map(([k, t]) => `<button class="${APP === k ? 'on' : ''}" data-l="app" data-v="${k}">${t}</button>`).join('')}</div>${APP === 'MCS' ? `<div class="lcSub" style="margin-top:6px">${L('No codes: choose the MCS ID, check the details, tap «Activate 1 year» — the business goes live at once and the owner gets a congratulations message in the app.', 'کوئی کوڈ نہیں: MCS نمبر چنیں، تفصیل دیکھیں، «ایک سال ایکٹیو» دبائیں — کاروبار فوراً لائیو اور گاہک کو ایپ میں مبارکباد۔')}</div>` : ''}</div>
+<div class="lcBox" style="padding:8px">${APP === 'MCS' && window.PBT_ACT_TABS ? `<div class="lcIco">${window.PBT_ACT_TABS.map(([k, t]) => { const ic = window.PBTRemind && PBTRemind.icon ? PBTRemind.icon(k) : ''; return `<button class="${APP === k ? 'on' : ''}" data-l="app" data-v="${k}" title="${esc(t)}">${ic ? `<img src="${esc(ic)}" alt="" loading="lazy">` : ''}<span>${esc(t)}</span></button>`; }).join('')}</div>` : `<div class="lcTabs" style="margin:0">${APPS.map(([k, t]) => `<button class="${APP === k ? 'on' : ''}" data-l="app" data-v="${k}">${t}</button>`).join('')}</div>`}${APP === 'MCS' ? `<div class="lcSub" style="margin-top:6px">${L('No codes: choose the MCS ID, check the details, tap «Activate 1 year» — the business goes live at once and the owner gets a congratulations message in the app.', 'کوئی کوڈ نہیں: MCS نمبر چنیں، تفصیل دیکھیں، «ایک سال ایکٹیو» دبائیں — کاروبار فوراً لائیو اور گاہک کو ایپ میں مبارکباد۔')}</div>` : ''}</div>
 ${MSG ? `<div class="lcMsg ${OK ? 'ok' : 'bad'}">${esc(MSG)}</div>` : ''}
 ${APP === 'MCS' ? mcsHTML() : aioHTML()}<div class="lcBox" style="display:none"><h3>🔑 ${L('Packages — price & code', 'پیکج — قیمت اور کوڈ')}</h3>
 <div class="lcSub" style="margin:0 0 6px">${L('Type the price once — it stays saved. Tap 🔑 to make a code.', 'قیمت ایک بار لکھیں — پکی محفوظ رہتی ہے۔ کوڈ بنانے کے لیے 🔑 دبائیں۔')}</div>
@@ -226,6 +228,28 @@ ${list.map(x => { const s = status(x); return `<div class="lcItem"><div class="l
     const RG = L2.filter(isReg).sort((a, b) => a.until - b.until);
     const SHOWL = MTAB === 'reg' ? RG : SU;
     const dLeft = m => Math.max(0, Math.ceil((m.until - now) / 86400000));
+    /* HD0412FR297 (مالک کا حکم — «سب ایپس ایک جیسی»): باقی ایپس والا چھوٹا کارڈ — انگوری گول کنارہ؛ رجسٹرڈ = سبز + بائیں ربن «ACTIVE · پیکج · دن باقی»؛
+       (1) MCS · نام · حالت (2) پیکج / ٹرائل: کب لگا، کب ختم، کاروبار (3) موبائل · شہر + 📞 💬 🖼️ */
+    const mcsCard = (m, x) => {
+      const reg = isReg(m), mob = ph(m.mob), wa = /^0\d{10}$/.test(mob) ? '92' + mob.slice(1) : String(m.mob || '').replace(/\D/g, ''), I = v => `<span style="white-space:nowrap">${v}</span>`;
+      const left = reg ? dLeft(m) : (tOver(m) ? 0 : tLeft(m)), sel = x && x.sid === m.sid && !!x.test === !!m.test, sid = String(m.sid || '').replace(/-/g, '');
+      const L2 = reg ? ['📦 <b>' + L('1 year registration', '1 سال رجسٹریشن') + '</b>', '📅 ' + L('started ', 'لگا ') + dmy(m.until - 365 * 864e5), '⏳ ' + L('ends ', 'ختم ') + dmy(m.until)]
+        : ['📥 ' + L('sign up ', 'سائن اپ ') + dmy(m.at), '🎁 ' + L('trial ', 'ٹرائل ') + (tOver(m) ? L('ended ', 'ختم ہوا ') : L('ends ', 'ختم ہو گا ')) + dmy(tEnd(m))];
+      if (m.biz) L2.push('🏪 ' + esc(m.biz));
+      const st = reg ? { k: 'act', left: left, exp: m.until } : left > 0 ? { k: 'trial', left: left, exp: tEnd(m) } : { k: 'tend', exp: tEnd(m) };
+      let msg = '';
+      try { msg = reg ? (left <= 15 && window.PBTRemind ? PBTRemind.content({ app: 'MCS', name: m.name, aio: sid, idn: 'MCS ID', st: st, mobile: wa }).text : '') : inviteMsg(m, left); } catch (e) {}
+      const n = (SLOG['MCS|' + m.sid] || []).length;
+      const tools = m.test ? '' : (mob ? `<a class="lcIc" href="tel:${esc(mob)}" title="${L('Call', 'کال')}">📞</a><a class="lcIc g" data-lg="MCS|${esc(m.sid)}" href="https://wa.me/${esc(wa)}${msg ? '?text=' + encodeURIComponent(msg) : ''}" target="_blank" rel="noopener" title="WhatsApp">💬${n ? '<small>' + n + '</small>' : ''}</a>` : '')
+        + (!reg || left <= 15 ? `<button class="lcIc g" data-mpost="${esc(sid)}" data-nm="${esc(m.name || '')}" data-mob="${esc(wa)}" data-left="${reg ? 0 : left}"${reg ? ` data-reg="${left}" data-exp="${m.until}"` : ''} title="${L('Poster', 'پوسٹر')}">🖼️</button>` : '');
+      const tag = reg ? (left <= 15 ? ['r', '⚠️ ' + left + L(' days', ' دن')] : ['u', '✅ ' + L('Registered', 'رجسٹرڈ')]) : m.test ? ['d', '🆕'] : left > 0 ? ['d', '🎁 ' + L('Trial ', 'ٹرائل ') + left + L(' days', ' دن')] : ['r', '⛔ ' + L('Trial over', 'ٹرائل ختم')];
+      return `<div class="lcItem lcC${reg ? ' lcOn' : ''}" data-l="${m.test ? 'mtpick' : 'mpick'}" data-v="${esc(m.test ? m.k : m.sid)}" style="${m.test ? 'border-style:dashed;border-color:#f59e0b;background:#fffbeb;' : ''}${sel ? 'background:#ecfeff;' : ''}">`
+        + (reg ? `<div class="lcRib">✅ ACTIVE · ${L('1 year registration', '1 سال رجسٹریشن')} · ${left} ${L('days left', 'دن باقی')}</div>` : '')
+        + `<div class="lcRow" style="flex-wrap:nowrap"><span class="lcCode" style="flex:0 0 auto;color:#166534">${m.test ? '🧪 ' : ''}${esc(sid)}</span><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.name || '—')}</b><span class="lcTag ${tag[0]}">${esc(tag[1])}</span></div>`
+        + `<div class="lcL2">${L2.map(I).join(' · ')}</div>`
+        + `<div class="lcRow" style="flex-wrap:nowrap;justify-content:space-between;margin-top:2px;gap:4px"><span class="lcL2" style="flex:1;min-width:0">${[mob ? I('☎️ ' + esc(mob)) : '', m.city ? I('📍 ' + esc(m.city)) : '', m.hasImg ? '📷' : ''].filter(Boolean).join(' · ')}</span><span style="display:flex;gap:4px;flex:0 0 auto">${tools}</span></div>`
+        + (m.test ? '' : slTag('MCS|' + m.sid, !reg)) + '</div>';
+    };
     let det = '';
     if (x) {
       const g = x.reg || {}, live = (x.recs || []).some(r => r.until > now), till = Math.max(0, ...(x.recs || []).map(r => r.until || 0));
@@ -255,8 +279,7 @@ ${x.test ? '' : `<div class="lcRow" style="margin-top:8px;flex-wrap:nowrap">${li
 <div class="lcTabs" style="margin:8px 0 4px"><button class="${MTAB === 'signup' ? 'on' : ''}" data-l="mtab" data-v="signup">📲 ${L('Sign Up', 'سائن اپ')} (${SU.length})</button><button class="${MTAB === 'reg' ? 'on' : ''}" data-l="mtab" data-v="reg">⭐ ${L('Registered', 'رجسٹرڈ')} (${RG.length})</button></div>
 ${det}
 ${L2.some(m => m.test) ? `<button class="lcBtn red" data-l="twipe" style="width:100%;margin-top:8px" ${BUSY ? 'disabled' : ''}>🗑️ ${L('Clear all test accounts', 'سب ٹیسٹ صاف کریں')} (🧪 ${L2.filter(m => m.test).length})</button>` : ''}
-${SHOWL.slice(0, MSHOW).map(m => `<div class="lcItem" data-l="${m.test ? 'mtpick' : 'mpick'}" data-v="${esc(m.test ? m.k : m.sid)}" style="cursor:pointer${m.test ? ';border:2px dashed #f59e0b;background:#fffbeb' : ''}${x && x.sid === m.sid && !!x.test === !!m.test ? ';background:#dcfce7' : ''}"><div class="lcRow" style="flex-wrap:nowrap"><span class="lcCode" style="flex:0 0 auto;color:#166534">${m.test ? '🧪 ' : ''}${esc(m.sid)}</span><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.name || '—')}</b><span class="lcTag ${isReg(m) ? (dLeft(m) <= 15 ? 'r' : 'u') : (m.test ? 'd' : tOver(m) ? 'r' : 'd')}">${isReg(m) ? '⏳ ' + dLeft(m) + L(' days left', ' دن باقی') : m.test ? '🆕' : tOver(m) ? '⛔ ' + L('Trial over', 'ٹرائل ختم') : '⏳ ' + tLeft(m) + L(' days left', ' دن باقی')}</span></div>
-<div class="lcSub">${[m.biz, m.city, ph(m.mob)].filter(Boolean).map(esc).join(' · ')}${m.hasImg ? ' · 📷' : ''}${isReg(m) ? ' · ✅ ' + dmy(m.until) : (m.at ? ' · ' + dmy(m.at) : '')}</div>${m.test ? '' : slTag('MCS|' + m.sid, !isReg(m))}${!m.test && !isReg(m) && ph(m.mob) ? inviteBtns(m, tOver(m) ? 0 : tLeft(m)) : ''}</div>`).join('') || `<div class="lcSub" style="margin-top:8px">${BUSY ? '⏳' : L('Nothing here', 'یہاں کوئی نہیں')}</div>`}
+${SHOWL.slice(0, MSHOW).map(m => mcsCard(m, x)).join('') || `<div class="lcSub" style="margin-top:8px">${BUSY ? '⏳' : L('Nothing here', 'یہاں کوئی نہیں')}</div>`}
 ${SHOWL.length > MSHOW ? `<button class="lcBtn" data-l="mmore" style="width:100%;margin-top:8px">⬇️ ${L('Show more', 'مزید دکھائیں')} (${SHOWL.length - MSHOW})</button>` : ''}</div>`;
   }
   /* HD1811WE125 (مالک کا حکم — AIO میں کوڈ ختم): AIO ID لکھیں → بندے کی تفصیل → Play والے پیکج (قیمت) چنیں → ادائیگی کا پیغام → ✅ ایکٹیو
@@ -330,7 +353,7 @@ ${list.length > ASHOW ? `<button class="lcBtn" data-l="amore" style="width:100%;
       if (a0.length && day0(a0[a0.length - 1]) === day0(Date.now()) && !confirm(L('A message was already sent to this person today. Send again?', 'اس بندے کو آج ہی پیغام بھیجا جا چکا ہے۔ کیا دوبارہ بھیجنا ہے؟'))) { ev.preventDefault(); return; }
       slAdd(k); setTimeout(draw, 700); return; }
     { const pb = ev.target.closest('[data-mpost]'); if (pb && window.PBTRemind) { const lf = +pb.dataset.left || 0;   /* HD0412FR294: My City Shines کا یاد دہانی پوسٹر */
-      window.PBTRemind.open({ app: 'MCS', name: pb.dataset.nm, aio: pb.dataset.mpost, idn: 'MCS ID', st: lf > 0 ? { k: 'trial', left: lf } : { k: 'tend' }, mobile: pb.dataset.mob }); return; } }
+      window.PBTRemind.open({ app: 'MCS', name: pb.dataset.nm, aio: pb.dataset.mpost, idn: 'MCS ID', st: pb.dataset.reg ? { k: 'act', left: +pb.dataset.reg, exp: +pb.dataset.exp } : lf > 0 ? { k: 'trial', left: lf } : { k: 'tend' }, mobile: pb.dataset.mob }); return; } }
     if (ev.target.closest('.lcCw')) return;   /* HD2111SA148: کال / پیغام کے بٹن — فہرست کی تفصیل نہ کھلے، بس لنک چلے */
     const t = ev.target.closest('[data-l]'); if (!t) return;
     const a = t.dataset.l, v = t.dataset.v, id = t.dataset.id;
