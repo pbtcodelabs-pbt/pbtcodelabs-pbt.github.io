@@ -1,0 +1,134 @@
+/* HD0412FR292 (مالک کا حکم — «فروٹ منڈی کے گاہک کو AIO POS کا انگلش پیغام کیوں»):
+   پیکج / ٹرائل کی یاد دہانی — ہر ایپ کا اپنا نام، اپنا آئیکن، اپنا رنگ اور خوبصورت پوسٹر (تصویر)؛
+   اردو ایپس (سبزی منڈی، فروٹ منڈی، مدرسہ، مکتبہ، کھاتہ بک) پر پکا اردو، AIO / FFPOS / Direct پر انگلش۔
+   حالتیں: ٹرائل باقی / ٹرائل ختم / پیکج ختم ہونے والا / پیکج ختم۔ نیچے «PBT CodeLabs»۔
+   window.PBTRemind.open({app, name, aio, idn, st, mobile}) — پوسٹر + متن کا پیش نظارہ، پھر بھیجیں۔ */
+(function () {
+  'use strict';
+  const BASE = 'https://pbtcodelabs-pbt.github.io/';
+  const A = {
+    SM: { ur: 1, n: 'سبزی منڈی', ic: BASE + 'SM/icons/icon-512.png', c1: '#1e40af', c2: '#0b1f5c', req: 1 },
+    FM: { ur: 1, n: 'فروٹ منڈی', ic: BASE + 'FM/icons/icon-512.png', c1: '#15803d', c2: '#064e2b', req: 1 },
+    MD: { ur: 1, n: 'مدرسہ مینجمنٹ', ic: BASE + 'Hifz-progress/icon-192.png', c1: '#047857', c2: '#053b2c', req: 1 },
+    MA: { ur: 1, n: 'میرا مکتبہ', ic: BASE + 'MA/icons/icon-512.png', c1: '#7c2d12', c2: '#3b1206', req: 0 },
+    DG: { ur: 1, n: 'کھاتہ بک', ic: BASE + 'DG/icon-512x512.png', c1: '#0f766e', c2: '#073b37', req: 0 },
+    AIO: { ur: 0, n: 'AIO POS', ic: BASE + 'AIO/icon-512.png', c1: '#1e3a8a', c2: '#0b1640', play: 1 },
+    FF: { ur: 0, n: 'FFPOS', ic: 'https://ffpos-pbt.github.io/icon-512.png', c1: '#b91c1c', c2: '#4c0808', play: 1 },
+    DR: { ur: 0, n: 'AIO POS Direct', ic: BASE + 'AIO-POS-DIRECT/icon-512.png', c1: '#4338ca', c2: '#1e1b5c', play: 0 }
+  };
+  const p2 = n => String(n).padStart(2, '0');
+  const dmy = ts => { const d = new Date(ts); return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear(); };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* حالت → کیا کہنا ہے */
+  function kind(st) {
+    const k = st && st.k;
+    if (k === 'trial') return { t: 'trial', left: st.left, exp: st.exp };
+    if (k === 'act' || k === 'app') return { t: 'soon', left: st.left, exp: st.exp || (st.ent && st.ent.exp) };
+    if (k === 'exp') return { t: 'exp', exp: st.exp || (st.ent && st.ent.exp) };
+    return { t: 'tend', exp: st && st.exp };
+  }
+  function honor(name, ur) {
+    const n = String(name || '').trim();
+    if (!ur) return n ? 'Dear ' + n : 'Dear Customer';
+    if (!n) return 'محترم صارف';
+    return 'محترم ' + n + (/صاحب|صاحبہ|جناب|حافظ|قاری|مولانا|مفتی/.test(n) ? '' : ' صاحب');
+  }
+  /* پوسٹر اور پیغام دونوں ایک ہی متن سے */
+  function content(o) {
+    const a = A[o.app] || A.AIO, k = kind(o.st), ur = !!a.ur;
+    if (ur) {
+      const status = k.t === 'trial' ? 'آپ کے مفت ٹرائل کے ' + k.left + ' دن باقی ہیں'
+        : k.t === 'soon' ? 'آپ کا پیکج ' + (k.left <= 1 ? 'کل' : k.left + ' دن میں') + ' ختم ہو رہا ہے'
+        : k.t === 'exp' ? 'آپ کا پیکج ختم ہو چکا ہے'
+        : 'آپ کا مفت ٹرائل ختم ہو چکا ہے';
+      const date = k.exp ? (k.t === 'trial' || k.t === 'soon' ? 'آخری تاریخ: ' : 'ختم ہوا: ') + dmy(k.exp) : '';
+      const lead = k.t === 'trial' ? 'امید ہے ' + a.n + ' ایپ آپ کو پسند آ رہی ہے۔ اپنا کام اور سروسز بغیر رکاوٹ جاری رکھنے کے لیے:'
+        : 'اپنا کام اور سروسز بغیر رکاوٹ جاری رکھنے کے لیے:';
+      const steps = [a.req ? 'ایپ میں «📦 پیکج منگوائیں» دبا کر پیکج کی درخواست بھیجیں' : 'پیکج لگوانے کے لیے اسی پیغام کا جواب دیں',
+        'یا ایپ کے «Help Desk» میں ہم سے بات کریں'];
+      const tail = 'پیکج آپ کی ' + o.idn + ' پر لگ جائے گا اور ایپ خود چالو ہو جائے گی — کوئی کوڈ نہیں۔';
+      return { ur, a, k, hi: honor(o.name, 1), status, date, lead, steps, tail, idl: '🆔 ' + o.idn + ': ' + o.aio, thanks: 'شکریہ 🌹',
+        text: ['السلام علیکم 🌹', honor(o.name, 1) + '،', '', '📱 ' + a.n, '⏳ ' + status + '۔' + (date ? '\n📅 ' + date : ''), '', lead, '✅ ' + steps[0], '💬 ' + steps[1], '', tail, '🆔 ' + o.idn + ': ' + o.aio, '', 'شکریہ 🌹 — PBT CodeLabs'].join('\n') };
+    }
+    const status = k.t === 'trial' ? 'Your free trial has ' + k.left + ' day' + (k.left === 1 ? '' : 's') + ' left'
+      : k.t === 'soon' ? 'Your package expires ' + (k.left <= 1 ? 'tomorrow' : 'in ' + k.left + ' days')
+      : k.t === 'exp' ? 'Your package has expired' : 'Your free trial has ended';
+    const date = k.exp ? (k.t === 'trial' || k.t === 'soon' ? 'Last date: ' : 'Ended on: ') + dmy(k.exp) : '';
+    const lead = 'To keep your work and services running without interruption:';
+    const steps = a.play ? ['Choose a package in the app (Google Play)', 'Need help? Tap «Help Desk» in the app'] : ['Request a package from the app or reply to this message', 'Need help? Tap «Help Desk» in the app'];
+    const tail = a.play ? 'Your data stays safe — the app continues as soon as the package is active.' : 'It will be switched on for your ' + o.idn + ' — no code needed.';
+    return { ur, a, k, hi: honor(o.name, 0), status, date, lead, steps, tail, idl: '🆔 ' + o.idn + ': ' + o.aio, thanks: 'Thank you 🙏',
+      text: ['Hello 👋', honor(o.name, 0) + ',', '', '📱 ' + a.n, '⏳ ' + status + '.' + (date ? '\n📅 ' + date : ''), '', lead, '✅ ' + steps[0], '💬 ' + steps[1], '', tail, '🆔 ' + o.idn + ': ' + o.aio, '', 'Thank you 🙏 — PBT CodeLabs'].join('\n') };
+  }
+
+  function img(src) { return new Promise(r => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => r(i); i.onerror = () => r(null); i.src = src; setTimeout(() => r(null), 6000); }); }
+  function rr(x, c, X, Y, W, H, R) { x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath(); if (c) { x.fillStyle = c; x.fill(); } }
+  function wrap(x, t, w) { const out = []; let line = ''; String(t).split(/\s+/).forEach(wd => { const s = line ? line + ' ' + wd : wd; if (x.measureText(s).width > w && line) { out.push(line); line = wd; } else line = s; }); if (line) out.push(line); return out; }
+
+  async function poster(o) {
+    const C = content(o), a = C.a, W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const x = cv.getContext('2d'), UR = '"Jameel Noori Nastaleeq",Noori,serif', UK = 'NooriK,"Jameel Noori Nastaleeq Kasheeda",Noori,serif', EN = 'system-ui,"Segoe UI",Roboto,Arial,sans-serif';
+    try { await Promise.all([document.fonts.load('60px NooriK', 'ابج'), document.fonts.load('60px Noori', 'ابج')]); } catch (e) {}
+    const F = (sz, k) => (C.ur ? '' : 'bold ') + sz + 'px ' + (C.ur ? (k ? UK : UR) : EN);
+    /* پس منظر */
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, a.c1); g.addColorStop(1, a.c2); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.globalAlpha = .09; x.fillStyle = '#fff'; [[90, 120, 180], [990, 260, 240], [140, 1250, 260], [1000, 1180, 150]].forEach(c => { x.beginPath(); x.arc(c[0], c[1], c[2], 0, 7); x.fill(); }); x.globalAlpha = 1;
+    /* آئیکن */
+    const ic = await img(a.ic), cx = W / 2;
+    x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 30; rr(x, '#fff', cx - 105, 60, 210, 210, 48); x.restore();
+    if (ic) { x.save(); rr(x, null, cx - 95, 70, 190, 190, 42); x.clip(); x.drawImage(ic, cx - 95, 70, 190, 190); x.restore(); }
+    else { x.fillStyle = a.c1; x.font = 'bold 90px ' + EN; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(a.n.slice(0, 2), cx, 165); }
+    x.direction = C.ur ? 'rtl' : 'ltr'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = '#fff'; x.font = F(C.ur ? 84 : 64, 1); x.fillText(a.n, cx, 345);
+    /* سفید کارڈ */
+    const cy = 420, ch = 770; x.save(); x.shadowColor = 'rgba(0,0,0,.3)'; x.shadowBlur = 40; rr(x, '#fff', 60, cy, W - 120, ch, 44); x.restore();
+    let y = cy + 75; x.fillStyle = a.c2; let hs = C.ur ? 58 : 46; x.font = F(hs, 1); while (x.measureText(C.hi).width > W - 220 && hs > 28) { hs -= 2; x.font = F(hs, 1); } x.fillText(C.hi, cx, y);
+    /* حالت کی پٹی */
+    y += 85; const red = C.k.t !== 'trial'; x.font = F(C.ur ? 48 : 38);
+    const sw = Math.min(W - 200, x.measureText(C.status).width + 90);
+    rr(x, red ? '#fee2e2' : '#fef3c7', cx - sw / 2, y - 48, sw, 96, 48); x.fillStyle = red ? '#b91c1c' : '#92400e'; x.fillText(C.status, cx, y + (C.ur ? 4 : 0));
+    if (C.date) { y += 78; x.fillStyle = '#475569'; x.font = F(C.ur ? 36 : 30); x.fillText(C.date, cx, y); }
+    /* متن */
+    y += 78; x.fillStyle = '#0f172a'; x.font = F(C.ur ? 40 : 32);
+    wrap(x, C.lead, W - 240).forEach(l => { x.fillText(l, cx, y); y += C.ur ? 64 : 46; });
+    y += 8; x.font = F(C.ur ? 38 : 31);
+    C.steps.forEach((s, i) => { const ls = wrap(x, s, W - 300), bh = ls.length * (C.ur ? 60 : 44) + 26; rr(x, i ? '#e0f2fe' : '#dcfce7', 120, y - 36, W - 240, bh, 26);
+      x.fillStyle = i ? '#075985' : '#166534'; ls.forEach((l, j) => x.fillText(l, cx, y + j * (C.ur ? 60 : 44) + 6)); y += bh + 18; });
+    y += 12; x.fillStyle = '#334155'; x.font = F(C.ur ? 33 : 27); wrap(x, C.tail, W - 240).forEach(l => { x.fillText(l, cx, y); y += C.ur ? 54 : 40; });
+    x.direction = 'ltr'; x.fillStyle = a.c1; x.font = 'bold 34px ' + EN; x.fillText(o.idn + ': ' + o.aio, cx, Math.max(y + 16, cy + ch - 60));
+    /* نیچے */
+    x.fillStyle = '#fff'; x.font = 'bold 44px ' + EN; x.fillText('PBT CodeLabs', cx, H - 58);
+    x.direction = C.ur ? 'rtl' : 'ltr'; x.globalAlpha = .85; x.font = F(C.ur ? 32 : 26); x.fillText(C.thanks, cx, H - 108); x.globalAlpha = 1;
+    return { C, url: cv.toDataURL('image/png'), blob: await new Promise(r => cv.toBlob(r, 'image/png')) };
+  }
+
+  const waNum = m => { const d = String(m || '').replace(/\D/g, ''); return d.startsWith('92') ? d : d.startsWith('0') ? '92' + d.slice(1) : d.length === 10 ? '92' + d : d; };
+  async function open(o) {
+    let ov = document.getElementById('pbtRem'); if (ov) ov.remove();
+    ov = document.createElement('div'); ov.id = 'pbtRem';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;padding:12px;direction:rtl';
+    ov.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:440px;width:100%;max-height:96vh;overflow:auto;padding:12px;text-align:center;font-family:Noori,serif"><b style="font-size:20px">⏳ پوسٹر بن رہا ہے…</b></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+    const P = await poster(o), fn = (o.app || 'APP') + '-' + o.aio + '.png', file = new File([P.blob], fn, { type: 'image/png' }), n = waNum(o.mobile);
+    const box = ov.firstChild, B = (id, lbl, bg) => '<button data-r="' + id + '" style="flex:1;min-width:120px;border:0;border-radius:12px;padding:11px 8px;font:16px Noori,system-ui,sans-serif;color:#fff;background:' + bg + '">' + lbl + '</button>';
+    box.innerHTML = '<b style="font-size:19px;display:block;margin-bottom:6px">💬 ' + esc(P.C.a.n) + ' — یاد دہانی کا پوسٹر</b>'
+      + '<img src="' + P.url + '" style="width:100%;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.2)">'
+      + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">' + B('share', '📤 پوسٹر + پیغام بھیجیں', '#16a34a') + B('wa', '💬 صرف پیغام (واٹس ایپ)', '#0e7490') + B('save', '⬇️ تصویر محفوظ', '#475569') + B('close', '✕ بند', '#94a3b8') + '</div>'
+      + '<details style="margin-top:8px;text-align:right"><summary style="cursor:pointer">📝 پیغام کا متن</summary><pre style="white-space:pre-wrap;font:15px Noori,system-ui;direction:' + (P.C.ur ? 'rtl' : 'ltr') + ';text-align:' + (P.C.ur ? 'right' : 'left') + '">' + esc(P.C.text) + '</pre></details>'
+      + '<small style="display:block;color:#64748b;margin-top:6px">📤 سے واٹس ایپ کھلے تو گاہک کا نام چنیں — تصویر اور پیغام ساتھ جائیں گے</small>';
+    box.addEventListener('click', async e => {
+      const b = e.target.closest('[data-r]'); if (!b) return; const r = b.dataset.r;
+      if (r === 'close') { ov.remove(); return; }
+      if (r === 'save') { const l = document.createElement('a'); l.href = P.url; l.download = fn; document.body.appendChild(l); l.click(); l.remove(); return; }
+      if (r === 'wa') { window.open('https://wa.me/' + (n || '') + '?text=' + encodeURIComponent(P.C.text), '_blank'); return; }
+      if (r === 'share') {
+        try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: P.C.text }); return; } } catch (er) { if (er && er.name === 'AbortError') return; }
+        const l = document.createElement('a'); l.href = P.url; l.download = fn; document.body.appendChild(l); l.click(); l.remove();
+        window.open('https://wa.me/' + (n || '') + '?text=' + encodeURIComponent(P.C.text), '_blank');
+      }
+    });
+  }
+  window.PBTRemind = { open, poster, content };
+})();
