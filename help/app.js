@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0412FR309';
-const UPDATE_NOTE = '🧹 ایک ٹیب پٹی (گنتی + فلٹر)، زپ ڈبوں میں صرف بڑے بٹن + «⋮»؛ 🐞 خودکار کریش رپورٹ، 🎛️ ریموٹ کنٹرول (مینٹیننس / لازمی اپڈیٹ)، گٹھڑی میں PROMPT.txt، ⏰ فالو اپ پیغام';
+const APP_VERSION = 'HD0412FR310';
+const UPDATE_NOTE = '📦 پیکج پینل: ہر ID پر بڑا «✅ پیکج لگائیں»، تلاش میں IDs نام + موبائل کے ساتھ؛ پیکج لگ جانے کے بعد درخواست کا پاپ اپ بار بار نہیں';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
