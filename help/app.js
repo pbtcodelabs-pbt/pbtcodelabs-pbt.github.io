@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0512SA314';
-const UPDATE_NOTE = '🔍 SM ID پیکج پینل: سرچ بار اوپر ٹکی رہے، لکھتے ہی سب IDs کی فہرست، پیکج لگتے ہی سبز ربن والا کارڈ سامنے';
+const APP_VERSION = 'HD0512SA317';
+const UPDATE_NOTE = '↔️ ہوم کے بٹن دبائے رکھ کر کھینچیں — آگے پیچھے کریں، ترتیب محفوظ';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -38,7 +38,17 @@ const ordSave = () => { APPORD.at = Date.now(); try { localStorage.setItem(ORD_K
 let ordT = 0;
 const ordCloudSoon = () => { clearTimeout(ordT); ordT = setTimeout(ordCloud, 800); };
 async function ordCloud() { clearTimeout(ordT); try { if (Store.isOwner() && Store.setCfg) { await Store.setCfg({ appOrder: { mode: APPORD.mode, ids: APPORD.ids, at: APPORD.at } }); return true; } } catch (e) { console.warn('[appOrder]', e && e.message); } return false; }
-function ordAdopt() { try { const c = CFG && CFG.appOrder; if (c && Store.isOwner() && (+c.at || 0) > (APPORD.at || 0)) { APPORD = { mode: c.mode || '', ids: Array.isArray(c.ids) ? c.ids : [], at: +c.at }; localStorage.setItem(ORD_KEY, JSON.stringify(APPORD)); } } catch (e) {} }
+/* HD0512SA317 (مالک کا حکم): ہوم کے بٹن (فری کلاڈ گٹھڑی، خود گٹھڑی، تازہ زپ، پیکج و سبسکرپشن، ڈویلپر پینل، حذف) — دبائے رکھ کر کھینچیں تو آگے پیچھے؛ ترتیب فون + فائربیس (meta/cfg.homeBtnOrder) میں محفوظ */
+const HB_KEY = 'pbthd_homeBtnOrder', HB_DEF = ['fc', 'auto', 'zip', 'pkg', 'dev', 'purge'];
+let HBORD = (() => { try { const o = JSON.parse(localStorage.getItem(HB_KEY) || 'null'); return o && Array.isArray(o.ids) ? { ids: o.ids, at: +o.at || 0 } : { ids: [], at: 0 }; } catch (e) { return { ids: [], at: 0 }; } })();
+let hbT = 0;
+function hbList() { const k = HBORD.ids.filter(x => HB_DEF.includes(x)); return k.concat(HB_DEF.filter(x => !k.includes(x))); }
+function hbSave(ids) {
+  HBORD = { ids: ids.slice(), at: Date.now() }; try { localStorage.setItem(HB_KEY, JSON.stringify(HBORD)); } catch (e) {}
+  clearTimeout(hbT); hbT = setTimeout(async () => { try { if (Store.isOwner() && Store.setCfg) await Store.setCfg({ homeBtnOrder: { ids: HBORD.ids, at: HBORD.at } }); } catch (e) { console.warn('[homeBtnOrder]', e && e.message); } }, 800);
+}
+function hbAdopt() { try { const c = CFG && CFG.homeBtnOrder; if (c && Store.isOwner() && Array.isArray(c.ids) && (+c.at || 0) > (HBORD.at || 0)) { HBORD = { ids: c.ids, at: +c.at }; localStorage.setItem(HB_KEY, JSON.stringify(HBORD)); } } catch (e) {} }
+function ordAdopt() { hbAdopt(); try { const c = CFG && CFG.appOrder; if (c && Store.isOwner() && (+c.at || 0) > (APPORD.at || 0)) { APPORD = { mode: c.mode || '', ids: Array.isArray(c.ids) ? c.ids : [], at: +c.at }; localStorage.setItem(ORD_KEY, JSON.stringify(APPORD)); } } catch (e) {} }
 function orderedApps(list) {
   const base = list.slice(), m = APPORD.mode;
   if (m === 'az' || m === 'za') {
@@ -108,6 +118,38 @@ document.addEventListener('pointerdown', e => {
   };
   h.addEventListener('pointermove', mv); h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
 });
+
+/* HD0512SA317: ہوم کے بٹن — 0.35 سیکنڈ دبائے رکھیں (فون ہلکا سا ہلے گا)، پھر انگلی سے کھینچ کر دوسرے بٹن پر چھوڑ دیں؛ سیدھا ٹیپ پہلے جیسا کام کرتا ہے */
+(() => {
+  let cur = null, block = false;
+  document.addEventListener('touchmove', e => { if (cur && cur.on && e.cancelable) e.preventDefault(); }, { passive: false });
+  document.addEventListener('contextmenu', e => { if (cur && e.target.closest && e.target.closest('.issHm .issB')) e.preventDefault(); });
+  document.addEventListener('click', e => { if (block) { block = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest && e.target.closest('.issHm .issB[data-bk]'); if (!b || (e.pointerType === 'mouse' && e.button)) return;
+    const box = b.parentNode, x0 = e.clientX, y0 = e.clientY, d = { on: false, timer: 0, over: null }; cur = d;
+    const hit = (x, y) => [...box.children].find(c => c !== b && (r => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom)(c.getBoundingClientRect())) || null;
+    d.timer = setTimeout(() => { d.on = true; b.classList.add('hbPick'); try { b.setPointerCapture(e.pointerId); } catch (x) {} try { navigator.vibrate && navigator.vibrate(25); } catch (x) {} }, 350);
+    const mv = ev => {
+      const dx = ev.clientX - x0, dy = ev.clientY - y0;
+      if (!d.on) { if (Math.abs(dx) > 10 || Math.abs(dy) > 10) done(true); return; }
+      b.style.transform = `translate(${dx}px,${dy}px) scale(1.06)`;
+      const o = hit(ev.clientX, ev.clientY); if (o !== d.over) { if (d.over) d.over.classList.remove('hbOver'); if (o) o.classList.add('hbOver'); d.over = o; }
+    };
+    const done = cancel => {
+      clearTimeout(d.timer); document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', cc);
+      const o = d.over; b.classList.remove('hbPick'); b.style.transform = ''; if (o) o.classList.remove('hbOver');
+      if (d.on) { block = true; setTimeout(() => { block = false; }, 450); }
+      if (d.on && !cancel && o) {
+        const ids = [...box.children].map(c => c.dataset.bk), from = ids.indexOf(b.dataset.bk), to = ids.indexOf(o.dataset.bk);
+        if (from > -1 && to > -1 && from !== to) { ids.splice(to, 0, ids.splice(from, 1)[0]); ids.forEach(k => { const n = box.querySelector(`[data-bk="${k}"]`); if (n) box.appendChild(n); }); hbSave(ids); }
+      }
+      cur = null;
+    };
+    const up = () => done(false), cc = () => done(true);
+    document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', cc);
+  });
+})();
 
 /* ---------- زبان ---------- */
 const DICT = {
@@ -438,7 +480,15 @@ function playVideo(id) {
 /* HD1511SU088: ہوم پر ایپس کے اوپر — «سب مسائل» اور «ایکسپورٹ» */
 function issHomeBtns() {
   const E = LANG === 'en', all = ISSUES.filter(aiLive).length, n = ISSUES.filter(aiStanding).length, w = ISSUES.filter(i => i.fcAt && aiLive(i)).length;
-  return `<div class="issHm"><button class="issB b" data-act="expIss">🎒 ${E ? 'Free Claude bundle' : 'فری کلاڈ گٹھڑی'}${n ? ` <i>${n}</i>` : ''}${w ? ` <i class="w">⏳${w}</i>` : ''}</button><button class="issB c" data-act="fcAutoTog" style="${fcAutoOn() ? 'background:linear-gradient(135deg,#16a34a,#166534)' : 'background:linear-gradient(135deg,#94a3b8,#64748b)'}">🤖 ${E ? 'Auto bundle' : 'خود گٹھڑی'}: ${fcAutoOn() ? (E ? 'ON' : 'چالو') : (E ? 'OFF' : 'بند')}</button><button class="issB c" data-act="zips">📦 ${E ? 'Latest zip' : 'تازہ زپ'}</button><button class="issB c" data-act="pkgs" style="background:linear-gradient(135deg,#dc2626,#991b1b)">💳 ${E ? 'Packages & subscriptions' : 'پیکج و سبسکرپشن'}</button><button class="issB c" data-act="devhub" style="background:linear-gradient(135deg,#7c3aed,#4c1d95)">🔐 ${E ? 'Developer panels' : 'ڈویلپر پینل'}</button><button class="issB" data-act="purgeOld" style="background:linear-gradient(135deg,#dc2626,#991b1b)">🧹 ${E ? 'Delete solved > ' + Math.round(KEEP_MS / 36e5) + 'h' : 'حذف — ' + Math.round(KEEP_MS / 36e5) + ' گھنٹے پرانے'}${oldSolved().length ? ` <i>${oldSolved().length}</i>` : ''}</button></div>`;
+  const BT = {
+    fc: `<button data-bk="fc" class="issB b" data-act="expIss">🎒 ${E ? 'Free Claude bundle' : 'فری کلاڈ گٹھڑی'}${n ? ` <i>${n}</i>` : ''}${w ? ` <i class="w">⏳${w}</i>` : ''}</button>`,
+    auto: `<button data-bk="auto" class="issB c" data-act="fcAutoTog" style="${fcAutoOn() ? 'background:linear-gradient(135deg,#16a34a,#166534)' : 'background:linear-gradient(135deg,#94a3b8,#64748b)'}">🤖 ${E ? 'Auto bundle' : 'خود گٹھڑی'}: ${fcAutoOn() ? (E ? 'ON' : 'چالو') : (E ? 'OFF' : 'بند')}</button>`,
+    zip: `<button data-bk="zip" class="issB c" data-act="zips">📦 ${E ? 'Latest zip' : 'تازہ زپ'}</button>`,
+    pkg: `<button data-bk="pkg" class="issB c" data-act="pkgs" style="background:linear-gradient(135deg,#dc2626,#991b1b)">💳 ${E ? 'Packages & subscriptions' : 'پیکج و سبسکرپشن'}</button>`,
+    dev: `<button data-bk="dev" class="issB c" data-act="devhub" style="background:linear-gradient(135deg,#7c3aed,#4c1d95)">🔐 ${E ? 'Developer panels' : 'ڈویلپر پینل'}</button>`,
+    purge: `<button data-bk="purge" class="issB" data-act="purgeOld" style="background:linear-gradient(135deg,#dc2626,#991b1b)">🧹 ${E ? 'Delete solved > ' + Math.round(KEEP_MS / 36e5) + 'h' : 'حذف — ' + Math.round(KEEP_MS / 36e5) + ' گھنٹے پرانے'}${oldSolved().length ? ` <i>${oldSolved().length}</i>` : ''}</button>`
+  };
+  return `<div class="issHm">${hbList().map(k => BT[k]).join('')}</div>`;
 }
 /* HD3011MO248 (مالک کا حکم): ہوم پر «سب مسائل» بٹن، جامنی «پارٹیاں» بٹن اور درمیان کا «کام جاری / حل شدہ» کارڈ ختم — ان کی جگہ ایک لمبی سرچ بار۔
    بار پر انگلی لگتے ہی سب مسائل کی فہرست: ہر لائن میں حالت + HD نمبر + پارٹی کا نام + ایپ کا آئیکن، نیچے مسئلے کی ایک لائن۔ ایپ چنیں تو صرف اسی ایپ کے، نہ چنیں تو سب۔
@@ -1607,7 +1657,7 @@ async function srvPackFor(id, fromRow) {
       `A) If you changed the APP: return ONE zip named with the NEW app version (same pattern as ${m.ver}).\n   - Inside: only the changed app files, at the root (always index.html + sw.js, because the version changes in both).\n   - NO server folder, NO worker.js, NO unchanged files, NO READ-ME.\n   - Owner uploads it: Help Desk -> Latest zip -> ${nm} -> Upload zip.\n\n` +
       `B) If you changed the SERVER: return worker.js ALONE (not zipped, not inside the app zip).\n   - Owner uploads it: Help Desk -> Latest zip -> Server file -> Upload changed worker.js.\n\n` +
       `C) If you did not change one of them, do NOT return it at all.\n\n` +
-      `At the end, tell the owner in Urdu exactly which file goes where, and which one was not changed.\n\n` +
+      `LANGUAGE: Talk to the owner ONLY in Urdu (اردو) in the chat — every reply, explanation and question, from the first message to the last. Never write the chat in English (code, file names and version numbers may stay in English). At the end, tell the owner in Urdu exactly which file goes where, and which one was not changed.\n\n` +
       `=== مالک کے لیے ===\nClaude صرف بدلی ہوئی فائلیں واپس دے گا اور آخر میں لکھے گا کون سی کہاں اپلوڈ کرنی ہے۔ ایپ کی زپ → «Upload zip»، worker.js → «Server file»۔ جو نہ ملے وہ نہیں بدلی۔\n`;
     const files = [...m.files, { name: 'server/worker.js', data: new Uint8Array(w) }, { name: 'READ-ME.txt', data: enc.encode(readme) }];
     const u = URL.createObjectURL(HDZips.zip(files)), l = document.createElement('a');
@@ -3292,7 +3342,7 @@ async function bnGo() {
       `A) If you changed an APP: return ONE zip PER APP, named with that app's NEW version (same pattern as the folder's current version).\n   - Inside: only the changed app files, at the root (always index.html + sw.js, because the version changes in both).\n   - NO folders, NO worker.js, NO unchanged files, NO READ-ME, NO screenshots.\n   - Owner uploads it: Help Desk -> Latest zip -> <that app> -> Upload zip.\n\n` +
       `B) If you changed the SERVER (only possible where server/worker.js was provided): return worker.js ALONE (not zipped, not inside an app zip).\n   - Owner uploads it: Help Desk -> Latest zip -> Server file -> Upload changed worker.js.\n\n` +
       `C) If you did not change an app or the server, do NOT return it at all.\n\n` +
-      `At the end, tell the owner in Urdu: which issue numbers are solved, exactly which file goes where, and which apps/files were not changed.\n\n` +
+      `LANGUAGE: Talk to the owner ONLY in Urdu (اردو) in the chat — every reply, explanation and question, from the first message to the last. Never write the chat in English (code, file names and version numbers may stay in English). At the end, tell the owner in Urdu: which issue numbers are solved, exactly which file goes where, and which apps/files were not changed.\n\n` +
       `=== مالک کے لیے ===\nClaude صرف بدلی ہوئی فائلیں واپس دے گا: ہر ایپ کی الگ زپ (اندر index.html + sw.js) → «تازہ زپ» میں اسی ایپ کے آگے «Upload zip»؛ worker.js اکیلی → «Server file»۔ جو نہ ملے وہ نہیں بدلی۔\n` +
       (notes.length ? '\n⚠️ ' + notes.join('\n⚠️ ') + '\n' : '');
     files.unshift({ name: 'READ-ME.txt', data: enc.encode(readme) });
@@ -3390,7 +3440,7 @@ function promptTxt(a, arr, ver, url, withSrv) {
     `6. Bump the app version (same pattern${ver ? ' as ' + ver : ''}, serial +1) everywhere it appears (index.html + sw.js cache name) and update UPDATE_NOTE with one short line.`,
     '7. Put SOLVED.txt at the root of your zip with the issue numbers you really fixed, one per line.',
     ...(withSrv ? ['8. If the server (server/worker.js) must change, return worker.js separately (not inside the app zip).'] : []),
-    'At the end, explain to the owner in simple Urdu, issue by issue: solved or not, and what changed.');
+    'LANGUAGE: Talk to the owner ONLY in Urdu (اردو) in the chat — every reply, explanation and question, from the first message to the last. Never write the chat in English (code, file names and version numbers may stay in English). At the end, explain to the owner in simple Urdu, issue by issue: solved or not, and what changed.');
   return L.join('\n') + '\n';
 }
 function fcZipName(a, arr, ver) { return fcTag(a, arr, ver) + '.zip'; }
@@ -3436,7 +3486,7 @@ async function fcBundles() {
           `=== RULES FOR CLAUDE (must follow) ===\n1. Solve EVERY issue in issues.txt, one by one, carefully (not by guesswork). Do not change prices, payments, subscriptions, or delete data.\n2. Give back ONLY the files you actually changed. NEVER return an unchanged file.\n` +
           `3. App changed: return ONE zip named with the NEW app version${ver ? ' (same pattern as ' + ver + ', serial +1)' : ''}. Inside: only changed app files at the root (always index.html + sw.js — the version changes in both — plus the update note). No server folder, no worker.js, no screenshots, no READ-ME.\n` +
           (withSrv ? `4. Server changed: return worker.js ALONE (not zipped, not inside the app zip).\n` : '') +
-          `${withSrv ? '5' : '4'}. At the end, tell the owner in Urdu, for EACH issue number: solved or not, what you changed, and exactly which file to upload where.\n` +
+          `${withSrv ? '5' : '4'}. LANGUAGE: Talk to the owner ONLY in Urdu (اردو) in the chat — every reply, explanation and question, from the first message to the last. Never write the chat in English (code, file names and version numbers may stay in English). At the end, tell the owner in Urdu, for EACH issue number: solved or not, what you changed, and exactly which file to upload where.\n` +
           `${withSrv ? '6' : '5'}. ALSO put a small file SOLVED.txt at the ROOT of the app zip: only the numbers of the issues you really solved, one per line (e.g. ${arr.map(i => i.no).slice(0, 2).join(' / ')}). The Help Desk reads it, removes it before upload, and closes those issues by itself.\n\n` +
           `=== مالک کے لیے ===\nیہ زپ فری Claude کو دیں: «سب مسئلے حل کرو»۔ واپسی: ایپ کی زپ → ہیلپ ڈیسک «📦 تازہ زپ» ← ${nm} ← «⬆️ Upload zip»${withSrv ? '؛ worker.js → اسی قطار میں «⬆️🖥️ Upload new worker.js»' : ''}۔ لائیو ہوتے ہی ہیلپ ڈیسک پوچھے گا کہ (${nos}) میں سے کون سے حل ہوئے — ✓ والے «✅ حل» اور گاہکوں کو جواب؛ باقی Claude کے پاس رہیں گے۔\n` +
           (notes.length ? '\n⚠️ ' + notes.join('\n⚠️ ') + '\n' : '');
@@ -3551,7 +3601,7 @@ async function fcBundlesOld() {
           `=== RULES FOR CLAUDE (must follow) ===\n1. Fix only this issue. Do not change prices, payments, subscriptions or delete data.\n2. Give back ONLY the files you actually changed. NEVER return an unchanged file.\n` +
           `3. If you changed the APP: return ONE zip named with the NEW app version${ver ? ' (same pattern as ' + ver + ', serial +1)' : ''}. Inside: only changed app files at the root (always index.html + sw.js — the version changes in both — plus the update note). No server folder, no worker.js, no screenshots, no READ-ME.\n` +
           (withSrv ? `4. If you changed the SERVER: return worker.js ALONE (not zipped, not inside the app zip).\n` : '') +
-          `${withSrv ? '5' : '4'}. At the end, tell the owner in Urdu: what was wrong, what you changed, and exactly which file to upload where.\n\n` +
+          `${withSrv ? '5' : '4'}. LANGUAGE: Talk to the owner ONLY in Urdu (اردو) in the chat — every reply, explanation and question, from the first message to the last. Never write the chat in English (code, file names and version numbers may stay in English). At the end, tell the owner in Urdu: what was wrong, what you changed, and exactly which file to upload where.\n\n` +
           `=== مالک کے لیے ===\nیہ زپ فری Claude کو دیں اور کہیں: «یہ مسئلہ حل کرو»۔ واپسی: ایپ کی زپ → ہیلپ ڈیسک «📦 تازہ زپ» ← ${nm} ← «⬆️ Upload zip»${withSrv ? '؛ worker.js → «🖥️ Server file» ← «Upload changed worker.js»' : ''}۔ پھر اس مسئلے کو حل شدہ کر دیں۔\n` +
           (notes.length ? '\n⚠️ ' + notes.join('\n⚠️ ') + '\n' : '');
         files.unshift({ name: '00-READ-ME-FREE-CLAUDE.txt', data: enc.encode(readme) });
