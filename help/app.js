@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0412FR298';
-const UPDATE_NOTE = '🗄️ ARCHIVE (ایپ آرکائیو میں / واپس)؛ 📦 تازہ زپ میں ایک قطار میں دو ایپس + «⚙️ Buttons» سے حصوں کی ترتیب؛ ہر ایپ میں Help Desk کا ایک جیسا بٹن';
+const APP_VERSION = 'HD0412FR299';
+const UPDATE_NOTE = '🗄️ ARCHIVE کا نیا لکڑی کی الماری والا آئیکن؛ آڑھت بک اور FFPOS الماری میں؛ ہوم کی ہر ایپ پر الماری کا چھوٹا بٹن، واپسی ایک ٹچ';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -536,7 +536,7 @@ function vHome() {
   const tiles = (own ? orderedApps(APPS.filter(a => !a.gone && !isArc(a.id))) : APPS.filter(a => !a.hide && !a.gone)).map(a => {
     const nn = own ? ISSUES.filter(i => !i.arch && i.app === a.id && i.status === 'new').length : 0;
     const n = open.filter(i => i.app === a.id).length - nn; // نیلا = جن پر کام چل رہا ہے (نئے الگ سرخ میں)
-    return `<button class="ap" data-act="${own && a.id !== 'HD' ? 'oapp' : 'app'}" data-id="${esc(a.id)}">${nn ? `<span class="bd2">${nn} ${LANG === 'en' ? 'new' : (nn === 1 ? 'نیا' : 'نئے')}</span>` : ''}${appIcon(a)}<span class="n ${/[a-z]/i.test(AN(a)) && LANG !== 'en' ? 'en' : ''}">${esc(AN(a))}</span>${n ? `<span class="bd">${n}</span>` : ''}</button>`;
+    return `<button class="ap" data-act="${own && a.id !== 'HD' ? 'oapp' : 'app'}" data-id="${esc(a.id)}">${nn ? `<span class="bd2">${nn} ${LANG === 'en' ? 'new' : (nn === 1 ? 'نیا' : 'نئے')}</span>` : ''}${appIcon(a)}<span class="n ${/[a-z]/i.test(AN(a)) && LANG !== 'en' ? 'en' : ''}">${esc(AN(a))}</span>${n ? `<span class="bd">${n}</span>` : ''}${own && a.id !== 'HD' ? `<span class="tArc" data-act="arcIn" data-id="${esc(a.id)}" title="ARCHIVE">${ARC_ICO(18)}</span>` : ''}</button>`;
   }).join('');
   return `
   ${own ? apprStrip() : ''}
@@ -1068,9 +1068,10 @@ function zSecPanel() {
 }
 function zSecMove(k, d) { const o = zSecOrder(), i = o.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= o.length) return; o.splice(i, 1); o.splice(j, 0, k); zSecSet(o); zipSheet(); }
 const ARC_KEY = 'pbthd_arch';
-const ARC_ICO = (s) => `<svg class="arcI" width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="2" width="26" height="27" rx="3" fill="#92400e"/><rect x="5" y="4" width="10.5" height="23" rx="1.5" fill="#d97706"/><rect x="16.5" y="4" width="10.5" height="23" rx="1.5" fill="#b45309"/><circle cx="13.3" cy="15.5" r="1.3" fill="#fde68a"/><circle cx="18.7" cy="15.5" r="1.3" fill="#fde68a"/><rect x="6" y="29" width="4" height="2" rx="1" fill="#78350f"/><rect x="22" y="29" width="4" height="2" rx="1" fill="#78350f"/></svg>`;
+const ARC_ICO = (s) => `<img class="arcI" src="img/archive.svg" width="${s}" height="${s}" alt="">`;   /* HD0412FR299 (مالک کا چنا): لکڑی کی دو دروازوں والی الماری */
+const ARC_DEF = ['AB', 'FFPOS'];   /* HD0412FR299 (مالک کا حکم): آڑھت بک + FFPOS (کوئی گاہک نہیں) — پہلی بار خود ARCHIVE میں */
 function arcList() {
-  let o = { ids: [], at: 0 }; try { const v = JSON.parse(localStorage.getItem(ARC_KEY) || 'null'); if (v && Array.isArray(v.ids)) o = v; } catch (e) {}
+  let o = { ids: ARC_DEF.slice(), at: 0 }; try { const v = JSON.parse(localStorage.getItem(ARC_KEY) || 'null'); if (v && Array.isArray(v.ids)) o = v; } catch (e) {}
   try { const c = CFG && CFG.archApps; if (c && Array.isArray(c.ids) && (+c.at || 0) > (+o.at || 0)) { o = c; localStorage.setItem(ARC_KEY, JSON.stringify(o)); } } catch (e) {}
   return o.ids.filter(id => id !== 'HD');
 }
@@ -1081,10 +1082,10 @@ function arcSet(ids) {
   try { if (Store.isOwner() && Store.setCfg) { CFG.archApps = o; Store.setCfg({ archApps: o }).catch(() => {}); } } catch (e) {}
 }
 function arcIn(id) {
-  const a = appOf(id); if (!confirm('ARCHIVE — «' + AN(a) + '» آرکائیو میں رکھیں؟\n\nایپ اور گاہکوں کا ڈیٹا ویسا رہے گا — بس یہ فہرستوں میں نظر نہیں آئے گی اور اس پر کام نہیں ہوگا۔ ARCHIVE کھول کر کبھی بھی واپس لا سکتے ہیں۔')) return;
+  const a = appOf(id); if (!confirm('⚠️ ARCHIVE — کیا واقعی «' + AN(a) + '» الماری میں رکھنی ہے؟\n\nیہ ایپ سرد خانے میں چلی جائے گی — منجمد (فریز): اس پر کوئی اپڈیٹ، کوئی نیا کام، کوئی زپ / پیکج نہیں ہوگا جب تک آپ خود الماری سے واپس نہ نکالیں۔\nایپ اور گاہکوں کا ڈیٹا ویسا رہے گا۔')) return;
   arcSet(arcList().concat(id)); toast('ARCHIVE ✓ ' + AN(a)); if ($('#sheet [data-arc]')) arcSheet(); else if ($('#sheet [data-zi]')) zipSheet(); else render();
 }
-function arcOut(id) { const a = appOf(id); arcSet(arcList().filter(x => x !== id)); toast('↩️ ' + AN(a) + ' — فہرست میں واپس'); arcSheet(); }
+function arcOut(id) { arcSet(arcList().filter(x => x !== id)); arcSheet(); try { if (!$('#sheet [data-arc]')) render(); } catch (e) {} }   /* مالک کا حکم: واپسی ایک ٹچ — نہ تصدیق، نہ پیغام */
 function arcSheet() {
   const L = arcList().map(appOf).filter(a => a && a.id !== 'other');
   sheet(`<div class="arcSh" data-arc="1" dir="rtl"><h2>${ARC_ICO(30)} ARCHIVE <small>آرکائیو (${L.length})</small><button class="x" data-act="close">✕</button></h2>
