@@ -13,7 +13,7 @@
     MA: { ur: 1, n: 'میرا مکتبہ', ic: BASE + 'MA/icons/icon-512.png', c1: '#7c2d12', c2: '#3b1206', rq: '📩 پیکج منگوائیں' },
     /* پلے اسٹور ایپس: قیمت / باہر کی ادائیگی کا ذکر نہیں — صرف Google Play */
     DG: { ur: 1, n: 'جی جی کھاتہ بک', ic: BASE + 'DG/icon-512x512.png', c1: '#0f766e', c2: '#073b37', play: 1 },
-    MCS: { ur: 1, n: 'مائی سٹی شائنز', ic: BASE + 'MCS/icons/icon-512.png', c1: '#7e22ce', c2: '#2e0a4f', play: 1,
+    MCS: { ur: 1, n: 'مائی سٹی شائنز', ic: BASE + 'MCS/icons/icon-192.png', c1: '#7e22ce', c2: '#2e0a4f', play: 1,
       pst: 'ایپ میں My Portal پر سبز بٹن دبا کر Google Play سے سبسکرپشن لیں',
       ptl: 'Google Play سے سبسکرپشن لیتے ہی آپ کا کاروبار خود Approved ہو کر پورے پاکستان میں لوگوں کو نظر آئے گا۔' },
     AIO: { ur: 0, n: 'AIO POS', ic: BASE + 'AIO/icon-512.png', c1: '#1e3a8a', c2: '#0b1640', play: 1 },
@@ -140,5 +140,5 @@
       }
     });
   }
-  window.PBTRemind = { open, poster, content };
+  window.PBTRemind = { open, poster, content, icon: k => (A[k] || {}).ic || '' };
 })();
