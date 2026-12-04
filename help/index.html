@@ -616,12 +616,6 @@ html.embed #nav{display:none}html.embed body{padding-bottom:0}html.embed #ov{bot
 .issB i.w{background:#ddd6fe;color:#4c1d95}
 </style>
 <style>/* HD2811SA218 */
-.zEta{margin:8px auto;padding:8px 12px 10px;max-width:78%;border-radius:18px;text-align:center;background:linear-gradient(135deg,#fde68a,#f59e0b);color:#422006;border:2px solid #b45309;box-shadow:0 3px 10px rgba(180,83,9,.3);display:flex;flex-direction:column;align-items:center;gap:2px}
-.zEtaT,.zEtaS,.zEtaM.w{font-family:NooriK,'Jameel Noori Nastaleeq Kasheeda',Noori,'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif!important;font-weight:400!important;font-synthesis:none}
-.zEtaT{font-size:19px;line-height:2.1;color:#3b1d04}
-.zEtaM{min-width:92px;padding:2px 22px 4px;border-radius:14px;background:linear-gradient(160deg,#0f2a5c,#1e3a8a);color:#fde047;border:2px solid #fff7d6;box-shadow:inset 0 2px 6px rgba(0,0,0,.35),0 2px 8px rgba(30,58,138,.45);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:36px;font-weight:800;line-height:1.35;letter-spacing:1px;font-variant-numeric:tabular-nums;direction:ltr}
-.zEtaM.w{font-size:20px;letter-spacing:0;line-height:2;direction:rtl}
-.zEtaS{font-size:16px;line-height:2;opacity:.95;color:#3b1d04}
 </style>
 <style>/* HD2811SA219: ✖ Cancel بٹن */
 .zipEn .zpFt .tb.zpCx{flex:0 0 auto;margin:0;width:auto;min-width:0;height:34px;padding:0 10px;font-size:13px;font-weight:800;background:#dc2626;color:#fff;border-color:#b91c1c}.zipEn .zpFt .tb.zpRf{margin:0}.zipEn .zpFt .tb.zpCx.idle{background:#e2e8f0;color:#475569;border-color:#cbd5e1}</style>
@@ -757,7 +751,6 @@ html[lang=en] .dQDone b{font-family:var(--en);font-weight:700;font-size:20px}
 .zipEn .zpFt{gap:4px;margin-top:4px}.zipEn .zpFt .zpFtL>.zpP.ring{flex:0 0 34px;width:34px;height:34px}.zipEn .zpP.ring svg,.zipEn .zpP.ring .pc{width:34px;height:34px}.zipEn .zpP.ring .pc{font-size:9px}
 .zipEn .zpFt .tb.zpCx{height:28px;padding:0 6px;font-size:10.5px}
 .zipEn .zpFt button.tb.zpRf{width:34px!important;height:34px!important;min-width:34px!important;margin:0 2px 4px!important}.zipEn .zpRf .zri{width:18px;height:18px}
-.zipEn .zEta{padding:4px;font-size:10px}
 .zpArc{flex:0 0 auto;border:1.5px solid #d6b98c;background:#fff8ed;border-radius:9px;width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .arcBtn{display:inline-flex;align-items:center;gap:6px;border:2px solid #92400e;background:linear-gradient(180deg,#fff7ed,#fde7c7);color:#78350f;border-radius:999px;padding:5px 12px 5px 8px;font:900 13px/1.2 Arial,sans-serif;letter-spacing:.8px;cursor:pointer;box-shadow:0 2px 6px rgba(120,53,15,.25)}
 .arcBtn b{background:#92400e;color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;margin-inline-start:4px}
@@ -770,6 +763,30 @@ html[lang=en] .dQDone b{font-family:var(--en);font-weight:700;font-size:20px}
 .ap{position:relative}.arcBar{display:flex;justify-content:flex-end;margin:4px 0 8px}.arcBar .tb{display:inline-flex;align-items:center;gap:6px;border:2px solid #7e22ce;border-radius:12px;font-size:13px}.arcBar img.arcI{width:22px;height:22px}.ap .tArc{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:6px;background:#fff7ed;border:1px solid #e7c9a0;display:flex;align-items:center;justify-content:center;opacity:.92;z-index:2}
 .ap .tArc img.arcI{width:15px!important;height:15px!important;min-width:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:0!important;background:none!important}
 .arcI{display:inline-block;vertical-align:middle;object-fit:contain}
+</style>
+<style>
+/* HD0412FR308 (مالک کا حکم): ٹائمر ڈبے کے بیچ، بغیر بیک گراؤنڈ، بٹنوں کے اوپر مگر کلک آر پار؛ ڈبوں کا سائز لاک */
+.zipEn .zpP.zBrd .zt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;background:none!important;border:0!important;box-shadow:none!important;padding:0;margin:0;white-space:nowrap;direction:ltr;font:800 34px/1 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:1px;color:#fde047;text-shadow:-2px -2px 0 #0f172a,2px -2px 0 #0f172a,-2px 2px 0 #0f172a,2px 2px 0 #0f172a,0 -2px 0 #0f172a,0 2px 0 #0f172a,-2px 0 0 #0f172a,2px 0 0 #0f172a,0 0 8px rgba(0,0,0,.6)}
+.zipEn .zpP.zBrd .zt.w{font:400 17px/1.6 NooriK,'Jameel Noori Nastaleeq Kasheeda',Noori,'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;direction:rtl;letter-spacing:0}
+.zipEn .zpP.zBrd.ok .zt{display:none}
+/* HD0412FR308 (مالک کا حکم): DOWNLOAD پوری قطار نیلی، UPLOAD پوری قطار سرخ؛ بائیں پٹی صاف سفید پس منظر، موٹی رنگین لکھائی */
+.zipEn .zqD.zq2{background:#dbeafe!important;border:2px solid #2563eb!important}
+.zipEn .zqU.zq2{background:#fee2e2!important;border:2px solid #dc2626!important}
+.zipEn .zqD.zq2 .zqL{background:#fff!important;border:2px solid #2563eb!important;box-sizing:border-box;box-shadow:none!important}
+.zipEn .zqU.zq2 .zqL{background:#fff!important;border:2px solid #dc2626!important;box-sizing:border-box;box-shadow:none!important}
+.zipEn .zqD.zq2 .zqL s,.zipEn .zqU.zq2 .zqL s{font-size:9px!important;font-weight:900!important;letter-spacing:.6px!important;opacity:1!important}
+.zipEn .zqD.zq2 .zqL s{color:#1d4ed8!important}
+.zipEn .zqU.zq2 .zqL s{color:#dc2626!important}
+.zipEn .zqD.zq2 .tb.sq{background:linear-gradient(160deg,#3b82f6,#1d4ed8)!important}
+.zipEn .zqD.zq2 .tb.sq.zW{background:linear-gradient(160deg,#0ea5e9,#0369a1)!important}
+.zipEn .zqU.zq2 .tb.sq{background:linear-gradient(160deg,#f87171,#dc2626)!important}
+.zipEn .zqU.zq2 .tb.sq.zW{background:linear-gradient(160deg,#fb7185,#be123c)!important}
+.zipEn .zq2 .tb.sq.zpCx,.zipEn .zq2 .tb.sq.zpCx.idle{background:linear-gradient(160deg,#7f1d1d,#450a0a)!important;color:#fff!important}
+/* ڈبوں کا سائز پکا: دونوں کالم برابر اور لاک، کوئی مواد انہیں چوڑا نہ کر سکے */
+.zipEn .zpL{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.zipEn .zpR{min-width:0!important;max-width:100%!important;box-sizing:border-box}
+/* اپلوڈ کی چھوٹی سطر ڈبے کی اونچائی نہ بدلے — ڈبے کے نیچے تیرتی ہے */
+.zipEn .zpR>.zpU{position:absolute!important;left:2px;right:2px;top:100%;margin:2px 0 0!important;z-index:5;padding:1px 6px;border-radius:8px;background:rgba(255,255,255,.96);box-shadow:0 1px 4px rgba(0,0,0,.25);pointer-events:none;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>

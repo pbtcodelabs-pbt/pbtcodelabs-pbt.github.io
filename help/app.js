@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0412FR307';
+const APP_VERSION = 'HD0412FR308';
 const UPDATE_NOTE = '🗄️ ARCHIVE والی ایپ ہر جگہ سے غائب — پیکج کے ٹیب، ایپ کی فہرستیں، ترتیب / درجہ بندی؛ AIO Direct بھی الماری میں؛ واپس نکالیں تو ہر جگہ واپس';
 const DEV_PHONE = '03206793793';
 
@@ -926,12 +926,13 @@ function zEtaTxt(id) {
   const E = LANG === 'en', rec = zlsGet(ZPK)[id], t0 = (rec && rec.t0) || ZT0[id] || (ZT0[id] = Date.now()), est = zDurAvg() + 5000, el = Date.now() - t0;
   return { num: el <= est, main: el <= est ? zClock(est - el) : (E ? 'a little longer…' : 'تھوڑی دیر اور…'), sub: el <= est ? (E ? 'estimated wait until live in the app' : 'اندازاً انتظار — ایپ میں لائیو ہونے تک') : (E ? 'taking longer than usual, still checking · +' : 'معمول سے کچھ زیادہ وقت، چیک جاری · +') + zFmt(el - est) };
 }
+/* HD0412FR308 (مالک کا حکم): نارنجی ڈبہ ختم — ٹائمر اسی جگہ (ڈبے کے بیچ، جہاں ✓ آتا ہے) بغیر بیک گراؤنڈ؛ ڈبوں کا سائز لاک */
 function zEtaHtml(id) {
   const g = ZPG[id]; if (!g || g.pct >= 100 || !(PEND[id] || ZTRK[id])) return '';
   const x = zEtaTxt(id);
-  return `<div class="zEta" data-zeta="${esc(id)}"><div class="zEtaT">⏳ ${LANG === 'en' ? 'Estimated waiting time' : 'اندازاً انتظار کا وقت'}</div><div class="zEtaM${x.num ? '' : ' w'}">${x.main}</div><div class="zEtaS">${x.sub}</div></div>`;
+  return `<span class="zt${x.num ? '' : ' w'}" data-zeta="${esc(id)}">${x.main}</span>`;
 }
-setInterval(() => { document.querySelectorAll('#sheet [data-zeta]').forEach(el => { const id = el.getAttribute('data-zeta'), g = ZPG[id]; if (!g || g.pct >= 100) { el.remove(); return; } const x = zEtaTxt(id), m = el.querySelector('.zEtaM'), s = el.querySelector('.zEtaS'); if (m) { m.textContent = x.main; m.className = 'zEtaM' + (x.num ? '' : ' w'); } if (s) s.textContent = x.sub; }); }, 1000);
+setInterval(() => { document.querySelectorAll('#sheet [data-zeta]').forEach(el => { const id = el.getAttribute('data-zeta'), g = ZPG[id]; if (!g || g.pct >= 100 || !(PEND[id] || ZTRK[id])) { el.remove(); return; } const x = zEtaTxt(id); if (el.textContent !== x.main) el.textContent = x.main; el.classList.toggle('w', !x.num); }); }, 1000);
 /* HD0112TU258 (مالک کا حکم #507): گول پروگریس — خالی سے بھرتی؛ سرخ (0–25) ← پیلا (25–50) ← نیلا (50–75) ← سبز (75–100)؛ بیچ میں فیصد، 100 پر ✓ پھر غائب */
 const ZC = 113.1, ZDN = {}, ZFX = {}, ZRFB = {};
 const zCol = p => p > 75 ? '#16a34a' : p > 50 ? '#2563eb' : '#eab308';   /* HD0412FR306: 0–50 پیلا، 50–75 نیلا، 75–100 سبز */
@@ -942,7 +943,7 @@ function zpgHtml(id) {
   const p = Math.max(0, Math.min(100, g.pct | 0));
   if (p >= 100) { zDoneHide(id); if (Date.now() - ZDN[id] > 2500) return ''; } else delete ZDN[id];
   /* HD0412FR306 (مالک کا حکم): گول پروگریس کی جگہ پورے ڈبے کا کنارہ بھرتا ہے (VN جیسا) — 0–50 پیلا، 50–75 نیلا، 75–100 سبز، پھر بیچ میں ✓ */
-  return `<div class="zpP zBrd${p >= 100 ? ' ok' : ''}" data-zp="${esc(id)}"><svg aria-hidden="true"><rect class="rt" pathLength="${ZC}"/><rect class="rg" pathLength="${ZC}" style="stroke:${zCol(p)};stroke-dasharray:${ZC};stroke-dashoffset:${zOff(p)}"/></svg><span class="pc">${p >= 100 ? '✓' : p + '%'}</span></div>`;
+  return `<div class="zpP zBrd${p >= 100 ? ' ok' : ''}" data-zp="${esc(id)}"><svg aria-hidden="true"><rect class="rt" pathLength="${ZC}"/><rect class="rg" pathLength="${ZC}" style="stroke:${zCol(p)};stroke-dasharray:${ZC};stroke-dashoffset:${zOff(p)}"/></svg><span class="pc">${p >= 100 ? '✓' : p + '%'}</span>${p >= 100 ? '' : zEtaHtml(id)}</div>`;
 }
 function zRingUpd(el, pct) {
   pct = Math.max(0, Math.min(100, pct | 0));
@@ -950,6 +951,7 @@ function zRingUpd(el, pct) {
   if (g) { g.style.strokeDashoffset = zOff(pct); g.style.stroke = zCol(pct); }
   if (t) t.textContent = pct >= 100 ? '✓' : pct + '%';
   el.classList.toggle('ok', pct >= 100);
+  if (pct >= 100) { const q = el.querySelector('.zt'); if (q) q.remove(); }
   if (pct >= 100) zDoneHide(id); else delete ZDN[id];
 }
 function zpg(id, pct) {
@@ -1154,7 +1156,7 @@ function zipSheet() {
         ${(a.id === 'AIO' || a.id === 'MCS' || a.id === 'AIO-POS-DIRECT' || a.id === 'SM' || a.id === 'MA' || a.id === 'FM' || a.id === 'Hifz-progress') ? `<div class="zpLic"><div class="zpLicBox"><button class="zpLicB" data-act="lic" data-id="${esc(a.id === 'AIO-POS-DIRECT' ? 'DR' : a.id === 'Hifz-progress' ? 'MD' : a.id)}">${a.id === 'MCS' ? '✅ Activate business (1 year)' : a.id === 'SM' ? '✅ Activate package (SM ID)' : a.id === 'Hifz-progress' ? '✅ Activate package (MD ID)' : a.id === 'MA' ? '✅ Activate package (MA ID)' : a.id === 'FM' ? '✅ Activate package (FM ID)' : '✅ Activate package (AIO ID)'}</button></div></div>` : ''}
       </div>
       ${zSecOrder().map(k => k === 'dl' ? `<div class="zq zqD zq2" title="DOWNLOAD"><span class="zqL"><s>DOWNLOAD</s></span><button class="tb sq" data-act="zipGo" data-id="${esc(a.id)}"><i>${ZSV(ZIC.box)}</i><s>Zip</s></button><button class="tb sq zW zZW" data-act="zipSrv" data-id="${esc(a.id)}" title="Zip + worker.js"><em>📦<b>+</b>🖥️</em><s>Zip + worker</s></button>${c && c.blob ? `<button class="tb sq zpRdy" data-act="zipDl" data-id="${esc(a.id)}"><i>${ZSV(ZIC.ok)}</i><s>Save</s></button>` : ''}</div>` : k === 'ul' ? `<div class="zq zqU zq2" title="UPLOAD"><span class="zqL"><s>UPLOAD</s></span><button class="tb sq" data-act="zipUp" data-id="${esc(a.id)}"><i>${ZSV(ZIC.box)}</i><s>Zip</s></button><button class="tb sq zW" data-act="zipSrvUp" data-id="${esc(a.id)}"><i>${ZSV(ZIC.srv)}</i><s>worker</s></button><button class="tb sq zpCx${(PEND[a.id] || ZTRK[a.id] || ZXHR[a.id] || zlsGet(ZPK)[a.id] || ZPG[a.id]) ? '' : ' idle'}" data-act="zipCx" data-id="${esc(a.id)}" title="Cancel"><i>${ZSV('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>')}</i><s>Cancel</s></button></div>` : apkRow(a)).join('')}
-      ${zEtaHtml(a.id)}<div class="zpFt"><div class="zpFtL">${zpgHtml(a.id)}</div></div>
+      <div class="zpFt"><div class="zpFtL">${zpgHtml(a.id)}</div></div>
       ${ZUP[a.id] ? `<div class="zpU" dir="auto">${esc(ZUP[a.id])}</div>` : ''}
     </div>`; }).join('')}</div></div>`, true);
   { const o2 = document.querySelector('#sheet .zOrd'); if (o2 && osT) o2.scrollTop = osT; zFxApply(); }
