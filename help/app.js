@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0412FR300';
-const UPDATE_NOTE = '🗄️ ہوم کی ایپس کے اوپر سے الماری کا بٹن ہٹایا — اب ایپ کھولیں تو اندر «ARCHIVE میں رکھیں» بٹن';
+const APP_VERSION = 'HD0412FR301';
+const UPDATE_NOTE = '📦 تازہ زپ کے ڈبے بہت چھوٹے — ڈاؤن لوڈ / اپلوڈ / APK ہر حصہ ایک افقی لائن، چھوٹے چوکور بٹن، ایک صفحے پر زیادہ ایپس';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1147,18 +1147,11 @@ function zipSheet() {
       <div class="zpTop">
         <span class="zpNo">${ix + 1}</span>
         <div class="zpIc">${appIcon(a, 'appMini')}</div>
-        <div class="zpNm"><b>${esc(ZN(a))}</b><small class="num">${c && c.err ? '⚠️ ' + esc(c.err) : c && c.busy ? '⏳ ' + esc(c.busy) : zipLbl(a.id, c).replace('⬇️ Download latest zip', '📦 Latest zip')}</small></div>${a.id !== 'HD' ? `<button class="zpArc" data-act="arcIn" data-id="${esc(a.id)}" title="Move to cabinet">${ARC_ICO(22)}</button>` : ''}
+        <div class="zpNm"><b>${esc(ZN(a))}</b><small class="num">${c && c.err ? '⚠️ ' + esc(c.err) : c && c.busy ? '⏳ ' + esc(c.busy) : zipLbl(a.id, c).replace('⬇️ Download latest zip', '📦 Latest zip')}</small></div>${a.id !== 'HD' ? `<button class="zpArc" data-act="arcIn" data-id="${esc(a.id)}" title="Move to cabinet">${ARC_ICO(22)}</button>` : ''}<button class="tb zpRf${ZRFB[a.id] ? ' spin' : ''}" data-act="zipRf" data-id="${esc(a.id)}" title="Refresh"><svg class="zri" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>
         ${(a.id === 'AIO' || a.id === 'MCS' || a.id === 'AIO-POS-DIRECT' || a.id === 'SM' || a.id === 'MA' || a.id === 'FM' || a.id === 'Hifz-progress') ? `<div class="zpLic"><div class="zpLicBox"><button class="zpLicB" data-act="lic" data-id="${esc(a.id === 'AIO-POS-DIRECT' ? 'DR' : a.id === 'Hifz-progress' ? 'MD' : a.id)}">${a.id === 'MCS' ? '✅ Activate business (1 year)' : a.id === 'SM' ? '✅ Activate package (SM ID)' : a.id === 'Hifz-progress' ? '✅ Activate package (MD ID)' : a.id === 'MA' ? '✅ Activate package (MA ID)' : a.id === 'FM' ? '✅ Activate package (FM ID)' : '✅ Activate package (AIO ID)'}</button></div></div>` : ''}
       </div>
-      ${zSecOrder().map(k => k === 'dl' ? `<div class="zpCol zpDl"><div class="zpH">⬇️ DOWNLOAD</div>
-          <button class="tb" data-act="zipGo" data-id="${esc(a.id)}">⬇️ Only zip</button>
-          <button class="tb" data-act="zipSrv" data-id="${esc(a.id)}">📦🖥️ Zip + worker.js</button>
-          ${c && c.blob ? `<button class="tb zpRdy" data-act="zipDl" data-id="${esc(a.id)}">✅ Save ${esc(c.ver)}.zip</button>` : ''}
-        </div>` : k === 'ul' ? `<div class="zpCol zpUl"><div class="zpH">⬆️ UPLOAD</div>
-          <button class="tb" data-act="zipUp" data-id="${esc(a.id)}">⬆️ Zip</button>
-          <button class="tb" data-act="zipSrvUp" data-id="${esc(a.id)}">⬆️🖥️ Only worker.js</button>
-        </div>` : apkRow(a)).join('')}
-      ${zEtaHtml(a.id)}<div class="zpFt"><div class="zpFtL">${zpgHtml(a.id)}</div><button class="tb zpCx${(PEND[a.id] || ZTRK[a.id] || ZXHR[a.id] || zlsGet(ZPK)[a.id] || ZPG[a.id]) ? '' : ' idle'}" data-act="zipCx" data-id="${esc(a.id)}">✖ Cancel</button><button class="tb zpRf${ZRFB[a.id] ? ' spin' : ''}" data-act="zipRf" data-id="${esc(a.id)}"><svg class="zri" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button></div>
+      ${zSecOrder().map(k => k === 'dl' ? `<div class="zq zqD" title="DOWNLOAD"><span class="zqL">⬇️<s>DL</s></span><button class="tb sq" data-act="zipGo" data-id="${esc(a.id)}"><i>📦</i><s>Zip</s></button><button class="tb sq" data-act="zipSrv" data-id="${esc(a.id)}"><i>📦🖥️</i><s>+worker</s></button>${c && c.blob ? `<button class="tb sq zpRdy" data-act="zipDl" data-id="${esc(a.id)}"><i>✅</i><s>Save</s></button>` : ''}</div>` : k === 'ul' ? `<div class="zq zqU" title="UPLOAD"><span class="zqL">⬆️<s>UP</s></span><button class="tb sq" data-act="zipUp" data-id="${esc(a.id)}"><i>📦</i><s>Zip</s></button><button class="tb sq" data-act="zipSrvUp" data-id="${esc(a.id)}"><i>🖥️</i><s>worker</s></button></div>` : apkRow(a)).join('')}
+      ${zEtaHtml(a.id)}<div class="zpFt"><div class="zpFtL">${zpgHtml(a.id)}</div><button class="tb zpCx${(PEND[a.id] || ZTRK[a.id] || ZXHR[a.id] || zlsGet(ZPK)[a.id] || ZPG[a.id]) ? '' : ' idle'}" data-act="zipCx" data-id="${esc(a.id)}">✖ Cancel</button></div>
       ${ZUP[a.id] ? `<div class="zpU" dir="auto">${esc(ZUP[a.id])}</div>` : ''}
     </div>`; }).join('')}</div></div>`, true);
   { const o2 = document.querySelector('#sheet .zOrd'); if (o2 && osT) o2.scrollTop = osT; zFxApply(); }
@@ -1189,12 +1182,8 @@ const APKS = {
 };
 function apkRow(a) {
   const k = APKS[a.id]; if (!k) return ''; const i = esc(a.id);
-  const main = k.play ? `<a class="tb apkP" href="${esc(k.play)}" target="_blank" rel="noopener">▶️ Google Play</a>` : k.apk ? `<a class="tb apkD" href="${esc(k.apk)}" target="_blank" rel="noopener">⬇️ APK</a>` : '';
-  return `<div class="zpApk"><div class="zpH">📲 ${k.play ? 'PLAY STORE' : k.apk ? 'APK (always latest)' : 'WEB APP'}</div><div class="zpAB">${main}
-    <button class="tb apkS" data-act="apkSh" data-id="${i}">📤 Share</button>
-    <button class="tb apkC" data-act="apkCp" data-id="${i}">🔗 Copy</button>
-    ${k.web ? `<a class="tb apkW" href="${esc(k.web)}" target="_blank" rel="noopener">🌐 Web</a>` : ''}
-    ${PLAY_PKG[a.id] ? `<button class="tb apkR" data-act="playHub" data-id="${i}" title="Google Play" aria-label="Google Play" style="background:#fff;border:1.5px solid #cbd5e1;display:flex;align-items:center;justify-content:center">${PLAY_ICO.replace('width="18" height="19"', 'width="30" height="32"').replace('margin-inline-end:4px', 'margin:0')}</button>` : ''}</div></div>`;
+  const main = k.play ? `<a class="tb sq apkP" href="${esc(k.play)}" target="_blank" rel="noopener"><i>▶️</i><s>Play</s></a>` : k.apk ? `<a class="tb sq apkD" href="${esc(k.apk)}" target="_blank" rel="noopener"><i>⬇️</i><s>APK</s></a>` : '';
+  return `<div class="zq zqA" title="${k.play ? 'PLAY STORE' : k.apk ? 'APK' : 'WEB APP'}"><span class="zqL">📲<s>${k.play ? 'PLAY' : k.apk ? 'APK' : 'WEB'}</s></span>${main}<button class="tb sq apkS" data-act="apkSh" data-id="${i}"><i>📤</i><s>Share</s></button><button class="tb sq apkC" data-act="apkCp" data-id="${i}"><i>🔗</i><s>Copy</s></button>${k.web ? `<a class="tb sq apkW" href="${esc(k.web)}" target="_blank" rel="noopener"><i>🌐</i><s>Web</s></a>` : ''}${PLAY_PKG[a.id] ? `<button class="tb sq apkR" data-act="playHub" data-id="${i}" title="Google Play" aria-label="Google Play"><i>${PLAY_ICO.replace('width="18" height="19"', 'width="15" height="16"').replace('margin-inline-end:4px', 'margin:0')}</i><s>Play+</s></button>` : ''}</div>`;
 }
 /* HD0312TH285 (مالک کا حکم، 3 دسمبر): ہر پلے اسٹور ایپ کا ایک ہی بٹن (صرف گوگل پلے کا آئیکن) — نیچے دونوں کام: نئی AAB بھیجنا اور اسٹور پیج (تفصیل، سکرین شاٹ، تصویریں) */
 function playHubOpen(id) {
