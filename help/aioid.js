@@ -397,6 +397,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       if (s.k === 'rev') { cls = 'r'; head = '⛔ اس ID کا پیکج معطل ہے'; }
       else if (s.k === 'exp') { cls = 'd'; head = '⌛ پیکج ختم ہو چکا'; }
       else { cls = 'u'; head = '✅ پیکج چل رہا ہے'; }
+      if (s.k === 'exp' || (s.k === 'act' && s.left <= 15)) btn = '<div class="aRow" style="margin-top:8px"><button class="aBtn grn" data-a="trialmsg" data-v="' + esc(w.aio) + '">💬 پیکج کی یاد دہانی (پوسٹر)</button></div>';
       rows.push('📦 پیکج: <b>' + nm + '</b> · 📱 ' + (e.devices || 1) + ' فون');
       rows.push('📅 ایکٹیویٹ ہوا: <b>' + dmy(at) + '</b>' + (at ? ' ' + hm(at) : ''));
       if (e.life) rows.push('♾️ ایکسپائری: <b>لائف ٹائم</b>');
@@ -406,6 +407,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       cls = s.left <= 7 ? 'r' : s.left <= 15 ? 'd' : 'u'; head = '✅ ایپ میں پرانا پیکج چل رہا ہے — ' + s.left + ' دن باقی';
       rows.push('⏳ ایکسپائری: <b>' + dmy(s.exp) + '</b> · باقی <b>' + s.left + ' دن</b> <small>(ایپ کا اپنا پرانا کوڈ والا پیکج — یہاں سے نیا پیکج لگائیں تو آگے سے جڑے گا، پرانا کم نہیں ہو گا)</small>');
       rows.push('📥 FM ID بنی: <b>' + dmy(w.made) + '</b>');
+      if (s.left <= 15) btn = '<div class="aRow" style="margin-top:8px"><button class="aBtn grn" data-a="trialmsg" data-v="' + esc(w.aio) + '">💬 پیکج کی یاد دہانی (پوسٹر)</button></div>';
     } else if (s.k === 'trial') {
       cls = 't'; head = '🎁 ٹرائل چل رہا ہے — ' + s.left + ' دن باقی';
       rows.push('📥 ڈاؤن لوڈ (ID بنی): <b>' + dmy(w.made) + '</b> · ٹرائل ختم ہو گا: <b>' + dmy(s.exp) + '</b> <small>(ٹرائل ' + TD() + ' دن)</small>');
@@ -499,7 +501,8 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       e = s.ent; const pi = pkInfo(e), at = actAt(e);
       cls = s.k === 'rev' ? 'r' : s.k === 'exp' ? 'd' : 'u';
       txt = '📦 <b>' + esc(pi.name || '—') + '</b>' + (pi.price ? ' · 💰 Rs ' + esc(pi.price) : '') + ' · ' + (s.k === 'life' ? '♾️ لائف ٹائم' : s.k === 'act' ? '✅ ' + s.left + ' دن باقی' : s.k === 'rev' ? '⛔ معطل' : '⌛ ختم') + (at ? ' · 📅 ' + dmy(at) : '') + (e.life ? '' : ' → ' + dmy(e.exp));
-    } else if (s.k === 'app') { cls = s.left <= 7 ? 'r' : s.left <= 15 ? 'd' : 'u'; txt = (s.left <= 15 ? '⚠️ ' : '✅ ') + s.left + ' دن باقی (ایپ میں پرانا پیکج) · ختم ' + dmy(s.exp); }
+      if (s.k === 'exp' || (s.k === 'act' && s.left <= 15)) btn = bt('trialmsg', '💬', 'grn');
+    } else if (s.k === 'app') { cls = s.left <= 7 ? 'r' : s.left <= 15 ? 'd' : 'u'; txt = (s.left <= 15 ? '⚠️ ' : '✅ ') + s.left + ' دن باقی (ایپ میں پرانا پیکج) · ختم ' + dmy(s.exp); if (s.left <= 15) btn = bt('trialmsg', '💬', 'grn'); }
     else if (s.k === 'trial') { cls = 't'; txt = '🎁 ٹرائل ' + s.left + ' دن باقی · ختم ' + dmy(s.exp); btn = bt('trialmsg', '💬', 'grn'); }
     else if (s.extra) { cls = 'd'; txt = '🗂️ فالتو ID'; btn = bt('adel', '🗑️', 'red'); }
     else { cls = 'r'; txt = '🚫 ٹرائل ختم ' + dmy(s.exp); btn = bt('trialmsg', '💬', 'grn') + bt('adel', '🗑️', 'red'); }
@@ -574,6 +577,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       const st = ST[a.aio], ch = chip(st), dup = (GRP[a.aio] || []).length;
       let btn = '';
       const tel = a.mobile ? '<a class="aBtn" data-a="tel" href="tel:' + esc(aPh(a.mobile)) + '" style="padding:4px 9px;font-size:12px;text-decoration:none;color:#0f172a">📞 کال</a>' : '';   /* HD2211SU166: My City Shines جیسا — کال بھی */
+      if (st.k === 'exp' || ((st.k === 'act' || st.k === 'app') && st.left <= 15)) btn = tel + '<button class="aBtn grn" data-a="trialmsg" data-v="' + esc(a.aio) + '" style="padding:4px 9px;font-size:12px">💬 یاد دہانی</button>';   /* HD0412FR292 */
       if (st.k === 'trial') btn = tel + '<button class="aBtn grn" data-a="trialmsg" data-v="' + esc(a.aio) + '" style="padding:4px 9px;font-size:12px">💬 پیغام</button>';
       if (st.k === 'tend') btn = (st.extra ? '' : tel + '<button class="aBtn grn" data-a="trialmsg" data-v="' + esc(a.aio) + '" style="padding:4px 9px;font-size:12px">💬 پیغام</button>') + '<button class="aBtn red" data-a="adel" data-v="' + esc(a.aio) + '" style="padding:4px 9px;font-size:12px">🗑️ ہٹائیں</button>';
       const tl = (st.k === 'trial' || st.k === 'tend') ? ' · ڈاؤن لوڈ ' + dmy(a.made) + ' · ٹرائل ' + (st.k === 'trial' ? 'ختم ہو گا ' : 'ختم ہوا ') + dmy(st.exp) : (a.made ? ' · ' + dmy(a.made) : '');
@@ -709,6 +713,8 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     if (a === 'trialmsg') {
       const x = AIDS.find(z => z.aio === v) || (SEL && SEL.who.aio === v ? SEL.who : null); if (!x) return;
       { const k = APP + '|' + x.aio, a0 = (slLoad(), SLOG[k] || []); if (a0.length && d0(a0[a0.length - 1]) === d0(Date.now()) && !confirm('اس بندے کو آج ہی پیغام بھیجا جا چکا ہے (' + hm(a0[a0.length - 1]) + ')۔ کیا دوبارہ بھیجنا ہے؟')) return; if (!waSafe()) return; slAdd(k); setTimeout(draw, 600); }
+      /* HD0412FR292: ہر ایپ کا اپنا نام / آئیکن / اردو پوسٹر (remind.js) */
+      if (window.PBTRemind) { const st0 = ST[x.aio] || idState(x, x.dev); window.PBTRemind.open({ app: APP, name: x.name, aio: x.aio, idn: IDN(), st: st0, mobile: x.mobile }); return; }
       const msg = trialMsg(x), n = waNum(x.mobile);
       try { window.open('https://wa.me/' + (n ? n : '') + '?text=' + encodeURIComponent(msg), '_blank'); } catch (e) {}
       return;
