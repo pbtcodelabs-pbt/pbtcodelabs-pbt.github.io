@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0412FR308';
-const UPDATE_NOTE = '🗄️ ARCHIVE والی ایپ ہر جگہ سے غائب — پیکج کے ٹیب، ایپ کی فہرستیں، ترتیب / درجہ بندی؛ AIO Direct بھی الماری میں؛ واپس نکالیں تو ہر جگہ واپس';
+const APP_VERSION = 'HD0412FR309';
+const UPDATE_NOTE = '🧹 ایک ٹیب پٹی (گنتی + فلٹر)، زپ ڈبوں میں صرف بڑے بٹن + «⋮»؛ 🐞 خودکار کریش رپورٹ، 🎛️ ریموٹ کنٹرول (مینٹیننس / لازمی اپڈیٹ)، گٹھڑی میں PROMPT.txt، ⏰ فالو اپ پیغام';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1155,7 +1155,9 @@ function zipSheet() {
         <div class="zpNm"><b>${esc(ZN(a))}</b><small class="num">${c && c.err ? '⚠️ ' + esc(c.err) : c && c.busy ? '⏳ ' + esc(c.busy) : zipLbl(a.id, c).replace('⬇️ Download latest zip', '📦 Latest zip')}</small></div>${a.id !== 'HD' ? `<button class="zpArc" data-act="arcIn" data-id="${esc(a.id)}" title="Move to cabinet">${ARC_ICO(22)}</button>` : ''}<button class="tb zpRf${ZRFB[a.id] ? ' spin' : ''}" data-act="zipRf" data-id="${esc(a.id)}" title="Refresh"><svg class="zri" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>
         ${(a.id === 'AIO' || a.id === 'MCS' || a.id === 'AIO-POS-DIRECT' || a.id === 'SM' || a.id === 'MA' || a.id === 'FM' || a.id === 'Hifz-progress') ? `<div class="zpLic"><div class="zpLicBox"><button class="zpLicB" data-act="lic" data-id="${esc(a.id === 'AIO-POS-DIRECT' ? 'DR' : a.id === 'Hifz-progress' ? 'MD' : a.id)}">${a.id === 'MCS' ? '✅ Activate business (1 year)' : a.id === 'SM' ? '✅ Activate package (SM ID)' : a.id === 'Hifz-progress' ? '✅ Activate package (MD ID)' : a.id === 'MA' ? '✅ Activate package (MA ID)' : a.id === 'FM' ? '✅ Activate package (FM ID)' : '✅ Activate package (AIO ID)'}</button></div></div>` : ''}
       </div>
-      ${zSecOrder().map(k => k === 'dl' ? `<div class="zq zqD zq2" title="DOWNLOAD"><span class="zqL"><s>DOWNLOAD</s></span><button class="tb sq" data-act="zipGo" data-id="${esc(a.id)}"><i>${ZSV(ZIC.box)}</i><s>Zip</s></button><button class="tb sq zW zZW" data-act="zipSrv" data-id="${esc(a.id)}" title="Zip + worker.js"><em>📦<b>+</b>🖥️</em><s>Zip + worker</s></button>${c && c.blob ? `<button class="tb sq zpRdy" data-act="zipDl" data-id="${esc(a.id)}"><i>${ZSV(ZIC.ok)}</i><s>Save</s></button>` : ''}</div>` : k === 'ul' ? `<div class="zq zqU zq2" title="UPLOAD"><span class="zqL"><s>UPLOAD</s></span><button class="tb sq" data-act="zipUp" data-id="${esc(a.id)}"><i>${ZSV(ZIC.box)}</i><s>Zip</s></button><button class="tb sq zW" data-act="zipSrvUp" data-id="${esc(a.id)}"><i>${ZSV(ZIC.srv)}</i><s>worker</s></button><button class="tb sq zpCx${(PEND[a.id] || ZTRK[a.id] || ZXHR[a.id] || zlsGet(ZPK)[a.id] || ZPG[a.id]) ? '' : ' idle'}" data-act="zipCx" data-id="${esc(a.id)}" title="Cancel"><i>${ZSV('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>')}</i><s>Cancel</s></button></div>` : apkRow(a)).join('')}
+      ${'' && zSecOrder().map(k => k === 'dl' ? `<div class="zq zqD zq2" title="DOWNLOAD"><span class="zqL"><s>DOWNLOAD</s></span><button class="tb sq" data-act="zipGo" data-id="${esc(a.id)}"><i>${ZSV(ZIC.box)}</i><s>Zip</s></button><button class="tb sq zW zZW" data-act="zipSrv" data-id="${esc(a.id)}" title="Zip + worker.js"><em>📦<b>+</b>🖥️</em><s>Zip + worker</s></button>${c && c.blob ? `<button class="tb sq zpRdy" data-act="zipDl" data-id="${esc(a.id)}"><i>${ZSV(ZIC.ok)}</i><s>Save</s></button>` : ''}</div>` : k === 'ul' ? `<div class="zq zqU zq2" title="UPLOAD"><span class="zqL"><s>UPLOAD</s></span><button class="tb sq" data-act="zipUp" data-id="${esc(a.id)}"><i>${ZSV(ZIC.box)}</i><s>Zip</s></button><button class="tb sq zW" data-act="zipSrvUp" data-id="${esc(a.id)}"><i>${ZSV(ZIC.srv)}</i><s>worker</s></button><button class="tb sq zpCx${(PEND[a.id] || ZTRK[a.id] || ZXHR[a.id] || zlsGet(ZPK)[a.id] || ZPG[a.id]) ? '' : ' idle'}" data-act="zipCx" data-id="${esc(a.id)}" title="Cancel"><i>${ZSV('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>')}</i><s>Cancel</s></button></div>` : apkRow(a)).join('')}
+      ${zRow308(a, c)}
+      ${'' && zSecOrder().map(k => k === 'dl' ? `<div class="zq zqD zq2" title="DOWNLOAD"><span class="zqL"><s>DOWNLOAD</s></span><button class="tb sq" data-act="zipGo" data-id="${esc(a.id)}"><i>${ZSV(ZIC.box)}</i><s>Zip</s></button><button class="tb sq zW zZW" data-act="zipSrv" data-id="${esc(a.id)}" title="Zip + worker.js"><em>📦<b>+</b>🖥️</em><s>Zip + worker</s></button>${c && c.blob ? `<button class="tb sq zpRdy" data-act="zipDl" data-id="${esc(a.id)}"><i>${ZSV(ZIC.ok)}</i><s>Save</s></button>` : ''}</div>` : k === 'ul' ? `<div class="zq zqU zq2" title="UPLOAD"><span class="zqL"><s>UPLOAD</s></span><button class="tb sq" data-act="zipUp" data-id="${esc(a.id)}"><i>${ZSV(ZIC.box)}</i><s>Zip</s></button><button class="tb sq zW" data-act="zipSrvUp" data-id="${esc(a.id)}"><i>${ZSV(ZIC.srv)}</i><s>worker</s></button><button class="tb sq zpCx${(PEND[a.id] || ZTRK[a.id] || ZXHR[a.id] || zlsGet(ZPK)[a.id] || ZPG[a.id]) ? '' : ' idle'}" data-act="zipCx" data-id="${esc(a.id)}" title="Cancel"><i>${ZSV('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>')}</i><s>Cancel</s></button></div>` : apkRow(a)).join('')}
       <div class="zpFt"><div class="zpFtL">${zpgHtml(a.id)}</div></div>
       ${ZUP[a.id] ? `<div class="zpU" dir="auto">${esc(ZUP[a.id])}</div>` : ''}
     </div>`; }).join('')}</div></div>`, true);
@@ -1188,6 +1190,27 @@ const APKS = {
 /* HD0412FR303 (مالک کا حکم): ڈاؤن لوڈ / اپلوڈ کے بٹن بھی جدید SVG آئیکن — ایموجی نہیں */
 const ZSV = (d, s = 15) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ZIC = { dn: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>', up: '<path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/>', box: '<path d="M21 8v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8"/><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M10 12h4"/>', srv: '<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01"/><path d="M7 17.5h.01"/>', ok: '<path d="M20 6 9 17l-5-5"/>' };
+/* HD0412FR308 (مالک کا حکم — «بٹن بہت زیادہ»): ہر ڈبے میں صرف بڑے کام سامنے — ⬇️ Download، ⬆️ Upload، APK / Play / Web؛
+   باقی (Zip + worker، worker اپلوڈ، Cancel، Share، Copy، Web، Play+) «⋮» کے اندر۔ ترتیب «⚙️ Buttons» (zSecOrder) ویسی۔ */
+function zRow308(a, c) {
+  const i = esc(a.id), k = APKS[a.id] || {}, busy = !!(PEND[a.id] || ZTRK[a.id] || ZXHR[a.id] || zlsGet(ZPK)[a.id] || ZPG[a.id]);
+  const B = (act, ic, t, cls, extra) => `<button class="tb z8 ${cls || ''}" data-act="${act}" data-id="${i}"${extra || ''}><i>${ic}</i><s>${t}</s></button>`;
+  const L = (href, ic, t, cls) => `<a class="tb z8 ${cls}" href="${esc(href)}" target="_blank" rel="noopener"><i>${ic}</i><s>${t}</s></a>`;
+  const main = k.play ? L(k.play, ZSV('<path d="M7 4v16l13-8z" fill="currentColor"/>'), 'Play', 'z8A') : k.apk ? L(k.apk, ZSV(ZIC.dn), 'APK', 'z8A') : k.web ? L(k.web, ZSV('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/>'), 'Web', 'z8W') : '';
+  const P = { dl: B('zipGo', ZSV(ZIC.dn), 'Download', 'z8D', ' title="Download zip"'), ul: B('zipUp', ZSV(ZIC.up), 'Upload', 'z8U', ' title="Upload zip"'), apk: main };
+  const M = (act, ic, t, cls) => `<button class="z8m ${cls || ''}" data-act="${act}" data-id="${i}">${ic}<span>${t}</span></button>`;
+  const ML = (href, ic, t) => `<a class="z8m" href="${esc(href)}" target="_blank" rel="noopener">${ic}<span>${t}</span></a>`;
+  const menu = [
+    M('zipSrv', '📦🖥️', 'Zip + worker.js — Download'),
+    M('zipSrvUp', '⬆️🖥️', 'Upload worker.js only'),
+    (k.apk || k.play || k.web) ? M('apkSh', '📤', 'Share link') : '',
+    (k.apk || k.play || k.web) ? M('apkCp', '🔗', 'Copy link') : '',
+    k.web && (k.apk || k.play) ? ML(k.web, '🌐', 'Open web app') : '',
+    PLAY_PKG[a.id] ? M('playHub', '▶️', 'Play+ — AAB / store page') : '',
+    M('zipCx', '✖', busy ? 'Cancel (running)' : 'Cancel', 'z8x')
+  ].join('');
+  return `<div class="z8r">${c && c.blob ? B('zipDl', ZSV(ZIC.ok), 'Save', 'z8S') : ''}${zSecOrder().map(x => P[x] || '').join('')}<details class="z8more"><summary class="tb z8 z8M${busy ? ' z8busy' : ''}" title="More"><i>⋮</i><s>More</s></summary><div class="z8mm">${menu}</div></details></div>`;
+}
 function apkRow(a) {
   const k = APKS[a.id]; if (!k) return ''; const i = esc(a.id);
   /* HD0412FR302 (مالک کا حکم): APK لائن — بائیں «📲 APK» نام ہٹا، ایموجی کی جگہ صاف SVG آئیکن والے جدید بٹن (.zqA2) */
@@ -2389,14 +2412,19 @@ function tabOk(i, t) {
   // HD0511TH045 (مالک کا حکم): مکمل (✅ / stage done) اور ڈپلیکیٹ لمبی فہرستوں میں نہیں — صرف «✅ حل» / «🔗» / «📨 بھیجنا باقی» ٹیب میں
   const fin = i.status === 'done' || i.status === 'dup' || i.stage === 'done';
   if (t === 'done') return i.status === 'done' || (i.stage === 'done' && i.status !== 'dup');
+  if (t === 'wk7') return i.status === 'done' && i.doneAt > Date.now() - 7 * 864e5;   /* HD0412FR308: پرانا «اس ہفتے حل» ڈبہ */
+  if (t === 'crash') return isCrash(i) && !fin;
   if (t === 'dup') return i.status === 'dup';
   if (t === 'send') return needsSend(i);
   if (t === 'park') return !fin && (i.hold === 'later' || i.hold === 'info' || i.hold === 'draft');
   if (fin) return false;
   if (i.hold === 'later' || i.hold === 'info' || i.hold === 'draft') return false;   // HD0511TH046: ایک طرف رکھے / تفصیل کے منتظر صرف «⏸️ رکے» ٹیب میں
+  if (t === 'new') return i.status === 'new' && !isHeld(i);   /* HD0412FR308: پرانے «نئے» ڈبے جیسی گنتی */
+  if (t === 'wip') return ['seen', 'work'].includes(i.status) && !isHeld(i);
   return t === 'all' ? true : t === 'urg' ? isUrg(i) : t === 'open' ? (isOpen(i) || isHeld(i)) : t === 'hold' ? isHeld(i) : i.status === t;
 }
 const bulkTodo = i => i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done';
+const isCrash = i => /^\[AUTO-CRASH\]/.test(String(i.text || ''));   /* HD0412FR308: widget.js → crash.html سے آیا خودکار کریش */
 function ownFiltered() {
   const q = O.q.trim().toLowerCase();
   /* HD2911SU235: ہیلپ آئی ڈی (HD-0477 / hd477 / #477 / 477) — ٹیب اور ایپ کی قید کے بغیر سیدھا وہی ریکارڈ */
@@ -2414,7 +2442,10 @@ function vOwner() {
   if (!PANEL) loadPanel();
   chatAllOn();
   const C = s => ISSUES.filter(i => tabOk(i, s) && (!O.app || i.app === O.app)).length;
-  const tabs = [['urg', '⚡ ' + (LANG === 'en' ? 'Urgent' : 'فوری')], ['open', '🔓 ' + (LANG === 'en' ? 'Open' : 'کھلے')], ['req', '🔑 ' + (LANG === 'en' ? 'Account / Ad requests' : 'اکاؤنٹ / اشتہار درخواستیں')], ['hold', '⏳ ' + (LANG === 'en' ? 'Approval' : 'منظوری')], ['park', '⏸️ ' + (LANG === 'en' ? 'Parked' : 'رکے')], ['send', '📨 ' + (LANG === 'en' ? 'To send' : 'بھیجنا باقی')], ['new', '📥 ' + T('s_new')], ['seen', '👀 ' + T('s_seen')], ['work', '🔧 ' + T('s_work')], ['done', '✅ ' + T('s_done')], ['dup', '🔗 ' + T('s_dup')], ['all', LANG === 'en' ? 'All' : 'سب']];
+  /* HD0412FR308 (مالک کا حکم): اوپر کے گنتی والے ڈبے (نئے / کام جاری / منظوری / اس ہفتے حل) اور فلٹر بٹن ایک ہی ٹیب پٹی — دوہرائی ختم */
+  if (O.tab === 'seen' || O.tab === 'work') O.tab = 'wip';
+  const E8 = LANG === 'en';
+  const tabs = [['new', '🔴 ' + (E8 ? 'New' : 'نئے')], ['wip', '🔵 ' + (E8 ? 'In progress' : 'کام جاری')], ['hold', '⏳ ' + (E8 ? 'Approval' : 'منظوری')], ['wk7', '✅ ' + (E8 ? 'Solved this week' : 'اس ہفتے حل')], ['urg', '⚡ ' + (E8 ? 'Urgent' : 'فوری')], ['open', '🔓 ' + (E8 ? 'Open' : 'کھلے')], ['crash', '🐞 AUTO-CRASH'], ['req', '🔑 ' + (E8 ? 'Account / Ad requests' : 'اکاؤنٹ / اشتہار درخواستیں')], ['park', '⏸️ ' + (E8 ? 'Parked' : 'رکے')], ['send', '📨 ' + (E8 ? 'To send' : 'بھیجنا باقی')], ['done', '✅ ' + T('s_done')], ['dup', '🔗 ' + T('s_dup')], ['all', E8 ? 'All' : 'سب']];
   const list = ownFiltered();
   const opts = `<option value="">${LANG === 'en' ? 'All apps' : 'سب ایپس'}</option>` + APPS.filter(a => O.app === a.id || !isArc(a.id)).map(a => {   /* HD0412FR307: ARCHIVE والی ایپ فہرست میں نہیں */
     const n = ISSUES.filter(i => !i.arch && i.app === a.id && isOpen(i)).length;
@@ -2426,7 +2457,7 @@ function vOwner() {
     const rc = retryCorner(i);
     return `<div class="is s-${i.status} oi${own ? ' oiOwn' : ''}${co ? ' oiCo' : ''}${SKIP.has(i.id) ? ' oiSkip' : ''}${rc ? ' hasRs' : ''}" data-act="open" data-id="${i.id}">${rc}
       ${own ? `<div class="oiTag own">🟢 ${LANG === 'en' ? 'My request' : 'میرا اپنا'}</div>` : co ? `<div class="oiTag co">👨‍💻 ${LANG === 'en' ? 'Co-developer' : 'کو ڈویلپر'}</div>` : ''}
-      <div class="top">${appIcon(a, 'appMini')} <b style="font-size:14px">${esc(AN(a))}</b>${tyChip(i.type)}${stChip(i.status)}
+      <div class="top">${appIcon(a, 'appMini')} <b style="font-size:14px">${esc(AN(a))}</b>${isCrash(i) ? '<span class="chip crash308">🐞 AUTO-CRASH</span>' : tyChip(i.type)}${stChip(i.status)}
         <span class="chip ${i.pub ? 'globe' : 'lock'}">${i.pub ? '🌐' : '🔒'}</span>${isHeld(i) ? '<span class="chip work">⏳</span>' : ''}${i.urgent ? '<span class="chip work">⚡</span>' : ''}${needsSend(i) ? '<span class="chip mine">📨</span>' : ''}<span class="no">HD-${String(i.no || 0).padStart(4, '0')}</span></div>
       <div class="tx clamp" dir="auto">${esc(i.text || (i.audio ? '🎤' : ''))}</div>
       ${i.urgent || inWork(i) ? urgProgress(i, true) : ''}
@@ -2440,10 +2471,7 @@ function vOwner() {
     <div class="card" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
       <b style="font-size:19px;flex:1;white-space:nowrap">🛠️ ${LANG === 'en' ? 'Developer panel' : 'ڈویلپر پینل'}</b>
       <button class="tb ${chatUnreadO() ? 'grn' : ''}" data-act="chats">💬 ${LANG === 'en' ? 'Questions' : 'سوالات'}${chatUnreadO() ? ` <b>(${chatUnreadO()})</b>` : ''}</button><button class="tb ${pushOn() ? 'grn' : 'pri'}" data-act="push" title="Notifications">🔔${pushOn() ? ' ✓' : ` ${LANG === 'en' ? 'Turn on alerts' : 'اطلاعات چالو کریں'}`}</button><button class="tb" data-act="settings">⚙️</button><button class="tb" data-act="logout">🚪</button></div>
-    <div class="card stats" style="grid-template-columns:repeat(4,1fr)">
-      ${countsHTML(hdCounts(ISSUES.filter(i => !O.app || i.app === O.app)))}
-      <div class="st g"><span class="v">${weekSolved(ISSUES.filter(i => !O.app || i.app === O.app))}</span><span class="l">✅ ${T('solvedWeek')}</span></div></div>
-    <div class="oTabs">${tabs.map(([k, l]) => `<button class="${O.tab === k ? 'on' : ''}" data-act="otab" data-id="${k}">${l}${k !== 'all' ? `<i>${C(k)}</i>` : ''}</button>`).join('')}</div>
+    <div class="oTabs oT308">${tabs.map(([k, l]) => `<button class="${O.tab === k ? 'on' : ''} t-${k}" data-act="otab" data-id="${k}">${l}${k !== 'all' ? `<i>${C(k)}</i>` : ''}</button>`).join('')}</div>
     <div class="row"><select class="inp" data-oin="app">${opts}</select>
       <select class="inp" data-oin="sort"><option value="old" ${O.sort === 'old' ? 'selected' : ''}>⏳ ${LANG === 'en' ? 'Oldest first' : 'پرانے پہلے'}</option><option value="new" ${O.sort === 'new' ? 'selected' : ''}>🕒 ${LANG === 'en' ? 'Newest' : 'نئے پہلے'}</option><option value="votes" ${O.sort === 'votes' ? 'selected' : ''}>👋 ${LANG === 'en' ? 'Most voted' : 'زیادہ لوگ پہلے'}</option></select>
       <input class="inp" data-oin="q" value="${esc(O.q)}" placeholder="🔍 ${LANG === 'en' ? 'HD no, name, phone, text' : 'HD نمبر، نام، موبائل، متن'}"></div>
@@ -2703,6 +2731,8 @@ function settingsSheet() {
     <label class="lbl">🕘 ${T('hours')} (English)</label><input class="inp" id="hEn" value="${esc(CFG.hoursEn || '')}" placeholder="${DICT.hoursDef[1]}" dir="ltr">
     <label class="lbl">🧹 ${E ? 'Remove solved after (days)' : 'حل شدہ کتنے دن بعد خود ہٹیں'}</label><input class="inp ltr" id="kDays" inputmode="numeric" value="${keepDays()}">
     <button class="bigBtn blue" style="margin-top:14px" data-act="saveCfg">💾 ${E ? 'Save' : 'محفوظ'}</button>
+    <button class="bigBtn" style="margin-top:10px;background:linear-gradient(135deg,#7c3aed,#4338ca)" data-act="ctlOpen">🎛️ ${E ? 'Remote app control — Maintenance / Force update' : 'ریموٹ کنٹرول — مینٹیننس / لازمی اپڈیٹ'}</button>
+    <button class="bigBtn" style="margin-top:10px;background:linear-gradient(135deg,#dc2626,#7f1d1d)" data-act="crashInfo">🐞 ${E ? 'Auto crash logger — how it works' : 'خودکار کریش لاگر — کیسے کام کرتا ہے'}</button>
     <div class="card" style="box-shadow:none;background:var(--soft)">
       <b>🔗 ${E ? 'Link for customers' : 'گاہکوں کے لیے لنک'}</b>
       <div class="num" style="font-size:13.5px;word-break:break-all">${esc(location.origin + location.pathname)}</div>
@@ -2716,6 +2746,58 @@ function settingsSheet() {
       <label class="lbl">${E ? 'New password again' : 'نیا پاس ورڈ دوبارہ'}</label><input class="inp ltr" type="password" id="pwNew2" autocomplete="new-password">
       <div class="tools"><button class="tb pri" data-act="chPw">🔑 ${E ? 'Change' : 'بدلیں'}</button><button class="tb" data-act="pwEye">👁️</button></div></div>` : ''}
     ${Store.mode === 'demo' ? `<button class="tb red" data-act="wipe">🧪 ${E ? 'Clear demo data' : 'ڈیمو ڈیٹا مٹائیں'}</button>` : ''}`);
+}
+
+/* HD0412FR308 (مالک کا حکم): 🎛️ ریموٹ کنٹرول — ہر ایپ کے لیے Maintenance Mode اور Force Update (کم از کم ورژن)؛
+   meta/cfg.ctl میں محفوظ (سب کے لیے صرف پڑھنا، لکھنا صرف مالک — firestore.rules ویسے)؛ ہر ایپ کا widget.js کھلتے وقت / ہر 10 منٹ پڑھتا ہے۔ */
+function ctlApps() { return zipAll().filter(a => a.id !== 'HD' && !isArc(a.id)); }
+function ctlSheet() {
+  const E = LANG === 'en', C0 = (CFG && CFG.ctl) || {};
+  const rows = ctlApps().map(a => {
+    const c = C0[a.id] || {}, i = esc(a.id), lv = LATEST[a.id] || '';
+    return `<div class="ctlR${c.maint ? ' m' : ''}${c.force ? ' f' : ''}" data-ctl="${i}">
+      <div class="ctlH">${appIcon(a, 'appMini')}<b>${esc(ZN(a))}</b>${lv ? `<small class="num">${esc(lv)}</small>` : ''}</div>
+      <div class="ctlTT"><label class="ctlT"><input type="checkbox" data-k="maint" ${c.maint ? 'checked' : ''}><span class="sw"></span>🛠️ ${E ? 'Maintenance' : 'مینٹیننس'}</label>
+      <label class="ctlT"><input type="checkbox" data-k="force" ${c.force ? 'checked' : ''}><span class="sw"></span>⬆️ ${E ? 'Force Update' : 'لازمی اپڈیٹ'}</label></div>
+      <input class="inp ctlI" data-k="mmsg" maxlength="160" value="${esc(c.mmsg || '')}" placeholder="${E ? 'Optional message for customers' : 'گاہکوں کے لیے پیغام (اختیاری)'}">
+      <input class="inp ctlI ltr num" data-k="minVer" maxlength="40" value="${esc(c.minVer || '')}" placeholder="${E ? 'Minimum version e.g. ' : 'کم از کم ورژن، مثلاً '}${esc(lv || 'SM0412FR335')}">
+      ${lv ? `<button class="tb ctlUse" data-act="ctlUse" data-id="${i}">↧ ${esc(lv)}</button>` : ''}
+    </div>`;
+  }).join('');
+  sheet(`<div class="ctlSh"><h2>🎛️ ${E ? 'Remote app control' : 'ریموٹ کنٹرول'}<button class="x" data-act="close">✕</button></h2>
+    <div class="arcHint">${E ? 'Maintenance ON = the app shows a full-screen “under maintenance” page. Force Update ON = phones on an older version than the minimum see “Update required”. Takes effect on the next open (or within 10 minutes). To open an app yourself during maintenance add ?nomaint=1 to its link.' : 'مینٹیننس چالو = ایپ کھلتے ہی پورے صفحے پر «بہتری کا کام جاری ہے»۔ لازمی اپڈیٹ چالو = جس فون پر کم از کم ورژن سے پرانا ورژن ہو وہاں «نئی اپڈیٹ ضروری ہے»۔ اگلی بار کھلنے پر (یا 10 منٹ میں) لاگو۔ مینٹیننس میں خود ایپ کھولنی ہو تو لنک کے آخر میں ?nomaint=1۔'}</div>
+    <div class="ctlL">${rows}</div>
+    <button class="bigBtn blue" style="margin-top:10px" data-act="ctlSave">💾 ${E ? 'Save' : 'محفوظ کریں'}</button></div>`, true);
+  const L = $('#sheet .ctlL'); if (L) L.addEventListener('change', e => { const r = e.target.closest('[data-ctl]'); if (!r || e.target.type !== 'checkbox') return; r.classList.toggle(e.target.dataset.k === 'maint' ? 'm' : 'f', e.target.checked); });
+}
+async function ctlSave() {
+  const E = LANG === 'en', o = {};
+  document.querySelectorAll('#sheet [data-ctl]').forEach(r => {
+    const g = k => r.querySelector(`[data-k="${k}"]`), c = { maint: !!g('maint').checked, mmsg: g('mmsg').value.trim().slice(0, 160), force: !!g('force').checked, minVer: g('minVer').value.trim().toUpperCase().slice(0, 40) };
+    if (c.maint || c.force || c.mmsg || c.minVer) o[r.getAttribute('data-ctl')] = c;
+  });
+  const bad = Object.entries(o).filter(([, c]) => c.force && !/\d{3}\s*$/.test(c.minVer)).map(([k]) => k);
+  if (bad.length) { toast('⚠️ ' + (E ? 'Force update needs a minimum version: ' : 'لازمی اپڈیٹ کے لیے کم از کم ورژن لکھیں: ') + bad.join(', '), 5000); return; }
+  const on = Object.entries(o).filter(([, c]) => c.maint).map(([k]) => k);
+  if (on.length && !confirm((E ? 'Maintenance will block these apps for ALL customers:\n' : 'مینٹیننس سے ان ایپس کے سب گاہک رک جائیں گے:\n') + on.join(', ') + '\n\n' + (E ? 'Continue?' : 'جاری رکھیں؟'))) return;
+  try { busy(true, '🎛️'); await Store.setCfg({ ctl: o }); CFG.ctl = o; busy(false); toast('✅ ' + (E ? 'Saved — apps will read it on next open' : 'محفوظ — ایپس اگلی بار کھلتے ہی پڑھ لیں گی'), 4000); ctlSheet(); }
+  catch (e) { busy(false); toast('⚠️ ' + (e && e.message || e), 5000); }
+}
+function crashInfoSheet() {
+  const E = LANG === 'en';
+  const snip = `<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="SM" data-ver="SM0412FR335" defer></script>
+<script>
+  /* اختیاری: کریش رپورٹ میں نام / موبائل / ID */
+  window.PBT_CRASH_INFO = function () {
+    return { name: '…', phone: '03…', id: 'SM12345' };
+  };
+</script>`;
+  sheet(`<h2>🐞 ${E ? 'Auto crash logger' : 'خودکار کریش لاگر'}<button class="x" data-act="close">✕</button></h2>
+    <div class="arcHint" style="line-height:2">${E ? 'Every app that already loads the Help Desk button (widget.js) now reports its errors by itself — nothing to paste. Each report arrives under “🔴 New” with the 🐞 AUTO-CRASH tag: customer name, mobile, ID, app + version, device, the exact error and the stack (file:line). The same error is sent only once per phone per 24 hours (max 5 a day per phone), so the list never floods.' : 'جن ایپس میں ہیلپ ڈیسک کا بٹن (widget.js) لگا ہے — یعنی سب — وہ اب اپنی غلطی خود بھیجتی ہیں، کہیں کچھ چپکانا نہیں۔ ہر رپورٹ «🔴 نئے» میں 🐞 AUTO-CRASH کے نشان کے ساتھ: گاہک کا نام، موبائل، ID، ایپ + ورژن، فون / براؤزر، اصل غلطی اور اسٹیک (کون سی فائل، کون سی لائن)۔ ایک ہی غلطی ایک فون سے 24 گھنٹے میں ایک بار (دن میں زیادہ سے زیادہ 5) — فہرست کبھی نہیں بھرتی۔'}</div>
+    <b>${E ? 'For any new app — the same one line (+ optional info):' : 'کسی نئی ایپ کے لیے — یہی ایک لائن (+ اختیاری معلومات):'}</b>
+    <pre class="snip308" dir="ltr">${esc(snip)}</pre>
+    <button class="tb" data-act="crashCopy">📋 ${E ? 'Copy snippet' : 'کوڈ کاپی کریں'}</button>`, true);
+  window.__crashSnip = snip;
 }
 
 /* ---------- رینڈر ---------- */
@@ -3128,6 +3210,7 @@ async function bnGo() {
           }
         }
         files.push({ name: dir + '/issues.txt', data: enc.encode(txt) }); totalIss += arr.length;
+        try { files.push({ name: dir + '/PROMPT.txt', data: enc.encode(promptTxt(a, arr, ver, aiRepo(a), wk)) }); } catch (e) {}   /* HD0412FR308 */
       }
       if (!firstVer && ver) firstVer = ver;
       summary.push(`- ${dir}/  →  ${arr.length ? arr.length + ' issue(s): #' + arr.map(i => i.no).join(', #') : 'no issues (app files only)'}${appFiles.length ? '' : '  [NO app files in this folder — ask the owner for the zip]'}${wk ? '  [+ server/worker.js]' : ''}${ver ? '  (current version ' + ver + ')' : ''}`);
@@ -3213,6 +3296,35 @@ function gtrTag(n, code) {   /* HD0212WE264 (#523، مالک کا حکم، پک�
   return `${gtrIcons(code || 'APP')}GTR${code || 'APP'}(${n})${p2(h)}${p2(d.getMinutes())}${ap}`;
 }
 function fcTag(a, arr, ver) { return gtrTag(arr.length, fcCode(a)); }
+/* HD0412FR308 (مالک کا حکم): ہر گٹھڑی میں تیار PROMPT.txt — فری Claude کو بس یہی فائل چپکا دیں؛
+   ہر مسئلے کی صاف بات، کریش ہو تو پورا لاگ / اسٹیک، ایپ + ورژن، اور سخت ہدایات (پوری فائلیں، placeholder نہیں، اردو / انگلش UI ویسا) */
+function promptTxt(a, arr, ver, url, withSrv) {
+  const L = [];
+  L.push(`You are fixing the "${a.en}" app${a.ur && a.ur !== a.en ? ' (' + a.ur + ')' : ''}${ver ? ' — current live version ' + ver : ''}.`);
+  if (url) L.push('Repository: ' + url);
+  L.push('The app files in this zip are EXACTLY what is live now. Solve every issue below.', '');
+  arr.forEach((i, n) => {
+    const crash = isCrash(i), txt = String(claudeText(i) || i.text || '').replace(/\nScreenshots:[^\n]*/g, '').trim();
+    L.push(`==================== ISSUE ${n + 1} of ${arr.length} — #${i.no}${crash ? ' — AUTOMATIC CRASH REPORT' : ' — ' + (i.type || 'bug')} ====================`);
+    L.push(`App: ${a.en}${i.ver ? '   Version on the customer phone: ' + i.ver : ''}${i.dev ? '   Device: ' + i.dev : ''}`);
+    if (crash) {
+      L.push('This error was caught automatically on a customer phone (window.onerror / unhandledrejection). Find the exact cause from the message and stack below, fix the root cause, and make sure the same code path cannot throw again.');
+      L.push('--- CRASH LOG ---', txt, '--- END CRASH LOG ---');
+    } else L.push('Customer wrote:', txt);
+    L.push('');
+  });
+  L.push('==================== STRICT RULES ====================',
+    '1. Give back COMPLETE updated files only — every changed file in full, ready to upload. NEVER use placeholders such as "// ... rest of the code", "...", "unchanged", or partial snippets.',
+    '2. Return only files you actually changed; never return an unchanged file.',
+    '3. Keep the existing Urdu / English UI exactly as it is — same wording, fonts (Noori Nastaleeq / Kasheeda), right-to-left layout, colours and mobile-first design. Do not translate, remove or rename existing text, buttons or screens.',
+    '4. Never delete or rename stored data keys (localStorage / IndexedDB / Firebase). Never call localStorage.clear(). No customer data may be lost.',
+    '5. Do not change prices, payments, subscriptions, licences or the developer panel.',
+    `6. Bump the app version (same pattern${ver ? ' as ' + ver : ''}, serial +1) everywhere it appears (index.html + sw.js cache name) and update UPDATE_NOTE with one short line.`,
+    '7. Put SOLVED.txt at the root of your zip with the issue numbers you really fixed, one per line.',
+    ...(withSrv ? ['8. If the server (server/worker.js) must change, return worker.js separately (not inside the app zip).'] : []),
+    'At the end, explain to the owner in simple Urdu, issue by issue: solved or not, and what changed.');
+  return L.join('\n') + '\n';
+}
 function fcZipName(a, arr, ver) { return fcTag(a, arr, ver) + '.zip'; }
 async function fcBundles() {
   const picks = aiPicked(); if (!picks.length) return;
@@ -3261,6 +3373,7 @@ async function fcBundles() {
           `=== مالک کے لیے ===\nیہ زپ فری Claude کو دیں: «سب مسئلے حل کرو»۔ واپسی: ایپ کی زپ → ہیلپ ڈیسک «📦 تازہ زپ» ← ${nm} ← «⬆️ Upload zip»${withSrv ? '؛ worker.js → اسی قطار میں «⬆️🖥️ Upload new worker.js»' : ''}۔ لائیو ہوتے ہی ہیلپ ڈیسک پوچھے گا کہ (${nos}) میں سے کون سے حل ہوئے — ✓ والے «✅ حل» اور گاہکوں کو جواب؛ باقی Claude کے پاس رہیں گے۔\n` +
           (notes.length ? '\n⚠️ ' + notes.join('\n⚠️ ') + '\n' : '');
         files.unshift({ name: 'issues.txt', data: enc.encode(title + '\n\n' + parts.join('\n\n')) });
+        files.unshift({ name: 'PROMPT.txt', data: enc.encode(promptTxt(a, arr, ver, url, withSrv)) });   /* HD0412FR308 */
         files.unshift({ name: '00-READ-ME-FREE-CLAUDE.txt', data: enc.encode(readme) });
         download(HDZips.zip(files), fcZipName(a, arr, ver));
         const now = Date.now();
@@ -3590,6 +3703,11 @@ document.addEventListener('click', async e => {
     case 'navBack': if ($('#ov').classList.contains('on')) { closeSheet(); break; } if (R.v === 'home') { toast(LANG === 'en' ? '🏠 This is Home' : '🏠 یہی ہوم ہے', 1200); break; } if (EMBED || history.length <= 1) go('#/'); else history.back(); break;
     case 'navFwd': try { history.forward(); } catch (e) {} break;
     case 'settings': settingsSheet(); break;
+    case 'ctlOpen': ctlSheet(); break;   // HD0412FR308
+    case 'ctlSave': ctlSave(); break;
+    case 'ctlUse': { const r = t.closest('[data-ctl]'), x = r && r.querySelector('[data-k="minVer"]'); if (x) x.value = LATEST[id] || ''; } break;
+    case 'crashInfo': crashInfoSheet(); break;
+    case 'crashCopy': zipCopy(window.__crashSnip || ''); break;
     case 'pwEye': ['#pwOld', '#pwNew', '#pwNew2'].forEach(k => { const x = $(k); if (x) x.type = x.type === 'password' ? 'text' : 'password'; }); break;
     case 'chPw': {
       const E = LANG === 'en', o = $('#pwOld').value, n = $('#pwNew').value, n2 = $('#pwNew2').value;

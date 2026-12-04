@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>PBT crash relay</title></head>
+<body>
+<script src="cloud-config.js"></script>
+<script type="module">
+/* HD0412FR308 (مالک کا حکم): 🐞 خودکار کریش رپورٹ — ہر ایپ کا widget.js یہ صفحہ چھپے iframe میں کھولتا ہے اور غلطی postMessage سے بھیجتا ہے؛
+   یہاں Anonymous لاگ اِن سے عام مسئلے کی طرح «نیا» مسئلہ بنتا ہے (firestore.rules ویسے — کوئی نئی اجازت نہیں):
+   متن [AUTO-CRASH] سے شروع، نام + فون priv/c میں (صرف مالک دیکھے)۔ */
+const V = '10.14.1', CDN = 'https://www.gstatic.com/firebasejs/' + V + '/';
+let F, db, user = null, ready = null;
+async function init() {
+  const [A, Au, f] = await Promise.all([import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js')]);
+  F = f;
+  const app = A.initializeApp(window.PBTHD_FIREBASE, 'pbthdCrash');
+  const auth = Au.getAuth(app); db = F.getFirestore(app);
+  await new Promise((res, rej) => {
+    const t = setTimeout(() => rej(new Error('auth timeout')), 20000);
+    Au.onAuthStateChanged(auth, u => { if (u) { user = u; clearTimeout(t); res(); } else Au.signInAnonymously(auth).catch(e => { clearTimeout(t); rej(e); }); });
+  });
+}
+const clip = (s, n) => String(s == null ? '' : s).slice(0, n);
+async function add(p) {
+  if (!ready) ready = init();
+  await ready;
+  const text = [
+    '[AUTO-CRASH] ' + clip(p.msg, 500),
+    '📱 App: ' + clip(p.app, 40) + (p.ver ? ' · ' + clip(p.ver, 40) : ''),
+    '👤 ' + (clip(p.name, 60) || '—') + '  📞 ' + (clip(p.phone, 30) || '—') + '  🆔 ' + (clip(p.id, 40) || '—'),
+    '💻 Device: ' + clip(p.dev, 120),
+    '📄 File: ' + clip(p.file, 200),
+    '🔗 Page: ' + clip(p.url, 200),
+    '🧵 Stack:',
+    clip(p.stack, 3500) || '(no stack)',
+    '#sig:' + clip(p.sig, 20)
+  ].join('\n').slice(0, 5900);
+  const cref = F.doc(db, 'meta', 'counter');
+  const no = await F.runTransaction(db, async t => { const s = await t.get(cref); const n = (s.exists() ? s.data().v : 0) + 1; t.set(cref, { v: n }); return n; });
+  const ref = F.doc(F.collection(db, 'issues')), now = Date.now();
+  const b = F.writeBatch(db);
+  b.set(ref, { no, app: clip(p.app, 40) || 'other', type: 'bug', text, ptext: '', ver: clip(p.ver, 40), dev: clip(p.dev, 120), shots: 0, audio: false,
+    lang: p.lang === 'en' ? 'en' : 'ur', hold: '', uid: user.uid, created: now, upd: now, status: 'new', pub: false, metoo: [], reply: '', replyAt: 0, doneAt: 0, dupOf: 0 });
+  b.set(F.doc(db, 'issues', ref.id, 'priv', 'c'), { name: clip(p.name, 60), phone: clip(p.phone, 30), uid: user.uid });
+  await b.commit();
+}
+let chain = Promise.resolve();
+addEventListener('message', e => { const p = e.data && e.data.pbthdCrash; if (!p || typeof p !== 'object') return; chain = chain.then(() => add(p)).catch(() => {}); });
+parent.postMessage({ pbthdCrashReady: 1 }, '*');
+</script>
+</body></html>
