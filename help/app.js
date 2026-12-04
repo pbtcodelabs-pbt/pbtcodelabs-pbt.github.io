@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0412FR302';
-const UPDATE_NOTE = '📲 تازہ زپ کی APK لائن: فالتو «APK» نام ہٹا، APK / Share / Copy / Web کے نئے جدید آئیکن والے بٹن';
+const APP_VERSION = 'HD0412FR303';
+const UPDATE_NOTE = '📦 تازہ زپ: ڈاؤن لوڈ / اپلوڈ کے سب بٹن بھی جدید آئیکن اور رنگوں والے — پوری ڈبے کی ایک جیسی پروفیشنل شکل';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1150,7 +1150,7 @@ function zipSheet() {
         <div class="zpNm"><b>${esc(ZN(a))}</b><small class="num">${c && c.err ? '⚠️ ' + esc(c.err) : c && c.busy ? '⏳ ' + esc(c.busy) : zipLbl(a.id, c).replace('⬇️ Download latest zip', '📦 Latest zip')}</small></div>${a.id !== 'HD' ? `<button class="zpArc" data-act="arcIn" data-id="${esc(a.id)}" title="Move to cabinet">${ARC_ICO(22)}</button>` : ''}<button class="tb zpRf${ZRFB[a.id] ? ' spin' : ''}" data-act="zipRf" data-id="${esc(a.id)}" title="Refresh"><svg class="zri" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>
         ${(a.id === 'AIO' || a.id === 'MCS' || a.id === 'AIO-POS-DIRECT' || a.id === 'SM' || a.id === 'MA' || a.id === 'FM' || a.id === 'Hifz-progress') ? `<div class="zpLic"><div class="zpLicBox"><button class="zpLicB" data-act="lic" data-id="${esc(a.id === 'AIO-POS-DIRECT' ? 'DR' : a.id === 'Hifz-progress' ? 'MD' : a.id)}">${a.id === 'MCS' ? '✅ Activate business (1 year)' : a.id === 'SM' ? '✅ Activate package (SM ID)' : a.id === 'Hifz-progress' ? '✅ Activate package (MD ID)' : a.id === 'MA' ? '✅ Activate package (MA ID)' : a.id === 'FM' ? '✅ Activate package (FM ID)' : '✅ Activate package (AIO ID)'}</button></div></div>` : ''}
       </div>
-      ${zSecOrder().map(k => k === 'dl' ? `<div class="zq zqD" title="DOWNLOAD"><span class="zqL">⬇️<s>DL</s></span><button class="tb sq" data-act="zipGo" data-id="${esc(a.id)}"><i>📦</i><s>Zip</s></button><button class="tb sq" data-act="zipSrv" data-id="${esc(a.id)}"><i>📦🖥️</i><s>+worker</s></button>${c && c.blob ? `<button class="tb sq zpRdy" data-act="zipDl" data-id="${esc(a.id)}"><i>✅</i><s>Save</s></button>` : ''}</div>` : k === 'ul' ? `<div class="zq zqU" title="UPLOAD"><span class="zqL">⬆️<s>UP</s></span><button class="tb sq" data-act="zipUp" data-id="${esc(a.id)}"><i>📦</i><s>Zip</s></button><button class="tb sq" data-act="zipSrvUp" data-id="${esc(a.id)}"><i>🖥️</i><s>worker</s></button></div>` : apkRow(a)).join('')}
+      ${zSecOrder().map(k => k === 'dl' ? `<div class="zq zqD zq2" title="DOWNLOAD"><span class="zqL">${ZSV(ZIC.dn, 14)}<s>DOWNLOAD</s></span><button class="tb sq" data-act="zipGo" data-id="${esc(a.id)}"><i>${ZSV(ZIC.box)}</i><s>Zip</s></button><button class="tb sq zW" data-act="zipSrv" data-id="${esc(a.id)}"><i>${ZSV(ZIC.srv)}</i><s>+worker</s></button>${c && c.blob ? `<button class="tb sq zpRdy" data-act="zipDl" data-id="${esc(a.id)}"><i>${ZSV(ZIC.ok)}</i><s>Save</s></button>` : ''}</div>` : k === 'ul' ? `<div class="zq zqU zq2" title="UPLOAD"><span class="zqL">${ZSV(ZIC.up, 14)}<s>UPLOAD</s></span><button class="tb sq" data-act="zipUp" data-id="${esc(a.id)}"><i>${ZSV(ZIC.box)}</i><s>Zip</s></button><button class="tb sq zW" data-act="zipSrvUp" data-id="${esc(a.id)}"><i>${ZSV(ZIC.srv)}</i><s>worker</s></button></div>` : apkRow(a)).join('')}
       ${zEtaHtml(a.id)}<div class="zpFt"><div class="zpFtL">${zpgHtml(a.id)}</div><button class="tb zpCx${(PEND[a.id] || ZTRK[a.id] || ZXHR[a.id] || zlsGet(ZPK)[a.id] || ZPG[a.id]) ? '' : ' idle'}" data-act="zipCx" data-id="${esc(a.id)}">✖ Cancel</button></div>
       ${ZUP[a.id] ? `<div class="zpU" dir="auto">${esc(ZUP[a.id])}</div>` : ''}
     </div>`; }).join('')}</div></div>`, true);
@@ -1180,6 +1180,9 @@ const APKS = {
   DG: { web: APK_W('DG') }, 'hafiz-musab-app': { web: APK_W('hafiz-musab-app') }, 'Stylish-listing-': { web: APK_W('Stylish-listing-') },
   MT: { web: APK_W('MT') }, 'urdu-fonts-studio': { web: APK_W('urdu-fonts-studio') }, HD: { web: 'https://pbtcodelabs-pbt.github.io/help/' }
 };
+/* HD0412FR303 (مالک کا حکم): ڈاؤن لوڈ / اپلوڈ کے بٹن بھی جدید SVG آئیکن — ایموجی نہیں */
+const ZSV = (d, s = 15) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ZIC = { dn: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>', up: '<path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/>', box: '<path d="M21 8v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8"/><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M10 12h4"/>', srv: '<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01"/><path d="M7 17.5h.01"/>', ok: '<path d="M20 6 9 17l-5-5"/>' };
 function apkRow(a) {
   const k = APKS[a.id]; if (!k) return ''; const i = esc(a.id);
   /* HD0412FR302 (مالک کا حکم): APK لائن — بائیں «📲 APK» نام ہٹا، ایموجی کی جگہ صاف SVG آئیکن والے جدید بٹن (.zqA2) */
