@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0412FR290';
-const UPDATE_NOTE = '🚀 Play پر بھیجتے وقت اجازت کی غلطی ہو تو گوگل کا اصل پیغام بھی؛ پہلے سے پہنچی AAB دوبارہ اپلوڈ نہیں ہوتی';
+const APP_VERSION = 'HD0412FR291';
+const UPDATE_NOTE = '🚀 Play پر بھیجتے وقت پیش رفت کی پٹی + فیصد + قدم، کامیابی پر بڑا سبز ✓ کارڈ';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1207,13 +1207,18 @@ async function playRun(act) {
     if (!confirm('یہ AAB سیدھا گوگل پلے Production پر جائے گی (گوگل کے ریویو کے بعد سب گاہکوں کو)۔ آگے بڑھیں؟')) return;
     if (!confirm('دوبارہ تصدیق: ' + PLAYR.name + ' — بھیج دیں؟')) return;
   }
-  out.innerHTML = '⏳ گوگل پلے سے بات ہو رہی ہے…';
+  /* HD0412FR291 (مالک کا حکم): بھیجتے وقت پیش رفت کی پٹی + فیصد + قدم (AAB لانا → گوگل پر اپلوڈ → Production → ریویو)، کامیابی پر بڑا سبز ✓ کارڈ، ناکامی پر سرخ */
+  const ST = act === 'release' ? ['📦 AAB لا رہا ہوں…', '☁️ گوگل پلے پر اپلوڈ ہو رہی ہے…', '🚀 Production ٹریک پر لگ رہی ہے…', '📝 گوگل ریویو کو بھیج رہا ہوں…'] : ['🔍 گوگل پلے سے اجازت پوچھ رہا ہوں…'];
+  if (!document.getElementById('plyCss')) { const s = document.createElement('style'); s.id = 'plyCss'; s.textContent = '.plyP{background:#f1f5f9;border:1.5px solid #cbd5e1;border-radius:14px;padding:12px;text-align:center}.plyP .t{font-size:15px;margin-bottom:8px}.plyP .bar{height:16px;border-radius:9px;background:#e2e8f0;overflow:hidden}.plyP .bar i{display:block;height:100%;width:0;border-radius:9px;background:repeating-linear-gradient(45deg,#16a34a 0 12px,#22c55e 12px 24px);background-size:34px 34px;animation:plyM 1s linear infinite;transition:width .5s}.plyP .pc{font:800 20px Arial,sans-serif;color:#15803d;margin-top:6px}@keyframes plyM{to{background-position:34px 0}}.plyOk{background:#dcfce7;border:2px solid #16a34a;border-radius:16px;padding:14px;text-align:center;color:#14532d}.plyOk .ck{width:64px;height:64px;margin:0 auto 6px;border-radius:50%;background:#16a34a;color:#fff;font:900 40px/64px Arial;animation:plyPop .5s ease-out}.plyOk b{display:block;font-size:19px;margin-bottom:4px}@keyframes plyPop{0%{transform:scale(.2)}70%{transform:scale(1.15)}100%{transform:scale(1)}}.plyBad{background:#fee2e2;border:2px solid #dc2626;border-radius:16px;padding:12px;color:#7f1d1d}'; document.head.appendChild(s); }
+  out.innerHTML = '<div class="plyP"><div class="t">' + ST[0] + '</div><div class="bar"><i></i></div><div class="pc">0%</div></div>';
+  const t0 = Date.now(), tick = setInterval(() => { const sec = (Date.now() - t0) / 1000, p = Math.min(95, Math.round(95 * (1 - Math.exp(-sec / (act === 'release' ? 12 : 3))))); const i = out.querySelector('.plyP .bar i'), c = out.querySelector('.plyP .pc'), t = out.querySelector('.plyP .t'); if (!i) return; i.style.width = p + '%'; c.textContent = p + '%'; t.textContent = ST[Math.min(ST.length - 1, Math.floor(p / (96 / ST.length)))]; }, 300);
+  const done = (html, ok) => { clearInterval(tick); const i = out.querySelector('.plyP .bar i'); if (ok && i) { i.style.width = '100%'; out.querySelector('.plyP .pc').textContent = '100%'; } setTimeout(() => { out.innerHTML = html; }, ok ? 450 : 0); };
   try {
     const j = await playCall({ pkg: PLAYR.pkg, act, aab: PLAYR.aab, notes: ((document.getElementById('plyN') || {}).value || '').trim() });
-    if (!j.ok) { out.innerHTML = '❌ ' + esc(playWhy(j)); return; }
-    if (act === 'check') out.innerHTML = '✅ اجازت ٹھیک ہے۔ Production پر ابھی: ' + esc((j.releases || []).map(r => (r.name || '') + ' [' + (r.versionCodes || []).join(',') + '] ' + r.status).join(' · ') || '—');
-    else out.innerHTML = '🎉 بھیج دی! ورژن کوڈ ' + esc(j.versionCode) + (j.review === false ? ' — ⚠️ Play Console ← Publishing overview میں «Send for review» ایک بار دبائیں، پھر گاہکوں کو ملے گی۔' : ' — گوگل کے ریویو کے بعد گاہکوں کو خود ملے گی۔');
-  } catch (e) { out.innerHTML = '❌ ' + esc(e.message || e); }
+    if (!j.ok) { done('<div class="plyBad">❌ ' + esc(playWhy(j)) + '</div>', false); return; }
+    if (act === 'check') done('<div class="plyOk"><div class="ck">✓</div><b>اجازت ٹھیک ہے</b>Production پر ابھی: <span dir="ltr">' + esc((j.releases || []).map(r => (r.name || '') + ' [' + (r.versionCodes || []).join(',') + '] ' + r.status).join(' · ') || '—') + '</span></div>', true);
+    else done('<div class="plyOk"><div class="ck">✓</div><b>کامیابی سے بھیج دی گئی! 🎉</b>' + esc(PLAYR.name) + ' — ورژن کوڈ <span dir="ltr">' + esc(j.versionCode) + '</span> گوگل پلے کے Production پر پہنچ گئی۔<br>' + (j.review === false ? '⚠️ Play Console ← Publishing overview میں «Send for review» ایک بار دبائیں، پھر گاہکوں کو ملے گی۔' : '⏳ اب گوگل کے ریویو (Publishing review) میں ہے — منظوری کے بعد (عموماً چند گھنٹے سے ایک دو دن) سب گاہکوں کو خود اپڈیٹ ملے گی۔') + '</div>', true);
+  } catch (e) { done('<div class="plyBad">❌ ' + esc(e.message || e) + '</div>', false); }
 }
 /* HD0212WE266 (مالک کا حکم، 2 دسمبر): «🖼️ اسٹور پیج» — ہر پلے اسٹور ایپ کا نام، چھوٹی / لمبی تفصیل، YouTube ویڈیو، سکرین شاٹ، فیچرڈ تصویر، آئیکن
    ہیلپ ڈیسک سے (AIO worker `/playrel` — listing_get / listing_set / img_begin + img_add + img_commit)؛ ہر زبان الگ (en-US، ur…)؛ گوگل ریویو کے بعد اسٹور پر۔ */
