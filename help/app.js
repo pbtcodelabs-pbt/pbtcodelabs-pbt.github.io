@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0412FR293';
-const UPDATE_NOTE = '💬 یاد دہانی پوسٹر: «کوئی کوڈ نہیں» ہٹا — بڑا جملہ «ہمارے سسٹم سے پیکج خود لگ کر موبائل پر خود چالو»؛ کارڈ خود لمبا';
+const APP_VERSION = 'HD0412FR294';
+const UPDATE_NOTE = '🖼️ یاد دہانی پوسٹر سب پیکج والی ایپس میں: مکتبہ، جی جی کھاتہ بک، FFPOS، My City Shines (پلے اسٹور والی میں صرف Google Play، قیمت نہیں)';
 const DEV_PHONE = '03206793793';
 
 const APPS = [

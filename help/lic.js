@@ -179,7 +179,7 @@
   }
   function inviteBtns(m, left) {
     const ph = String(m.mob || '').replace(/^92/, '0'), wa = /^0\d{10}$/.test(ph) ? '92' + ph.slice(1) : String(m.mob || '').replace(/\D/g, '');
-    return `<div class="lcCw lcRow" style="margin-top:6px;gap:6px"><a class="lcBtn grn" href="tel:${esc(ph)}" style="flex:1;text-align:center;text-decoration:none">📞 ${L('Call', 'کال')}</a><a class="lcBtn pri" data-lg="MCS|${esc(m.sid)}" href="https://wa.me/${esc(wa)}?text=${encodeURIComponent(inviteMsg(m, left))}" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none">💬 ${L('Message', 'پیغام')}${(SLOG['MCS|' + m.sid] || []).length ? ' (' + SLOG['MCS|' + m.sid].length + ')' : ''}</a></div>`;
+    return `<div class="lcCw lcRow" style="margin-top:6px;gap:6px"><a class="lcBtn grn" href="tel:${esc(ph)}" style="flex:1;text-align:center;text-decoration:none">📞 ${L('Call', 'کال')}</a><button class="lcBtn" data-mpost="${esc(String(m.sid || '').replace(/-/g, ''))}" data-nm="${esc(m.name || '')}" data-mob="${esc(wa)}" data-left="${left > 0 ? left : 0}" style="flex:1">🖼️ ${L('Poster', 'پوسٹر')}</button><a class="lcBtn pri" data-lg="MCS|${esc(m.sid)}" href="https://wa.me/${esc(wa)}?text=${encodeURIComponent(inviteMsg(m, left))}" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none">💬 ${L('Message', 'پیغام')}${(SLOG['MCS|' + m.sid] || []).length ? ' (' + SLOG['MCS|' + m.sid].length + ')' : ''}</a></div>`;
   }
 
   function draw() {
@@ -329,6 +329,8 @@ ${list.length > ASHOW ? `<button class="lcBtn" data-l="amore" style="width:100%;
     if (lg) { const k = lg.dataset.lg, a0 = SLOG[k] || [];
       if (a0.length && day0(a0[a0.length - 1]) === day0(Date.now()) && !confirm(L('A message was already sent to this person today. Send again?', 'اس بندے کو آج ہی پیغام بھیجا جا چکا ہے۔ کیا دوبارہ بھیجنا ہے؟'))) { ev.preventDefault(); return; }
       slAdd(k); setTimeout(draw, 700); return; }
+    { const pb = ev.target.closest('[data-mpost]'); if (pb && window.PBTRemind) { const lf = +pb.dataset.left || 0;   /* HD0412FR294: My City Shines کا یاد دہانی پوسٹر */
+      window.PBTRemind.open({ app: 'MCS', name: pb.dataset.nm, aio: pb.dataset.mpost, idn: 'MCS ID', st: lf > 0 ? { k: 'trial', left: lf } : { k: 'tend' }, mobile: pb.dataset.mob }); return; } }
     if (ev.target.closest('.lcCw')) return;   /* HD2111SA148: کال / پیغام کے بٹن — فہرست کی تفصیل نہ کھلے، بس لنک چلے */
     const t = ev.target.closest('[data-l]'); if (!t) return;
     const a = t.dataset.l, v = t.dataset.v, id = t.dataset.id;
