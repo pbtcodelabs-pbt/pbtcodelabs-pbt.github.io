@@ -181,9 +181,126 @@
   try { new MutationObserver(function () { clearTimeout(sosT); sosT = setTimeout(sos, 120); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
   // ایپ کی اپنی پٹی میں رکھا بٹن: <button onclick="openHelpDesk()">🆘</button> — یہ خود گول SOS بن جاتا ہے اور ہیلپ ڈیسک کھولتا ہے
   if (typeof window.openHelpDesk !== 'function') window.openHelpDesk = function (o) { open(o); };
+  /* ===== HD0412FR308 (مالک کا حکم): 🐞 خودکار کریش لاگر + 🎛️ ریموٹ کنٹرول (Maintenance / Force Update) =====
+     ہر ایپ میں یہی widget.js لگا ہے — اس لیے کسی ایپ میں الگ کوڈ نہیں چاہیے۔
+     کریش: window.onerror + unhandledrejection → چھپا iframe help/crash.html → «نئے مسائل» میں [AUTO-CRASH]۔
+     سپام سے بچاؤ: ایک ہی غلطی (دستخط) اس فون سے 24 گھنٹے میں ایک بار، فون سے دن میں زیادہ سے زیادہ 5، ایک کھلنے میں 3۔
+     ایپ چاہے تو window.PBT_CRASH_INFO = () => ({ name, phone, id }) دے؛ ورنہ smIdMe / fmIdMe / mdIdMe / ggIdMe اور ہیلپ ڈیسک کھولتے وقت کا نام / فون۔ */
+  function verNow() {
+    var v = CFG.ver || '';
+    if (!v) { try { v = window.APP_UPD_OLD || ''; } catch (e) {} }
+    if (!v) { try { v = APP_BUILD_VERSION; } catch (e) {} }
+    if (!v) { try { v = APP_VERSION; } catch (e) {} }
+    if (!v) { try { v = window.V || ''; } catch (e) {} }
+    return String(v || '');
+  }
+  var WHO_K = 'pbthd_who_' + (CFG.app || 'x');
+  function who() {
+    var o = {};
+    try { o = JSON.parse(localStorage.getItem(WHO_K) || '{}') || {}; } catch (e) {}
+    try { var f = window.smIdMe || window.fmIdMe || window.mdIdMe || window.ggIdMe; var m = f && f(); if (m) { o.id = o.id || m.id || ''; o.name = o.name || m.name || m.shop || m.mad || ''; o.phone = o.phone || m.phone || m.mob || ''; } } catch (e) {}
+    try { var st = (typeof AppState !== 'undefined' && AppState.settings) || null; if (st) { o.name = o.name || st.businessName || st.ownerName || ''; o.phone = o.phone || st.businessPhone || ''; } } catch (e) {}
+    try { if (typeof window.PBT_CRASH_INFO === 'function') Object.assign(o, window.PBT_CRASH_INFO() || {}); } catch (e) {}
+    return o;
+  }
+  function rememberWho(o) { try { if (o && (o.name || o.phone)) localStorage.setItem(WHO_K, JSON.stringify({ name: o.name || '', phone: o.phone || '' })); } catch (e) {} }
+  function devModel() {
+    var u = navigator.userAgent || '', m = /Android [\d.]+; ([^;)]+?)(?: Build|\))/.exec(u), b = /(Chrome|Firefox|SamsungBrowser|Edg|Safari)\/([\d]+)/.exec(u);
+    var w = /; wv\)/.test(u) ? ' (WebView/APK)' : (window.matchMedia && matchMedia('(display-mode: standalone)').matches ? ' (TWA/PWA)' : '');
+    return ((m ? m[1].trim() : (/iPhone|iPad/.test(u) ? 'iPhone/iPad' : /Windows/.test(u) ? 'Windows PC' : /CrOS/.test(u) ? 'Chromebook' : /Mac/.test(u) ? 'Mac' : 'Device')) + ' · ' + (b ? b[1] + ' ' + b[2] : 'Browser') + w).slice(0, 120);
+  }
+  function hsh(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+  var CR_K = 'pbthd_crash', crSess = 0, crQ = [], crFrame = null, crReady = false;
+  var NOISE = /^Script error\.?$|ResizeObserver loop|Non-Error promise rejection|chrome-extension:|moz-extension:|safari-extension:|AbortError|The user aborted|NotAllowedError|Load failed|Failed to fetch|NetworkError|cancelled|Network request failed|play\.google\.com\/billing|PaymentRequest|webkit-masked-url/i;
+  function crSend(p) {
+    if (!crFrame) {
+      crFrame = document.createElement('iframe'); crFrame.src = BASE + 'crash.html'; crFrame.title = 'pbthd-crash'; crFrame.setAttribute('aria-hidden', 'true');
+      crFrame.style.cssText = 'position:fixed;width:1px;height:1px;left:-9px;top:-9px;opacity:0;border:0;pointer-events:none';
+      (document.body || document.documentElement).appendChild(crFrame);
+    }
+    crQ.push(p); if (crReady) crFlush();
+  }
+  function crFlush() { while (crQ.length) { try { crFrame.contentWindow.postMessage({ pbthdCrash: crQ.shift() }, '*'); } catch (e) { break; } } }
+  window.addEventListener('message', function (e) { if (e.data && e.data.pbthdCrashReady && crFrame && e.source === crFrame.contentWindow) { crReady = true; crFlush(); } });
+  function crash(msg, file, line, col, stack) {
+    try {
+      if (!/^https:/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname) || /[?&]nocrash=1/.test(location.search)) return;
+      msg = String(msg || '').slice(0, 600); file = String(file || ''); stack = String(stack || '').slice(0, 3500);
+      if (!msg || NOISE.test(msg) || NOISE.test(file) || NOISE.test(stack.slice(0, 200))) return;
+      if (/\/help\/(crash\.html|widget\.js)/.test(file)) return;
+      if (crSess >= 3) return;
+      var app = CFG.app || 'other', ver = verNow();
+      var sig = hsh(app + '|' + msg.replace(/\d+/g, '#') + '|' + file.replace(/\?.*$/, '') + '|' + (line || ''));
+      var now = Date.now(), d = {}; try { d = JSON.parse(localStorage.getItem(CR_K) || '{}') || {}; } catch (e) {}
+      var day = new Date().toDateString(); if (d.day !== day) d = { day: day, n: 0, s: {} };
+      Object.keys(d.s || {}).forEach(function (k) { if (now - d.s[k] > 864e5) delete d.s[k]; });
+      if (d.s[sig] || d.n >= 5) return;
+      d.s[sig] = now; d.n++; crSess++; try { localStorage.setItem(CR_K, JSON.stringify(d)); } catch (e) {}
+      var w = who(), fl = file.replace(/^https?:\/\/[^/]+/, '').replace(/\?.*$/, '') || '(inline)';
+      crSend({ app: app, ver: ver, name: w.name || '', phone: w.phone || '', id: w.id || '', dev: devModel(), msg: msg, file: fl + (line ? ':' + line + (col ? ':' + col : '') : ''),
+        stack: stack, url: location.href.replace(/[?#].*$/, '').slice(0, 200), sig: sig, lang: EN_APPS[app] ? 'en' : 'ur' });
+    } catch (e) {}
+  }
+  window.addEventListener('error', function (e) {
+    if (!e || (e.target && e.target !== window && e.target.tagName)) return;   // تصویر / فائل نہ ملنا کریش نہیں
+    crash(e.message || (e.error && e.error.message), e.filename, e.lineno, e.colno, e.error && e.error.stack);
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e && e.reason; if (!r) return;
+    crash('Unhandled promise: ' + (r.message || String(r)), (r.fileName || ''), r.lineNumber || 0, 0, r.stack || '');
+  });
+
+  /* 🎛️ ریموٹ کنٹرول: ہیلپ ڈیسک «⚙️ ← 🎛️ ریموٹ کنٹرول» → meta/cfg.ctl[ایپ] = { maint, mmsg, force, minVer } (سب کے لیے صرف پڑھنا) */
+  var CTL_URL = 'https://firestore.googleapis.com/v1/projects/pbt-help-desk/databases/(default)/documents/meta/cfg?mask.fieldPaths=ctl';
+  function fsVal(v) {
+    if (!v) return null; if ('booleanValue' in v) return v.booleanValue; if ('stringValue' in v) return v.stringValue;
+    if ('integerValue' in v) return +v.integerValue; if ('doubleValue' in v) return v.doubleValue;
+    if (v.mapValue) { var o = {}, f = v.mapValue.fields || {}; Object.keys(f).forEach(function (k) { o[k] = fsVal(f[k]); }); return o; }
+    return null;
+  }
+  var serial = function (v) { var m = /(\d{3,})\D*$/.exec(String(v || '')); return m ? parseInt(m[1].slice(-3), 10) : -1; };
+  var PLAY = { AIO: 'com.pbtcodelabs.aiopos', FFPOS: 'com.pbtcodelabs.ffpos', MCS: 'com.pbtcodelabs.mycityshines', DG: 'com.pbtcodelabs.ggkhatabook', 'hafiz-musab-app': 'io.github.pbtcodelabs_pbt.twa' };
+  function ctlShow(kind, c) {
+    var old = document.getElementById('pbthdCtl'); if (old) { if (old.getAttribute('data-k') === kind) return; old.remove(); }
+    if (!kind) return;
+    var en = !!EN_APPS[CFG.app], el = document.createElement('div'); el.id = 'pbthdCtl'; el.setAttribute('data-k', kind);
+    el.style.cssText = 'position:fixed;inset:0;z-index:2147483590;background:linear-gradient(160deg,#0f172a,#1e3a8a);color:#fff;display:flex;align-items:center;justify-content:center;padding:20px;font-family:' + (en ? 'Arial,sans-serif' : "'Jameel Noori Nastaleeq','Noori Nastaleeq','Noto Nastaliq Urdu',serif") + ';direction:' + (en ? 'ltr' : 'rtl') + ';text-align:center';
+    var t = kind === 'maint'
+      ? (en ? ['🛠️', 'Under maintenance', 'We are improving the app. Please open it again in a little while.'] : ['🛠️', 'ایپ میں بہتری کا کام جاری ہے', 'تھوڑی دیر بعد دوبارہ کھولیں — آپ کا سارا ڈیٹا محفوظ ہے۔'])
+      : (en ? ['⬆️', 'Update required', 'A new version is required to continue. Please update now.'] : ['⬆️', 'نئی اپڈیٹ ضروری ہے', 'آگے چلانے کے لیے ایپ کی نئی اپڈیٹ لگائیں — ڈیٹا محفوظ رہے گا۔']);
+    var msg = kind === 'maint' && c.mmsg ? '<p style="font-size:17px;line-height:1.9;margin:6px 0 0;opacity:.95">' + String(c.mmsg).replace(/[<>&]/g, '') + '</p>' : '';
+    var btn = kind === 'force' ? '<button type="button" id="pbthdCtlUp" style="margin-top:18px;background:#22c55e;color:#fff;border:0;border-radius:14px;padding:12px 26px;font:800 18px Arial,sans-serif;box-shadow:0 4px 0 #15803d">' + (en ? 'Update now' : 'ابھی اپڈیٹ کریں') + '</button>' : '';
+    el.innerHTML = '<div style="max-width:420px"><div style="font-size:64px;line-height:1">' + t[0] + '</div><h2 style="font-size:26px;margin:14px 0 6px">' + t[1] + '</h2><p style="font-size:17px;line-height:1.9;margin:0;opacity:.9">' + t[2] + '</p>' + msg + btn
+      + '<div style="margin-top:20px"><button type="button" id="pbthdCtlHd" style="background:#facc15;color:#1f2937;border:0;border-radius:999px;padding:8px 18px;font:800 14px Arial,sans-serif">? Help Desk</button></div></div>';
+    (document.body || document.documentElement).appendChild(el);
+    var hd = el.querySelector('#pbthdCtlHd'); if (hd) hd.onclick = function () { open(); };
+    var up = el.querySelector('#pbthdCtlUp');
+    if (up) up.onclick = function () {
+      var pk = PLAY[CFG.app], isTwa = /android/i.test(navigator.userAgent) && document.referrer.indexOf('android-app://') === 0;
+      if (pk && (isTwa || /[?&]src=play/.test(location.search))) { location.href = 'market://details?id=' + pk; return; }
+      try { navigator.serviceWorker && navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update(); }).catch(function () {}); } catch (e) {}
+      setTimeout(function () { location.replace(location.pathname + '?u=' + Date.now() + location.hash); }, 600);
+    };
+  }
+  function ctlCheck() {
+    if (!CFG.app || /[?&]nomaint=1/.test(location.search) || !window.fetch) return;
+    try { if (sessionStorage.getItem('pbthd_nomaint')) return; } catch (e) {}
+    fetch(CTL_URL, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      var all = j && j.fields && fsVal(j.fields.ctl) || {}, c = all[CFG.app] || {};
+      var v = verNow(), need = c.force && c.minVer && serial(v) >= 0 && serial(c.minVer) > serial(v);
+      ctlShow(c.maint ? 'maint' : need ? 'force' : '', c);
+    }).catch(function () {});
+  }
+  try { if (/[?&]nomaint=1/.test(location.search)) sessionStorage.setItem('pbthd_nomaint', '1'); } catch (e) {}
+  setTimeout(ctlCheck, 1500); setInterval(ctlCheck, 10 * 60e3);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') ctlCheck(); });
+
+  var open0 = open; open = function (o) { rememberWho(Object.assign({}, CFG, o || {})); return open0(o); };
   window.PBTHelp = {
     open: open, close: close, button: button,
-    config: function (o) { Object.assign(CFG, o || {}); }
+    config: function (o) { Object.assign(CFG, o || {}); },
+    crash: function (err, extra) { crash((err && err.message) || String(err), extra && extra.file, 0, 0, err && err.stack); },   /* ایپ خود بھی بھیج سکے */
+    ctl: ctlCheck
   };
   css();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
