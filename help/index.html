@@ -306,6 +306,17 @@ details.more summary{cursor:pointer;color:var(--b1);font-size:14.5px;list-style:
 details.more summary::-webkit-details-marker{display:none}
 .sendBar{position:fixed;bottom:0;inset-inline:0;z-index:30;background:rgba(243,245,251,.92);backdrop-filter:blur(8px);padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .sendBar .bigBtn{max-width:640px;margin:0 auto}
+.sendBar.two{display:flex;gap:10px;align-items:stretch}
+.sendBar.two .bigBtn{max-width:none;margin:0;flex:1;font-size:16px;padding:9px 8px;gap:6px}
+.sendBar.two .bigBtn.green{flex:1.25}
+.mdBadge{font-style:normal;font-size:12.5px;background:rgba(255,255,255,.25);border-radius:10px;padding:0 8px;font-weight:600}
+.mdBox{border:1.5px dashed #93c5fd;background:#f0f7ff}
+.mdIt{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.mdIt:first-of-type{border-top:0}
+.mdNo{flex:none;width:24px;height:24px;border-radius:50%;background:#2563eb;color:#fff;font-size:12.5px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.mdMid{flex:1;min-width:0}
+.mdTx{font-size:14.5px;line-height:1.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mdMid small{color:var(--mut);font-size:12px}
 
 /* شکریہ */
 .thanks{text-align:center;padding:24px 16px}

@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0412FR310';
-const UPDATE_NOTE = '📦 پیکج پینل: ہر ID پر بڑا «✅ پیکج لگائیں»، تلاش میں IDs نام + موبائل کے ساتھ؛ پیکج لگ جانے کے بعد درخواست کا پاپ اپ بار بار نہیں';
+const APP_VERSION = 'HD0512SA311';
+const UPDATE_NOTE = '➕ نئے مسئلے کے فارم میں «ایک اور مسئلہ شامل کریں» کا بٹن: کئی مسئلے ڈرافٹ کی طرح جمع کریں، پھر ایک «بھیج دیں» سے سب ایک ساتھ جائیں اور ان کی گٹھڑی ایک ہی بنے';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -168,6 +168,12 @@ const DICT = {
   appL: ['ایپ', 'App'],
   send: ['بھیج دیں', 'Send'],
   sending: ['بھیجا جا رہا ہے…', 'Sending…'],
+  addMore: ['ایک اور مسئلہ شامل کریں', 'Add another problem'],
+  mdTitle: ['محفوظ کیے ہوئے مسئلے', 'Saved problems'],
+  mdSub: ['«بھیج دیں» دبانے پر سب ایک ساتھ جائیں گے اور سب کی گٹھڑی ایک ہی بنے گی', 'They all go together when you tap Send'],
+  mdAdded: ['✅ مسئلہ محفوظ ہو گیا — اب اگلا لکھیں، یا «بھیج دیں» دبائیں', '✅ Saved — write the next one, or tap Send'],
+  mdRmQ: ['یہ محفوظ مسئلہ ہٹائیں؟', 'Remove this saved problem?'],
+  mdRec: ['پہلے آواز کی ریکارڈنگ بند کریں', 'Stop the voice recording first'],
   errText: ['✍️ پیغام نہیں گیا — اوپر والے خانے میں اپنا مسئلہ اردو یا انگلش میں لکھیں، پھر «بھیج دیں» دبائیں۔ اسکرین شاٹ اور آواز محفوظ ہیں۔', '✍️ Not sent — please type your problem in Urdu or English in the box above, then tap Send. Your screenshot and voice note are kept.'],
   errPhone: ['درست موبائل نمبر لکھیں (مثلاً 03001234567)', 'Enter a valid mobile number (e.g. 03001234567)'],
   errName: ['اپنا نام لکھیں', 'Please enter your name'],
@@ -1918,6 +1924,7 @@ function vForm() {
   <div class="card" style="display:flex;align-items:center;gap:12px;padding:10px 14px">${appIcon(a, 'appMini')}
     <b style="flex:1">${T('newTitle')}</b>
     <select class="inp" style="width:auto;max-width:55%;padding:2px 8px;font-size:14px" data-in="app" aria-label="${T('appL')}">${opts}</select></div>
+  ${mdBox()}
 
   <div class="fs"><div class="fh"><span class="n">1</span>${T('q1')}</div>
     <div class="types">${['bug', 'idea', 'ask'].map(t => `<button type="button" class="ty ${F.type === t ? 'on' : ''}" data-act="type" data-id="${t}"><span class="e">${TYPES[t]}</span><b>${T(t)}</b><small>${DICT[t][LANG === 'en' ? 0 : 1]}</small></button>`).join('')}</div></div>
@@ -1950,7 +1957,7 @@ function vForm() {
     <details class="more" ${F.ver ? 'open' : ''}><summary>➕ ${T('more')}</summary>
       <label class="lbl">${T('verL')}</label><input class="inp ltr" data-in="ver" value="${esc(F.ver)}" placeholder="AIODR0111SU111"></details></div>
 
-  <div class="sendBar"><button class="bigBtn green" data-act="send">📨 ${T('send')}</button></div></div>`;
+  <div class="sendBar two"><button type="button" class="bigBtn blue" data-act="addMore">➕ ${T('addMore')}</button><button type="button" class="bigBtn green" data-act="send">📨 ${T('send')}${MD.length ? ' <i class="mdBadge">' + mdN(MD.length) + (LANG === 'en' ? ' saved' : ' محفوظ') + '</i>' : ''}</button></div></div>`;
 }
 const shotsHTML = () => F.shots.map((s, k) => `<div class="shot"><img src="${s}" data-view="${k}" alt=""><u class="shEd" data-view="${k}">✏️</u><b data-act="rmShot" data-id="${k}">✕</b></div>`).join('');
 function recHTML() {
@@ -2052,27 +2059,83 @@ async function clipImages() {
     return out;
   } catch (e) { toast(T('noClipImg'), 3500); return []; }
 }
+/* HD0512SA311 (#549، مالک کا حکم): «➕ ایک اور مسئلہ شامل کریں» — بھیجنے سے پہلے کئی مسئلے ڈرافٹ کی صورت جمع؛ آخر میں ایک «بھیج دیں» سے سب ایک ساتھ جائیں اور ان کی گٹھڑی ایک ہی بنے */
+const mdN = n => LANG === 'en' ? String(n) : String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+let MD = (() => { try { const v = ls.get('multiDraft', []); return Array.isArray(v) ? v.filter(x => x && String(x.text || '').trim().length >= 3).map(x => ({ app: x.app, type: x.type || 'bug', text: String(x.text), shots: Array.isArray(x.shots) ? x.shots : [], audio: x.audio || null, audioMs: x.audioMs || 0 })) : []; } catch (e) { return []; } })();
+let LAST_SENT = [];
+let FCA_HOLD = 0;   /* بھیجنے کے دوران خودکار گٹھڑی چند سیکنڈ رکتی ہے تاکہ سب مسئلے ایک ہی گٹھڑی میں آئیں؛ بھیجنے کے فوراً بعد خود تیار ہوتی ہے */
+function mdSave() {
+  try { localStorage.setItem('pbthd_multiDraft', JSON.stringify(MD)); }
+  catch (e) { try { localStorage.setItem('pbthd_multiDraft', JSON.stringify(MD.map(d => Object.assign({}, d, { shots: [], audio: null, audioMs: 0 })))); } catch (e2) {} }
+}
+const mdCur = () => ({ app: F.app, type: F.type, text: F.text.trim(), shots: (F.shots || []).slice(), audio: F.audio || null, audioMs: F.audioMs || 0 });
+function mdAdd() {
+  if (!F || F.acct) return;
+  if (REC.on) { toast(T('mdRec'), 3000); return; }
+  if (needText()) return;
+  try { if (SR) SR.stop(); } catch (e) {}
+  MD.push(mdCur()); mdSave();
+  F.text = ''; F.shots = []; F.audio = null; F.audioMs = 0; F.type = 'bug';
+  render(); window.scrollTo(0, 0);
+  toast(T('mdAdded'), 3500);
+}
+function mdRm(k) {
+  if (!MD[k] || !confirm(T('mdRmQ'))) return;
+  MD.splice(k, 1); mdSave(); render();
+}
+function mdEdit(k) {
+  const d = MD[k]; if (!d || !F || REC.on) return;
+  if (F.text.trim().length >= 3) MD[k] = mdCur(); else MD.splice(k, 1);
+  mdSave();
+  F.type = d.type; F.text = d.text; F.shots = d.shots.slice(); F.audio = d.audio; F.audioMs = d.audioMs;
+  if (d.app && d.app !== F.app) { F.app = d.app; history.replaceState(null, '', '#/new/' + encodeURIComponent(F.app)); parse(); }
+  render(); window.scrollTo(0, 0);
+}
+function mdBox() {
+  if (!MD.length) return '';
+  const E = LANG === 'en', TY = { bug: '🐞', idea: '💡', ask: '❓' };
+  return `<div class="fs mdBox"><div class="fh"><span class="n">${mdN(MD.length)}</span>${T('mdTitle')} <small>— ${T('mdSub')}</small></div>
+    ${MD.map((d, k) => `<div class="mdIt"><span class="mdNo">${mdN(k + 1)}</span><div class="mdMid"><div class="mdTx" dir="auto">${TY[d.type] || '🐞'} ${esc(d.text.replace(/\s+/g, ' ').slice(0, 80))}</div><small>${esc(AN(appOf(d.app)))}${d.shots.length ? ' · 🖼️ ' + mdN(d.shots.length) : ''}${d.audio ? ' · 🎤' : ''}</small></div>
+      <button type="button" class="tb" data-act="mdEdit" data-id="${k}" aria-label="edit">✏️</button><button type="button" class="tb red" data-act="mdRm" data-id="${k}" aria-label="remove">🗑️</button></div>`).join('')}</div>`;
+}
 async function send() {
   const P = normPhone(F.phone);
-  const eT = F.text.trim().length < 3, eN = !F.name.trim(), eP = !phoneOk(P);
+  const hasCur = F.text.trim().length >= 3;
+  const eT = !hasCur && !MD.length, eN = !F.name.trim(), eP = !phoneOk(P);
   $('#eText').classList.toggle('on', eT); $('#eName').classList.toggle('on', eN); $('#ePhone').classList.toggle('on', eP);
   if (eT) { needText(); return; }
   const bad = document.querySelector('.err.on'); if (bad) { bad.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   if (F.remember) ls.set('me', { name: F.name.trim(), phone: P }); else ls.set('me', {});
-  busy(true, T('sending'));
+  const nDraft = MD.length, items = MD.slice();
+  if (hasCur) items.push(mdCur());
+  const nm = F.name.trim(), vr = F.ver.trim();
+  const sent = []; FCA_HOLD++;
   try {
-    const blobs = F.shots.map(d => ({ kind: 'shot', data: d }));
-    if (F.audio) blobs.push({ kind: 'audio', data: F.audio });
-    const r = await Store.add({ app: F.app, type: F.type, text: F.text.trim(), name: F.name.trim(), phone: P, ver: F.ver.trim(), dev: DEV, shots: F.shots.length, audio: !!F.audio, lang: LANG, hold: F.type === 'idea' && !Store.isOwner() ? 'decide' : '' }, blobs);
-    rememberMine(r.id, 'new|0');
-    addGhost({ id: r.id, no: r.no, app: F.app, type: F.type, text: F.text.trim(), created: Date.now() });
+    for (let k = 0; k < items.length; k++) {
+      const it = items[k];
+      busy(true, T('sending') + (items.length > 1 ? ' (' + mdN(k + 1) + '/' + mdN(items.length) + ')' : ''));
+      const blobs = it.shots.map(d => ({ kind: 'shot', data: d }));
+      if (it.audio) blobs.push({ kind: 'audio', data: it.audio });
+      const r = await Store.add({ app: it.app, type: it.type, text: it.text, name: nm, phone: P, ver: vr, dev: DEV, shots: it.shots.length, audio: !!it.audio, lang: LANG, hold: it.type === 'idea' && !Store.isOwner() ? 'decide' : '' }, blobs);
+      rememberMine(r.id, 'new|0');
+      addGhost({ id: r.id, no: r.no, app: it.app, type: it.type, text: it.text, created: Date.now() });
+      sent.push({ r, app: it.app });
+      if (k < nDraft) { MD.shift(); mdSave(); }   // بھیجا جا چکا ڈرافٹ فہرست سے نکلے؛ ناکامی پر باقی بچے رہیں
+    }
     appTab = 'sent';
     // HD0511TH046 (مالک کا حکم): مالک / ڈویلپر کا اپنا مسئلہ خود قطار میں — کوئی ⚡ بٹن یا کاپی پیسٹ نہیں، پیش رفت فوراً
     // HD0511TH051 (مالک کا حکم): اب خود فوری نہیں — شکریہ صفحے پر تین بٹن: ⚡ فوری / 📝 ڈرافٹ / ⏭️ اگلا جائزہ
-    const app = F.app; F = null;
-    go('#/thanks/' + r.no + '/' + encodeURIComponent(app));
-  } catch (e) { toast('⚠️ ' + (e.message || e), 4000); }
-  finally { busy(false); }
+    const last = sent[sent.length - 1];
+    LAST_SENT = sent.map(x => x.r.no);
+    if (sent.length > 1) toast('✅ ' + (LANG === 'en' ? 'Sent ' + sent.length + ' problems: ' : mdN(sent.length) + ' مسئلے بھیج دیے گئے: ') + LAST_SENT.map(n => '#' + n).join(', '), 6000);
+    F = null;
+    go('#/thanks/' + last.r.no + '/' + encodeURIComponent(last.app));
+  } catch (e) {
+    if (sent.length) toast('⚠️ ' + (LANG === 'en' ? sent.length + ' sent, the rest are kept — tap Send again. ' : mdN(sent.length) + ' چلے گئے، باقی محفوظ ہیں — دوبارہ «بھیج دیں» دبائیں۔ ') + (e.message || e), 6000);
+    else toast('⚠️ ' + (e.message || e), 4000);
+    try { render(); } catch (e2) {}
+  }
+  finally { busy(false); FCA_HOLD = Math.max(0, FCA_HOLD - 1); try { if (!FCA_HOLD) setTimeout(fcAutoSoon, 700); } catch (e) {} }
 }
 /* HD2911SU227 (مالک کا حکم): موصولی کا پیغام — کمپنی / سسٹم کے انداز میں، کوئی «ہم / ہماری / میں»؛ ایپ کا اپنا نام، آخر میں PBT Code Labs Team */
 const recvMsg = appId => { const n = AN(appOf(appId)); return LANG === 'en'
@@ -2082,7 +2145,7 @@ function vThanks() {
   const parts = location.hash.split('/');
   const app = decodeURIComponent(parts[3] || '');
   return `<div class="card thanks"><div class="ok">✓</div><h2>${T('thanks')}</h2>
-    <div style="color:var(--mut);font-size:14px">${T('ticketL')}</div><div class="ticket">#${esc(R.a)}</div>
+    <div style="color:var(--mut);font-size:14px">${T('ticketL')}</div><div class="ticket">#${esc(R.a)}</div>${LAST_SENT.length > 1 && String(LAST_SENT[LAST_SENT.length - 1]) === String(R.a) ? `<div style="font-size:14px;color:var(--mut);margin:-4px 0 8px">✅ ${LANG === 'en' ? LAST_SENT.length + ' problems sent' : mdN(LAST_SENT.length) + ' مسئلے بھیج دیے گئے'}: ${LAST_SENT.map(n => '#' + n).join(' · ')}</div>` : ''}
     <div class="rev" dir="auto" style="background:#ecfdf3;color:#0b6a25;border:1.5px solid #86d9a0;line-height:2;font-size:15px;text-align:start;white-space:normal">${esc(recvMsg(app)).replace(/\n/g, '<br>')}</div>
     ${Store.isOwner() ? (() => { const i = ISSUES.find(x => String(x.no) === String(R.a)); return i ? urgSwitch(i) : ''; })() : ''}
     <p>${T('thanksP')}</p>
@@ -3409,9 +3472,9 @@ const fcAutoOn = () => { try { return localStorage.getItem('pbthd_fcAuto') !== '
 function fcAutoSince() { try { let v = +localStorage.getItem('pbthd_fcAutoSince') || 0; if (!v) { v = Date.now(); localStorage.setItem('pbthd_fcAutoSince', String(v)); } return v; } catch (e) { return Date.now(); } }
 let FCA_T = 0, FCA_BUSY = false;
 const FCA_FAIL = {};   /* HD0312TH278 (#532): ناکام مسئلہ 2 منٹ آرام، پھر دوبارہ */
-function fcAutoSoon() { if (!fcAutoOn() || FCA_T) return; FCA_T = setTimeout(() => { FCA_T = 0; fcAutoRun(); }, 600); }   /* پہلے 8 سیکنڈ رکتا تھا اور ہر تبدیلی گھڑی دوبارہ شروع کر دیتی تھی؛ اب 0.6 سیکنڈ اور گھڑی ری سیٹ نہیں */
+function fcAutoSoon() { if (!fcAutoOn() || FCA_T || FCA_HOLD) return; FCA_T = setTimeout(() => { FCA_T = 0; fcAutoRun(); }, 600); }   /* پہلے 8 سیکنڈ رکتا تھا اور ہر تبدیلی گھڑی دوبارہ شروع کر دیتی تھی؛ اب 0.6 سیکنڈ اور گھڑی ری سیٹ نہیں */
 async function fcAutoRun() {
-  if (FCA_BUSY || !fcAutoOn() || !Store.isOwner() || !window.HDZips || !HDZips.zip) return;
+  if (FCA_BUSY || FCA_HOLD || !fcAutoOn() || !Store.isOwner() || !window.HDZips || !HDZips.zip) return;
   const since = fcAutoSince();
   const L = ISSUES.filter(i => i.status === 'new' && !i.fcAt && !i.arch && !i.hold && i.type !== 'ask' && i.type !== 'acct' && i.type !== 'password' && !isReq(i) && (i.created || 0) > since
     && !FC_SENS.test(String(i.text || '')) && appOf(i.app).repo && HDZips.has(appOf(i.app).id) && !(FCA_FAIL[i.id] && Date.now() - FCA_FAIL[i.id] < 120000));
@@ -3674,6 +3737,9 @@ document.addEventListener('click', async e => {
     case 'rmAudio': F.audio = null; F.audioMs = 0; $('#recBox').innerHTML = recHTML(); break;
     case 'pastePhone': { const s = await clipText(); if (s) { F.phone = normPhone(s); document.querySelector('[data-in=phone]').value = F.phone; } break; }
     case 'send': send(); break;
+    case 'addMore': mdAdd(); break;
+    case 'mdEdit': mdEdit(+id); break;
+    case 'mdRm': mdRm(+id); break;
     case 'verTap': Store.isOwner() ? go('#/owner') : loginSheet(); break;
     case 'tap7': {
       const n = Date.now(); taps = n - tapT < 900 ? taps + 1 : 1; tapT = n;
