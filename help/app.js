@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0512SA312';
-const UPDATE_NOTE = '💬 پیکج پینل: واٹس ایپ پیغام اسی بندے کی چیٹ میں (واٹس ایپ / بزنس چنیں)؛ ختم شدہ IDs پر 🗑️ اور «ختم شدہ سب ہٹائیں»';
+const APP_VERSION = 'HD0512SA313';
+const UPDATE_NOTE = '📦 تازہ زپ: ڈبوں میں گول 3D بٹن (فاصلہ زیادہ، لکھائی صاف)، الماری اب «More» کے اندر، اور صرف زپ نمبر سرخ رنگ میں';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -972,7 +972,7 @@ function zpBusy(id, st, p) {
   const row = document.querySelector(`#sheet [data-zi="${(window.CSS && CSS.escape) ? CSS.escape(id) : id}"]`); if (!row) return;
   const bar = row.querySelector('.zpP'), nm = row.querySelector('.zpNm small');
   if (p != null && !bar) { zipSheet(); return; }
-  if (nm) nm.textContent = '⏳ ' + st;
+  if (nm) { nm.textContent = '⏳ ' + st; nm.classList.remove('zv'); }
   if (p != null && bar) zRingUpd(bar, p);
 }
 /* HD0112TU258 (مالک کا حکم #505): 🔄 دبانے پر اس ایپ کی پٹی جھنجھنائے + فون ہلکا ہلے + سچ مچ ریپو سے تازہ نمبر */
@@ -1002,6 +1002,10 @@ const zWait = (id, ms) => new Promise(r => { const t = setTimeout(() => { delete
 /* HD1211TH082 (مالک کا حکم): اپلوڈ ہوتے ہی نیا نمبر فوراً (⏳ لائیو ہو رہا ہے) — لائیو ہوتے ہی وہی نمبر پکا */
 const zipLbl = (id, c) => { const v = (c && c.ver) || LATEST[id], p = PEND[id], tail = p && p !== v ? ' → ⏳ ' + esc(p) + ' going live' : '';
   return v === undefined ? (p ? '⏳ ' + esc(p) + ' going live…' : '⏳ checking latest zip…') : v ? '⬇️ Download latest zip · ' + esc(v) + tail : '⬇️ Download latest zip' + tail; };
+/* HD0512SA313 (مالک کا حکم #551): ڈبے میں «Latest zip» لفظ ختم — صرف زپ کا نمبر (سرخ) */
+const zipNum = (id, c) => { const v = (c && c.ver) || LATEST[id], p = PEND[id];
+  if (v === undefined) return p ? '⏳ ' + esc(p) : '⏳';
+  return (v ? esc(v) : '—') + (p && p !== v ? ' → ⏳ ' + esc(p) : ''); };
 const zipRefresh = () => { if ($('#sheet [data-zi]')) zipSheet(); };
 let zipChanged = false;
 async function zipLatestOne(id, repo, force) {
@@ -1158,7 +1162,7 @@ function zipSheet() {
       <div class="zpTop">
         <span class="zpNo">${ix + 1}</span>
         <div class="zpIc">${appIcon(a, 'appMini')}</div>
-        <div class="zpNm"><b>${esc(ZN(a))}</b><small class="num">${c && c.err ? '⚠️ ' + esc(c.err) : c && c.busy ? '⏳ ' + esc(c.busy) : zipLbl(a.id, c).replace('⬇️ Download latest zip', '📦 Latest zip')}</small></div>${a.id !== 'HD' ? `<button class="zpArc" data-act="arcIn" data-id="${esc(a.id)}" title="Move to cabinet">${ARC_ICO(22)}</button>` : ''}<button class="tb zpRf${ZRFB[a.id] ? ' spin' : ''}" data-act="zipRf" data-id="${esc(a.id)}" title="Refresh"><svg class="zri" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>
+        <div class="zpNm"><b>${esc(ZN(a))}</b><small class="num${c && (c.err || c.busy) ? '' : ' zv'}">${c && c.err ? '⚠️ ' + esc(c.err) : c && c.busy ? '⏳ ' + esc(c.busy) : zipNum(a.id, c)}</small></div><button class="tb zpRf${ZRFB[a.id] ? ' spin' : ''}" data-act="zipRf" data-id="${esc(a.id)}" title="Refresh"><svg class="zri" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>
         ${(a.id === 'AIO' || a.id === 'MCS' || a.id === 'AIO-POS-DIRECT' || a.id === 'SM' || a.id === 'MA' || a.id === 'FM' || a.id === 'Hifz-progress') ? `<div class="zpLic"><div class="zpLicBox"><button class="zpLicB" data-act="lic" data-id="${esc(a.id === 'AIO-POS-DIRECT' ? 'DR' : a.id === 'Hifz-progress' ? 'MD' : a.id)}">${a.id === 'MCS' ? '✅ Activate business (1 year)' : a.id === 'SM' ? '✅ Activate package (SM ID)' : a.id === 'Hifz-progress' ? '✅ Activate package (MD ID)' : a.id === 'MA' ? '✅ Activate package (MA ID)' : a.id === 'FM' ? '✅ Activate package (FM ID)' : '✅ Activate package (AIO ID)'}</button></div></div>` : ''}
       </div>
       ${'' && zSecOrder().map(k => k === 'dl' ? `<div class="zq zqD zq2" title="DOWNLOAD"><span class="zqL"><s>DOWNLOAD</s></span><button class="tb sq" data-act="zipGo" data-id="${esc(a.id)}"><i>${ZSV(ZIC.box)}</i><s>Zip</s></button><button class="tb sq zW zZW" data-act="zipSrv" data-id="${esc(a.id)}" title="Zip + worker.js"><em>📦<b>+</b>🖥️</em><s>Zip + worker</s></button>${c && c.blob ? `<button class="tb sq zpRdy" data-act="zipDl" data-id="${esc(a.id)}"><i>${ZSV(ZIC.ok)}</i><s>Save</s></button>` : ''}</div>` : k === 'ul' ? `<div class="zq zqU zq2" title="UPLOAD"><span class="zqL"><s>UPLOAD</s></span><button class="tb sq" data-act="zipUp" data-id="${esc(a.id)}"><i>${ZSV(ZIC.box)}</i><s>Zip</s></button><button class="tb sq zW" data-act="zipSrvUp" data-id="${esc(a.id)}"><i>${ZSV(ZIC.srv)}</i><s>worker</s></button><button class="tb sq zpCx${(PEND[a.id] || ZTRK[a.id] || ZXHR[a.id] || zlsGet(ZPK)[a.id] || ZPG[a.id]) ? '' : ' idle'}" data-act="zipCx" data-id="${esc(a.id)}" title="Cancel"><i>${ZSV('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>')}</i><s>Cancel</s></button></div>` : apkRow(a)).join('')}
@@ -1213,6 +1217,7 @@ function zRow308(a, c) {
     (k.apk || k.play || k.web) ? M('apkCp', '🔗', 'Copy link') : '',
     k.web && (k.apk || k.play) ? ML(k.web, '🌐', 'Open web app') : '',
     PLAY_PKG[a.id] ? M('playHub', '▶️', 'Play+ — AAB / store page') : '',
+    a.id !== 'HD' ? M('arcIn', ARC_ICO(16), 'Move to cabinet') : '',
     M('zipCx', '✖', busy ? 'Cancel (running)' : 'Cancel', 'z8x')
   ].join('');
   return `<div class="z8r">${c && c.blob ? B('zipDl', ZSV(ZIC.ok), 'Save', 'z8S') : ''}${zSecOrder().map(x => P[x] || '').join('')}<details class="z8more"><summary class="tb z8 z8M${busy ? ' z8busy' : ''}" title="More"><i>⋮</i><s>More</s></summary><div class="z8mm">${menu}</div></details></div>`;
