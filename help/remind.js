@@ -47,7 +47,7 @@
         : 'اپنا کام اور سروسز بغیر رکاوٹ جاری رکھنے کے لیے:';
       const steps = [a.req ? 'ایپ میں «📦 پیکج منگوائیں» دبا کر پیکج کی درخواست بھیجیں' : 'پیکج لگوانے کے لیے اسی پیغام کا جواب دیں',
         'یا ایپ کے «Help Desk» میں ہم سے بات کریں'];
-      const tail = 'پیکج آپ کی ' + o.idn + ' پر لگ جائے گا اور ایپ خود چالو ہو جائے گی — کوئی کوڈ نہیں۔';
+      const tail = 'پیکج منگوانے پر ہمارے سسٹم سے آپ کی ' + o.idn + ' پر سبسکرپشن پیکج خود لگا دیا جائے گا اور آپ کے موبائل پر خود چالو ہو جائے گا۔';
       return { ur, a, k, hi: honor(o.name, 1), status, date, lead, steps, tail, idl: '🆔 ' + o.idn + ': ' + o.aio, thanks: 'شکریہ 🌹',
         text: ['السلام علیکم 🌹', honor(o.name, 1) + '،', '', '📱 ' + a.n, '⏳ ' + status + '۔' + (date ? '\n📅 ' + date : ''), '', lead, '✅ ' + steps[0], '💬 ' + steps[1], '', tail, '🆔 ' + o.idn + ': ' + o.aio, '', 'شکریہ 🌹 — PBT CodeLabs'].join('\n') };
     }
@@ -57,7 +57,7 @@
     const date = k.exp ? (k.t === 'trial' || k.t === 'soon' ? 'Last date: ' : 'Ended on: ') + dmy(k.exp) : '';
     const lead = 'To keep your work and services running without interruption:';
     const steps = a.play ? ['Choose a package in the app (Google Play)', 'Need help? Tap «Help Desk» in the app'] : ['Request a package from the app or reply to this message', 'Need help? Tap «Help Desk» in the app'];
-    const tail = a.play ? 'Your data stays safe — the app continues as soon as the package is active.' : 'It will be switched on for your ' + o.idn + ' — no code needed.';
+    const tail = a.play ? 'Your data stays safe — the app continues as soon as the package is active.' : 'Our system will switch it on for your ' + o.idn + ' — it starts on your phone automatically.';
     return { ur, a, k, hi: honor(o.name, 0), status, date, lead, steps, tail, idl: '🆔 ' + o.idn + ': ' + o.aio, thanks: 'Thank you 🙏',
       text: ['Hello 👋', honor(o.name, 0) + ',', '', '📱 ' + a.n, '⏳ ' + status + '.' + (date ? '\n📅 ' + date : ''), '', lead, '✅ ' + steps[0], '💬 ' + steps[1], '', tail, '🆔 ' + o.idn + ': ' + o.aio, '', 'Thank you 🙏 — PBT CodeLabs'].join('\n') };
   }
@@ -67,39 +67,45 @@
   function wrap(x, t, w) { const out = []; let line = ''; String(t).split(/\s+/).forEach(wd => { const s = line ? line + ' ' + wd : wd; if (x.measureText(s).width > w && line) { out.push(line); line = wd; } else line = s; }); if (line) out.push(line); return out; }
 
   async function poster(o) {
-    const C = content(o), a = C.a, W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    const x = cv.getContext('2d'), UR = '"Jameel Noori Nastaleeq",Noori,serif', UK = 'NooriK,"Jameel Noori Nastaleeq Kasheeda",Noori,serif', EN = 'system-ui,"Segoe UI",Roboto,Arial,sans-serif';
+    const C = content(o), a = C.a, W = 1080, UR = '"Jameel Noori Nastaleeq",Noori,serif', UK = 'NooriK,"Jameel Noori Nastaleeq Kasheeda",Noori,serif', EN = 'system-ui,"Segoe UI",Roboto,Arial,sans-serif';
     try { await Promise.all([document.fonts.load('60px NooriK', 'ابج'), document.fonts.load('60px Noori', 'ابج')]); } catch (e) {}
-    const F = (sz, k) => (C.ur ? '' : 'bold ') + sz + 'px ' + (C.ur ? (k ? UK : UR) : EN);
+    const F = (sz, k) => (C.ur ? '' : 'bold ') + sz + 'px ' + (C.ur ? (k ? UK : UR) : EN), cx = W / 2, cy = 380;
+    /* کارڈ کا متن — پہلے ناپ (dry)، پھر اصل؛ کارڈ اور تصویر خود اتنی لمبی کہ کچھ باہر نہ جائے */
+    function body(x, dry) {
+      const T = (t, X, Y) => { if (!dry) x.fillText(t, X, Y); };
+      x.direction = C.ur ? 'rtl' : 'ltr'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      let y = cy + 72; x.fillStyle = a.c2; let hs = C.ur ? 58 : 46; x.font = F(hs, 1); while (x.measureText(C.hi).width > W - 220 && hs > 28) { hs -= 2; x.font = F(hs, 1); } T(C.hi, cx, y);
+      y += 85; const red = C.k.t !== 'trial'; x.font = F(C.ur ? 48 : 38);
+      const sw = Math.min(W - 200, x.measureText(C.status).width + 90);
+      if (!dry) rr(x, red ? '#fee2e2' : '#fef3c7', cx - sw / 2, y - 48, sw, 96, 48); x.fillStyle = red ? '#b91c1c' : '#92400e'; T(C.status, cx, y + (C.ur ? 4 : 0));
+      if (C.date) { y += 76; x.fillStyle = '#475569'; x.font = F(C.ur ? 36 : 30); T(C.date, cx, y); }
+      y += 74; x.fillStyle = '#0f172a'; x.font = F(C.ur ? 40 : 32);
+      wrap(x, C.lead, W - 240).forEach(l => { T(l, cx, y); y += C.ur ? 62 : 46; });
+      y += 8; x.font = F(C.ur ? 38 : 31);
+      C.steps.forEach((s, i) => { const ls = wrap(x, s, W - 300), bh = ls.length * (C.ur ? 60 : 44) + 26; if (!dry) rr(x, i ? '#e0f2fe' : '#dcfce7', 120, y - 36, W - 240, bh, 26);
+        x.fillStyle = i ? '#075985' : '#166534'; ls.forEach((l, j) => T(l, cx, y + j * (C.ur ? 60 : 44) + 6)); y += bh + 16; });
+      y += 18; x.fillStyle = a.c2; x.font = F(C.ur ? 42 : 30, 1); wrap(x, C.tail, W - 220).forEach(l => { T(l, cx, y); y += C.ur ? 66 : 42; });
+      y += 6; x.direction = 'ltr'; x.fillStyle = a.c1; x.font = 'bold 34px ' + EN; T(o.idn + ': ' + o.aio, cx, y);
+      return y + 50;
+    }
+    const m = document.createElement('canvas').getContext('2d'), cb = body(m, true), H = Math.max(1350, cb + 150);
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
     /* پس منظر */
     const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, a.c1); g.addColorStop(1, a.c2); x.fillStyle = g; x.fillRect(0, 0, W, H);
-    x.globalAlpha = .09; x.fillStyle = '#fff'; [[90, 120, 180], [990, 260, 240], [140, 1250, 260], [1000, 1180, 150]].forEach(c => { x.beginPath(); x.arc(c[0], c[1], c[2], 0, 7); x.fill(); }); x.globalAlpha = 1;
-    /* آئیکن */
-    const ic = await img(a.ic), cx = W / 2;
-    x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 30; rr(x, '#fff', cx - 105, 60, 210, 210, 48); x.restore();
-    if (ic) { x.save(); rr(x, null, cx - 95, 70, 190, 190, 42); x.clip(); x.drawImage(ic, cx - 95, 70, 190, 190); x.restore(); }
-    else { x.fillStyle = a.c1; x.font = 'bold 90px ' + EN; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(a.n.slice(0, 2), cx, 165); }
+    x.globalAlpha = .09; x.fillStyle = '#fff'; [[90, 120, 180], [990, 260, 240], [140, H - 100, 260], [1000, H - 170, 150]].forEach(c => { x.beginPath(); x.arc(c[0], c[1], c[2], 0, 7); x.fill(); }); x.globalAlpha = 1;
+    /* آئیکن + نام */
+    const ic = await img(a.ic);
+    x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 30; rr(x, '#fff', cx - 95, 44, 190, 190, 44); x.restore();
+    if (ic) { x.save(); rr(x, null, cx - 86, 53, 172, 172, 38); x.clip(); x.drawImage(ic, cx - 86, 53, 172, 172); x.restore(); }
+    else { x.fillStyle = a.c1; x.font = 'bold 80px ' + EN; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(a.n.slice(0, 2), cx, 139); }
     x.direction = C.ur ? 'rtl' : 'ltr'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillStyle = '#fff'; x.font = F(C.ur ? 84 : 64, 1); x.fillText(a.n, cx, 345);
+    x.fillStyle = '#fff'; x.font = F(C.ur ? 80 : 60, 1); x.fillText(a.n, cx, 305);
     /* سفید کارڈ */
-    const cy = 420, ch = 770; x.save(); x.shadowColor = 'rgba(0,0,0,.3)'; x.shadowBlur = 40; rr(x, '#fff', 60, cy, W - 120, ch, 44); x.restore();
-    let y = cy + 75; x.fillStyle = a.c2; let hs = C.ur ? 58 : 46; x.font = F(hs, 1); while (x.measureText(C.hi).width > W - 220 && hs > 28) { hs -= 2; x.font = F(hs, 1); } x.fillText(C.hi, cx, y);
-    /* حالت کی پٹی */
-    y += 85; const red = C.k.t !== 'trial'; x.font = F(C.ur ? 48 : 38);
-    const sw = Math.min(W - 200, x.measureText(C.status).width + 90);
-    rr(x, red ? '#fee2e2' : '#fef3c7', cx - sw / 2, y - 48, sw, 96, 48); x.fillStyle = red ? '#b91c1c' : '#92400e'; x.fillText(C.status, cx, y + (C.ur ? 4 : 0));
-    if (C.date) { y += 78; x.fillStyle = '#475569'; x.font = F(C.ur ? 36 : 30); x.fillText(C.date, cx, y); }
-    /* متن */
-    y += 78; x.fillStyle = '#0f172a'; x.font = F(C.ur ? 40 : 32);
-    wrap(x, C.lead, W - 240).forEach(l => { x.fillText(l, cx, y); y += C.ur ? 64 : 46; });
-    y += 8; x.font = F(C.ur ? 38 : 31);
-    C.steps.forEach((s, i) => { const ls = wrap(x, s, W - 300), bh = ls.length * (C.ur ? 60 : 44) + 26; rr(x, i ? '#e0f2fe' : '#dcfce7', 120, y - 36, W - 240, bh, 26);
-      x.fillStyle = i ? '#075985' : '#166534'; ls.forEach((l, j) => x.fillText(l, cx, y + j * (C.ur ? 60 : 44) + 6)); y += bh + 18; });
-    y += 12; x.fillStyle = '#334155'; x.font = F(C.ur ? 33 : 27); wrap(x, C.tail, W - 240).forEach(l => { x.fillText(l, cx, y); y += C.ur ? 54 : 40; });
-    x.direction = 'ltr'; x.fillStyle = a.c1; x.font = 'bold 34px ' + EN; x.fillText(o.idn + ': ' + o.aio, cx, Math.max(y + 16, cy + ch - 60));
+    x.save(); x.shadowColor = 'rgba(0,0,0,.3)'; x.shadowBlur = 40; rr(x, '#fff', 60, cy, W - 120, cb - cy, 44); x.restore();
+    body(x, false);
     /* نیچے */
-    x.fillStyle = '#fff'; x.font = 'bold 44px ' + EN; x.fillText('PBT CodeLabs', cx, H - 58);
-    x.direction = C.ur ? 'rtl' : 'ltr'; x.globalAlpha = .85; x.font = F(C.ur ? 32 : 26); x.fillText(C.thanks, cx, H - 108); x.globalAlpha = 1;
+    x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = 'bold 44px ' + EN; x.fillText('PBT CodeLabs', cx, H - 52);
+    x.direction = C.ur ? 'rtl' : 'ltr'; x.globalAlpha = .85; x.font = F(C.ur ? 32 : 26); x.fillText(C.thanks, cx, H - 102); x.globalAlpha = 1;
     return { C, url: cv.toDataURL('image/png'), blob: await new Promise(r => cv.toBlob(r, 'image/png')) };
   }
 

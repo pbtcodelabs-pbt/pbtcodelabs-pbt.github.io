@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0412FR292';
-const UPDATE_NOTE = '💬 پیکج / ٹرائل کی یاد دہانی: ہر ایپ کا اپنا نام، آئیکن اور اردو پوسٹر (پیکج ختم / ختم ہونے والا بھی)';
+const APP_VERSION = 'HD0412FR293';
+const UPDATE_NOTE = '💬 یاد دہانی پوسٹر: «کوئی کوڈ نہیں» ہٹا — بڑا جملہ «ہمارے سسٹم سے پیکج خود لگ کر موبائل پر خود چالو»؛ کارڈ خود لمبا';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
