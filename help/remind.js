@@ -7,11 +7,15 @@
   'use strict';
   const BASE = 'https://pbtcodelabs-pbt.github.io/';
   const A = {
-    SM: { ur: 1, n: 'سبزی منڈی', ic: BASE + 'SM/icons/icon-512.png', c1: '#1e40af', c2: '#0b1f5c', req: 1 },
-    FM: { ur: 1, n: 'فروٹ منڈی', ic: BASE + 'FM/icons/icon-512.png', c1: '#15803d', c2: '#064e2b', req: 1 },
-    MD: { ur: 1, n: 'مدرسہ مینجمنٹ', ic: BASE + 'Hifz-progress/icon-192.png', c1: '#047857', c2: '#053b2c', req: 1 },
-    MA: { ur: 1, n: 'میرا مکتبہ', ic: BASE + 'MA/icons/icon-512.png', c1: '#7c2d12', c2: '#3b1206', req: 0 },
-    DG: { ur: 1, n: 'کھاتہ بک', ic: BASE + 'DG/icon-512x512.png', c1: '#0f766e', c2: '#073b37', req: 0 },
+    SM: { ur: 1, n: 'سبزی منڈی', ic: BASE + 'SM/icons/icon-512.png', c1: '#1e40af', c2: '#0b1f5c', rq: '📦 پیکج منگوائیں' },
+    FM: { ur: 1, n: 'فروٹ منڈی', ic: BASE + 'FM/icons/icon-512.png', c1: '#15803d', c2: '#064e2b', rq: '📦 پیکج منگوائیں' },
+    MD: { ur: 1, n: 'مدرسہ مینجمنٹ', ic: BASE + 'Hifz-progress/icon-192.png', c1: '#047857', c2: '#053b2c', rq: '📦 پیکج و سبسکرپشن' },
+    MA: { ur: 1, n: 'میرا مکتبہ', ic: BASE + 'MA/icons/icon-512.png', c1: '#7c2d12', c2: '#3b1206', rq: '📩 پیکج منگوائیں' },
+    /* پلے اسٹور ایپس: قیمت / باہر کی ادائیگی کا ذکر نہیں — صرف Google Play */
+    DG: { ur: 1, n: 'جی جی کھاتہ بک', ic: BASE + 'DG/icon-512x512.png', c1: '#0f766e', c2: '#073b37', play: 1 },
+    MCS: { ur: 1, n: 'مائی سٹی شائنز', ic: BASE + 'MCS/icons/icon-512.png', c1: '#7e22ce', c2: '#2e0a4f', play: 1,
+      pst: 'ایپ میں My Portal پر سبز بٹن دبا کر Google Play سے سبسکرپشن لیں',
+      ptl: 'Google Play سے سبسکرپشن لیتے ہی آپ کا کاروبار خود Approved ہو کر پورے پاکستان میں لوگوں کو نظر آئے گا۔' },
     AIO: { ur: 0, n: 'AIO POS', ic: BASE + 'AIO/icon-512.png', c1: '#1e3a8a', c2: '#0b1640', play: 1 },
     FF: { ur: 0, n: 'FFPOS', ic: 'https://ffpos-pbt.github.io/icon-512.png', c1: '#b91c1c', c2: '#4c0808', play: 1 },
     DR: { ur: 0, n: 'AIO POS Direct', ic: BASE + 'AIO-POS-DIRECT/icon-512.png', c1: '#4338ca', c2: '#1e1b5c', play: 0 }
@@ -45,9 +49,9 @@
       const date = k.exp ? (k.t === 'trial' || k.t === 'soon' ? 'آخری تاریخ: ' : 'ختم ہوا: ') + dmy(k.exp) : '';
       const lead = k.t === 'trial' ? 'امید ہے ' + a.n + ' ایپ آپ کو پسند آ رہی ہے۔ اپنا کام اور سروسز بغیر رکاوٹ جاری رکھنے کے لیے:'
         : 'اپنا کام اور سروسز بغیر رکاوٹ جاری رکھنے کے لیے:';
-      const steps = [a.req ? 'ایپ میں «📦 پیکج منگوائیں» دبا کر پیکج کی درخواست بھیجیں' : 'پیکج لگوانے کے لیے اسی پیغام کا جواب دیں',
+      const steps = [a.play ? (a.pst || 'ایپ میں Google Play سے اپنا پیکج چنیں') : a.rq ? 'ایپ میں «' + a.rq + '» دبا کر پیکج کی درخواست بھیجیں' : 'پیکج لگوانے کے لیے اسی پیغام کا جواب دیں',
         'یا ایپ کے «Help Desk» میں ہم سے بات کریں'];
-      const tail = 'پیکج منگوانے پر ہمارے سسٹم سے آپ کی ' + o.idn + ' پر سبسکرپشن پیکج خود لگا دیا جائے گا اور آپ کے موبائل پر خود چالو ہو جائے گا۔';
+      const tail = a.play ? (a.ptl || 'Google Play سے پیکج لیتے ہی ایپ آپ کے موبائل پر خود چالو ہو جائے گی — آپ کا سارا ریکارڈ محفوظ رہے گا۔') : 'پیکج منگوانے پر ہمارے سسٹم سے آپ کی ' + o.idn + ' پر سبسکرپشن پیکج خود لگا دیا جائے گا اور آپ کے موبائل پر خود چالو ہو جائے گا۔';
       return { ur, a, k, hi: honor(o.name, 1), status, date, lead, steps, tail, idl: '🆔 ' + o.idn + ': ' + o.aio, thanks: 'شکریہ 🌹',
         text: ['السلام علیکم 🌹', honor(o.name, 1) + '،', '', '📱 ' + a.n, '⏳ ' + status + '۔' + (date ? '\n📅 ' + date : ''), '', lead, '✅ ' + steps[0], '💬 ' + steps[1], '', tail, '🆔 ' + o.idn + ': ' + o.aio, '', 'شکریہ 🌹 — PBT CodeLabs'].join('\n') };
     }
@@ -78,7 +82,7 @@
       y += 85; const red = C.k.t !== 'trial'; x.font = F(C.ur ? 48 : 38);
       const sw = Math.min(W - 200, x.measureText(C.status).width + 90);
       if (!dry) rr(x, red ? '#fee2e2' : '#fef3c7', cx - sw / 2, y - 48, sw, 96, 48); x.fillStyle = red ? '#b91c1c' : '#92400e'; T(C.status, cx, y + (C.ur ? 4 : 0));
-      if (C.date) { y += 76; x.fillStyle = '#475569'; x.font = F(C.ur ? 36 : 30); T(C.date, cx, y); }
+      if (!C.date) y += 22; if (C.date) { y += 76; x.fillStyle = '#475569'; x.font = F(C.ur ? 36 : 30); T(C.date, cx, y); }
       y += 74; x.fillStyle = '#0f172a'; x.font = F(C.ur ? 40 : 32);
       wrap(x, C.lead, W - 240).forEach(l => { T(l, cx, y); y += C.ur ? 62 : 46; });
       y += 8; x.font = F(C.ur ? 38 : 31);
