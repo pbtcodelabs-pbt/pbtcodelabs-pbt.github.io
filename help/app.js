@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0412FR289';
-const UPDATE_NOTE = '🚀 «Production پر بھیجیں»: گوگل «edit expired» کہے تو سرور خود نئی edit سے دوبارہ بھیجتا ہے';
+const APP_VERSION = 'HD0412FR290';
+const UPDATE_NOTE = '🚀 Play پر بھیجتے وقت اجازت کی غلطی ہو تو گوگل کا اصل پیغام بھی؛ پہلے سے پہنچی AAB دوبارہ اپلوڈ نہیں ہوتی';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1171,7 +1171,7 @@ async function playCall(body) {
   return r.json();
 }
 function playWhy(j) {
-  if (j.reason === 'no_permission') return 'گوگل نے اجازت نہیں دی — Play Console ← Users and permissions میں سروس اکاؤنٹ کو اس ایپ کے لیے «Release to production» کی اجازت دیں۔';
+  if (j.reason === 'no_permission') return 'گوگل نے اجازت نہیں دی — Play Console ← Users and permissions میں سروس اکاؤنٹ کو اس ایپ کے لیے «Release to production» کی اجازت دیں۔' + (j.msg ? ' (Google: ' + j.msg + ')' : '');   /* HD0412FR290: گوگل کا اصل پیغام بھی */
   if (j.reason === 'owner_only') return 'صرف مالک کے لاگ اِن سے۔';
   return (j.reason || 'خرابی') + (j.msg ? ' — ' + j.msg : '');
 }
