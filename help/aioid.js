@@ -17,7 +17,7 @@
   const IDN = () => APP === 'SM' ? 'SM ID' : APP === 'MD' ? 'MD ID' : APP === 'FM' ? 'FM ID' : APP === 'MA' ? 'MA ID' : APP === 'FF' ? 'FF ID' : APP === 'DG' ? 'GG ID' : 'AIO ID';
   const PNM = () => APP === 'FF' ? 'FFPOS' : APP === 'DG' ? 'GG Khatabook' : 'AIO POS';   /* HD0212WE279: پلے اسٹور ایپس کا نام پیغاموں میں */
   let SFIND = null, RC = null;   /* HD2411TU173: دکان کی بحالی (SM) */
-  let APP = 'AIO', AIDS = [], ENTS = [], PK = [], PRICE = {}, AQ = '', SHOW = 40, SEL = null, APK = '', SHOWPK = false, BUSY = false, MSG = '', OK = true, RES = null, SHARE = '', GRP = {}, FIL = 'act', FILAUTO = true, ST = {};   /* HD2611TH193 (مالک کا حکم): کھلتے ہی ڈیفالٹ «✅ پیکج» — جو چل رہے ہیں، کم دن والے سب سے اوپر */
+  let APP = 'AIO', AIDS = [], ENTS = [], PK = [], PRICE = {}, AQ = '', SHOW = 40, SEL = null, APK = '', SHOWPK = false, BUSY = false, MSG = '', OK = true, RES = null, SHARE = '', GRP = {}, FIL = 'act', FILAUTO = true, ST = {}, DROPON = false;   /* HD2611TH193 (مالک کا حکم): کھلتے ہی ڈیفالٹ «✅ پیکج» — جو چل رہے ہیں، کم دن والے سب سے اوپر */
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const p2 = n => String(n).padStart(2, '0');
   const dmy = ts => { if (!ts) return '—'; const d = new Date(ts); return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear(); };
@@ -92,7 +92,7 @@
     if (document.getElementById('aiCss')) return;
     const s = document.createElement('style'); s.id = 'aiCss';
     s.textContent = `#aiOv{position:fixed;inset:0;z-index:9000;background:var(--bg,#f4f6fb);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 0 90px}
-#aiOv .aTop{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:12px 14px;background:#1e293b;color:#fff;font-weight:800;font-size:16px}
+#aiOv .aStk{position:sticky;top:0;z-index:6;background:var(--bg,#f4f6fb);box-shadow:0 3px 8px rgba(15,23,42,.22)}#aiOv .aSr{position:relative;padding:8px 12px;background:#fff;border-bottom:1px solid #e2e8f0}#aiOv .aSr input[type=text]{border:2px solid #0e7490;font-weight:700}#aiOv .aDrop{position:absolute;left:12px;right:12px;top:100%;margin-top:-4px;z-index:7;background:#fff;border:2px solid #0e7490;border-radius:12px;box-shadow:0 10px 24px rgba(15,23,42,.3);max-height:46vh;overflow-y:auto}#aiOv .aDr{display:flex;align-items:center;gap:8px;padding:9px 10px;border-bottom:1px solid #eef2f7;cursor:pointer}#aiOv .aDr:active{background:#ecfeff}#aiOv .aStk .aTop{position:static;display:flex;align-items:center;gap:8px;padding:12px 14px;background:#1e293b;color:#fff;font-weight:800;font-size:16px}
 #aiOv .aTop b{flex:1}#aiOv .aX{background:#fff2;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:16px}
 #aiOv .aBox{background:#fff;border-radius:14px;margin:12px;padding:14px;box-shadow:0 1px 6px #0001}
 #aiOv h3{margin:0 0 10px;font-size:15px}
@@ -401,7 +401,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     } catch (e) {}
     if (APP === 'SM' && r.who && r.who.mobile) { try { const t = await call({ op: 'smtrialget', mob: r.who.mobile }); if (t && t.ok) SEL.trial = t; } catch (e) {} }   /* HD2411TU183 */
   }
-  async function pick(aio, keep) { SFIND = null; RC = null;
+  async function pick(aio, keep) { SFIND = null; RC = null; DROPON = false;
     BUSY = true; SHARE = ''; if (!keep) { RES = null; APK = ''; SHOWPK = false; } draw();
     try { await loadDetail(aio); MSG = ''; } catch (e) { SEL = null; MSG = '⚠️ ' + e.message; OK = false; }
     finally { BUSY = false; draw(); const o = document.getElementById('aiOv'); if (o) o.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -614,22 +614,34 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   }
   /* HD2111SA142: پیکج کا نام — اسی ID کا پیکج، ورنہ سرور کی فہرست والا نام */
   const pkn = (a, st) => (st.ent && (st.ent.pkgName || st.ent.label)) || (a.ent && a.ent.pkg) || (st.ent && st.ent.life ? 'لائف ٹائم' : 'پیکج');
+  /* HD0512SA314: تلاش — ID، نام، موبائل (صفر / 92 کے ساتھ یا بغیر)، جی میل کا کوئی بھی حصہ */
+  const idHit = (a, q) => { const dg = String(q).replace(/[^0-9]/g, ''), m = String(a.mobile || '').replace(/[^0-9]/g, '');
+    return (a.aio + ' ' + (a.name || '') + ' ' + aPh(a.mobile) + ' ' + (a.mobile || '') + ' ' + (a.gmail || '')).toUpperCase().indexOf(q) >= 0 || (dg.length >= 3 && m.indexOf(dg) >= 0); };
+  /* ڈراپ ڈاؤن: لکھتے ہی سرچ بار کے نیچے مطابقت والی IDs (ٹچ کریں تو تفصیل کھلے) */
+  function dropHTML() {
+    const q = AQ.trim().toUpperCase(); if (!DROPON || !q) return '';
+    calc(); const L = AIDS.filter(a => idHit(a, q)).sort((p, r) => (r.made || 0) - (p.made || 0));
+    if (!L.length) return '<div class="aDrop"><div class="aSub" style="padding:8px;text-align:center">کوئی ID نہیں ملی</div></div>';
+    return '<div class="aDrop">' + L.slice(0, 8).map(a => { const ch = chip(ST[a.aio]); return '<div class="aDr" data-a="pick" data-v="' + esc(a.aio) + '"><span class="aCode" style="color:#0e7490;font-size:15px">' + esc(a.aio) + '</span><b class="aNm" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(a.name || '—') + '</b><span class="aSub" style="margin:0;direction:ltr">' + esc(aPh(a.mobile)) + '</span><span class="aTag ' + ch[0] + '">' + esc(ch[1]) + '</span></div>'; }).join('') + (L.length > 8 ? '<div class="aSub" style="padding:5px;text-align:center">باقی ' + (L.length - 8) + ' نیچے فہرست میں</div>' : '') + '</div>';
+  }
   function listHTML() {
     const q = AQ.trim().toUpperCase(); calc();
-    let list = AIDS.filter(a => (FIL === 'fu' ? !!fuKind(ST[a.aio]) : FIL === 'su' ? bucket(ST[a.aio]) !== 'act' : bucket(ST[a.aio]) === FIL) && (!q || (a.aio + ' ' + (a.name || '') + ' ' + aPh(a.mobile) + ' ' + (a.gmail || '')).toUpperCase().indexOf(q) >= 0));
-    if (FIL === 'act') list = list.slice().sort((p, r) => (ST[p.aio].k === 'life' ? 1e9 : ST[p.aio].left) - (ST[r.aio].k === 'life' ? 1e9 : ST[r.aio].left));
-    if (FIL === 'su') list = list.slice().sort((p, r) => (r.made || 0) - (p.made || 0));
-    if (FIL === 'trial') list = list.slice().sort((p, r) => ST[p.aio].left - ST[r.aio].left);
-    if (FIL === 'fu') list = list.slice().sort((p, r) => (ST[p.aio].exp || 0) - (ST[r.aio].exp || 0));
+    /* HD0512SA314 (#551/#544): لکھتے ہی تلاش سب IDs میں (کسی بھی خانے کی قید نہیں)؛ نام / ID / موبائل کا کوئی بھی حصہ */
+    let list = AIDS.filter(a => q ? idHit(a, q) : (FIL === 'fu' ? !!fuKind(ST[a.aio]) : FIL === 'su' ? bucket(ST[a.aio]) !== 'act' : bucket(ST[a.aio]) === FIL));
+    if (q) list = list.slice().sort((p, r) => (r.made || 0) - (p.made || 0));
+    else if (FIL === 'act') list = list.slice().sort((p, r) => (ST[p.aio].k === 'life' ? 1e9 : ST[p.aio].left) - (ST[r.aio].k === 'life' ? 1e9 : ST[r.aio].left));
+    if (!q && FIL === 'su') list = list.slice().sort((p, r) => (r.made || 0) - (p.made || 0));
+    if (!q && FIL === 'trial') list = list.slice().sort((p, r) => ST[p.aio].left - ST[r.aio].left);
+    if (!q && FIL === 'fu') list = list.slice().sort((p, r) => (ST[p.aio].exp || 0) - (ST[r.aio].exp || 0));
     /* HD2711FR204 (مالک کا حکم): سرور کے وہ ایکٹو پیکج جو اوپر کسی ID کی لائن میں نہیں — وہ بھی دکھیں */
     let more = '';
-    if (FIL === 'act') { const have = {}; list.forEach(a => { const x = ENTS.find(e => e.active && e.aio === a.aio) || ST[a.aio].ent; if (x && x.id) have[x.id] = 1; });
+    if (FIL === 'act' && !q) { const have = {}; list.forEach(a => { const x = ENTS.find(e => e.active && e.aio === a.aio) || ST[a.aio].ent; if (x && x.id) have[x.id] = 1; });
       more = ENTS.filter(e => e.active && !have[e.id] && (!q || ((e.aio || '') + ' ' + (e.name || '') + ' ' + (e.label || '') + ' ' + (e.keys || []).join(' ')).toUpperCase().indexOf(q) >= 0))
         .map(e => '<div class="aItem"><div class="aRow" style="flex-wrap:nowrap"><span class="aCode" style="color:#0e7490">' + esc(e.aio || e.code || '—') + '</span><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(e.name || e.label || '') + '</b></div><div class="aSub">📦 ' + esc(e.pkgName || 'پیکج') + ' · ' + (e.life ? '♾️' : 'ختم ' + dmy(e.exp)) + '</div>' + endBtn(e) + '</div>').join(''); }
     if (more && !list.length) return more;
     /* HD0412FR296 (مالک کا حکم — «لمبے ڈبے نہیں، چھوٹی جگہ میں زیادہ معلومات، سب ایپس میں ایک جیسا»): ہر ID ایک چھوٹا کارڈ —
        (1) ID · نام · حالت؛ (2) پیکج / ٹرائل: کب لگا، کب ختم، دن باقی، کتنے فون، رقم؛ (3) موبائل · آخری بار کھلی + 📞 💬 🖼️ 🗑️ */
-    const bulkN = FIL === 'dead' ? list.filter(a => !a.want).length : 0;
+    const bulkN = FIL === 'dead' && !q ? list.filter(a => !a.want).length : 0;
     const bulkBar = bulkN ? '<button class="aBtn red" data-a="bulkdel" style="width:100%;margin:0 0 8px;padding:9px;font-size:15px;font-weight:800">🗑️ ختم شدہ سب ہٹائیں (' + bulkN + ')</button><div class="aSub" style="margin:-4px 0 8px">صرف وہ جن کا ٹرائل / پیکج ختم ہے اور پیکج کی درخواست نہیں؛ چلتے پیکج والی ID کبھی نہیں ہٹتی۔</div>' : '';
     return bulkBar + list.slice(0, SHOW).map(a => {
       const st = ST[a.aio], ch = chip(st), dup = (GRP[a.aio] || []).length, e = st.ent || null, ph = aPh(a.mobile);
@@ -647,12 +659,12 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
         + (!live(st) ? ib('adel', '🗑️', 'ہٹائیں', 'r') : '')
         + (live(st) ? (x => x && x.id ? '<button class="aIc r" data-a="xend" data-id="' + esc(x.id) + '" title="پیکج ختم کریں" ' + (BUSY ? 'disabled' : '') + '>🗑️</button>' : '')(ENTS.find(z => z.active && z.aio === a.aio) || st.ent) : '');
       /* مالک کا حکم: چالو پیکج والا کارڈ دور سے پہچانا جائے — سبز پس منظر + بائیں کونے پر ربن (ACTIVE · پیکج · دن باقی) */
-      const on = st.k === 'act' || st.k === 'life' || st.k === 'app', rib = on ? '<div class="aRib">✅ ACTIVE · ' + esc(st.k === 'app' ? 'ایپ کا پیکج' : pkn(a, st)) + ' · ' + (st.k === 'life' || (e && e.life) ? '♾️ لائف ٹائم' : Math.max(0, dayLeft(st.k === 'app' ? st.exp : (e ? e.exp : st.exp))) + ' دن باقی') + '</div>' : '';
+      const on = st.k === 'act' || st.k === 'life' || st.k === 'app', rib = on ? '<div class="aRib">✅ ACTIVE · ' + esc(st.k === 'app' ? 'ایپ کا پیکج' : pkn(a, st)) + ' · ' + (st.k === 'life' || (e && e.life) ? '♾️ لائف ٹائم' : Math.max(0, dayLeft(st.k === 'app' ? st.exp : (e ? e.exp : st.exp))) + ' دن باقی · ' + dmy(st.k === 'app' ? st.exp : (e ? e.exp : st.exp))) + '</div>' : '';
       return '<div class="aItem aC' + (on ? ' aOn' : '') + '" data-a="pick" data-v="' + esc(a.aio) + '" style="' + (dup > 1 ? 'border-right:5px solid #f59e0b;' : '') + (SEL && SEL.who.aio === a.aio ? 'background:#ecfeff' : '') + '">' + rib
         + '<div class="aRow" style="flex-wrap:nowrap"><span class="aCode" style="color:#0e7490">' + esc(a.aio) + '</span><b class="aNm">' + esc(a.name || '—') + (dup > 1 ? ' <small>⚠️×' + dup + '</small>' : '') + '</b><span class="aTag ' + ch[0] + '">' + esc(ch[1]) + '</span></div>'
         + '<div class="aL2">' + L2.filter(Boolean).map(I).join(' · ') + '</div>'
         + '<div class="aRow" style="flex-wrap:nowrap;justify-content:space-between;margin-top:2px"><span class="aL2" style="flex:1;min-width:0">' + [ph ? I('☎️ ' + esc(ph)) : '', seen ? I(seen) : '', a.district ? I('📍 ' + esc(a.district)) : ''].filter(Boolean).join(' · ') + '</span><span style="display:flex;gap:4px;flex:0 0 auto">' + tools + '</span></div>'
-        + (FIL === 'fu' || (FIL === 'su' && fu && (fk || Date.now() - (a.made || 0) < 3 * 864e5)) ? '<div class="aFuR">' + fu + '</div>' : '')
+        + ((FIL === 'fu' && !q) || (FIL === 'su' && !q && fu && (fk || Date.now() - (a.made || 0) < 3 * 864e5)) ? '<div class="aFuR">' + fu + '</div>' : '')
         + '<button class="aBtn grn aPkGo" data-a="pickpk" data-v="' + esc(a.aio) + '" style="width:100%;margin-top:5px;padding:6px;font-size:14px;font-weight:900">' + (live(st) ? '➕ پیکج بڑھائیں / بدلیں' : '✅ پیکج لگائیں') + '</button>'
         + ((st.k === 'trial' || st.k === 'tend') && !st.extra ? slTag(a.aio) : '') + (live(st) ? '' : wantTag(a.want))
         + (a.staff || []).map(x => '<div class="aStfL">👷 ' + esc(x.name || '—') + ' · ' + esc(aPh(x.mobile)) + ' · ' + esc(x.aio) + '</div>').join('') + '</div>';
@@ -677,16 +689,23 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     } catch (x) { if (!note) { MSG = '⚠️ ختم ہونے کی تصدیق نہیں ہوئی: ' + x.message; OK = false; note = MSG; } }
     BUSY = false; draw(); window.alert(note);
   }
-  function drawList() { const n = document.getElementById('aiList'); if (n) n.innerHTML = listHTML(); }
+  function drawList() { const n = document.getElementById('aiList'); if (n) n.innerHTML = listHTML(); const d = document.getElementById('aiDrop'); if (d) d.innerHTML = dropHTML(); }
 
+  /* HD0512SA314 (#551): پیکج لگتے ہی اسی بندے کا کارڈ «✅ پیکج» خانے میں سبز ربن کے ساتھ سامنے — پرانے خانے میں اٹکا نہ رہے */
+  function showAct(aio) { try { FIL = 'act'; AQ = aio; SHOW = 40; DROPON = false; } catch (e) {} }
+  function searchRow() {
+    return '<div class="aSr"><div class="aRow" style="flex-wrap:nowrap"><input type="text" id="aiQ" autocomplete="off" maxlength="60" value="' + esc(AQ) + '" placeholder="تلاش: نام / ' + IDN() + ' / موبائل" style="direction:ltr"><button class="aBtn" data-a="aref" ' + (BUSY ? 'disabled' : '') + '>🔄</button></div><div id="aiDrop">' + dropHTML() + '</div></div>';
+  }
   function draw() {
     const o = document.getElementById('aiOv'); if (!o) return;
-    o.innerHTML = '<div class="aTop"><b>✅ ' + IDN() + ' — پیکج ایکٹیو کریں</b><button class="aX" data-a="aref" ' + (BUSY ? 'disabled' : '') + ' aria-label="تازہ کریں">🔄</button><button class="aX" data-a="close">✕</button></div>' +
+    const fq = document.activeElement && document.activeElement.id === 'aiQ' ? document.activeElement : null, fs = fq ? fq.selectionStart : 0;
+    o.innerHTML = '<div class="aStk"><div class="aTop"><b>✅ ' + IDN() + ' — پیکج ایکٹیو کریں</b><button class="aX" data-a="aref" ' + (BUSY ? 'disabled' : '') + ' aria-label="تازہ کریں">🔄</button><button class="aX" data-a="close">✕</button></div>' + searchRow() + '</div>' +
       '<div class="aBox" style="padding:8px"><div class="aTabs">' + TABS.filter(([k]) => k === APP || !window.PBT_TAB_ARC(k)).map(([k, t]) => { const ic = window.PBTRemind && PBTRemind.icon && PBTRemind.icon(k); return '<button class="' + (APP === k ? 'on' : '') + '" data-a="tab" data-v="' + k + '" title="' + esc(t) + '">' + (ic ? '<img src="' + esc(ic) + '" alt="" loading="lazy">' : '') + '<span>' + t + '</span></button>'; }).join('') + '</div></div>' +
       (MSG ? '<div class="aMsg ' + (OK ? 'ok' : 'bad') + '">' + esc(MSG) + '</div>' : '') + (!SEL ? rqHTML() : '') + (APP === 'SM' && !SEL ? '<div class="aBox" style="border:2px solid #b45309"><button class="aBtn" data-a="rpaste" style="width:100%;border-color:#b45309;color:#92400e">🛟 دکان بحال کریں — دکان کا پیغام (موبائل + کوڈ) پیسٹ کریں</button>' + rcHTML() + '</div>' : '') + detailHTML() +
       '<div class="aBox">' + filHTML() +
-      '<div class="aRow" style="flex-wrap:nowrap"><input type="text" id="aiQ" list="aiQL" autocomplete="off" maxlength="60" value="' + esc(AQ) + '" placeholder="تلاش: نام / ' + IDN() + ' / موبائل" style="direction:ltr"><button class="aBtn" data-a="aref" ' + (BUSY ? 'disabled' : '') + '>🔄</button></div>' + qList() + '<div id="aiList">' + listHTML() + '</div></div>' +
-      (APP === 'MD' || APP === 'FM' || APP === 'MA' || APP === 'FF' || APP === 'DG' ? '' : '<div class="aBox"><button class="aBtn" data-a="oldscr" style="width:100%">🛠️ پیکج بنانا / بدلنا (پرانی سکرین)</button></div>');   /* MD: پرانی سکرین مدرسہ نہیں جانتی — قیمت یہیں پیکج کے ساتھ */
+      '<div id="aiList">' + listHTML() + '</div></div>' +
+      (APP === 'MD' || APP === 'FM' || APP === 'MA' || APP === 'FF' || APP === 'DG' ? '' : '<div class="aBox"><button class="aBtn" data-a="oldscr" style="width:100%">🛠️ پیکج بنانا / بدلنا (پرانی سکرین)</button></div>');
+    if (fq) { const n = document.getElementById('aiQ'); if (n) { try { n.focus({ preventScroll: true }); n.setSelectionRange(fs, fs); } catch (e) {} } }   /* HD0512SA314: پس منظر کی تازگی سے کی بورڈ بند نہ ہو */   /* MD: پرانی سکرین مدرسہ نہیں جانتی — قیمت یہیں پیکج کے ساتھ */
   }
 
   /* ———— ڈویلپر پاس ورڈ — ہر تبدیلی سے پہلے ———— */
@@ -770,7 +789,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       if (!confirm('📲 «' + (RC.shop || 'دکان') + '» (' + RC.m + ') اس فون پر چالو کریں؟\n\n📱 پہچان: ' + String(x.w || '').slice(-4) + '\n' + (x.ua || '') + (x.match ? '\n✅ فون کی پہچان اسی SM ID سے ملتی ہے' : '\n⚠️ پہچان نہیں ملی — گاہک سے پوچھ کر تسلی کریں کہ یہی فون ہے') + '\n\nاس فون پر دکان کا سارا ریکارڈ آ جائے گا۔')) return;
       BUSY = true; draw(); try { const r = await call({ op: 'shoppush', app: 'SM', w: v, aio: SEL && SEL.who ? SEL.who.aio : '', m: RC.m, c: RC.c, shop: RC.shop, owner: RC.owner }); if (r && r.ok) { RC.done = true; RC.at = Date.now(); x.sent = true; MSG = ''; rcWatch(); } else say(r && r.reason === 'no_phone' ? '⚠️ یہ فون اب انتظار میں نہیں — «🔄 تازہ کریں»' : '⚠️ ' + ((r && r.reason) || 'نہیں ہوا'), false); } catch (e) { say('⚠️ ' + e.message, false); } BUSY = false; draw(); return; }
     if (a === 'aclose') { SEL = null; SFIND = null; RC = null; APK = ''; SHOWPK = false; RES = null; SHARE = ''; draw(); return; }
-    if (a === 'fil') { FIL = v; SHOW = 40; draw(); return; }
+    if (a === 'fil') { FIL = v; SHOW = 40; AQ = ''; DROPON = false; draw(); return; }
     if (a === 'amore') { SHOW += 40; draw(); return; }
     if (a === 'aref') { AQ = val('aiQ'); BUSY = true; draw(); try { await loadAll(); if (SEL) await loadDetail(SEL.who.aio); } catch (e) { MSG = '⚠️ ' + e.message; OK = false; } finally { BUSY = false; draw(); } return; }
     if (a === 'pick') { pick(v); return; }
@@ -868,7 +887,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       if (!life && !(days > 0)) { say('دن کی تعداد لکھیں', false); return; }
       guarded('<b>' + esc(w.aio) + '</b> (' + esc(name) + ') میں ' + (life ? '<b>لائف ٹائم</b> دینا' : '<b>' + days + ' دن</b> جوڑنا') + ' ہے۔ پاس ورڈ لکھیں:', async () => {
         const r0 = await call({ op: 'aioadd', aio: w.aio, days, life }); await refresh(w.aio);
-        makeRes(life ? '♾️ لائف ٹائم مل گیا' : '✅ ' + days + ' دن جوڑ دیے', SEL && SEL.ent ? SEL : r0, '📱 گاہک کا فون خود اپڈیٹ ہو جائے گا'); MSG = '';
+        showAct(w.aio); makeRes(life ? '♾️ لائف ٹائم مل گیا' : '✅ ' + days + ' دن جوڑ دیے', SEL && SEL.ent ? SEL : r0, '📱 گاہک کا فون خود اپڈیٹ ہو جائے گا'); MSG = '';
       });
       return;
     }
@@ -890,7 +909,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       PRICE[p.id] = PRICE[p.id] || due;
       guarded('<b>' + esc(w.aio) + '</b> (' + esc(name) + ') پر <b>«' + esc(p.name) + '»</b> · 💰 وصول: <b>Rs ' + esc(got.toLocaleString('en-US')) + '</b>' + (left ? ' · <b style="color:#b91c1c">⏳ باقی Rs ' + esc(left.toLocaleString('en-US')) + '</b>' : '') + (free ? ' · <b style="color:#15803d">🎁 مفت</b>' : '') + ' — ایکٹیو ہو گا (3/3 — آخری تصدیق)۔ پاس ورڈ لکھیں:', async () => {
         const r = await call({ op: 'aiogrant', aio: w.aio, pkgId: p.id, price: free ? '0 (مفت)' : String(got), full: full0 ? String(full0) : '', got, due: left });
-        APK = ''; SHOWPK = false; SHARE = aioMsg(r.who, r.ent); await refresh(w.aio); makeRes('✅ پیکج ایکٹیو ہو گیا' + (left ? ' — ⏳ باقی ' + left.toLocaleString('en-US') + ' روپے' : ''), SEL && SEL.ent ? SEL : r); MSG = '';
+        APK = ''; SHOWPK = false; SHARE = aioMsg(r.who, r.ent); await refresh(w.aio); showAct(w.aio); makeRes('✅ پیکج ایکٹیو ہو گیا' + (left ? ' — ⏳ باقی ' + left.toLocaleString('en-US') + ' روپے' : ''), SEL && SEL.ent ? SEL : r); MSG = '';
       });
       return;
     }
@@ -919,7 +938,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     o.addEventListener('input', ev => {
       const t = ev.target; if (!t) return;
       if (t.dataset && t.dataset.pr) { savePrice(t.dataset.pr, t.value); }
-      if (t.id === 'aiQ') { const mm = /^([A-Z]{2,5}\d{5})\b/.exec(String(t.value || '').trim().toUpperCase()); if (mm && / — /.test(t.value) && (AIDS || []).some(x => x.aio === mm[1])) { t.value = AQ = mm[1]; SHOW = 40; drawList(); pick(mm[1]); return; } AQ = t.value; SHOW = 40; drawList(); }
+      if (t.id === 'aiQ') { const mm = /^([A-Z]{2,5}\d{5})\b/.exec(String(t.value || '').trim().toUpperCase()); if (mm && / — /.test(t.value) && (AIDS || []).some(x => x.aio === mm[1])) { t.value = AQ = mm[1]; SHOW = 40; DROPON = false; drawList(); pick(mm[1]); return; } AQ = t.value; SHOW = 40; DROPON = true; drawList(); }
     });
     document.body.appendChild(o); document.body.style.overflow = 'hidden';
     BUSY = true; draw();

@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0512SA313';
-const UPDATE_NOTE = '📦 تازہ زپ: ڈبوں میں گول 3D بٹن (فاصلہ زیادہ، لکھائی صاف)، الماری اب «More» کے اندر، اور صرف زپ نمبر سرخ رنگ میں';
+const APP_VERSION = 'HD0512SA314';
+const UPDATE_NOTE = '🔍 SM ID پیکج پینل: سرچ بار اوپر ٹکی رہے، لکھتے ہی سب IDs کی فہرست، پیکج لگتے ہی سبز ربن والا کارڈ سامنے';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
