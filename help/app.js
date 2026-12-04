@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0412FR306';
-const UPDATE_NOTE = '📦 تازہ زپ: پروگریس اب پورے ڈبے کے کنارے پر چلتی ہے (پیلا → نیلا → سبز، پھر ✓)، Cancel سرخ، ریفریش پر ڈبہ ہل کر تازہ';
+const APP_VERSION = 'HD0412FR307';
+const UPDATE_NOTE = '🗄️ ARCHIVE والی ایپ ہر جگہ سے غائب — پیکج کے ٹیب، ایپ کی فہرستیں، ترتیب / درجہ بندی؛ AIO Direct بھی الماری میں؛ واپس نکالیں تو ہر جگہ واپس';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1074,6 +1074,8 @@ const ARC_DEF = ['AB', 'FFPOS'];   /* HD0412FR299 (مالک کا حکم): آڑھ
 function arcList() {
   let o = { ids: ARC_DEF.slice(), at: 0 }; try { const v = JSON.parse(localStorage.getItem(ARC_KEY) || 'null'); if (v && Array.isArray(v.ids)) o = v; } catch (e) {}
   try { const c = CFG && CFG.archApps; if (c && Array.isArray(c.ids) && (+c.at || 0) > (+o.at || 0)) { o = c; localStorage.setItem(ARC_KEY, JSON.stringify(o)); } } catch (e) {}
+  /* HD0412FR307 (مالک کا حکم): AIO Direct منجمد (3 دسمبر) — ایک بار خود ARCHIVE میں؛ مالک واپس نکالیں تو دوبارہ نہیں ڈالتا */
+  try { if (CFG && CFG.archApps && Store.isOwner() && !localStorage.getItem('pbthd_arcadd307') && !CFG.arcAdd307) { localStorage.setItem('pbthd_arcadd307', '1'); if (!o.ids.includes('AIO-POS-DIRECT')) { o = { ids: o.ids.concat('AIO-POS-DIRECT'), at: Date.now() }; localStorage.setItem(ARC_KEY, JSON.stringify(o)); if (Store.isOwner() && Store.setCfg) { CFG.archApps = o; CFG.arcAdd307 = 1; Store.setCfg({ archApps: o, arcAdd307: 1 }).catch(() => {}); } } } } catch (e) {}
   return o.ids.filter(id => id !== 'HD');
 }
 window.hdArchived = () => arcList();   /* aioid.js بھی — الماری والی ایپ Activate کی قطار میں نہیں */
@@ -1886,7 +1888,7 @@ function vForm() {
   if (F.acct) return vAcct();
   const a = appOf(F.app);
   const sr = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
-  const opts = APPS.filter(x => !x.hide || x.id === F.app || Store.isOwner()).map(x => `<option value="${esc(x.id)}" ${x.id === F.app ? 'selected' : ''}>${esc(AN(x))}</option>`).join('');
+  const opts = APPS.filter(x => (!x.hide || x.id === F.app || Store.isOwner()) && (x.id === F.app || !(Store.isOwner() && isArc(x.id)))).map(x => `<option value="${esc(x.id)}" ${x.id === F.app ? 'selected' : ''}>${esc(AN(x))}</option>`).join('');
   return `<div class="formWrap">
   <div class="card" style="display:flex;align-items:center;gap:12px;padding:10px 14px">${appIcon(a, 'appMini')}
     <b style="flex:1">${T('newTitle')}</b>
@@ -2152,7 +2154,7 @@ function rankBtns() {
 }
 function rankSheet(m) {
   const c = monthCounts(m), E = LANG === 'en';
-  const list = APPS.map(a => [a, c[a.id] || 0]).sort((x, y) => y[1] - x[1]);
+  const list = APPS.filter(a => !(Store.isOwner() && isArc(a.id))).map(a => [a, c[a.id] || 0]).sort((x, y) => y[1] - x[1]);
   const max = Math.max(1, ...list.map(x => x[1])), tot = list.reduce((s2, x) => s2 + x[1], 0);
   const [y, mm] = m.split('_').map(Number);
   const prev = mm === 1 ? (y - 1) + '_12' : y + '_' + String(mm - 1).padStart(2, '0');
@@ -2412,7 +2414,7 @@ function vOwner() {
   const C = s => ISSUES.filter(i => tabOk(i, s) && (!O.app || i.app === O.app)).length;
   const tabs = [['urg', '⚡ ' + (LANG === 'en' ? 'Urgent' : 'فوری')], ['open', '🔓 ' + (LANG === 'en' ? 'Open' : 'کھلے')], ['req', '🔑 ' + (LANG === 'en' ? 'Account / Ad requests' : 'اکاؤنٹ / اشتہار درخواستیں')], ['hold', '⏳ ' + (LANG === 'en' ? 'Approval' : 'منظوری')], ['park', '⏸️ ' + (LANG === 'en' ? 'Parked' : 'رکے')], ['send', '📨 ' + (LANG === 'en' ? 'To send' : 'بھیجنا باقی')], ['new', '📥 ' + T('s_new')], ['seen', '👀 ' + T('s_seen')], ['work', '🔧 ' + T('s_work')], ['done', '✅ ' + T('s_done')], ['dup', '🔗 ' + T('s_dup')], ['all', LANG === 'en' ? 'All' : 'سب']];
   const list = ownFiltered();
-  const opts = `<option value="">${LANG === 'en' ? 'All apps' : 'سب ایپس'}</option>` + APPS.map(a => {
+  const opts = `<option value="">${LANG === 'en' ? 'All apps' : 'سب ایپس'}</option>` + APPS.filter(a => O.app === a.id || !isArc(a.id)).map(a => {   /* HD0412FR307: ARCHIVE والی ایپ فہرست میں نہیں */
     const n = ISSUES.filter(i => !i.arch && i.app === a.id && isOpen(i)).length;
     return `<option value="${esc(a.id)}" ${O.app === a.id ? 'selected' : ''}>${esc(AN(a))}${n ? ' (' + n + ')' : ''}</option>`;
   }).join('');
@@ -3389,7 +3391,7 @@ document.addEventListener('click', async e => {
   const t = e.target.closest('[data-act]'); if (!t) { if (e.target.id === 'ov') closeSheet(); return; }
   const act = t.dataset.act, id = t.dataset.id;
   switch (act) {
-    case 'pkgs': if (window.licOpen) { let a0 = 'SM'; try { a0 = localStorage.getItem('lic_app') || 'SM'; } catch (e) {} licOpen(a0); } break;   // 💳 HD0212WE279: ایک ہی پیکج / سبسکرپشن (اندر ہر ایپ کا ٹیب)
+    case 'pkgs': if (window.licOpen) { let a0 = 'SM'; try { a0 = localStorage.getItem('lic_app') || 'SM'; } catch (e) {} try { if (window.PBT_TAB_ARC && PBT_TAB_ARC(a0)) { const t = (window.PBT_ACT_TABS || []).find(([k]) => !PBT_TAB_ARC(k)); if (t) a0 = t[0]; } } catch (e) {} licOpen(a0); } break;   /* HD0412FR307: الماری والی ایپ پر نہ کھلے */   // 💳 HD0212WE279: ایک ہی پیکج / سبسکرپشن (اندر ہر ایپ کا ٹیب)
     case 'lic': if (window.licOpen) licOpen(id); break;   // 🔑 HD1711TU114: لائسنس کیز (ایکٹیویشن کوڈ)
     case 'lang': setLang(LANG === 'en' ? 'ur' : 'en'); break;
     case 'back': if (EMBED || history.length <= 1) go(R.v === 'app' ? '#/' : (R.v === 'new' ? '#/app/' + encodeURIComponent(R.a) : '#/')); else history.back(); break;
