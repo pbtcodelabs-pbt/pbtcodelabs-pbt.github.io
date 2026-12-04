@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0412FR296';
-const UPDATE_NOTE = '🗂️ Activate package: ایپس کے آئیکن ایک قطار میں، ہر گاہک کا چھوٹا کارڈ (پیکج، کب لگا، دن باقی، فون) + 📞 💬 🖼️؛ چالو پیکج والا کارڈ سبز ربن کے ساتھ';
+const APP_VERSION = 'HD0412FR297';
+const UPDATE_NOTE = '🗂️ My City Shines بھی باقی ایپس جیسا: آئیکن والی قطار، چھوٹا کارڈ، انگوری کنارہ، رجسٹرڈ کاروبار پر سبز ربن «ACTIVE · دن باقی» + 📞 💬 🖼️';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
