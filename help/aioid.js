@@ -861,7 +861,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     if (TKBUSY || document.getElementById('aiOv')) return; TKBUSY = true;
     const keep = { APP, AIDS, ENTS, GRP }, out = { pk: [], tr: [], su: [] }, now = Date.now();
     try {
-      for (const [ap, nm] of TK_APPS) {
+      for (const [ap, nm] of TK_APPS.filter(([a]) => !(window.PBT_TAB_ARC && PBT_TAB_ARC(a)))) {   /* HD0412FR307: الماری والی ایپ نہیں */
         try {
           APP = ap; const l = await call({ op: 'list' }), n = await call({ op: 'aionew' });
           ENTS = l.list || []; AIDS = n.list || []; buildGroups();
@@ -889,7 +889,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     const m = document.createElement('div'); m.id = 'tkMenu'; m.dataset.k = 'app'; m.dir = 'rtl';
     const rc = at.getBoundingClientRect(); m.style.top = (rc.bottom + 4) + 'px'; m.style.right = '6px';
     const p = tkPick(), cnt = a => TK_ROWS.reduce((s, r) => s + (TK[r[0]] || []).filter(x => !a || x.ap === a).length, 0);
-    m.innerHTML = '<b>📱 کس ایپ کی پٹیاں؟</b>' + [['', '🔁 خود (ہیلپ ڈیسک میں چنی ایپ)', null], ['ALL', '🌐 سب ایپس (ایپ وار)', '']].concat(TK_APPS.map(([a, n]) => [a, n, a]))
+    m.innerHTML = '<b>📱 کس ایپ کی پٹیاں؟</b>' + [['', '🔁 خود (ہیلپ ڈیسک میں چنی ایپ)', null], ['ALL', '🌐 سب ایپس (ایپ وار)', '']].concat(TK_APPS.filter(([a]) => !(window.PBT_TAB_ARC && PBT_TAB_ARC(a))).map(([a, n]) => [a, n, a]))
       .map(([k, n, a]) => '<button data-tka="' + k + '" style="' + (p === k ? 'background:#dcfce7;border-color:#16a34a' : '') + '">' + (p === k ? '✓ ' : '') + esc(n) + (a !== null ? ' (' + cnt(a) + ')' : '') + '</button>').join('');
     m.addEventListener('click', ev => { const b = ev.target.closest('[data-tka]'); if (!b) return; ev.stopPropagation();
       try { localStorage.setItem('pbthd_tkapp', b.dataset.tka); } catch (e) {} m.remove(); const bb = document.getElementById('tkBar'); if (bb) bb.dataset.h = ''; tkDraw(); });
