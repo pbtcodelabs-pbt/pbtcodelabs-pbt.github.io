@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0412FR301';
-const UPDATE_NOTE = '📦 تازہ زپ کے ڈبے بہت چھوٹے — ڈاؤن لوڈ / اپلوڈ / APK ہر حصہ ایک افقی لائن، چھوٹے چوکور بٹن، ایک صفحے پر زیادہ ایپس';
+const APP_VERSION = 'HD0412FR302';
+const UPDATE_NOTE = '📲 تازہ زپ کی APK لائن: فالتو «APK» نام ہٹا، APK / Share / Copy / Web کے نئے جدید آئیکن والے بٹن';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1182,8 +1182,11 @@ const APKS = {
 };
 function apkRow(a) {
   const k = APKS[a.id]; if (!k) return ''; const i = esc(a.id);
-  const main = k.play ? `<a class="tb sq apkP" href="${esc(k.play)}" target="_blank" rel="noopener"><i>▶️</i><s>Play</s></a>` : k.apk ? `<a class="tb sq apkD" href="${esc(k.apk)}" target="_blank" rel="noopener"><i>⬇️</i><s>APK</s></a>` : '';
-  return `<div class="zq zqA" title="${k.play ? 'PLAY STORE' : k.apk ? 'APK' : 'WEB APP'}"><span class="zqL">📲<s>${k.play ? 'PLAY' : k.apk ? 'APK' : 'WEB'}</s></span>${main}<button class="tb sq apkS" data-act="apkSh" data-id="${i}"><i>📤</i><s>Share</s></button><button class="tb sq apkC" data-act="apkCp" data-id="${i}"><i>🔗</i><s>Copy</s></button>${k.web ? `<a class="tb sq apkW" href="${esc(k.web)}" target="_blank" rel="noopener"><i>🌐</i><s>Web</s></a>` : ''}${PLAY_PKG[a.id] ? `<button class="tb sq apkR" data-act="playHub" data-id="${i}" title="Google Play" aria-label="Google Play"><i>${PLAY_ICO.replace('width="18" height="19"', 'width="15" height="16"').replace('margin-inline-end:4px', 'margin:0')}</i><s>Play+</s></button>` : ''}</div>`;
+  /* HD0412FR302 (مالک کا حکم): APK لائن — بائیں «📲 APK» نام ہٹا، ایموجی کی جگہ صاف SVG آئیکن والے جدید بٹن (.zqA2) */
+  const ic = d => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const IC = { dl: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>', play: '<path d="M7 4v16l13-8z" fill="currentColor"/>', sh: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/>', cp: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>', web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/>' };
+  const main = k.play ? `<a class="tb sq apkP" href="${esc(k.play)}" target="_blank" rel="noopener"><i>${ic(IC.play)}</i><s>Play</s></a>` : k.apk ? `<a class="tb sq apkD" href="${esc(k.apk)}" target="_blank" rel="noopener"><i>${ic(IC.dl)}</i><s>APK</s></a>` : '';
+  return `<div class="zq zqA zqA2" title="${k.play ? 'PLAY STORE' : k.apk ? 'APK' : 'WEB APP'}">${main}<button class="tb sq apkS" data-act="apkSh" data-id="${i}"><i>${ic(IC.sh)}</i><s>Share</s></button><button class="tb sq apkC" data-act="apkCp" data-id="${i}"><i>${ic(IC.cp)}</i><s>Copy</s></button>${k.web ? `<a class="tb sq apkW" href="${esc(k.web)}" target="_blank" rel="noopener"><i>${ic(IC.web)}</i><s>Web</s></a>` : ''}${PLAY_PKG[a.id] ? `<button class="tb sq apkR" data-act="playHub" data-id="${i}" title="Google Play" aria-label="Google Play"><i>${PLAY_ICO.replace('width="18" height="19"', 'width="15" height="16"').replace('margin-inline-end:4px', 'margin:0')}</i><s>Play+</s></button>` : ''}</div>`;
 }
 /* HD0312TH285 (مالک کا حکم، 3 دسمبر): ہر پلے اسٹور ایپ کا ایک ہی بٹن (صرف گوگل پلے کا آئیکن) — نیچے دونوں کام: نئی AAB بھیجنا اور اسٹور پیج (تفصیل، سکرین شاٹ، تصویریں) */
 function playHubOpen(id) {
