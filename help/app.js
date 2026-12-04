@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0412FR305';
-const UPDATE_NOTE = '📦 تازہ زپ: سب ڈبے ایک سائز، بٹن بڑے اور تھری ڈی، ڈاؤن لوڈ / اپلوڈ کے رنگین کیپسول پر سائیڈ میں نام، Cancel ہر ایپ میں';
+const APP_VERSION = 'HD0412FR306';
+const UPDATE_NOTE = '📦 تازہ زپ: پروگریس اب پورے ڈبے کے کنارے پر چلتی ہے (پیلا → نیلا → سبز، پھر ✓)، Cancel سرخ، ریفریش پر ڈبہ ہل کر تازہ';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -934,14 +934,15 @@ function zEtaHtml(id) {
 setInterval(() => { document.querySelectorAll('#sheet [data-zeta]').forEach(el => { const id = el.getAttribute('data-zeta'), g = ZPG[id]; if (!g || g.pct >= 100) { el.remove(); return; } const x = zEtaTxt(id), m = el.querySelector('.zEtaM'), s = el.querySelector('.zEtaS'); if (m) { m.textContent = x.main; m.className = 'zEtaM' + (x.num ? '' : ' w'); } if (s) s.textContent = x.sub; }); }, 1000);
 /* HD0112TU258 (مالک کا حکم #507): گول پروگریس — خالی سے بھرتی؛ سرخ (0–25) ← پیلا (25–50) ← نیلا (50–75) ← سبز (75–100)؛ بیچ میں فیصد، 100 پر ✓ پھر غائب */
 const ZC = 113.1, ZDN = {}, ZFX = {}, ZRFB = {};
-const zCol = p => p > 75 ? '#16a34a' : p > 50 ? '#2563eb' : p > 25 ? '#eab308' : '#dc2626';
+const zCol = p => p > 75 ? '#16a34a' : p > 50 ? '#2563eb' : '#eab308';   /* HD0412FR306: 0–50 پیلا، 50–75 نیلا، 75–100 سبز */
 const zOff = p => (ZC * (1 - p / 100)).toFixed(1);
 function zDoneHide(id) { if (ZDN[id]) return; ZDN[id] = Date.now(); setTimeout(() => { try { if (ZPG[id] && ZPG[id].pct >= 100) zipRefresh(); } catch (e) {} }, 2600); }
 function zpgHtml(id) {
   const g = ZPG[id]; if (!g) { delete ZDN[id]; return ''; }
   const p = Math.max(0, Math.min(100, g.pct | 0));
   if (p >= 100) { zDoneHide(id); if (Date.now() - ZDN[id] > 2500) return ''; } else delete ZDN[id];
-  return `<div class="zpP ring${p >= 100 ? ' ok' : ''}" data-zp="${esc(id)}"><svg viewBox="0 0 44 44"><circle class="rt" cx="22" cy="22" r="18"/><circle class="rg" cx="22" cy="22" r="18" style="stroke:${zCol(p)};stroke-dasharray:${ZC};stroke-dashoffset:${zOff(p)}"/></svg><span class="pc">${p >= 100 ? '✓' : p + '%'}</span></div>`;
+  /* HD0412FR306 (مالک کا حکم): گول پروگریس کی جگہ پورے ڈبے کا کنارہ بھرتا ہے (VN جیسا) — 0–50 پیلا، 50–75 نیلا، 75–100 سبز، پھر بیچ میں ✓ */
+  return `<div class="zpP zBrd${p >= 100 ? ' ok' : ''}" data-zp="${esc(id)}"><svg aria-hidden="true"><rect class="rt" pathLength="${ZC}"/><rect class="rg" pathLength="${ZC}" style="stroke:${zCol(p)};stroke-dasharray:${ZC};stroke-dashoffset:${zOff(p)}"/></svg><span class="pc">${p >= 100 ? '✓' : p + '%'}</span></div>`;
 }
 function zRingUpd(el, pct) {
   pct = Math.max(0, Math.min(100, pct | 0));
