@@ -173,8 +173,12 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     RCW = setTimeout(tick, 15000); }
   /* HD2411TU181 (مالک کا حکم — «کوئی لسٹ نہیں آ رہی»): سبزی منڈی ٹیب پر انتظار والے فون پیغام پیسٹ کیے بغیر سیدھے سامنے (`WL`)؛ کسی فون پر «✅ اس فون پر چالو» → دکان کا پیغام پیسٹ → وہیں بھیج */
   /* HD2411TU186 (مالک کا حکم): «📩 پیکج کی درخواستیں» (گاہک نے ایپ سے مانگا — SM ID، نام، موبائل، پیکج، رقم) اور «⏳ پیسے باقی» (ادھار پر دیے پیکج) — فہرست کے اوپر ہمیشہ، اور ہر بار کھولنے پر ایک پاپ اپ */
+  /* HD0412FR310 (مالک کا حکم — «پیکج دے دیا، پھر بھی درخواست کا پاپ اپ بار بار»): درخواست کے بعد پیکج لگ چکا ہو (`ent.lastAt` ≥ `want.at`) تو درخواست پوری — فہرست / پاپ اپ میں نہیں */
+  const wantOpen = x => !!(x && x.want && x.want.pkg && !(x.ent && (x.ent.lastAt || 0) >= (x.want.at || 0)));
+  /* HD0412FR310 (مالک کا حکم — «سرچ میں IDs نام کے ساتھ نیچے آئیں»): تلاش کے خانے میں لکھتے ہی سب IDs (ID — نام — موبائل) کی فہرست؛ چنتے ہی وہی ID کھل جائے */
+  function qList(){ return '<datalist id="aiQL">' + (AIDS || []).slice(0, 400).map(x => '<option value="' + esc(x.aio + ' — ' + (x.name || '—') + (x.mobile ? ' — ' + aPh(x.mobile) : '')) + '"></option>').join('') + '</datalist>'; }
   function rqHTML(){
-    const R = (AIDS || []).filter(x => x.want && x.want.pkg), D = (AIDS || []).filter(x => x.ent && x.ent.due && x.ent.due.amt > 0);
+    const R = (AIDS || []).filter(wantOpen), D = (AIDS || []).filter(x => x.ent && x.ent.due && x.ent.due.amt > 0);
     if (!R.length && !D.length) return '';
     const amtOf = w => { const p = PK.find(x => x.id === w.pkg); return Number(String(w.amt || PRICE[w.pkg] || (p && p.price) || 0).replace(/[^0-9]/g, '')) || 0; };
     let h = '';
@@ -189,7 +193,9 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     return h;
   }
   let RQPOP = {};
-  function rqPop(){ try { const R = (AIDS || []).filter(x => x.want && x.want.pkg), D = (AIDS || []).filter(x => x.ent && x.ent.due && x.ent.due.amt > 0); if (!R.length && !D.length || RQPOP[APP]) return; RQPOP[APP] = 1;
+  function rqPop(){ try { const R = (AIDS || []).filter(wantOpen), D = (AIDS || []).filter(x => x.ent && x.ent.due && x.ent.due.amt > 0); if (!R.length && !D.length || RQPOP[APP]) return; RQPOP[APP] = 1;
+    /* HD0412FR310: ایک ہی درخواست / ادھار کا پاپ اپ صرف ایک بار — نئی آئے تب دوبارہ */
+    const sig = APP + '|' + R.map(x => x.aio + ':' + (x.want.at || 0)).join(',') + '|' + D.map(x => x.aio + ':' + x.ent.due.amt).join(','); let seen = ''; try { seen = localStorage.getItem('pbthd_rqseen_' + APP) || ''; } catch (e) {} if (seen === sig) return; try { localStorage.setItem('pbthd_rqseen_' + APP, sig); } catch (e) {}
     setTimeout(() => alert((R.length ? '📩 ' + R.length + ' نئی پیکج درخواست' + (R.length > 1 ? 'یں' : '') + ':\n' + R.slice(0, 5).map(x => '• ' + x.aio + ' ' + (x.name || '') + ' — ' + aPh(x.mobile) + (x.district ? ' — ' + x.district : '')).join('\n') + '\n\n' : '') + (D.length ? '⏳ ' + D.length + ' گاہک کے پیسے ابھی باقی ہیں — کل Rs ' + D.reduce((t, x) => t + (x.ent.due.amt || 0), 0).toLocaleString('en-US') + '\n' + D.slice(0, 5).map(x => '• ' + x.aio + ' ' + (x.name || '') + ' — Rs ' + Number(x.ent.due.amt).toLocaleString('en-US')).join('\n') : '')), 300); } catch (e) {} }
   let WL = null, WLB = false;
   function parseShop(t){ const u = String(t || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
@@ -512,7 +518,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     else if (s.extra) { cls = 'd'; txt = '🗂️ فالتو ID'; btn = bt('adel', '🗑️', 'red'); }
     else { cls = 'r'; txt = '🚫 ٹرائل ختم ' + dmy(s.exp); btn = bt('trialmsg', '💬', 'grn') + bt('adel', '🗑️', 'red'); }
     const pkb = e ? pkBox(e, s) : '';
-    return '<div class="aCap ' + cls + '"><span>' + txt + '</span>' + btn + '</div>' + pkb + (s.k === 'trial' || s.k === 'tend' ? slTag(w.aio, true) : '') + staffLines(w, e);
+    return '<div class="aCap ' + cls + '"><span>' + txt + '</span>' + btn + '</div>' + '<button class="aBtn grn" data-a="pkgo" style="width:100%;margin:6px 0 4px;padding:10px;font-size:16px;font-weight:900">📦 پیکج چنیں اور ایکٹیویٹ کریں ⬇️</button>' + pkb + (s.k === 'trial' || s.k === 'tend' ? slTag(w.aio, true) : '') + staffLines(w, e);
   }
   function detailHTML() {
     if (!SEL) return '';
@@ -543,7 +549,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       '<h3 style="margin:8px 0 4px">➕ اس ID میں دن جوڑیں</h3>' +
       '<div class="aRow"><button class="aBtn grn" data-a="aadd" data-v="1" ' + (BUSY ? 'disabled' : '') + '>+1 دن</button><button class="aBtn grn" data-a="aadd" data-v="30" ' + (BUSY ? 'disabled' : '') + '>+1 مہینہ</button><button class="aBtn grn" data-a="aadd" data-v="365" ' + (BUSY ? 'disabled' : '') + '>+1 سال</button><button class="aBtn" data-a="aadd" data-v="life" ' + (BUSY ? 'disabled' : '') + '>♾️ لائف ٹائم</button></div>' +
       '<div class="aRow" style="margin-top:6px;flex-wrap:nowrap"><input type="text" id="aAddN" inputmode="numeric" maxlength="4" placeholder="دن" style="width:90px;flex:0 0 90px;text-align:center;font-weight:800"><button class="aBtn pri" data-a="aadd" data-v="n" ' + (BUSY ? 'disabled' : '') + '>➕ اتنے دن جوڑیں</button></div>' +
-      '<h3 style="margin:8px 0 4px">📦 پیکج</h3>' +
+      '<h3 id="aPkH" style="margin:8px 0 4px">📦 پیکج</h3>' +
       '<button class="aBtn" data-a="pktoggle" style="width:100%">' + (SHOWPK ? '▲ پیکج چھپائیں' : '▼ پیکج دیکھیں اور چنیں') + '</button>' +
       (sel ? '<div class="aMsg ok" style="margin:10px 0 0">✔️ چنا ہوا: <b>' + esc(sel.name) + '</b><br>' + (sel.life ? '♾️ لائف ٹائم' : sel.days + ' دن') + ' · 📱 ' + (sel.devices || 1) + ' فون<br>💰 ' + (PRICE[sel.id] ? 'Rs ' + esc(PRICE[sel.id]) : 'قیمت نہیں لکھی') + '</div>' : '') +
       (SHOWPK ? (act.map(p => '<div class="aPk"><label class="' + (APK === p.id ? 'on' : '') + '"><input type="checkbox" data-a="apk" data-v="' + esc(p.id) + '" ' + (APK === p.id ? 'checked' : '') + '><span style="flex:1;min-width:0"><b>' + esc(p.name) + '</b><span class="aSub" style="display:block">' + (p.life ? 'لائف ٹائم' : p.days + ' دن') + ' · ' + p.devices + ' فون</span></span></label><input type="text" inputmode="numeric" data-pr="' + esc(p.id) + '" value="' + esc(PRICE[p.id] || '') + '" placeholder="قیمت"></div>').join('') || '<div class="aSub">کوئی پیکج نہیں — نیچے «پیکج بنانا / بدلنا» سے بنائیں</div>') : '') +
@@ -621,6 +627,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
         + '<div class="aL2">' + L2.filter(Boolean).map(I).join(' · ') + '</div>'
         + '<div class="aRow" style="flex-wrap:nowrap;justify-content:space-between;margin-top:2px"><span class="aL2" style="flex:1;min-width:0">' + [ph ? I('☎️ ' + esc(ph)) : '', seen ? I(seen) : '', a.district ? I('📍 ' + esc(a.district)) : ''].filter(Boolean).join(' · ') + '</span><span style="display:flex;gap:4px;flex:0 0 auto">' + tools + '</span></div>'
         + (FIL === 'fu' || (FIL === 'su' && fu && (fk || Date.now() - (a.made || 0) < 3 * 864e5)) ? '<div class="aFuR">' + fu + '</div>' : '')
+        + '<button class="aBtn grn aPkGo" data-a="pickpk" data-v="' + esc(a.aio) + '" style="width:100%;margin-top:5px;padding:6px;font-size:14px;font-weight:900">' + (live(st) ? '➕ پیکج بڑھائیں / بدلیں' : '✅ پیکج لگائیں') + '</button>'
         + ((st.k === 'trial' || st.k === 'tend') && !st.extra ? slTag(a.aio) : '') + (live(st) ? '' : wantTag(a.want))
         + (a.staff || []).map(x => '<div class="aStfL">👷 ' + esc(x.name || '—') + ' · ' + esc(aPh(x.mobile)) + ' · ' + esc(x.aio) + '</div>').join('') + '</div>';
     }).join('') + more + (list.length > SHOW ? '<button class="aBtn" data-a="amore" style="width:100%;margin-top:8px">⬇️ مزید دکھائیں (' + (list.length - SHOW) + ')</button>' : '') || '<div class="aSub" style="margin-top:8px">' + (BUSY ? '⏳' : 'اس خانے میں کوئی ID نہیں') + '</div>';
@@ -652,7 +659,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       '<div class="aBox" style="padding:8px"><div class="aTabs">' + TABS.filter(([k]) => k === APP || !window.PBT_TAB_ARC(k)).map(([k, t]) => { const ic = window.PBTRemind && PBTRemind.icon && PBTRemind.icon(k); return '<button class="' + (APP === k ? 'on' : '') + '" data-a="tab" data-v="' + k + '" title="' + esc(t) + '">' + (ic ? '<img src="' + esc(ic) + '" alt="" loading="lazy">' : '') + '<span>' + t + '</span></button>'; }).join('') + '</div></div>' +
       (MSG ? '<div class="aMsg ' + (OK ? 'ok' : 'bad') + '">' + esc(MSG) + '</div>' : '') + (!SEL ? rqHTML() : '') + (APP === 'SM' && !SEL ? '<div class="aBox" style="border:2px solid #b45309"><button class="aBtn" data-a="rpaste" style="width:100%;border-color:#b45309;color:#92400e">🛟 دکان بحال کریں — دکان کا پیغام (موبائل + کوڈ) پیسٹ کریں</button>' + rcHTML() + '</div>' : '') + detailHTML() +
       '<div class="aBox">' + filHTML() +
-      '<div class="aRow" style="flex-wrap:nowrap"><input type="text" id="aiQ" maxlength="40" value="' + esc(AQ) + '" placeholder="تلاش: نام / ' + IDN() + ' / موبائل" style="direction:ltr"><button class="aBtn" data-a="aref" ' + (BUSY ? 'disabled' : '') + '>🔄</button></div><div id="aiList">' + listHTML() + '</div></div>' +
+      '<div class="aRow" style="flex-wrap:nowrap"><input type="text" id="aiQ" list="aiQL" autocomplete="off" maxlength="60" value="' + esc(AQ) + '" placeholder="تلاش: نام / ' + IDN() + ' / موبائل" style="direction:ltr"><button class="aBtn" data-a="aref" ' + (BUSY ? 'disabled' : '') + '>🔄</button></div>' + qList() + '<div id="aiList">' + listHTML() + '</div></div>' +
       (APP === 'MD' || APP === 'FM' || APP === 'MA' || APP === 'FF' || APP === 'DG' ? '' : '<div class="aBox"><button class="aBtn" data-a="oldscr" style="width:100%">🛠️ پیکج بنانا / بدلنا (پرانی سکرین)</button></div>');   /* MD: پرانی سکرین مدرسہ نہیں جانتی — قیمت یہیں پیکج کے ساتھ */
   }
 
@@ -742,6 +749,8 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     if (a === 'aref') { AQ = val('aiQ'); BUSY = true; draw(); try { await loadAll(); if (SEL) await loadDetail(SEL.who.aio); } catch (e) { MSG = '⚠️ ' + e.message; OK = false; } finally { BUSY = false; draw(); } return; }
     if (a === 'pick') { pick(v); return; }
     if (a === 'pktoggle') { SHOWPK = !SHOWPK; draw(); return; }
+    if (a === 'pkgo') { SHOWPK = true; draw(); setTimeout(() => { const h = document.getElementById('aPkH'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60); return; }
+    if (a === 'pickpk') { await pick(v); if (SEL) { SHOWPK = true; draw(); setTimeout(() => { const h = document.getElementById('aPkH'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 120); } return; }
     if (a === 'apk') { APK = APK === v ? '' : v; SHARE = ''; draw(); return; }
     if (a === 'copy') { let ok = false; try { await navigator.clipboard.writeText(v); ok = true; } catch (e) { try { const ta = document.createElement('textarea'); ta.value = v; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e2) {} } say(ok ? '📋 کاپی ہو گیا' : '⚠️ کاپی نہیں ہوا', ok); return; }
     if (a === 'send') { try { if (navigator.share) { await navigator.share({ text: v }); } else { window.open('https://wa.me/?text=' + encodeURIComponent(v), '_blank'); } } catch (e) {} return; }
@@ -872,7 +881,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     o.addEventListener('input', ev => {
       const t = ev.target; if (!t) return;
       if (t.dataset && t.dataset.pr) { savePrice(t.dataset.pr, t.value); }
-      if (t.id === 'aiQ') { AQ = t.value; SHOW = 40; drawList(); }
+      if (t.id === 'aiQ') { const mm = /^([A-Z]{2,5}\d{5})\b/.exec(String(t.value || '').trim().toUpperCase()); if (mm && / — /.test(t.value) && (AIDS || []).some(x => x.aio === mm[1])) { t.value = AQ = mm[1]; SHOW = 40; drawList(); pick(mm[1]); return; } AQ = t.value; SHOW = 40; drawList(); }
     });
     document.body.appendChild(o); document.body.style.overflow = 'hidden';
     BUSY = true; draw();
