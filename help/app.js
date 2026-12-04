@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0412FR297';
-const UPDATE_NOTE = '🗂️ My City Shines بھی باقی ایپس جیسا: آئیکن والی قطار، چھوٹا کارڈ، انگوری کنارہ، رجسٹرڈ کاروبار پر سبز ربن «ACTIVE · دن باقی» + 📞 💬 🖼️';
+const APP_VERSION = 'HD0412FR298';
+const UPDATE_NOTE = '🗄️ ARCHIVE (ایپ آرکائیو میں / واپس)؛ 📦 تازہ زپ میں ایک قطار میں دو ایپس + «⚙️ Buttons» سے حصوں کی ترتیب؛ ہر ایپ میں Help Desk کا ایک جیسا بٹن';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -533,7 +533,7 @@ function vHome() {
   const open = own ? ISSUES.filter(i => !i.arch && (isOpen(i) || isHeld(i))) : myList().filter(isOpen);   /* HD3011MO247 (مالک کا حکم): گاہک کو صرف اپنے مسئلوں کی گنتی — دوسروں کی نہیں */
   const un = unseenMine(), mine = myList().length;
   const hrs = (LANG === 'en' ? CFG.hoursEn : CFG.hoursUr) || T('hoursDef');
-  const tiles = (own ? orderedApps(APPS.filter(a => !a.gone)) : APPS.filter(a => !a.hide && !a.gone)).map(a => {
+  const tiles = (own ? orderedApps(APPS.filter(a => !a.gone && !isArc(a.id))) : APPS.filter(a => !a.hide && !a.gone)).map(a => {
     const nn = own ? ISSUES.filter(i => !i.arch && i.app === a.id && i.status === 'new').length : 0;
     const n = open.filter(i => i.app === a.id).length - nn; // نیلا = جن پر کام چل رہا ہے (نئے الگ سرخ میں)
     return `<button class="ap" data-act="${own && a.id !== 'HD' ? 'oapp' : 'app'}" data-id="${esc(a.id)}">${nn ? `<span class="bd2">${nn} ${LANG === 'en' ? 'new' : (nn === 1 ? 'نیا' : 'نئے')}</span>` : ''}${appIcon(a)}<span class="n ${/[a-z]/i.test(AN(a)) && LANG !== 'en' ? 'en' : ''}">${esc(AN(a))}</span>${n ? `<span class="bd">${n}</span>` : ''}</button>`;
@@ -554,6 +554,7 @@ function vHome() {
   <div class="secT">📱 ${T('chooseApp')} <small>— ${T('chooseAppSub')}</small></div>
   ${own ? ordBar() : ''}
   <div class="apps">${tiles}</div>
+  ${own ? `<div style="text-align:center;margin:8px 0"><button class="arcBtn" data-act="arcOpen">${ARC_ICO(24)}<span>ARCHIVE <b>${arcList().length}</b></span></button></div>` : ''}
   ${own ? rankBtns() : ''}
   ${videosHTML()}
   <div class="card" style="margin-top:16px">
@@ -1046,7 +1047,53 @@ let ZDRAFT = null, ZSAVED = false, ZMOVED = '';
 const zordLoad = () => { try { const v = JSON.parse(localStorage.getItem(ZORD_KEY) || 'null'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
 /* HD2711FR196/198 (مالک کا حکم): PalmEarn (الگ ایپ، ورژن PE…) فہرست میں سب سے آخر میں — ایجنٹ پورٹل (AGP…) اپنی عام جگہ پر */
 const zipAll = () => { const L = APPS.filter(a => HDZips.has(a.id) && a.id !== 'PalmEarn' && a.id !== 'HD'), pe = APPS.find(a => a.id === 'PalmEarn'); return [...L, { id: 'HD', ur: 'ہیلپ ڈیسک', en: 'PBT Help Desk', img: 'icons/icon-192.png', repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io' }, ...(pe && HDZips.has(pe.id) ? [pe] : [])]; };
+/* HD0412FR298 (مالک کا حکم): (1) ہر ایپ کے ڈبے کے حصوں (DOWNLOAD / UPLOAD / PLAY STORE · APK) کی ترتیب مالک خود بدلے — «⚙️ Buttons» ▲▼، اسی فون + فائربیس میں پکی؛
+   (2) 🗄️ الماری — جن ایپس پر ابھی کام نہیں (کوئی گاہک نہیں): ایک ٹچ سے الماری میں، الماری کھول کر «↩️ فہرست میں واپس»؛ الماری والی ایپ زپ فہرست، ہوم کی ایپس اور
+   Activate package کی قطار میں نظر نہیں آتی — کچھ حذف نہیں، ایپ / ڈیٹا ویسا (CFG.archApps، مقامی pbthd_arch) */
+const ZSEC_KEY = 'pbthd_zsec', ZSEC_ALL = ['dl', 'ul', 'apk'], ZSEC_NM = { dl: '⬇️ DOWNLOAD (تازہ زپ)', ul: '⬆️ UPLOAD', apk: '📲 PLAY STORE / APK' };
+let ZSECOPEN = false;
+function zSecOrder() {
+  let o = []; try { o = JSON.parse(localStorage.getItem(ZSEC_KEY) || '[]'); } catch (e) {}
+  try { const c = CFG && CFG.zSec; if (c && Array.isArray(c.o) && (+c.at || 0) > (+localStorage.getItem(ZSEC_KEY + '_at') || 0)) o = c.o; } catch (e) {}
+  o = (Array.isArray(o) ? o : []).filter(k => ZSEC_ALL.includes(k));
+  return o.concat(ZSEC_ALL.filter(k => !o.includes(k)));
+}
+function zSecSet(o) {
+  const at = Date.now(); try { localStorage.setItem(ZSEC_KEY, JSON.stringify(o)); localStorage.setItem(ZSEC_KEY + '_at', String(at)); } catch (e) {}
+  try { if (Store.isOwner() && Store.setCfg) { CFG.zSec = { o, at }; Store.setCfg({ zSec: { o, at } }).catch(() => {}); } } catch (e) {}
+}
+function zSecPanel() {
+  const o = zSecOrder();
+  return `<div class="zSecP" dir="rtl"><div class="zSecT">ہر ایپ کے ڈبے میں بٹنوں کی ترتیب — ▲ ▼ سے اوپر / نیچے کریں</div>${o.map((k, i) => `<div class="zSecR"><b>${i + 1}</b><span>${ZSEC_NM[k]}</span><button class="tb" data-act="zSecMv" data-id="${k}" data-d="-1" ${i ? '' : 'disabled'}>▲</button><button class="tb" data-act="zSecMv" data-id="${k}" data-d="1" ${i < o.length - 1 ? '' : 'disabled'}>▼</button></div>`).join('')}</div>`;
+}
+function zSecMove(k, d) { const o = zSecOrder(), i = o.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= o.length) return; o.splice(i, 1); o.splice(j, 0, k); zSecSet(o); zipSheet(); }
+const ARC_KEY = 'pbthd_arch';
+const ARC_ICO = (s) => `<svg class="arcI" width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="2" width="26" height="27" rx="3" fill="#92400e"/><rect x="5" y="4" width="10.5" height="23" rx="1.5" fill="#d97706"/><rect x="16.5" y="4" width="10.5" height="23" rx="1.5" fill="#b45309"/><circle cx="13.3" cy="15.5" r="1.3" fill="#fde68a"/><circle cx="18.7" cy="15.5" r="1.3" fill="#fde68a"/><rect x="6" y="29" width="4" height="2" rx="1" fill="#78350f"/><rect x="22" y="29" width="4" height="2" rx="1" fill="#78350f"/></svg>`;
+function arcList() {
+  let o = { ids: [], at: 0 }; try { const v = JSON.parse(localStorage.getItem(ARC_KEY) || 'null'); if (v && Array.isArray(v.ids)) o = v; } catch (e) {}
+  try { const c = CFG && CFG.archApps; if (c && Array.isArray(c.ids) && (+c.at || 0) > (+o.at || 0)) { o = c; localStorage.setItem(ARC_KEY, JSON.stringify(o)); } } catch (e) {}
+  return o.ids.filter(id => id !== 'HD');
+}
+window.hdArchived = () => arcList();   /* aioid.js بھی — الماری والی ایپ Activate کی قطار میں نہیں */
+const isArc = id => arcList().includes(id);
+function arcSet(ids) {
+  const o = { ids: [...new Set(ids)], at: Date.now() }; try { localStorage.setItem(ARC_KEY, JSON.stringify(o)); } catch (e) {}
+  try { if (Store.isOwner() && Store.setCfg) { CFG.archApps = o; Store.setCfg({ archApps: o }).catch(() => {}); } } catch (e) {}
+}
+function arcIn(id) {
+  const a = appOf(id); if (!confirm('ARCHIVE — «' + AN(a) + '» آرکائیو میں رکھیں؟\n\nایپ اور گاہکوں کا ڈیٹا ویسا رہے گا — بس یہ فہرستوں میں نظر نہیں آئے گی اور اس پر کام نہیں ہوگا۔ ARCHIVE کھول کر کبھی بھی واپس لا سکتے ہیں۔')) return;
+  arcSet(arcList().concat(id)); toast('ARCHIVE ✓ ' + AN(a)); if ($('#sheet [data-arc]')) arcSheet(); else if ($('#sheet [data-zi]')) zipSheet(); else render();
+}
+function arcOut(id) { const a = appOf(id); arcSet(arcList().filter(x => x !== id)); toast('↩️ ' + AN(a) + ' — فہرست میں واپس'); arcSheet(); }
+function arcSheet() {
+  const L = arcList().map(appOf).filter(a => a && a.id !== 'other');
+  sheet(`<div class="arcSh" data-arc="1" dir="rtl"><h2>${ARC_ICO(30)} ARCHIVE <small>آرکائیو (${L.length})</small><button class="x" data-act="close">✕</button></h2>
+    <div class="arcHint">یہ وہ ایپس ہیں جن پر ابھی کام نہیں ہو رہا — نہ اپڈیٹ، نہ زپ، نہ پیکج۔ ایپ اور ڈیٹا محفوظ ہے؛ گاہک ملے تو «↩️ فہرست میں واپس» دبائیں۔</div>
+    ${L.length ? `<div class="arcG">${L.map(a => `<div class="arcC">${appIcon(a, 'appMini')}<b>${esc(AN(a))}</b><button class="tb arcOut" data-act="arcOut" data-id="${esc(a.id)}">↩️ فہرست میں واپس</button></div>`).join('')}</div>` : '<div class="arcHint" style="text-align:center">ARCHIVE خالی ہے — کسی ایپ کو آرکائیو میں رکھنے کے لیے «📦 تازہ زپ» میں اس کے ڈبے پر ARCHIVE کا نشان دبائیں۔</div>'}
+    <button class="tb" data-act="zips" style="width:100%;margin-top:10px">📦 تازہ زپ کی فہرست</button></div>`, true);
+}
 function zipOrdered(L) {
+  L = L.filter(a => !isArc(a.id));
   let ord = ZDRAFT || zordLoad();
   try { if (!ZDRAFT && !localStorage.getItem('pbthd_pe_last2')) { ord = ord.filter(x => x !== 'PalmEarn'); if (ord.indexOf('PBT-Portal') < 0 && ord.indexOf('MCS') >= 0) ord.splice(ord.indexOf('MCS') + 1, 0, 'PBT-Portal'); if (ord.length) localStorage.setItem(ZORD_KEY, JSON.stringify(ord)); localStorage.setItem('pbthd_pe_last2', '1'); } } catch (e) {}   /* HD2711FR201: محفوظ ترتیب میں PalmEarn ایک بار آخر میں، ایجنٹ پورٹل MCS کے ساتھ */
   if (!ord.length) return L;
@@ -1094,26 +1141,22 @@ function zipSheet() {
   const L = zipOrdered(zipAll()), oso = document.querySelector('#sheet .zOrd'), osT = oso ? oso.scrollTop : 0;
   sheet(`<div class="zipEn" dir="ltr"><h2>📦 Latest zip<button class="x" data-act="close">✕</button></h2>
     ${ghTok() ? '' : `<div class="zpTok"><button class="tb" data-act="ghTok">🔑 Add GitHub permission (once) — for Upload</button></div>`}
-    <div class="zpBar"><button class="tb" data-act="zAZ">A → Z</button><button class="tb" data-act="zZA">Z → A</button><button class="tb zSv${ZORDOPEN ? ' dirty' : ''}" data-act="zOrd">↕ ${ZORDOPEN ? '▲' : '▼'}</button></div>${ZORDOPEN ? zOrdPanel(L) : ''}
+    <div class="zpBar"><button class="tb" data-act="zAZ">A → Z</button><button class="tb" data-act="zZA">Z → A</button><button class="tb zSv${ZORDOPEN ? ' dirty' : ''}" data-act="zOrd">↕ ${ZORDOPEN ? '▲' : '▼'}</button><button class="tb zSecB${ZSECOPEN ? ' dirty' : ''}" data-act="zSecTog">⚙️ Buttons</button><button class="arcBtn" data-act="arcOpen">${ARC_ICO(24)}<span>ARCHIVE <b>${arcList().length}</b></span></button></div>${ZORDOPEN ? zOrdPanel(L) : ''}${ZSECOPEN ? zSecPanel() : ''}
     <div class="zpL">${L.map((a, ix) => { const c = ZIPC[a.id]; return `<div class="zpR${ZMOVED === a.id ? ' mvd' : ''}${ZRFB[a.id] ? ' rfing' : ''}" data-zi="${esc(a.id)}">
       <div class="zpTop">
         <span class="zpNo">${ix + 1}</span>
         <div class="zpIc">${appIcon(a, 'appMini')}</div>
-        <div class="zpNm"><b>${esc(ZN(a))}</b><small class="num">${c && c.err ? '⚠️ ' + esc(c.err) : c && c.busy ? '⏳ ' + esc(c.busy) : zipLbl(a.id, c).replace('⬇️ Download latest zip', '📦 Latest zip')}</small></div>
+        <div class="zpNm"><b>${esc(ZN(a))}</b><small class="num">${c && c.err ? '⚠️ ' + esc(c.err) : c && c.busy ? '⏳ ' + esc(c.busy) : zipLbl(a.id, c).replace('⬇️ Download latest zip', '📦 Latest zip')}</small></div>${a.id !== 'HD' ? `<button class="zpArc" data-act="arcIn" data-id="${esc(a.id)}" title="Move to cabinet">${ARC_ICO(22)}</button>` : ''}
         ${(a.id === 'AIO' || a.id === 'MCS' || a.id === 'AIO-POS-DIRECT' || a.id === 'SM' || a.id === 'MA' || a.id === 'FM' || a.id === 'Hifz-progress') ? `<div class="zpLic"><div class="zpLicBox"><button class="zpLicB" data-act="lic" data-id="${esc(a.id === 'AIO-POS-DIRECT' ? 'DR' : a.id === 'Hifz-progress' ? 'MD' : a.id)}">${a.id === 'MCS' ? '✅ Activate business (1 year)' : a.id === 'SM' ? '✅ Activate package (SM ID)' : a.id === 'Hifz-progress' ? '✅ Activate package (MD ID)' : a.id === 'MA' ? '✅ Activate package (MA ID)' : a.id === 'FM' ? '✅ Activate package (FM ID)' : '✅ Activate package (AIO ID)'}</button></div></div>` : ''}
       </div>
-      <div class="zpCols">
-        <div class="zpCol zpDl"><div class="zpH">⬇️ DOWNLOAD</div>
+      ${zSecOrder().map(k => k === 'dl' ? `<div class="zpCol zpDl"><div class="zpH">⬇️ DOWNLOAD</div>
           <button class="tb" data-act="zipGo" data-id="${esc(a.id)}">⬇️ Only zip</button>
           <button class="tb" data-act="zipSrv" data-id="${esc(a.id)}">📦🖥️ Zip + worker.js</button>
           ${c && c.blob ? `<button class="tb zpRdy" data-act="zipDl" data-id="${esc(a.id)}">✅ Save ${esc(c.ver)}.zip</button>` : ''}
-        </div>
-        <div class="zpCol zpUl"><div class="zpH">⬆️ UPLOAD</div>
+        </div>` : k === 'ul' ? `<div class="zpCol zpUl"><div class="zpH">⬆️ UPLOAD</div>
           <button class="tb" data-act="zipUp" data-id="${esc(a.id)}">⬆️ Zip</button>
           <button class="tb" data-act="zipSrvUp" data-id="${esc(a.id)}">⬆️🖥️ Only worker.js</button>
-        </div>
-      </div>
-      ${apkRow(a)}
+        </div>` : apkRow(a)).join('')}
       ${zEtaHtml(a.id)}<div class="zpFt"><div class="zpFtL">${zpgHtml(a.id)}</div><button class="tb zpCx${(PEND[a.id] || ZTRK[a.id] || ZXHR[a.id] || zlsGet(ZPK)[a.id] || ZPG[a.id]) ? '' : ' idle'}" data-act="zipCx" data-id="${esc(a.id)}">✖ Cancel</button><button class="tb zpRf${ZRFB[a.id] ? ' spin' : ''}" data-act="zipRf" data-id="${esc(a.id)}"><svg class="zri" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button></div>
       ${ZUP[a.id] ? `<div class="zpU" dir="auto">${esc(ZUP[a.id])}</div>` : ''}
     </div>`; }).join('')}</div></div>`, true);
@@ -3418,6 +3461,11 @@ document.addEventListener('click', async e => {
     case 'zDn': zipMove(id, 1); break;
     case 'zSave': zipSaveOrder(); break;
     case 'zOrd': ZORDOPEN = !ZORDOPEN; zipSheet(); break;
+    case 'zSecTog': ZSECOPEN = !ZSECOPEN; zipSheet(); break;
+    case 'zSecMv': zSecMove(id, +t.dataset.d || 0); break;
+    case 'arcOpen': arcSheet(); break;
+    case 'arcIn': arcIn(id); break;
+    case 'arcOut': arcOut(id); break;
     case 'zipGo': zipGo(id); break;
     case 'zipDl': zipDl(id); break;
     case 'zipUp': zipUp(id); break;
