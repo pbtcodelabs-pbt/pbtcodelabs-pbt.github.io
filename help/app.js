@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0512SA317';
-const UPDATE_NOTE = '↔️ ہوم کے بٹن دبائے رکھ کر کھینچیں — آگے پیچھے کریں، ترتیب محفوظ';
+const APP_VERSION = 'HD0512SA319';
+const UPDATE_NOTE = '🔴 Upload بٹن سرخ (سب ایپس میں) — پچھلی سب تبدیلیاں ایک ساتھ';
 const DEV_PHONE = '03206793793';
 
 const APPS = [

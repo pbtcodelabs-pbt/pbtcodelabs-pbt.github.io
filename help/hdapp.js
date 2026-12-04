@@ -8,6 +8,18 @@
   if (typeof vApp !== 'function') return;
   let APPID = '';
   const M = { type: '', subj: '', text: '', shots: [], name: '', phone: '', sending: false, det: null, err: {}, q: '' };
+
+  /* HD0512SA318 (#554، مالک کا حکم): «➕ ایک اور» — ایک ایپ کے کئی مسئلے؛ ہر ایک اپنے عنوان، تفصیل اور اسکرین شاٹ کے ساتھ ڈرافٹ بن کر اوپر چھوٹی لائن میں کھڑا ہو، آخر میں ایک «بھیجیں» سے سب ایک ساتھ جائیں (خود گٹھڑی ایک ہی بنے) */
+  const DKEY = 'pbthd_mhdDrafts';
+  let DR = (() => { try { const v = JSON.parse(localStorage.getItem(DKEY) || '[]'); return Array.isArray(v) ? v.filter(x => x && x.app && String(x.text || '').trim().length >= 3).map(x => ({ app: x.app, type: x.type || 'bug', subj: String(x.subj || ''), text: String(x.text), shots: Array.isArray(x.shots) ? x.shots : [] })) : []; } catch (e) { return []; } })();
+  function drSave() { try { localStorage.setItem(DKEY, JSON.stringify(DR)); } catch (e) { try { localStorage.setItem(DKEY, JSON.stringify(DR.map(d => Object.assign({}, d, { shots: [] })))); } catch (e2) {} } }
+  const drMine = () => DR.map((d, k) => ({ d, k })).filter(x => x.d.app === APPID);
+  const drNo = n => UR() ? String(n).replace(/\d/g, c => '۰۱۲۳۴۵۶۷۸۹'[c]) : String(n);
+  const curFilled = () => !!(String(M.subj || '').trim() || String(M.text || '').trim() || M.shots.length);
+  function drChips() {
+    const m = drMine(); if (!m.length) return '';
+    return `<div class="drs" id="mhdDrs">${m.map((x, j) => `<span class="dc" title="${esc(x.d.subj)}"><b data-m="drEdit" data-k="${x.k}">${drNo(j + 1)}${x.d.subj.trim() ? ' · ' + esc(x.d.subj.trim().slice(0, 10)) : ''}${x.d.shots.length ? ' 🖼️' : ''}</b><i data-m="drRm" data-k="${x.k}">✕</i></span>`).join('')}</div>`;
+  }
   const SUBJ_RX = /^📌 Subject: (.*)\n\n?/;
   const hid = no => 'HD-' + String(no || 0).padStart(4, '0');
   const subjOf = i => { const m = SUBJ_RX.exec(i.text || ''); return m ? m[1] : String(i.text || '').split('\n')[0].slice(0, 80); };
@@ -164,7 +176,12 @@
 .mhd .att2 .th img{border-radius:10px;cursor:pointer}
 .mhd .att2 .th i{top:-9px;right:-9px;width:26px;height:26px;line-height:22px;font-size:14px;border-radius:50%;border:2px solid #fff;box-sizing:border-box;background:#dc2626}
 .mhd .att2 .th u{position:absolute;bottom:3px;left:3px;background:rgba(15,23,42,.72);color:#fff;border-radius:8px;font-size:12px;line-height:1;padding:4px 5px;text-decoration:none;pointer-events:none}
-#mhdOv .shots img{width:84px;height:84px;cursor:zoom-in}`;
+#mhdOv .shots img{width:84px;height:84px;cursor:zoom-in}
+/* HD0512SA318: ڈرافٹ چپس — تفصیل کے لیبل اور پیسٹ کے درمیان ایک چھوٹی لائن */
+.mhd .tl{gap:6px}.mhd .tl .drs{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;justify-content:center;padding:2px 0;scrollbar-width:none}.mhd .tl .drs::-webkit-scrollbar{display:none}
+.mhd .dc{flex:none;display:inline-flex;align-items:center;max-width:120px;border-radius:999px;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font:700 11.5px Arial,sans-serif;overflow:hidden}
+.mhd .dc b{padding:3px 6px 3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;font-weight:800}.mhd .dc i{font-style:normal;padding:3px 7px 3px 3px;cursor:pointer;color:#b91c1c}
+.mhd .bt.b3{grid-template-columns:1.25fr 1fr 1fr}.mhd .bt .pl{background:#fff7ed;color:#c2410c;border:1.5px solid #fdba74}`;
     document.head.appendChild(s);
   }
 
@@ -217,13 +234,12 @@
     <div class="lb">${L('عنوان', 'Subject')}</div>
     <input class="in ${E.subj ? 'bad' : ''}" id="mhdSubj" maxlength="120" autocomplete="off" placeholder="${L('مختصر عنوان لکھیں', 'Short title of your request')}" value="${esc(M.subj)}" dir="auto">
     <div class="er ${E.subj ? 'on' : ''}">${L('عنوان لکھیں', 'Please write a subject')}</div>
-    <div class="tl"><div class="lb" style="margin:0">${M.type === 'idea' ? L('مشورے کی تفصیل', 'Suggestion details') : L('مسئلے کی تفصیل', 'Problem details')}</div><button type="button" class="ps" data-m="paste">📋 ${L('پیسٹ', 'Paste')}</button></div>
+    <div class="tl"><div class="lb" style="margin:0">${M.type === 'idea' ? L('مشورے کی تفصیل', 'Suggestion details') : L('مسئلے کی تفصیل', 'Problem details')}</div>${drChips()}<button type="button" class="ps" data-m="paste">📋 ${L('پیسٹ', 'Paste')}</button></div>
     <textarea class="in ${E.text ? 'bad' : ''}" id="mhdText" placeholder="${L('اپنا مسئلہ یا مشورہ تفصیل سے لکھیں…', 'Write your problem or suggestion in detail…')}" dir="auto">${esc(M.text)}</textarea>
     <div class="er ${E.text ? 'on' : ''}">${L('تفصیل لکھیں', 'Please write the details')}</div>
-    <div class="lng" id="mhdLong" style="display:${M.text.length > 1500 ? 'block' : 'none'}">✂️ ${L('بہت لمبا لکھا ہے — بہتر ہے مختصر لکھیں: کیا چاہیے، کس اسکرین پر، کون سا بٹن / رنگ / نمبر (5–10 لائن)۔ لمبے AI پرامپٹ سے کام سست اور مہنگا ہوتا ہے۔', 'Very long — please keep it short: what, which screen, which button / colour / number (5–10 lines). Long AI prompts make the work slow.')}</div>
     <div class="att2"><button type="button" data-m="pic">🖼️ ${L('تصویر', 'Picture')}</button><button type="button" data-m="doc">📄 ${L('فائل', 'Documents')}</button><div class="th" id="mhdTh">${shotsHTML()}</div></div>
     ${needWho ? `<div class="nm"><div><div class="lb">${L('آپ کا نام', 'Your name')}</div><input class="in ${E.name ? 'bad' : ''}" id="mhdName" value="${esc(M.name)}" dir="auto"></div><div><div class="lb">${L('موبائل نمبر', 'Mobile number')}</div><input class="in ${E.phone ? 'bad' : ''}" id="mhdPhone" inputmode="tel" value="${esc(M.phone)}"></div></div><div class="er ${E.name || E.phone ? 'on' : ''}">${L('نام اور درست موبائل نمبر لکھیں', 'Please write your name and a correct mobile number')}</div>` : ''}
-    <div class="bt"><button type="button" class="sm" data-m="submit" ${M.sending ? 'disabled' : ''}>${M.sending ? '⏳ ' + L('بھیج رہے ہیں…', 'Submitting…') : '✔ ' + L('بھیجیں', 'Submit')}</button><button type="button" class="cx" data-m="cancel">✕ ${L('منسوخ', 'Cancel')}</button></div>
+    <div class="bt b3"><button type="button" class="sm" data-m="submit" ${M.sending ? 'disabled' : ''}>${M.sending ? '⏳ ' + L('بھیج رہے ہیں…', 'Submitting…') : '✔ ' + L('بھیجیں', 'Submit') + ((drMine().length + (curFilled() ? 1 : 0)) > 1 ? ' (' + drNo(drMine().length + (curFilled() ? 1 : 0)) + ')' : '')}</button><button type="button" class="pl" data-m="drAdd" ${M.sending ? 'disabled' : ''}>➕ ${L('ایک اور', 'Add another')}</button><button type="button" class="cx" data-m="cancel">✕ ${L('منسوخ', 'Cancel')}</button></div>
     <button type="button" class="full" data-act="new" data-id="${esc(APPID)}">🎙️ ${L('آواز ریکارڈ / بول کر لکھیں / تصویر پیسٹ — مکمل فارم', 'Voice note / speak to type / paste picture — full form')}</button>
   </section>${extras()}`;
     else { const LL = Ls.filter(i => grp(i) === tab);
@@ -282,10 +298,10 @@
     return r.length ? r.map(found).join('') : `<div class="em"><b dir="ltr">${hid(M.q)}</b> ${L('نہیں ملا', 'not found')}</div>`;
   }
 
-  function okPop(no, subj, idea) {
+  function okPop(no, subj, idea, ids) {
     ov(`<div class="ok">✓</div><h3>${L('کامیابی سے جمع ہو گئی', 'Submitted Successfully')}</h3>
       <div class="ur">${waitMsg(idea)}</div>
-      <table><tr><td>${L('ہیلپ آئی ڈی', 'Help ID')}</td><td><b>${hid(no)}</b></td></tr><tr><td>${L('عنوان', 'Subject')}</td><td dir="auto">${esc(subj)}</td></tr><tr><td>${L('حالت', 'Status')}</td><td><span class="st Under">${stL('Under Review')}</span></td></tr></table>
+      <table><tr><td>${L('ہیلپ آئی ڈی', 'Help ID')}</td><td><b>${ids && ids.length > 1 ? ids.map(hid).join(' · ') : hid(no)}</b></td></tr><tr><td>${L('عنوان', 'Subject')}</td><td dir="auto">${esc(subj)}</td></tr><tr><td>${L('حالت', 'Status')}</td><td><span class="st Under">${stL('Under Review')}</span></td></tr></table>
       <div class="fb"><button type="button" class="b1" data-m="close">${L('ٹھیک ہے', 'Okay')}</button></div>`);
   }
   async function detail(id) {
@@ -399,23 +415,55 @@
     f.onchange = async () => { for (const x of f.files) { if (!/^image\//.test(x.type)) { toast('Only pictures / screenshots can be attached'); continue; } if (M.shots.length >= 10) { toast('Maximum 10 attachments'); break; } try { M.shots.push(await shrink(x)); } catch (e) {} } const th = document.getElementById('mhdTh'); if (th) th.innerHTML = shotsHTML(); };
     f.click();
   }
+  /* HD0512SA318 (#554): «➕ ایک اور» — موجودہ مسئلہ (عنوان + تفصیل + اسکرین شاٹ) ڈرافٹ بن کر اوپر چپ بن جائے، فارم خالی ہو کر اگلا مسئلہ لکھنے کو تیار */
+  function drAdd() {
+    if (M.sending) return; sync();
+    M.err = { type: !M.type, subj: !M.subj.trim(), text: M.text.trim().length < 3 };
+    if (Object.values(M.err).some(Boolean)) { redraw(true); const b = document.querySelector('.mhd .er.on'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    DR.push({ app: APPID, type: M.type, subj: M.subj.trim(), text: M.text.trim(), shots: M.shots.slice() }); drSave();
+    Object.assign(M, { subj: '', text: '', shots: [], err: {} });
+    redraw(true); try { window.scrollTo(0, 0); } catch (e) {}
+    toast('✅ ' + L('مسئلہ ڈرافٹ میں جمع ہو گیا — اب اگلا لکھیں، آخر میں «بھیجیں» دبائیں', 'Saved as draft — write the next one, then press Submit at the end'), 3500);
+  }
+  function drRm(k) {
+    if (!DR[k] || !confirm(L('یہ ڈرافٹ ہٹائیں؟', 'Remove this draft?'))) return;
+    DR.splice(k, 1); drSave(); redraw();
+  }
+  function drEdit(k) {
+    const d = DR[k]; if (!d || M.sending) return; sync();
+    if (M.subj.trim() && M.text.trim().length >= 3) DR[k] = { app: APPID, type: M.type || d.type, subj: M.subj.trim(), text: M.text.trim(), shots: M.shots.slice() }; else DR.splice(k, 1);
+    drSave(); Object.assign(M, { type: d.type, subj: d.subj, text: d.text, shots: d.shots.slice(), err: {} });
+    redraw(true); try { window.scrollTo(0, 0); } catch (e) {}
+  }
   async function submit() {
     if (M.sending) return; sync();
     const who = me(), name = (M.name || who.name || '').trim(), phone = normPhone(M.phone || who.phone || '');
     const needWho = !!document.getElementById('mhdName');
-    M.err = { type: !M.type, subj: !M.subj.trim(), text: M.text.trim().length < 3, name: needWho && !name, phone: needWho && !(typeof phoneOk === 'function' ? phoneOk(phone) : phone) };
+    const nDr = drMine().length, useCur = !nDr || curFilled();
+    M.err = { type: useCur && !M.type, subj: useCur && !M.subj.trim(), text: useCur && M.text.trim().length < 3, name: needWho && !name, phone: needWho && !(typeof phoneOk === 'function' ? phoneOk(phone) : phone) };
     if (Object.values(M.err).some(Boolean)) { redraw(); const b = document.querySelector('.mhd .er.on'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    const items = drMine().map(x => ({ d: x.d, fromDr: true }));
+    if (useCur) items.push({ d: { app: APPID, type: M.type, subj: M.subj.trim(), text: M.text.trim(), shots: M.shots.slice() }, fromDr: false });
     M.sending = true; redraw();
+    const sent = []; try { if (typeof FCA_HOLD !== 'undefined') FCA_HOLD++; } catch (e) {}   /* سب مسئلے جانے تک خود گٹھڑی رکی رہے تاکہ ایک ہی گٹھڑی بنے */
     try {
-      const subj = M.subj.trim(), text = '📌 Subject: ' + subj.replace(/\n/g, ' ') + '\n\n' + M.text.trim();
       if (needWho) ls.set('me', { name, phone });
       const P = new URLSearchParams(location.search);
-      const idea = M.type === 'idea';
-      const r = await Store.add({ app: APPID, type: M.type, text, name, phone, ver: P.get('v') || '', dev: DEV, shots: M.shots.length, audio: false, lang: hasUr(text) ? 'ur' : 'en', hold: M.type === 'idea' && !Store.isOwner() ? 'decide' : '' }, M.shots.map(d => ({ kind: 'shot', data: d })));
-      rememberMine(r.id, 'new|0'); addGhost({ id: r.id, no: r.no, app: APPID, type: M.type, text, created: Date.now() });
-      Object.assign(M, { type: '', subj: '', text: '', shots: [], err: {}, sending: false });
-      redraw(true); okPop(r.no, subj, idea);
-    } catch (e) { M.sending = false; redraw(); toast('⚠️ Could not submit — please check the internet and try again (' + (e.message || e) + ')', 4500); }
+      for (const it of items) {
+        const d = it.d, text = '📌 Subject: ' + d.subj.replace(/\n/g, ' ') + '\n\n' + d.text;
+        const r = await Store.add({ app: APPID, type: d.type, text, name, phone, ver: P.get('v') || '', dev: DEV, shots: d.shots.length, audio: false, lang: hasUr(text) ? 'ur' : 'en', hold: d.type === 'idea' && !Store.isOwner() ? 'decide' : '' }, d.shots.map(x => ({ kind: 'shot', data: x })));
+        rememberMine(r.id, 'new|0'); addGhost({ id: r.id, no: r.no, app: APPID, type: d.type, text, created: Date.now() });
+        sent.push({ r, d });
+        if (it.fromDr) { const k = DR.indexOf(d); if (k > -1) { DR.splice(k, 1); drSave(); } } else Object.assign(M, { type: '', subj: '', text: '', shots: [], err: {} });   // بھیجا جا چکا ڈرافٹ نکلے؛ ناکامی پر باقی بچے رہیں
+      }
+      M.sending = false; redraw(true);
+      const last = sent[sent.length - 1];
+      okPop(last.r.no, sent.length > 1 ? L(drNo(sent.length) + ' مسئلے ایک ساتھ', sent.length + ' requests together') : last.d.subj, last.d.type === 'idea', sent.map(x => x.r.no));
+    } catch (e) {
+      M.sending = false; redraw();
+      toast(sent.length ? '⚠️ ' + L(drNo(sent.length) + ' چلے گئے، باقی محفوظ ہیں — دوبارہ «بھیجیں» دبائیں۔ ', sent.length + ' sent, the rest are kept — press Submit again. ') + (e.message || e) : '⚠️ Could not submit — please check the internet and try again (' + (e.message || e) + ')', 4500);
+    }
+    finally { try { if (typeof FCA_HOLD !== 'undefined') { FCA_HOLD = Math.max(0, FCA_HOLD - 1); if (!FCA_HOLD && typeof fcAutoSoon === 'function') setTimeout(fcAutoSoon, 700); } } catch (e) {} }
   }
 
   /* HD3011MO246 (#481): «🎙️ آواز ریکارڈ… مکمل فارم» دبانے پر جو لکھا ہے وہ ساتھ لے جائیں (app.js اسے مکمل فارم میں بھر دیتا ہے) */
@@ -438,6 +486,9 @@
     else if (m === 'shotView') { const src = M.det && M.det.shots && M.det.shots[+b.dataset.k]; if (src && window.PBTShotEdit) PBTShotEdit.view(src); }
     else if (m === 'paste') { const t = document.getElementById('mhdText'); let c = null; try { c = await navigator.clipboard.readText(); } catch (x) {} if (!c) { toast('Nothing to paste — or long-press the box and choose Paste', 3500); t && t.focus(); return; } if (t) { const s = t.selectionStart ?? t.value.length, en = t.selectionEnd ?? s; t.value = t.value.slice(0, s) + c + t.value.slice(en); t.selectionStart = t.selectionEnd = s + c.length; t.focus(); M.text = t.value; } }
     else if (m === 'submit') submit();
+    else if (m === 'drAdd') drAdd();
+    else if (m === 'drEdit') drEdit(+b.dataset.k);
+    else if (m === 'drRm') drRm(+b.dataset.k);
     else if (m === 'cancel') { Object.assign(M, { type: '', subj: '', text: '', shots: [], err: {} }); redraw(true); }
     else if (m === 'open') { sync(); detail(b.dataset.id); }
     else if (m === 'close') close();
@@ -450,7 +501,7 @@
     if (r) r.innerHTML = results(); if (b) b.style.display = M.q ? 'none' : 'block'; if (x) x.style.display = M.q ? 'block' : 'none'; M.qf = true; sugPaint(); });
   document.addEventListener('focusin', e => { if (e.target && e.target.id === 'mhdQ') { M.qf = true; sugPaint(); } });
   document.addEventListener('focusout', e => { if (e.target && e.target.id === 'mhdQ') setTimeout(() => { const a = document.activeElement; if (a && a.id === 'mhdQ') return; M.qf = false; sugPaint(); }, 250); });
-  document.addEventListener('input', e => { if (e.target.closest && e.target.closest('.mhd')) { sync(); if (e.target.id === 'mhdText') mhdGrow(e.target); const lg = document.getElementById('mhdLong'); if (lg) lg.style.display = M.text.length > 1500 ? 'block' : 'none'; } });   /* HD2911SU233: لمبے پرامپٹ پر تنبیہ */
+  document.addEventListener('input', e => { if (e.target.closest && e.target.closest('.mhd')) { sync(); if (e.target.id === 'mhdText') mhdGrow(e.target); } });   /* HD0512SA318 (#554، مالک کا حکم): «بہت لمبا لکھا ہے» والا پیغام ختم */
 
   /* HD0112TU261 (#521): تفصیل کا ڈبہ بڑا — لکھتے ہوئے خود بڑھے، کی بورڈ کے اوپر ہی رہے */
   function mhdGrow(t) { try { const vh = (window.visualViewport ? visualViewport.height : innerHeight) * 0.6; const cur = t.offsetHeight; t.style.height = 'auto'; t.style.height = Math.max(cur, Math.min(Math.max(t.scrollHeight + 4, 230), Math.max(230, vh))) + 'px'; } catch (x) {} }
