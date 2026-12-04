@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0512SA311';
-const UPDATE_NOTE = '➕ نئے مسئلے کے فارم میں «ایک اور مسئلہ شامل کریں» کا بٹن: کئی مسئلے ڈرافٹ کی طرح جمع کریں، پھر ایک «بھیج دیں» سے سب ایک ساتھ جائیں اور ان کی گٹھڑی ایک ہی بنے';
+const APP_VERSION = 'HD0512SA312';
+const UPDATE_NOTE = '💬 پیکج پینل: واٹس ایپ پیغام اسی بندے کی چیٹ میں (واٹس ایپ / بزنس چنیں)؛ ختم شدہ IDs پر 🗑️ اور «ختم شدہ سب ہٹائیں»';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
