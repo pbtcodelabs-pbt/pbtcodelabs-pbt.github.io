@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0512SA319';
-const UPDATE_NOTE = '🔴 Upload بٹن سرخ (سب ایپس میں) — پچھلی سب تبدیلیاں ایک ساتھ';
+const APP_VERSION = 'HD0512SA320';
+const UPDATE_NOTE = '🧹 حل شدہ مسئلے اب 30 گھنٹے بعد صاف ہوں گے (پہلے 72)';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -306,7 +306,7 @@ const tyChip = t => `<span class="chip">${TYPES[t] || '🐞'} ${T(t)}</span>`;
 let ISSUES = [], CFG = {};
 let LIVE_OK = false, LIVE_T = 0;   /* HD0212WE263 (#522): سرور کی اصل فہرست آ چکی؟ (پہلی خالی فہرست سے دھوکا نہ کھائیں) */
 const keepDays = () => +CFG.keepDays || 7;
-const KEEP_MS = 72 * 36e5;   /* HD2811SA218 (مالک کا حکم): حل شدہ 72 گھنٹے (HD2811SA222: 24 سے بڑھا کر)، پھر مین ہیلپ ڈیسک سے حذف؛ گاہک کے فون میں اس کی محفوظ نقل رہتی ہے */
+const KEEP_MS = 30 * 36e5;   /* HD2811SA218 (مالک کا حکم): حل شدہ 30 گھنٹے (HD0512SA320: 72 سے گھٹا کر؛ پہلے HD2811SA222: 24 سے بڑھا کر 72)، پھر مین ہیلپ ڈیسک سے حذف؛ گاہک کے فون میں اس کی محفوظ نقل رہتی ہے */
 const isOpen = i => ['new', 'seen', 'work'].includes(i.status);
 const fresh = i => !(i.status === 'done' || i.status === 'dup') || (Date.now() - (i.doneAt || i.upd) < KEEP_MS);
 const publicList = () => ISSUES.filter(i => i.pub && fresh(i) && !i.arch);
@@ -321,13 +321,13 @@ function archSync() {
   });
   if (!ch) return;
   const keys = Object.keys(A).sort((x, y) => (A[y].created || 0) - (A[x].created || 0));
-  keys.slice(1000).forEach(k => delete A[k]);   /* HD2911SU224: گاہک کے فون میں 72 گھنٹے / کوئی وقت کا فلٹر نہیں — صرف گاہک خود حذف کرے؛ حد 120 سے 1000 */
+  keys.slice(1000).forEach(k => delete A[k]);   /* HD2911SU224: گاہک کے فون میں 30 گھنٹے / کوئی وقت کا فلٹر نہیں — صرف گاہک خود حذف کرے؛ حد 120 سے 1000 */
   ls.set('mineArch', A);
 }
 const myList = () => {
   const own = ISSUES.filter(i => i.dev === DEV), have = new Set(ISSUES.map(i => i.id));
   /* HD0212WE263 (#522 — «حل شدہ مسئلے پینڈنگ شو ہوتے ہیں»): فون کی محفوظ نقل صرف اسی وقت بدلتی ہے جب مسئلہ سرور کی فہرست میں ہو۔ حل ہونے کے بعد مالک اسے مین ہیلپ ڈیسک سے
-     حذف کر دے (72 گھنٹے بعد صفائی) تو نقل میں آخری حالت «نیا / Pending» ہی اٹکی رہ جاتی تھی۔ اب: سرور کی فہرست آ چکی ہو اور مسئلہ اس میں نہ ہو (حل ہو کر صاف ہو چکا) تو نقل «✅ حل» دکھے۔ */
+     حذف کر دے (30 گھنٹے بعد صفائی) تو نقل میں آخری حالت «نیا / Pending» ہی اٹکی رہ جاتی تھی۔ اب: سرور کی فہرست آ چکی ہو اور مسئلہ اس میں نہ ہو (حل ہو کر صاف ہو چکا) تو نقل «✅ حل» دکھے۔ */
   const loc = Object.values(archGet()).filter(o => o && o.id && !have.has(o.id)).map(o => {
     const gone = LIVE_OK && o.status !== 'done' && o.status !== 'dup' ? { status: 'done', doneAt: o.doneAt || o.upd || o.created || 0, _gone: true } : {};
     return Object.assign({}, o, gone, { dev: DEV, pub: false, metoo: [], _loc: true });
@@ -492,7 +492,7 @@ function issHomeBtns() {
 }
 /* HD3011MO248 (مالک کا حکم): ہوم پر «سب مسائل» بٹن، جامنی «پارٹیاں» بٹن اور درمیان کا «کام جاری / حل شدہ» کارڈ ختم — ان کی جگہ ایک لمبی سرچ بار۔
    بار پر انگلی لگتے ہی سب مسائل کی فہرست: ہر لائن میں حالت + HD نمبر + پارٹی کا نام + ایپ کا آئیکن، نیچے مسئلے کی ایک لائن۔ ایپ چنیں تو صرف اسی ایپ کے، نہ چنیں تو سب۔
-   مسئلہ دبائیں تو پوری تفصیل اور سارے بٹن (کاپی، گٹھڑی وغیرہ) کھلتے ہیں۔ 72 گھنٹے سے پرانے حل شدہ یہاں نظر نہیں آتے (🧹 حذف والا بٹن وہیں ہے) — کھلے مسئلے ہمیشہ نظر آتے ہیں۔
+   مسئلہ دبائیں تو پوری تفصیل اور سارے بٹن (کاپی، گٹھڑی وغیرہ) کھلتے ہیں۔ 30 گھنٹے سے پرانے حل شدہ یہاں نظر نہیں آتے (🧹 حذف والا بٹن وہیں ہے) — کھلے مسئلے ہمیشہ نظر آتے ہیں۔
    انداز گاہک والی ایپ کی HD سرچ بار جیسا (hdapp.js)، فرق: پارٹی کا نام + حالت + ایپ کا انتخاب۔ */
 const HS = { q: '', app: '', st: '', on: false, menu: false, az: '' };
 const hsGrp = i => (i.status === 'done' || i.status === 'dup' || i.stage === 'done') ? 'done' : (i.status === 'work' || ['work', 'test', 'push', 'live'].includes(i.stage)) ? 'work' : 'new';   // نئے = جن پر کام شروع نہیں
@@ -510,7 +510,7 @@ function hsState(i) {
 }
 function hsList(noSt) {
   const q = digits(HS.q).trim().toLowerCase(), idm = /^(?:hd[-\s]*|#)?(\d{1,6})$/.exec(q);
-  const gone = i => (i.status === 'done' || i.status === 'dup') && Date.now() - (i.doneAt || i.upd || 0) > KEEP_MS;   // 72 گھنٹے سے پرانے حل شدہ — یہاں نہیں
+  const gone = i => (i.status === 'done' || i.status === 'dup') && Date.now() - (i.doneAt || i.upd || 0) > KEEP_MS;   // 30 گھنٹے سے پرانے حل شدہ — یہاں نہیں
   let l = ISSUES.filter(i => !i.arch && !isReq(i) && !gone(i) && (!HS.app || appOf(i.app).id === HS.app));
   if (q) {
     if (idm) { const n = String(Number(idm[1])); l = l.filter(i => n === '0' || String(Number(i.no) || '').includes(n) || (idm[1].length >= 4 && digits(i.phone || '').replace(/\D/g, '').includes(idm[1]))); }
@@ -2310,13 +2310,13 @@ function rankSheet(m) {
     ${list.map(([a, n]) => `<div class="rkLine">${appIcon(a, 'appMini')}<span class="rn">${esc(AN(a))}</span>
       <span class="rb"><i style="width:${n / max * 100}%"></i></span><b class="num">${n}</b></div>`).join('')}`);
 }
-/* HD2811SA218 (مالک کا حکم): کوئی خودکار صفائی نہیں — صرف بٹن «72 گھنٹے سے پرانے حل شدہ حذف» دبانے پر، سامنے ایک ایک کر کے */
+/* HD2811SA218 (مالک کا حکم): کوئی خودکار صفائی نہیں — صرف بٹن «30 گھنٹے سے پرانے حل شدہ حذف» دبانے پر، سامنے ایک ایک کر کے */
 const oldSolved = () => ISSUES.filter(i => !isReq(i) && !i.arch && (i.status === 'done' || i.status === 'dup') && Date.now() - (i.doneAt || i.upd) > KEEP_MS);
 let PURGING = false;
 async function purgeOld() {
   if (PURGING) return; const E = LANG === 'en', L = oldSolved();
-  if (!L.length) { toast(E ? '✅ No solved issue older than 72 hours' : '✅ 72 گھنٹے سے پرانا کوئی حل شدہ مسئلہ نہیں'); return; }
-  if (!confirm(E ? 'Permanently delete ' + L.length + ' solved issues older than 72 hours? (archived / open ones are never touched)' : '72 گھنٹے سے پرانے ' + L.length + ' حل شدہ مسئلے ہمیشہ کے لیے حذف کریں؟\n(آرکائیو شدہ اور کھڑے مسئلے نہیں چھیڑے جاتے)')) return;
+  if (!L.length) { toast(E ? '✅ No solved issue older than 30 hours' : '✅ 30 گھنٹے سے پرانا کوئی حل شدہ مسئلہ نہیں'); return; }
+  if (!confirm(E ? 'Permanently delete ' + L.length + ' solved issues older than 30 hours? (archived / open ones are never touched)' : '30 گھنٹے سے پرانے ' + L.length + ' حل شدہ مسئلے ہمیشہ کے لیے حذف کریں؟\n(آرکائیو شدہ اور کھڑے مسئلے نہیں چھیڑے جاتے)')) return;
   PURGING = true; let k = 0, bad = 0;
   try { await recordStats(); } catch (e) {}   // مٹانے سے پہلے مہینے کی گنتی محفوظ
   for (const i of L) {
