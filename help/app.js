@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0512SA322';
-const UPDATE_NOTE = '💊 زپ کی فہرست: ہر ایپ کا الگ رنگ کا کیپسول، More کے سارے بٹن باہر، Play کا بٹن اپنے رنگ میں';
+const APP_VERSION = 'HD0512SA323';
+const UPDATE_NOTE = '🎒 گٹھڑی: ہر مسئلے کا اپنا اختیار — مسئلے کے نمبر کے ساتھ 🎒 بٹن اور تفصیل میں «گٹھڑی میں ڈالیں / نہ ڈالیں»؛ گٹھڑی کھولنے پر سب خود نہیں چنے جاتے';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -2578,7 +2578,7 @@ function vOwner() {
     return `<div class="is s-${i.status} oi${own ? ' oiOwn' : ''}${co ? ' oiCo' : ''}${SKIP.has(i.id) ? ' oiSkip' : ''}${rc ? ' hasRs' : ''}" data-act="open" data-id="${i.id}">${rc}
       ${own ? `<div class="oiTag own">🟢 ${LANG === 'en' ? 'My request' : 'میرا اپنا'}</div>` : co ? `<div class="oiTag co">👨‍💻 ${LANG === 'en' ? 'Co-developer' : 'کو ڈویلپر'}</div>` : ''}
       <div class="top">${appIcon(a, 'appMini')} <b style="font-size:14px">${esc(AN(a))}</b>${isCrash(i) ? '<span class="chip crash308">🐞 AUTO-CRASH</span>' : tyChip(i.type)}${stChip(i.status)}
-        <span class="chip ${i.pub ? 'globe' : 'lock'}">${i.pub ? '🌐' : '🔒'}</span>${isHeld(i) ? '<span class="chip work">⏳</span>' : ''}${i.urgent ? '<span class="chip work">⚡</span>' : ''}${needsSend(i) ? '<span class="chip mine">📨</span>' : ''}<span class="no">HD-${String(i.no || 0).padStart(4, '0')}</span></div>
+        <span class="chip ${i.pub ? 'globe' : 'lock'}">${i.pub ? '🌐' : '🔒'}</span>${isHeld(i) ? '<span class="chip work">⏳</span>' : ''}${i.urgent ? '<span class="chip work">⚡</span>' : ''}${needsSend(i) ? '<span class="chip mine">📨</span>' : ''}${fcMk(i)}<span class="no">HD-${String(i.no || 0).padStart(4, '0')}</span></div>
       <div class="tx clamp" dir="auto">${esc(i.text || (i.audio ? '🎤' : ''))}</div>
       ${i.urgent || inWork(i) ? urgProgress(i, true) : ''}
       ${i.status === 'done' ? `<button class="tb grn" style="font-size:13px;margin:6px 0 0" data-act="poster" data-id="${i.id}">🖼️ ${LANG === 'en' ? 'Solved post → WhatsApp' : 'حل کی پوسٹ ← واٹس ایپ'}${needsSend(i) ? ' 📨' : ' ✓'}</button>` : ''}
@@ -2636,6 +2636,7 @@ function detailHTML() {
     ${DET.blobs == null && (i.shots || i.audio) ? '<div class="spin" style="margin:6px auto;width:24px;height:24px"></div>' : ''}
     ${shots.length || au ? `<div class="dcMedia">${shots.map(b => `<img src="${b.data}" data-viewsrc="1" alt="">`).join('')}${au ? `<audio controls src="${au.data}"></audio>` : ''}</div>` : ''}
     ${bulkTodo(i) && !i.cAt && !i.urgent && !i.stage && !isAcctReq(i.text) ? `<button class="bigBtn cMain" data-act="cMain">🤖 ${E ? 'Copy for Claude (text + image)' : 'Claude کے لیے کاپی کریں (متن + تصویر)'}</button>` : ''}
+    ${fcOptHTML(i)}
     ${urgSwitch(i)}
     <div class="stBtns">${['new', 'seen', 'work', 'done'].map(s => `<button class="${s} ${i.status === s ? 'on' : ''}" data-act="setSt" data-id="${s}">${ST_IC[s]} ${T('s_' + s)}</button>`).join('')}</div>
     <textarea class="big dcReply" id="rText" dir="auto" placeholder="${E ? 'Reply to customer — write or paste…' : 'گاہک کو جواب — لکھیں یا پیسٹ کریں…'}">${esc(i.reply || '')}</textarea>
@@ -3113,6 +3114,51 @@ let taps = 0, tapT = 0;
 /* HD1511SU087 (مالک کا حکم): «📚 سب مسائل» — ساری ایپس کے کھڑے مسائل ایک جگہ (پرانے / نئے اوپر)، «ایپ وار» بھی؛ «📤 ایکسپورٹ» — ہر مسئلے کا چیک باکس،
    اس کے آگے 📝 متن · 🖼️ اسکرین شاٹ · 📦 لیٹسٹ زپ (اختیاری)؛ سب چنا ہوا ایک ہی زپ میں (issues.txt + screenshots/ + ہر ایپ کی تازہ زپ کے فولڈر) یا صرف متن کاپی */
 const AI = { tab: 'view', mode: 'all', sort: 'old', app: '', sel: {}, edit: '', rest: '', conf: '' };   // HD1511SU089: edit / rest = جس مسئلے کا ایڈٹ / واپسی کا خانہ کھلا ہے   // sel[id] = { t, s, z } — لیٹسٹ زپ پہلے سے آن (HD1511SU088)
+/* HD0512SA323 (#571، عبدالحفیظ): گٹھڑی پر مالک کا اختیار — ہر مسئلے کی الگ مرضی۔
+   • مسئلے کے نمبر کے ساتھ 🎒 بٹن (اور مسئلہ کھولنے پر تفصیل میں) — «صرف اس کی گٹھڑی ابھی بنائیں» یا «گٹھڑی میں نہ ڈالیں / شامل کریں»
+   • «نہ ڈالیں» والا مسئلہ نہ خود گٹھڑی میں جاتا ہے نہ «سب چنیں» میں؛ فہرست صرف اسی فون پر یاد رہتی ہے (pbthd_fcSkip — کوئی پرانی کنجی نہیں چھیڑی)
+   • گٹھڑی کی شیٹ کھولنے پر اب سب مسائل خود نہیں چنے جاتے */
+const FCSK = (() => { try { const v = JSON.parse(localStorage.getItem('pbthd_fcSkip') || '[]'); return new Set(Array.isArray(v) ? v : []); } catch (e) { return new Set(); } })();
+function fcSkSave() { try { localStorage.setItem('pbthd_fcSkip', JSON.stringify([...FCSK].slice(-800))); } catch (e) {} }
+const fcCan = i => !!i && bulkTodo(i) && !i.fcAt && !i.arch && !isAcctReq(i.text || '');
+function fcMk(i) {
+  if (!fcCan(i) || !Store.isOwner()) return '';
+  const sk = FCSK.has(i.id), E = LANG === 'en';
+  return `<button type="button" class="tb fcMk${sk ? ' sk' : ''}" data-act="fcMenu" data-id="${i.id}" title="${E ? 'Bundle options' : 'گٹھڑی کا اختیار'}">${sk ? '🚫' : '🎒'}</button>`;
+}
+function fcOptHTML(i) {
+  if (!fcCan(i) || !Store.isOwner()) return '';
+  const sk = FCSK.has(i.id), E = LANG === 'en';
+  return `<div class="fcOpt"><button class="tb pri" data-act="fcOne" data-id="${i.id}">🎒 ${E ? 'Make a bundle of only this issue now' : 'صرف اس مسئلے کی گٹھڑی ابھی بنائیں'}</button>
+    <button class="tb ${sk ? 'grn' : 'red'}" data-act="fcSkTog" data-id="${i.id}">${sk ? '✅ ' + (E ? 'Allow in bundles again' : 'گٹھڑی میں شامل کریں') : '🚫 ' + (E ? 'Do not put in any bundle' : 'گٹھڑی میں نہ ڈالیں')}</button>
+    ${sk ? `<div class="fcNote">${E ? 'This issue is left out of the auto bundle and of “Select all”.' : 'یہ مسئلہ خود گٹھڑی اور «سب چنیں» سے باہر ہے۔'}</div>` : ''}</div>`;
+}
+function fcMenu(id) {
+  const i = ISSUES.find(x => x.id === id); if (!i) return;
+  const a = appOf(i.app), E = LANG === 'en';
+  sheet(`<div class="fcMenu"><h2>🎒 ${E ? 'Bundle' : 'گٹھڑی'} — ${appIcon(a, 'appMini')} ${esc(AN(a))} <b class="num">#${i.no}</b><button class="x" data-act="close">✕</button></h2>
+    <div class="tx clamp" dir="auto" style="margin:6px 0">${esc(i.text || (i.audio ? '🎤' : ''))}</div>${fcOptHTML(i) || `<div class="fcNote">${E ? 'Not available for this issue.' : 'اس مسئلے کے لیے یہ اختیار نہیں۔'}</div>`}
+    <button class="tb" style="width:100%;margin-top:6px" data-act="open" data-id="${i.id}">📄 ${E ? 'Open issue' : 'مسئلہ کھولیں'}</button></div>`);
+}
+function fcSkRedraw(id) {
+  try { if ($('#sheet .fcMenu')) fcMenu(id); else if ($('#sheet .det') && DET && DET.id === id) sheet(detailHTML(), true); else if ($('#sheet .aiBar')) aiRedraw(); render(); } catch (e) {}
+}
+function fcSkTog(id) {
+  const E = LANG === 'en';
+  if (FCSK.has(id)) { FCSK.delete(id); toast('✅ ' + (E ? 'Back in bundles' : 'یہ مسئلہ اب گٹھڑی میں شامل ہو سکتا ہے'), 3000); }
+  else { FCSK.add(id); try { delete AI.sel[id]; } catch (e) {} toast('🚫 ' + (E ? 'Left out of bundles' : 'یہ مسئلہ گٹھڑی میں نہیں جائے گا'), 3000); }
+  fcSkSave(); fcSkRedraw(id);
+}
+async function fcOne(id) {
+  const i = ISSUES.find(x => x.id === id); if (!i) return;
+  const E = LANG === 'en';
+  if (i.fcAt) { toast(E ? 'Already with free Claude' : 'یہ پہلے ہی فری Claude کے پاس ہے', 3000); return; }
+  if (FCA_BUSY) { toast(E ? 'A bundle is being made — wait a moment' : 'ایک گٹھڑی بن رہی ہے — ذرا رکیں', 3000); return; }
+  FCA_BUSY = true; const keep = Object.assign({}, AI.sel);
+  try { AI.sel = {}; AI.sel[i.id] = { t: 1, s: 1, z: 1 }; closeSheet(); await fcBundles(); }
+  catch (e) { toast('⚠️ ' + (e && e.message || e), 4500); }
+  finally { AI.sel = keep; delete AI.sel[i.id]; FCA_BUSY = false; }
+}
 const aiStanding = i => !isReq(i) && !i.arch && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done' && !i.fcAt;   // HD2211SU159: گٹھڑی میں Claude کے پاس گئے مسئلے کھڑی فہرست / گنتی سے باہر
 const aiLive = i => !isReq(i) && !i.arch && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done';   // کل کھڑے (فری Claude کے پاس والے بھی)
 const aiArchOf = i => !isReq(i) && !!i.arch;
@@ -3145,7 +3191,7 @@ function aiCard(i) {
   const cfBox = cf ? `<div class="aiOpts aiConf"><div style="width:100%;font-weight:800;font-size:15px">🗄️ ${E ? 'Archive issue' : 'مسئلہ نمبر'} <b class="num">#${i.no}</b> ${E ? '?' : 'آرکائیو کرنا چاہتے ہیں؟'}</div>
       <button class="tb grn" data-act="aiArchGo" data-id="${i.id}">✅ ${E ? 'OK' : 'اوکے'}</button><button class="tb" data-act="aiArchNo" data-id="${i.id}">✖️ ${E ? 'Cancel' : 'رہنے دیں'}</button></div>` : '';
   return `<div class="aiCard${o ? ' sel' : ''}" data-cid="${i.id}">
-    ${rb}<div class="aiTop">${ex ? `<input type="checkbox" class="aiChk" data-act="aiPick" data-id="${i.id}" ${o ? 'checked' : ''}>` : ''}${appIcon(a, 'appMini')}<b>${esc(AN(a))}</b>${tyChip(i.type)}${stChip(i.status)}${i.fcAt ? `<span class="chip" style="background:#ede9fe;color:#5b21b6">🎒 ${E ? 'with Claude' : 'فری Claude کے پاس'}</span>` : ''}<span class="no" style="margin-inline-start:auto">#${i.no}</span></div>
+    ${rb}<div class="aiTop">${ex ? `<input type="checkbox" class="aiChk" data-act="aiPick" data-id="${i.id}" ${o ? 'checked' : ''}>` : ''}${appIcon(a, 'appMini')}<b>${esc(AN(a))}</b>${tyChip(i.type)}${stChip(i.status)}${i.fcAt ? `<span class="chip" style="background:#ede9fe;color:#5b21b6">🎒 ${E ? 'with Claude' : 'فری Claude کے پاس'}</span>` : ''}${ar ? '' : fcMk(i)}<span class="no" style="margin-inline-start:auto">#${i.no}</span></div>
     ${txt}
     <div class="when" style="font-size:12.5px;color:var(--mut)">👤 ${esc(i.name)} · <span class="num">${esc(i.phone)}</span> · 🕒 ${ago(i.created)}${i.shots ? ` · 🖼️ ${i.shots}` : ''}${i.audio ? ' · 🎤' : ''}${ar && i.archAt ? ` · 🗄️ ${ago(i.archAt)}` : ''}</div>
     ${ex && o ? `<div class="aiOpts"><button class="tb ${o.t ? 'on' : ''}" data-act="aiOpt" data-id="${i.id}|t">📝 ${E ? 'Text' : 'متن'}</button><button class="tb ${o.s ? 'on' : ''}" data-act="aiOpt" data-id="${i.id}|s">🖼️ ${E ? 'Screenshots' : 'اسکرین شاٹ'}${i.shots ? ' (' + i.shots + ')' : ''}</button>${canZip ? `<button class="tb ${o.z ? 'on' : ''}" data-act="aiOpt" data-id="${i.id}|z">📦 ${E ? 'Latest zip' : 'لیٹسٹ زپ'}${zl}</button>` : ''}</div>` : ''}
@@ -3504,7 +3550,7 @@ async function fcBundles() {
     }
     busy(false);
     toast((done.length ? '🎒 ' + done.join(' · ') : '') + (fail.length ? '  ⚠️ ' + fail.join(', ') : ''), 7000);
-    try { aiRedraw(); render(); ownerBadge(); } catch (e) {}
+    try { if ($('#ov').classList.contains('on') && $('#sheet .aiBar')) aiRedraw(); render(); ownerBadge(); } catch (e) {}
   } catch (e) { busy(false); toast('⚠️ ' + (e && e.message || e), 5000); }
 }
 /* گٹھڑی والے مسئلے: اسی ایپ کی زپ / worker.js لائیو ہوتے ہی خود حل + گاہک کی زبان میں جواب */
@@ -3534,7 +3580,7 @@ async function fcAutoRun() {
   if (FCA_BUSY || FCA_HOLD || !fcAutoOn() || !Store.isOwner() || !window.HDZips || !HDZips.zip) return;
   const since = fcAutoSince();
   const L = ISSUES.filter(i => i.status === 'new' && !i.fcAt && !i.arch && !i.hold && i.type !== 'ask' && i.type !== 'acct' && i.type !== 'password' && !isReq(i) && (i.created || 0) > since
-    && !FC_SENS.test(String(i.text || '')) && appOf(i.app).repo && HDZips.has(appOf(i.app).id) && !(FCA_FAIL[i.id] && Date.now() - FCA_FAIL[i.id] < 120000));
+    && !FCSK.has(i.id) && !FC_SENS.test(String(i.text || '')) && appOf(i.app).repo && HDZips.has(appOf(i.app).id) && !(FCA_FAIL[i.id] && Date.now() - FCA_FAIL[i.id] < 120000));
   if (!L.length) return;
   FCA_BUSY = true; const keep = Object.assign({}, AI.sel);
   try { AI.sel = {}; L.forEach(i => { AI.sel[i.id] = 1; }); await fcBundles();
@@ -3861,10 +3907,13 @@ document.addEventListener('click', async e => {
     case 'open': openDetail(id); break;
     case 'close': closeSheet(); break;
     case 'allIss': aiOpen('view'); break;
-    case 'expIss': aiOpen('exp'); if (!Object.keys(AI.sel).length) { aiList().forEach(i => { AI.sel[i.id] = { t: 1, s: 1, z: 1 }; }); aiRedraw(); } break;   // HD2211SU158: گٹھڑی کی شیٹ — ہر مسئلہ الگ زپ، یا سب ایک زپ (bnGo)
-    case 'aiTab': AI.tab = id; AI.edit = ''; AI.rest = ''; AI.conf = ''; if (id === 'arch') AI.sel = {}; if (id === 'exp' && !Object.keys(AI.sel).length) aiList().forEach(i => { AI.sel[i.id] = { t: 1, s: 1, z: 1 }; }); aiRedraw(); break;
+    case 'expIss': aiOpen('exp'); break;   /* HD0512SA323 (#571): سب خود نہیں چنے جاتے — مالک اپنی مرضی سے چنے */   // HD2211SU158: گٹھڑی کی شیٹ — ہر مسئلہ الگ زپ، یا سب ایک زپ (bnGo)
+    case 'aiTab': AI.tab = id; AI.edit = ''; AI.rest = ''; AI.conf = ''; if (id === 'arch') AI.sel = {}; aiRedraw(); break;
     case 'fcBundles': fcBundles(); break;
     case 'fcBack': fcBack(id); break;
+    case 'fcMenu': fcMenu(id); break;
+    case 'fcSkTog': fcSkTog(id); break;
+    case 'fcOne': fcOne(id); break;
     case 'fcAutoTog': { const on = !fcAutoOn(); try { localStorage.setItem('pbthd_fcAuto', on ? 'on' : 'off'); if (on) localStorage.setItem('pbthd_fcAutoSince', String(Date.now())); } catch (e) {} toast(on ? '🤖 ' + (LANG === 'en' ? 'Auto bundle ON — new issues will download as bundles' : 'خود گٹھڑی چالو — نئے مسئلے خود گٹھڑی بن کر اتریں گے') : '🤖 ' + (LANG === 'en' ? 'Auto bundle OFF' : 'خود گٹھڑی بند'), 4000); render(); break; }
     case 'fcAskOk': { const ids = [...document.querySelectorAll('#sheet input[data-fc]:checked')].map(x => x.dataset.fc), q = FCQ || {}; closeSheet(); FCQ = null;
       if (ids.length) await fcMarkDone(ids, q.ver); else toast(LANG === 'en' ? 'Nothing marked — all stay with free Claude' : 'کوئی حل نہیں کیا — سب فری Claude کے پاس'); break; }
@@ -3931,7 +3980,7 @@ document.addEventListener('click', async e => {
     case 'aiSort': AI.sort = id; aiRedraw(); break;
     case 'aiPick': if (AI.sel[id]) delete AI.sel[id]; else AI.sel[id] = { t: 1, s: 1, z: 1 }; aiRedraw(); break;
     case 'aiOpt': { const [iid, k] = id.split('|'); const o = AI.sel[iid]; if (o) { o[k] = o[k] ? 0 : 1; aiRedraw(); } break; }
-    case 'aiAll': aiList().forEach(i => { if (!AI.sel[i.id]) AI.sel[i.id] = { t: 1, s: 1, z: 1 }; }); aiRedraw(); break;
+    case 'aiAll': aiList().forEach(i => { if (!AI.sel[i.id] && !FCSK.has(i.id)) AI.sel[i.id] = { t: 1, s: 1, z: 1 }; }); aiRedraw(); break;
     case 'aiNone': AI.sel = {}; aiRedraw(); break;
     case 'aiCopy': aiCopy(); break;
     case 'aiZip': aiExportZip(); break;
