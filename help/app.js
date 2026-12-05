@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0512SA321';
-const UPDATE_NOTE = '🎨 زپ کے ہر ایپ ڈبے کا الگ رنگ اور ابھرا ٹائل، 🖼️ تصویر/فائل اور ✔ بھیجیں بٹن فارم کے اوپر بھی';
+const APP_VERSION = 'HD0512SA322';
+const UPDATE_NOTE = '💊 زپ کی فہرست: ہر ایپ کا الگ رنگ کا کیپسول، More کے سارے بٹن باہر، Play کا بٹن اپنے رنگ میں';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1208,7 +1208,7 @@ function zipSheet() {
   sheet(`<div class="zipEn" dir="ltr"><h2>📦 Latest zip<button class="x" data-act="close">✕</button></h2>
     ${ghTok() ? '' : `<div class="zpTok"><button class="tb" data-act="ghTok">🔑 Add GitHub permission (once) — for Upload</button></div>`}
     <div class="zpBar"><button class="tb" data-act="zAZ">A → Z</button><button class="tb" data-act="zZA">Z → A</button><button class="tb zSv${ZORDOPEN ? ' dirty' : ''}" data-act="zOrd">↕ ${ZORDOPEN ? '▲' : '▼'}</button><button class="tb zSecB${ZSECOPEN ? ' dirty' : ''}" data-act="zSecTog">⚙️ Buttons</button><button class="arcBtn" data-act="arcOpen">${ARC_ICO(24)}<span>ARCHIVE <b>${arcList().length}</b></span></button></div>${ZORDOPEN ? zOrdPanel(L) : ''}${ZSECOPEN ? zSecPanel() : ''}
-    <div class="zpL">${L.map((a, ix) => { const c = ZIPC[a.id]; return `<div class="zpR${ZMOVED === a.id ? ' mvd' : ''}${ZRFB[a.id] ? ' rfing' : ''}" data-zi="${esc(a.id)}">
+    <div class="zpL">${L.map((a, ix) => { const c = ZIPC[a.id]; return `<div class="zpR${ZMOVED === a.id ? ' mvd' : ''}${ZRFB[a.id] ? ' rfing' : ''}" data-zi="${esc(a.id)}" style="--zh:${(ix * 7 % 18) * 20 + 8}">
       <div class="zpTop">
         <span class="zpNo">${ix + 1}</span>
         <div class="zpIc">${appIcon(a, 'appMini')}</div>
@@ -1253,10 +1253,12 @@ const ZIC = { dn: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h1
 /* HD0412FR308 (مالک کا حکم — «بٹن بہت زیادہ»): ہر ڈبے میں صرف بڑے کام سامنے — ⬇️ Download، ⬆️ Upload، APK / Play / Web؛
    باقی (Zip + worker، worker اپلوڈ، Cancel، Share، Copy، Web، Play+) «⋮» کے اندر۔ ترتیب «⚙️ Buttons» (zSecOrder) ویسی۔ */
 function zRow308(a, c) {
+  /* HD0512SA322 (#570، عبدالحفیظ): ایک لائن کا کیپسول — Download / Upload / Play-APK-Web / «Copy Link» باہر؛ باقی (Zip+worker، worker، Share، Web، Play+، Archive، Cancel) «⋮ More» میں۔ Play کا بٹن Google Play کے اپنے رنگوں میں۔ کام وہی، صرف ڈیزائن */
   const i = esc(a.id), k = APKS[a.id] || {}, busy = !!(PEND[a.id] || ZTRK[a.id] || ZXHR[a.id] || zlsGet(ZPK)[a.id] || ZPG[a.id]);
   const B = (act, ic, t, cls, extra) => `<button class="tb z8 ${cls || ''}" data-act="${act}" data-id="${i}"${extra || ''}><i>${ic}</i><s>${t}</s></button>`;
   const L = (href, ic, t, cls) => `<a class="tb z8 ${cls}" href="${esc(href)}" target="_blank" rel="noopener"><i>${ic}</i><s>${t}</s></a>`;
-  const main = k.play ? L(k.play, ZSV('<path d="M7 4v16l13-8z" fill="currentColor"/>'), 'Play', 'z8A') : k.apk ? L(k.apk, ZSV(ZIC.dn), 'APK', 'z8A') : k.web ? L(k.web, ZSV('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/>'), 'Web', 'z8W') : '';
+  const PLAYLOGO = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 2.6v18.8L13 12z" fill="#00A0FF"/><path d="M4 2.6 16.3 9 13 12z" fill="#00E676"/><path d="M4 21.4 16.3 15 13 12z" fill="#FF3D00"/><path d="M16.3 9l4.5 2.6a.8.8 0 0 1 0 1.4L16.3 15 13 12z" fill="#FFD600"/></svg>';
+  const main = k.play ? L(k.play, PLAYLOGO, 'Play', 'z8P') : k.apk ? L(k.apk, ZSV(ZIC.dn), 'APK', 'z8A') : k.web ? L(k.web, ZSV('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/>'), 'Web', 'z8W') : '';
   const P = { dl: B('zipGo', ZSV(ZIC.dn), 'Download', 'z8D', ' title="Download zip"'), ul: B('zipUp', ZSV(ZIC.up), 'Upload', 'z8U', ' title="Upload zip"'), apk: main };
   const M = (act, ic, t, cls) => `<button class="z8m ${cls || ''}" data-act="${act}" data-id="${i}">${ic}<span>${t}</span></button>`;
   const ML = (href, ic, t) => `<a class="z8m" href="${esc(href)}" target="_blank" rel="noopener">${ic}<span>${t}</span></a>`;
@@ -1264,13 +1266,13 @@ function zRow308(a, c) {
     M('zipSrv', '📦🖥️', 'Zip + worker.js — Download'),
     M('zipSrvUp', '⬆️🖥️', 'Upload worker.js only'),
     (k.apk || k.play || k.web) ? M('apkSh', '📤', 'Share link') : '',
-    (k.apk || k.play || k.web) ? M('apkCp', '🔗', 'Copy link') : '',
     k.web && (k.apk || k.play) ? ML(k.web, '🌐', 'Open web app') : '',
     PLAY_PKG[a.id] ? M('playHub', '▶️', 'Play+ — AAB / store page') : '',
     a.id !== 'HD' ? M('arcIn', ARC_ICO(16), 'Move to cabinet') : '',
     M('zipCx', '✖', busy ? 'Cancel (running)' : 'Cancel', 'z8x')
   ].join('');
-  return `<div class="z8r">${c && c.blob ? B('zipDl', ZSV(ZIC.ok), 'Save', 'z8S') : ''}${zSecOrder().map(x => P[x] || '').join('')}<details class="z8more"><summary class="tb z8 z8M${busy ? ' z8busy' : ''}" title="More"><i>⋮</i><s>More</s></summary><div class="z8mm">${menu}</div></details></div>`;
+  const copy = (k.apk || k.play || k.web) ? `<button class="tb z8 z8K" data-act="apkCp" data-id="${i}" title="Copy link"><i>${ZSV('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>', 18)}</i><s>Copy Link</s></button>` : '';
+  return `<div class="z8r">${c && c.blob ? B('zipDl', ZSV(ZIC.ok), 'Save', 'z8S') : ''}${zSecOrder().map(x => P[x] || '').join('')}<details class="z8more"><summary class="tb z8 z8M${busy ? ' z8busy' : ''}" title="More"><i>⋮</i><s>More</s></summary><div class="z8mm">${menu}</div></details>${copy}</div>`;
 }
 function apkRow(a) {
   const k = APKS[a.id]; if (!k) return ''; const i = esc(a.id);
