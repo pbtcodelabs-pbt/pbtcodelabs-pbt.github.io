@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0612SU326';
-const UPDATE_NOTE = '🗣️ ہر پرامپٹ میں ہدایت: Claude روزمرہ بول چال کی اردو لکھے، عام انگریزی الفاظ (چیک، ٹیسٹ، اپڈیٹ) ویسے ہی رہیں';
+const APP_VERSION = 'HD0612SU327';
+const UPDATE_NOTE = '🔢 ہر ایپ کے آئیکن کے ساتھ ورژن نمبر موٹا، بڑا اور ہلکے بیک گراؤنڈ پر؛ کیپسول کا سائز وہی';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
