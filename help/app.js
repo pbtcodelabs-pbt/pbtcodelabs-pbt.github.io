@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0612SU324';
-const UPDATE_NOTE = '🔄 ریفریش بٹن اب آئیکن کے بیچ میں، سرخ، اور صرف اپلوڈ / ڈاؤن لوڈ چلتے وقت نظر آتا ہے';
+const APP_VERSION = 'HD0612SU325';
+const UPDATE_NOTE = '🔄 ریفریش بٹن اب صرف تب آتا ہے جب ڈبے پر پروگریس چل رہی ہو؛ ورنہ ایپ کا اپنا آئیکن نظر آتا ہے';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1204,7 +1204,7 @@ document.addEventListener('change', e => { const s = e.target && e.target.closes
 })();
 /* HD0612SU324 (#573، عبدالحفیظ): 🔄 ریفریش اب ہر ایپ کے آئیکن کے بالکل بیچ میں، سرخ رنگ، اور صرف تب نظر آتا ہے جب اپلوڈ / ڈاؤن لوڈ / پروگریس چل رہی ہو */
 function zBusy(id, pk) {
-  try { const g = ZPG[id], c = ZIPC[id]; return !!(PEND[id] || ZTRK[id] || ZXHR[id] || ZUP[id] || (g && g.pct < 100) || (c && c.busy) || (pk || zlsGet(ZPK) || {})[id]); } catch (e) { return false; }
+  try { const g = ZPG[id]; return !!(g && g.pct < 100); } catch (e) { return false; }   /* HD0612SU325: صرف تب جب ڈبے پر پروگریس واقعی نظر آ رہی ہو — پرانا بچا ہوا ریکارڈ بٹن نہ دکھائے */
 }
 function zBusySync() {
   try {
