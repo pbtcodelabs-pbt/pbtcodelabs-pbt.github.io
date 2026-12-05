@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0512SA323';
-const UPDATE_NOTE = '🎒 گٹھڑی: ہر مسئلے کا اپنا اختیار — مسئلے کے نمبر کے ساتھ 🎒 بٹن اور تفصیل میں «گٹھڑی میں ڈالیں / نہ ڈالیں»؛ گٹھڑی کھولنے پر سب خود نہیں چنے جاتے';
+const APP_VERSION = 'HD0612SU324';
+const UPDATE_NOTE = '🔄 ریفریش بٹن اب آئیکن کے بیچ میں، سرخ، اور صرف اپلوڈ / ڈاؤن لوڈ چلتے وقت نظر آتا ہے';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1202,17 +1202,29 @@ document.addEventListener('change', e => { const s = e.target && e.target.closes
     if (ids.join('|') !== zOrdIds().join('|')) zOrdSet(ids); zipSheet(); };
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
 })();
+/* HD0612SU324 (#573، عبدالحفیظ): 🔄 ریفریش اب ہر ایپ کے آئیکن کے بالکل بیچ میں، سرخ رنگ، اور صرف تب نظر آتا ہے جب اپلوڈ / ڈاؤن لوڈ / پروگریس چل رہی ہو */
+function zBusy(id, pk) {
+  try { const g = ZPG[id], c = ZIPC[id]; return !!(PEND[id] || ZTRK[id] || ZXHR[id] || ZUP[id] || (g && g.pct < 100) || (c && c.busy) || (pk || zlsGet(ZPK) || {})[id]); } catch (e) { return false; }
+}
+function zBusySync() {
+  try {
+    const rows = document.querySelectorAll('#sheet .zpR[data-zi]'); if (!rows.length) return;
+    const pk = zlsGet(ZPK) || {};
+    rows.forEach(r => r.classList.toggle('zbusy', zBusy(r.getAttribute('data-zi'), pk)));
+  } catch (e) {}
+}
+setInterval(zBusySync, 700);
 function zipSheet() {
   if (!window.HDZips) { toast('⚠️'); return; }
-  const L = zipOrdered(zipAll()), oso = document.querySelector('#sheet .zOrd'), osT = oso ? oso.scrollTop : 0;
+  const zPk = zlsGet(ZPK) || {}, L = zipOrdered(zipAll()), oso = document.querySelector('#sheet .zOrd'), osT = oso ? oso.scrollTop : 0;
   sheet(`<div class="zipEn" dir="ltr"><h2>📦 Latest zip<button class="x" data-act="close">✕</button></h2>
     ${ghTok() ? '' : `<div class="zpTok"><button class="tb" data-act="ghTok">🔑 Add GitHub permission (once) — for Upload</button></div>`}
     <div class="zpBar"><button class="tb" data-act="zAZ">A → Z</button><button class="tb" data-act="zZA">Z → A</button><button class="tb zSv${ZORDOPEN ? ' dirty' : ''}" data-act="zOrd">↕ ${ZORDOPEN ? '▲' : '▼'}</button><button class="tb zSecB${ZSECOPEN ? ' dirty' : ''}" data-act="zSecTog">⚙️ Buttons</button><button class="arcBtn" data-act="arcOpen">${ARC_ICO(24)}<span>ARCHIVE <b>${arcList().length}</b></span></button></div>${ZORDOPEN ? zOrdPanel(L) : ''}${ZSECOPEN ? zSecPanel() : ''}
-    <div class="zpL">${L.map((a, ix) => { const c = ZIPC[a.id]; return `<div class="zpR${ZMOVED === a.id ? ' mvd' : ''}${ZRFB[a.id] ? ' rfing' : ''}" data-zi="${esc(a.id)}" style="--zh:${(ix * 7 % 18) * 20 + 8}">
+    <div class="zpL">${L.map((a, ix) => { const c = ZIPC[a.id]; return `<div class="zpR${ZMOVED === a.id ? ' mvd' : ''}${ZRFB[a.id] ? ' rfing' : ''}${zBusy(a.id, zPk) ? ' zbusy' : ''}" data-zi="${esc(a.id)}" style="--zh:${(ix * 7 % 18) * 20 + 8}">
       <div class="zpTop">
         <span class="zpNo">${ix + 1}</span>
-        <div class="zpIc">${appIcon(a, 'appMini')}</div>
-        <div class="zpNm"><b>${esc(ZN(a))}</b><small class="num${c && (c.err || c.busy) ? '' : ' zv'}">${c && c.err ? '⚠️ ' + esc(c.err) : c && c.busy ? '⏳ ' + esc(c.busy) : zipNum(a.id, c)}</small></div><button class="tb zpRf${ZRFB[a.id] ? ' spin' : ''}" data-act="zipRf" data-id="${esc(a.id)}" title="Refresh"><svg class="zri" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>
+        <div class="zpIc">${appIcon(a, 'appMini')}<button class="tb zpRf${ZRFB[a.id] ? ' spin' : ''}" data-act="zipRf" data-id="${esc(a.id)}" title="Refresh"><svg class="zri" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button></div>
+        <div class="zpNm"><b>${esc(ZN(a))}</b><small class="num${c && (c.err || c.busy) ? '' : ' zv'}">${c && c.err ? '⚠️ ' + esc(c.err) : c && c.busy ? '⏳ ' + esc(c.busy) : zipNum(a.id, c)}</small></div>
         ${(a.id === 'AIO' || a.id === 'MCS' || a.id === 'AIO-POS-DIRECT' || a.id === 'SM' || a.id === 'MA' || a.id === 'FM' || a.id === 'Hifz-progress') ? `<div class="zpLic"><div class="zpLicBox"><button class="zpLicB" data-act="lic" data-id="${esc(a.id === 'AIO-POS-DIRECT' ? 'DR' : a.id === 'Hifz-progress' ? 'MD' : a.id)}">${a.id === 'MCS' ? '✅ Activate business (1 year)' : a.id === 'SM' ? '✅ Activate package (SM ID)' : a.id === 'Hifz-progress' ? '✅ Activate package (MD ID)' : a.id === 'MA' ? '✅ Activate package (MA ID)' : a.id === 'FM' ? '✅ Activate package (FM ID)' : '✅ Activate package (AIO ID)'}</button></div></div>` : ''}
       </div>
       ${'' && zSecOrder().map(k => k === 'dl' ? `<div class="zq zqD zq2" title="DOWNLOAD"><span class="zqL"><s>DOWNLOAD</s></span><button class="tb sq" data-act="zipGo" data-id="${esc(a.id)}"><i>${ZSV(ZIC.box)}</i><s>Zip</s></button><button class="tb sq zW zZW" data-act="zipSrv" data-id="${esc(a.id)}" title="Zip + worker.js"><em>📦<b>+</b>🖥️</em><s>Zip + worker</s></button>${c && c.blob ? `<button class="tb sq zpRdy" data-act="zipDl" data-id="${esc(a.id)}"><i>${ZSV(ZIC.ok)}</i><s>Save</s></button>` : ''}</div>` : k === 'ul' ? `<div class="zq zqU zq2" title="UPLOAD"><span class="zqL"><s>UPLOAD</s></span><button class="tb sq" data-act="zipUp" data-id="${esc(a.id)}"><i>${ZSV(ZIC.box)}</i><s>Zip</s></button><button class="tb sq zW" data-act="zipSrvUp" data-id="${esc(a.id)}"><i>${ZSV(ZIC.srv)}</i><s>worker</s></button><button class="tb sq zpCx${(PEND[a.id] || ZTRK[a.id] || ZXHR[a.id] || zlsGet(ZPK)[a.id] || ZPG[a.id]) ? '' : ' idle'}" data-act="zipCx" data-id="${esc(a.id)}" title="Cancel"><i>${ZSV('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>')}</i><s>Cancel</s></button></div>` : apkRow(a)).join('')}

@@ -1226,6 +1226,12 @@ html body .pbtPw686:active{transform:scale(.92)}
 .fcOpt{display:flex;flex-direction:column;gap:8px;margin:10px 0}
 .fcOpt .tb{width:100%;padding:11px 10px;font-size:15px;white-space:normal;line-height:1.6}
 .fcNote{font-size:13px;color:var(--mut);text-align:center}
+/* HD0612SU324 (#573): ریفریش بٹن — آئیکن کے بالکل بیچ میں، سرخ؛ صرف کام چلتے وقت (zbusy) نظر آتا ہے */
+.zipEn .zpL>.zpR[data-zi] .zpIc{position:relative!important}
+.zipEn .zpL>.zpR[data-zi] .zpIc .tb.zpRf{display:none!important;position:absolute!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:28px!important;height:28px!important;min-width:28px!important;flex:none!important;margin:0!important;padding:0!important;border:2px solid #fff!important;border-radius:50%!important;background:radial-gradient(circle at 35% 28%,#fca5a5,#dc2626 60%,#991b1b)!important;box-shadow:0 2px 6px rgba(0,0,0,.5)!important;align-items:center;justify-content:center;z-index:3;line-height:0}
+.zipEn .zpL>.zpR[data-zi].zbusy .zpIc .tb.zpRf{display:flex!important}
+.zipEn .zpL>.zpR[data-zi] .zpIc .tb.zpRf:active{transform:translate(-50%,-50%) scale(.88)!important}
+.zipEn .zpL>.zpR[data-zi] .zpIc .tb.zpRf .zri{width:16px!important;height:16px!important}
 </style>
 </body>
 </html>
