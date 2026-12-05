@@ -181,7 +181,8 @@
 .mhd .tl{gap:6px}.mhd .tl .drs{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;justify-content:center;padding:2px 0;scrollbar-width:none}.mhd .tl .drs::-webkit-scrollbar{display:none}
 .mhd .dc{flex:none;display:inline-flex;align-items:center;max-width:120px;border-radius:999px;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font:700 11.5px Arial,sans-serif;overflow:hidden}
 .mhd .dc b{padding:3px 6px 3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;font-weight:800}.mhd .dc i{font-style:normal;padding:3px 7px 3px 3px;cursor:pointer;color:#b91c1c}
-.mhd .bt.b3{grid-template-columns:1.25fr 1fr 1fr}.mhd .bt .pl{background:#fff7ed;color:#c2410c;border:1.5px solid #fdba74}`;
+.mhd .bt.b3{grid-template-columns:1.25fr 1fr 1fr}.mhd .bt .pl{background:#fff7ed;color:#c2410c;border:1.5px solid #fdba74}
+.mhd .att2.atTop{margin-top:6px;margin-bottom:6px}.mhd .att2>button.sTop{margin-inline-start:auto;height:34px;border:0;border-radius:10px;background:linear-gradient(180deg,#16a34a,#0e7a3c);color:#fff;font-weight:800;font-size:14px;padding:0 16px;box-shadow:0 2px 0 #065c2b}.mhd .att2>button.sTop[disabled]{opacity:.6}.mhd .att2 .th:empty{display:none}.mhd .att2 .th:not(:empty){flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px}`;
     document.head.appendChild(s);
   }
 
@@ -227,6 +228,7 @@
     if (needWho && !M.name && !M.phone) { M.name = who.name; M.phone = who.phone; }
     const E = M.err, tab = M.tab || 'new';
     const T_ = (k, ic, t, n) => `<button type="button" class="tb2 ${tab === k ? 'on' : ''} t-${k}" data-m="tab" data-t="${k}"><span>${ic}</span><b>${t}</b>${n != null ? `<i>${n}</i>` : ''}</button>`;
+    const SUB = M.sending ? '⏳ ' + L('بھیج رہے ہیں…', 'Submitting…') : '✔ ' + L('بھیجیں', 'Submit') + ((drMine().length + (curFilled() ? 1 : 0)) > 1 ? ' (' + drNo(drMine().length + (curFilled() ? 1 : 0)) + ')' : ''); // HD0512SA321 (#565): اوپر والے بھیجیں بٹن کے لیے
     let main;
     if (tab === 'new') main = `<section class="card" id="mhdForm">
     <div class="ty"><button type="button" data-m="ty" data-t="bug" class="${M.type === 'bug' ? 'on' : ''}">⚠️ ${L('مسئلہ', 'Problem')}</button><button type="button" data-m="ty" data-t="idea" class="${M.type === 'idea' ? 'on' : ''}">💡 ${L('مشورہ', 'Suggestion')}</button></div>
@@ -235,9 +237,9 @@
     <input class="in ${E.subj ? 'bad' : ''}" id="mhdSubj" maxlength="120" autocomplete="off" placeholder="${L('مختصر عنوان لکھیں', 'Short title of your request')}" value="${esc(M.subj)}" dir="auto">
     <div class="er ${E.subj ? 'on' : ''}">${L('عنوان لکھیں', 'Please write a subject')}</div>
     <div class="tl"><div class="lb" style="margin:0">${M.type === 'idea' ? L('مشورے کی تفصیل', 'Suggestion details') : L('مسئلے کی تفصیل', 'Problem details')}</div>${drChips()}<button type="button" class="ps" data-m="paste">📋 ${L('پیسٹ', 'Paste')}</button></div>
+    <div class="att2 atTop"><button type="button" data-m="pic">🖼️ ${L('تصویر', 'Picture')}</button><button type="button" data-m="doc">📄 ${L('فائل', 'Documents')}</button><button type="button" class="sTop" data-m="submit" ${M.sending ? 'disabled' : ''}>${SUB}</button><div class="th" id="mhdTh">${shotsHTML()}</div></div>
     <textarea class="in ${E.text ? 'bad' : ''}" id="mhdText" placeholder="${L('اپنا مسئلہ یا مشورہ تفصیل سے لکھیں…', 'Write your problem or suggestion in detail…')}" dir="auto">${esc(M.text)}</textarea>
     <div class="er ${E.text ? 'on' : ''}">${L('تفصیل لکھیں', 'Please write the details')}</div>
-    <div class="att2"><button type="button" data-m="pic">🖼️ ${L('تصویر', 'Picture')}</button><button type="button" data-m="doc">📄 ${L('فائل', 'Documents')}</button><div class="th" id="mhdTh">${shotsHTML()}</div></div>
     ${needWho ? `<div class="nm"><div><div class="lb">${L('آپ کا نام', 'Your name')}</div><input class="in ${E.name ? 'bad' : ''}" id="mhdName" value="${esc(M.name)}" dir="auto"></div><div><div class="lb">${L('موبائل نمبر', 'Mobile number')}</div><input class="in ${E.phone ? 'bad' : ''}" id="mhdPhone" inputmode="tel" value="${esc(M.phone)}"></div></div><div class="er ${E.name || E.phone ? 'on' : ''}">${L('نام اور درست موبائل نمبر لکھیں', 'Please write your name and a correct mobile number')}</div>` : ''}
     <div class="bt b3"><button type="button" class="sm" data-m="submit" ${M.sending ? 'disabled' : ''}>${M.sending ? '⏳ ' + L('بھیج رہے ہیں…', 'Submitting…') : '✔ ' + L('بھیجیں', 'Submit') + ((drMine().length + (curFilled() ? 1 : 0)) > 1 ? ' (' + drNo(drMine().length + (curFilled() ? 1 : 0)) + ')' : '')}</button><button type="button" class="pl" data-m="drAdd" ${M.sending ? 'disabled' : ''}>➕ ${L('ایک اور', 'Add another')}</button><button type="button" class="cx" data-m="cancel">✕ ${L('منسوخ', 'Cancel')}</button></div>
     <button type="button" class="full" data-act="new" data-id="${esc(APPID)}">🎙️ ${L('آواز ریکارڈ / بول کر لکھیں / تصویر پیسٹ — مکمل فارم', 'Voice note / speak to type / paste picture — full form')}</button>

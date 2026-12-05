@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0512SA320';
-const UPDATE_NOTE = '🧹 حل شدہ مسئلے اب 30 گھنٹے بعد صاف ہوں گے (پہلے 72)';
+const APP_VERSION = 'HD0512SA321';
+const UPDATE_NOTE = '🎨 زپ کے ہر ایپ ڈبے کا الگ رنگ اور ابھرا ٹائل، 🖼️ تصویر/فائل اور ✔ بھیجیں بٹن فارم کے اوپر بھی';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
