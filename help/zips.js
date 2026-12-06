@@ -5,17 +5,17 @@
 (function () {
   const RX = s => new RegExp(s);
   const ZA = {
-    'AIO': { v: 'AIO(?!DR)\\d{4}[A-Z]{2}\\d{3}', up: 'pbtcodelabs-pbt/AIO' },
-    'AIO-POS-DIRECT': { v: 'AIODR\\d{4}[A-Z]{2}\\d{3}' },
-    'FFPOS': { v: 'FF\\d{4}[A-Z]{2}\\d{3}' },
-    'SM': { v: 'SM\\d{4}[A-Z]{2}\\d{3}' }, 'FM': { v: 'FM\\d{4}[A-Z]{2}\\d{3}' }, 'AB': { v: 'AB\\d{4}[A-Z]{2}\\d{3}' },
-    'DG': { v: 'GG\\d{4}[A-Z]{2}\\d{3}' }, 'DDL': { v: 'DDL\\d{4}[A-Z]{2}\\d{3}' }, 'Hifz-progress': { v: 'MD\\d{4}[A-Z]{2}\\d{3}' },
-    'hafiz-musab-app': { v: 'HFZ\\d{4}[A-Z]{2}\\d{3}' }, 'MA': { v: 'MA\\d{3,4}[A-Z]{2}\\d{3}', extra: ['diary/index.html'] },
-    'MS': { v: 'MS\\d{4}[A-Z]{2}\\d{3}' }, 'Stylish-listing-': { v: 'SL\\d{3}[a-zA-Z]{2}\\d{4}' }, 'MT': { v: 'mt\\d{4}[a-zA-Z]{2}\\d{3}' },
-    'MCS': { v: 'MCS\\d{4}[A-Z]{2}\\d{3}' }, 'urdu-fonts-studio': { v: 'UF\\d{3,4}[A-Za-z]{2}\\d{3,4}(?:AM|PM)?' },
-    'PBT-Portal': { v: 'AGP\\d{4}[A-Z]{2}\\d{3}', dir: 'agent', files: ['index.html', 'ui2.js', 'ui2.css', 'manifest.json'], vf: 'index.html' },
-    'PalmEarn': { v: 'PE\\d{4}[A-Z]{2}\\d{3}', dir: 'palmearn', files: ['index.html', 'pe-api.js', 'pe.js', 'manifest.json'], vf: 'index.html' },
-    'HD': { v: 'HD\\d{4}[A-Z]{2}\\d{3}', dir: 'help', repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io', files: ['index.html', 'sw.js', 'app.js', 'hdapp.js', 'store.js', 'upd.js', 'widget.js', 'zips.js', 'lic.js', 'aioid.js'], vf: 'app.js' }
+    'AIO': { v: 'AIO(?!DR)(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', up: 'pbtcodelabs-pbt/AIO' },
+    'AIO-POS-DIRECT': { v: 'AIODR(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' },
+    'FFPOS': { v: 'FF(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' },
+    'SM': { v: 'SM(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' }, 'FM': { v: 'FM(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' }, 'AB': { v: 'AB(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' },
+    'DG': { v: 'GG(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' }, 'DDL': { v: 'DDL(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' }, 'Hifz-progress': { v: 'MD(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' },
+    'hafiz-musab-app': { v: 'HFZ(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' }, 'MA': { v: 'MA(?:#\\d{3}|\\d{3,4}[A-Z]{2}\\d{3})', extra: ['diary/index.html'] },
+    'MS': { v: 'MS(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' }, 'Stylish-listing-': { v: 'SL(?:#\\d{3}|\\d{3}[a-zA-Z]{2}\\d{4})' }, 'MT': { v: '(?:MT#\\d{3}|mt\\d{4}[a-zA-Z]{2}\\d{3})', pre: 'MT' },
+    'MCS': { v: 'MCS(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' }, 'urdu-fonts-studio': { v: 'UF(?:#\\d{3}|\\d{3,4}[A-Za-z]{2}\\d{3,4}(?:AM|PM)?)' },
+    'PBT-Portal': { v: 'AGP(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', dir: 'agent', files: ['index.html', 'ui2.js', 'ui2.css', 'manifest.json'], vf: 'index.html' },
+    'PalmEarn': { v: 'PE(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', dir: 'palmearn', files: ['index.html', 'pe-api.js', 'pe.js', 'manifest.json'], vf: 'index.html' },
+    'HD': { v: 'HD(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', dir: 'help', repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io', files: ['index.html', 'sw.js', 'app.js', 'hdapp.js', 'store.js', 'upd.js', 'widget.js', 'zips.js', 'lic.js', 'aioid.js'], vf: 'app.js' }
   };
   const CODE = /\.(html|js|css|json)$/i, SKIP = /^(package(-lock)?\.json|firebase\.json|twa-manifest\.json|.*\.min\.js|block\.json)$/i;
   // ---- چھوٹا زپ بنانے والا ----
@@ -70,7 +70,7 @@
     return pickV(z, new TextDecoder().decode(await (fresh ? getFresh : getFile)(repo, (z.dir ? z.dir + '/' : '') + (z.vf || 'sw.js'))));
   }
   // ہر ایپ کا شروع کا پری فکس (MCS، HD، AIO…) — اپلوڈ میں صرف اسی پری فکس والی زپ قبول
-  const prefix = id => { const m = ZA[id] && ZA[id].v.match(/^[A-Za-z]+/); return m ? m[0] : ''; };
+  const prefix = id => { if (ZA[id] && ZA[id].pre) return ZA[id].pre; const m = ZA[id] && ZA[id].v.match(/^[A-Za-z]+/); return m ? m[0] : ''; };
   // یہ ورژن نام کس ایپ کا ہے (پورا پیٹرن ملے تو) — دوسری ایپ کی زپ پکڑنے کے لیے
   const whose = ver => Object.keys(ZA).find(k => new RegExp('^(?:' + ZA[k].v + ')$').test(ver)) || '';
   // ورژن کا سیریل نمبر (آخری ہندسے) — پرانی/نئی کا موازنہ

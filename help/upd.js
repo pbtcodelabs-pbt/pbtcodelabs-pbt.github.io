@@ -78,7 +78,7 @@ window.APP_UPD_LANG=(function(){try{return localStorage.getItem('pbthd_lang')===
       var oldV=self.oldVer(), url=(window.APP_UPD_SRC||'/help/app.js')||location.pathname;
       fetch(url+(url.indexOf('?')<0?'?':'&')+'aupd='+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
         if(!t) return;
-        var m=t.match(/(?:APP_VERSION|APP_BUILD_VERSION|const\s+V)\s*=\s*["']([A-Za-z0-9]+)["']/); var nv=m?m[1]:'';
+        var m=t.match(/(?:APP_VERSION|APP_BUILD_VERSION|const\s+V)\s*=\s*["']([A-Za-z0-9#]+)["']/); var nv=m?m[1]:'';
         if(!nv || nv===oldV) return;
         var note='', nm=t.match(new RegExp('["\']'+nv+'["\']\\s*:\\s*(["\'])((?:\\\\.|(?!\\1).)*)\\1'));
         if(nm) note=nm[2]; else { var u=t.match(/UPDATE_NOTE\s*=\s*(["'`])((?:\\.|(?!\1).)*)\1/); if(u) note=u[2]; }
