@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD0612SU327';
-const UPDATE_NOTE = '🔢 ہر ایپ کے آئیکن کے ساتھ ورژن نمبر موٹا، بڑا اور ہلکے بیک گراؤنڈ پر؛ کیپسول کا سائز وہی';
+const APP_VERSION = 'HD#328';
+const UPDATE_NOTE = '🔢 ورژن کا نیا انداز (مالک کا حکم): ایپ کا نام + # + نمبر — مثلاً MD#211، MCS#761؛ تاریخ / دن والا پرانا انداز ختم';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1595,7 +1595,7 @@ async function zipRf(id) {
 async function zipDl(id, noAsk) {
   const c = ZIPC[id]; if (!c || !c.blob) return;
   if (!noAsk && !(await zipAsk(id === 'HD' ? { en: 'PBT Help Desk' } : appOf(id), 'dl', c.ver))) return;
-  const u = URL.createObjectURL(c.blob), l = document.createElement('a'); l.href = u; l.download = c.ver + '.zip'; document.body.appendChild(l); l.click(); l.remove();
+  const u = URL.createObjectURL(c.blob), l = document.createElement('a'); l.href = u; l.download = String(c.ver).replace(/#/g, '') + '.zip'; document.body.appendChild(l); l.click(); l.remove();
   setTimeout(() => URL.revokeObjectURL(u), 60000); toast('⬇️ ' + c.ver + '.zip');
 }
 /* HD1111WE078 (مالک کا حکم): «⬆️ زپ اپلوڈ» — گیٹ ہب کا صفحہ کھولے بغیر: فون کا فائل مینیجر کھلتا ہے، زپ چنیں، «ہاں» → گیٹ ہب API سے
@@ -1719,7 +1719,7 @@ async function srvUpGo(f, id) {
     if (!ex.ok) throw new Error('GitHub ' + ex.status);
     const sha = (await ex.json()).sha, t0 = new Date(Date.now() - 5000).toISOString();
     try { const cur = await (await fetch(`https://raw.githubusercontent.com/${SRV.repo}/main/${SRV.path}?t=${Date.now()}`, { cache: 'no-store' })).text(); if (cur === txt) { srvSet('ℹ️ No change — this worker.js is exactly the same as the live server. Nothing uploaded (no need).'); return; } } catch (e) {}   /* HD1511SU097 */
-    const ver = (/MCS\d{4}[A-Z]{2}\d{3}/.exec(f.name) || [''])[0];
+    const ver = (/MCS(?:#?\d{3}(?!\d)|\d{4}[A-Z]{2}\d{3})/.exec(f.name) || [''])[0];
     const content = b64(new TextEncoder().encode(txt).buffer);
     const r = await fetch(cu, { method: 'PUT', headers: H, body: JSON.stringify({ message: (ver ? ver + ' ' : '') + 'server: worker.js upload (Help Desk)', content, sha, branch: 'main' }) });
     if (!r.ok) throw new Error(r.status === 409 ? 'someone changed it just now — download again' : 'GitHub ' + r.status);
@@ -1835,7 +1835,7 @@ async function zipUpGo(id, f) {
     if (ver !== old && HDZips.serial(ver) >= 0 && HDZips.serial(ver) < HDZips.serial(old) && !confirm(`⚠️ This looks OLDER than the existing zip.\n\nExisting: ${old}\nYou picked: ${ver}\n\nUpload anyway?`)) return;
   }
   const g = ZGEN[id] || 0, live = () => (ZGEN[id] || 0) === g;
-  const name = ver + '.zip', H = { Authorization: 'token ' + ghTok(), 'Content-Type': 'application/json' };
+  const name = String(ver).replace(/#/g, '') + '.zip', H = { Authorization: 'token ' + ghTok(), 'Content-Type': 'application/json' };   /* HD#328: نیا ورژن «MD#211» — فائل کے نام / گیٹ ہب پتے میں # نہیں */
   try {
     ZPG[id] = { pct: 0 }; set('⏳ ' + (old ? `Existing zip: ${old} · ` : '') + 'uploading ' + name + '…');
     /* HD2211SU152: «پہلے سے موجود؟» کی جانچ اور base64 تیاری ساتھ ساتھ — اپلوڈ شروع ہونے میں کم انتظار */
@@ -1862,7 +1862,7 @@ async function zipUpGo(id, f) {
 /* HD2211SU150 (مالک کا حکم): اپلوڈ کے بعد کی نگرانی — ہر 3 سیکنڈ؛ 🔄 دبانے پر فوراً۔ 100٪ صرف جب ایپ کے لائیو صفحے پر نیا ورژن نظر آئے */
 async function zipTrack(id, ver, g) {
   if (ZTRK[id]) return; ZTRK[id] = 1;
-  const z = HDZips.ZA[id] || {}, a = id === 'HD' ? { repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io' } : appOf(id), repo = z.repo || a.repo, name = ver + '.zip', H = { Authorization: 'token ' + ghTok() };
+  const z = HDZips.ZA[id] || {}, a = id === 'HD' ? { repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io' } : appOf(id), repo = z.repo || a.repo, name = String(ver).replace(/#/g, '') + '.zip', H = { Authorization: 'token ' + ghTok() };
   const live = () => (ZGEN[id] || 0) === g, rec = zlsGet(ZPK)[id], t0 = rec && rec.ver === ver ? rec.t0 : Date.now();
   let cur = (ZPG[id] && ZPG[id].pct) || 25, first = true;
   try {
