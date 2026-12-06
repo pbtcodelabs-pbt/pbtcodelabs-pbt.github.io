@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#328';
-const UPDATE_NOTE = '🔢 ورژن کا نیا انداز (مالک کا حکم): ایپ کا نام + # + نمبر — مثلاً MD#211، MCS#761؛ تاریخ / دن والا پرانا انداز ختم';
+const APP_VERSION = 'HD#329';
+const UPDATE_NOTE = '🔴 آٹو کریش والا مسئلہ اب سرخ کنارے + سرخ زیبرا پٹیوں میں، اوپر دو بار AUTO-CRASH؛ اس کی گٹھڑی فوراً خود ڈاؤن لوڈ (خود گٹھڑی بند ہو تب بھی)، نام پر بھی AUTO-CRASH';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -659,7 +659,7 @@ function issueCard(i, opts) {
   const isNew = opts.mine && (ls.get('seen', {})[i.id] || sig(i)) !== sig(i);
   const steps = opts.mine && i.status !== 'dup' ? custProgress(i) : '';
   const app = appOf(i.app);
-  return `<div class="is s-${i.status}">
+  return `<div class="is s-${i.status}${isCrash(i) ? ' oiCrash' : ''}">${isCrash(i) ? '<div class="crashBar">🔴 AUTO-CRASH · AUTO-CRASH 🔴</div>' : ''}
     ${isNew ? `<span class="newDot">${LANG === 'en' ? 'New' : 'نیا'}</span>` : ''}
     <div class="top">${opts.showApp ? `${appIcon(app, 'appMini')} <b style="font-size:14px">${esc(AN(app))}</b>` : ''}${tyChip(i.type)}${stChip(i.status)}${mineIt && !opts.mine ? `<span class="chip mine">⭐ ${T('yours')}</span>` : ''}<span class="no">#${i.no}</span></div>
     <div class="tx clamp" dir="auto" data-act="expand">${esc(txt)}</div>
@@ -2587,7 +2587,7 @@ function vOwner() {
     const a = appOf(i.app), n = (i.metoo || []).length;
     const own = isOwnIssue(i), co = !own && coDevOf(i);
     const rc = retryCorner(i);
-    return `<div class="is s-${i.status} oi${own ? ' oiOwn' : ''}${co ? ' oiCo' : ''}${SKIP.has(i.id) ? ' oiSkip' : ''}${rc ? ' hasRs' : ''}" data-act="open" data-id="${i.id}">${rc}
+    return `<div class="is s-${i.status} oi${own ? ' oiOwn' : ''}${co ? ' oiCo' : ''}${SKIP.has(i.id) ? ' oiSkip' : ''}${rc ? ' hasRs' : ''}${isCrash(i) ? ' oiCrash' : ''}" data-act="open" data-id="${i.id}">${rc}${isCrash(i) ? '<div class="crashBar">🔴 AUTO-CRASH · AUTO-CRASH 🔴</div>' : ''}
       ${own ? `<div class="oiTag own">🟢 ${LANG === 'en' ? 'My request' : 'میرا اپنا'}</div>` : co ? `<div class="oiTag co">👨‍💻 ${LANG === 'en' ? 'Co-developer' : 'کو ڈویلپر'}</div>` : ''}
       <div class="top">${appIcon(a, 'appMini')} <b style="font-size:14px">${esc(AN(a))}</b>${isCrash(i) ? '<span class="chip crash308">🐞 AUTO-CRASH</span>' : tyChip(i.type)}${stChip(i.status)}
         <span class="chip ${i.pub ? 'globe' : 'lock'}">${i.pub ? '🌐' : '🔒'}</span>${isHeld(i) ? '<span class="chip work">⏳</span>' : ''}${i.urgent ? '<span class="chip work">⚡</span>' : ''}${needsSend(i) ? '<span class="chip mine">📨</span>' : ''}${fcMk(i)}<span class="no">HD-${String(i.no || 0).padStart(4, '0')}</span></div>
@@ -3473,11 +3473,12 @@ function gtrTag(n, code) {   /* HD0212WE264 (#523، مالک کا حکم، پک�
   const d = new Date(), p2 = x => String(x).padStart(2, '0'), h = d.getHours() % 12 || 12, ap = d.getHours() < 12 ? 'AM' : 'PM';
   return `${gtrIcons(code || 'APP')}GTR${code || 'APP'}(${n})${p2(h)}${p2(d.getMinutes())}${ap}`;
 }
-function fcTag(a, arr, ver) { return gtrTag(arr.length, fcCode(a)); }
+function fcTag(a, arr, ver) { return ((arr || []).some(isCrash) ? '🔴AUTO-CRASH-AUTO-CRASH🔴' : '') + gtrTag(arr.length, fcCode(a)); }   /* HD#329 (#585): کریش والی گٹھڑی کے نام پر دو بار AUTO-CRASH */
 /* HD0412FR308 (مالک کا حکم): ہر گٹھڑی میں تیار PROMPT.txt — فری Claude کو بس یہی فائل چپکا دیں؛
    ہر مسئلے کی صاف بات، کریش ہو تو پورا لاگ / اسٹیک، ایپ + ورژن، اور سخت ہدایات (پوری فائلیں، placeholder نہیں، اردو / انگلش UI ویسا) */
 function promptTxt(a, arr, ver, url, withSrv) {
   const L = [];
+  if ((arr || []).some(isCrash)) L.push('🔴🔴 AUTO-CRASH · AUTO-CRASH — URGENT URGENT: the app crashed on a customer phone. Fix this first. 🔴🔴', '');
   L.push(`You are fixing the "${a.en}" app${a.ur && a.ur !== a.en ? ' (' + a.ur + ')' : ''}${ver ? ' — current live version ' + ver : ''}.`);
   if (url) L.push('Repository: ' + url);
   L.push('The app files in this zip are EXACTLY what is live now. Solve every issue below.', '');
@@ -3587,17 +3588,18 @@ const fcAutoOn = () => { try { return localStorage.getItem('pbthd_fcAuto') !== '
 function fcAutoSince() { try { let v = +localStorage.getItem('pbthd_fcAutoSince') || 0; if (!v) { v = Date.now(); localStorage.setItem('pbthd_fcAutoSince', String(v)); } return v; } catch (e) { return Date.now(); } }
 let FCA_T = 0, FCA_BUSY = false;
 const FCA_FAIL = {};   /* HD0312TH278 (#532): ناکام مسئلہ 2 منٹ آرام، پھر دوبارہ */
-function fcAutoSoon() { if (!fcAutoOn() || FCA_T || FCA_HOLD) return; FCA_T = setTimeout(() => { FCA_T = 0; fcAutoRun(); }, 600); }   /* پہلے 8 سیکنڈ رکتا تھا اور ہر تبدیلی گھڑی دوبارہ شروع کر دیتی تھی؛ اب 0.6 سیکنڈ اور گھڑی ری سیٹ نہیں */
+const fcCrashWait = () => ISSUES.some(i => isCrash(i) && i.status === 'new' && !i.fcAt && !i.arch);   /* HD#329 (#585، مالک کا حکم): آٹو کریش کی گٹھڑی ہمیشہ فوراً — «خود گٹھڑی» بند ہو تب بھی */
+function fcAutoSoon() { if ((!fcAutoOn() && !fcCrashWait()) || FCA_T || FCA_HOLD) return; FCA_T = setTimeout(() => { FCA_T = 0; fcAutoRun(); }, 600); }   /* پہلے 8 سیکنڈ رکتا تھا اور ہر تبدیلی گھڑی دوبارہ شروع کر دیتی تھی؛ اب 0.6 سیکنڈ اور گھڑی ری سیٹ نہیں */
 async function fcAutoRun() {
-  if (FCA_BUSY || FCA_HOLD || !fcAutoOn() || !Store.isOwner() || !window.HDZips || !HDZips.zip) return;
-  const since = fcAutoSince();
-  const L = ISSUES.filter(i => i.status === 'new' && !i.fcAt && !i.arch && !i.hold && i.type !== 'ask' && i.type !== 'acct' && i.type !== 'password' && !isReq(i) && (i.created || 0) > since
+  if (FCA_BUSY || FCA_HOLD || !Store.isOwner() || !window.HDZips || !HDZips.zip) return;
+  const since = fcAutoSince(), on = fcAutoOn();
+  const L = ISSUES.filter(i => i.status === 'new' && !i.fcAt && !i.arch && !i.hold && i.type !== 'ask' && i.type !== 'acct' && i.type !== 'password' && !isReq(i) && (isCrash(i) || (on && (i.created || 0) > since))
     && !FCSK.has(i.id) && !FC_SENS.test(String(i.text || '')) && appOf(i.app).repo && HDZips.has(appOf(i.app).id) && !(FCA_FAIL[i.id] && Date.now() - FCA_FAIL[i.id] < 120000));
   if (!L.length) return;
   FCA_BUSY = true; const keep = Object.assign({}, AI.sel);
   try { AI.sel = {}; L.forEach(i => { AI.sel[i.id] = 1; }); await fcBundles();
     const ok = L.filter(i => i.fcAt); L.forEach(i => { if (!i.fcAt) FCA_FAIL[i.id] = Date.now(); });
-    if (ok.length) toast('🎒 ' + (LANG === 'en' ? 'Bundle ready & downloaded: ' : 'گٹھڑی تیار ہو کر ڈاؤن لوڈ ہو گئی: ') + ok.map(i => '#' + i.no).join(', '), 7000); }
+    if (ok.length) toast((ok.some(isCrash) ? '🔴 AUTO-CRASH · AUTO-CRASH — ' : '🎒 ') + (LANG === 'en' ? 'Bundle ready & downloaded: ' : 'گٹھڑی تیار ہو کر ڈاؤن لوڈ ہو گئی: ') + ok.map(i => '#' + i.no).join(', '), 7000); }
   catch (e) { console.warn('fcAuto', e); L.forEach(i => { FCA_FAIL[i.id] = Date.now(); }); }
   finally { AI.sel = keep; FCA_BUSY = false; setTimeout(fcAutoSoon, 1500); }
 }
