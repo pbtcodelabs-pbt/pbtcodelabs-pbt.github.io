@@ -177,9 +177,15 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   const wantOpen = x => !!(x && x.want && x.want.pkg && !(x.ent && (x.ent.lastAt || 0) >= (x.want.at || 0)));
   /* HD0412FR310 (مالک کا حکم — «سرچ میں IDs نام کے ساتھ نیچے آئیں»): تلاش کے خانے میں لکھتے ہی سب IDs (ID — نام — موبائل) کی فہرست؛ چنتے ہی وہی ID کھل جائے */
   function qList(){ return '<datalist id="aiQL">' + (AIDS || []).slice(0, 400).map(x => '<option value="' + esc(x.aio + ' — ' + (x.name || '—') + (x.mobile ? ' — ' + aPh(x.mobile) : '')) + '"></option>').join('') + '</datalist>'; }
+  /* MD#227 (مالک کا حکم — «نیا موبائل لیا تو سائن اپ نہیں، پرانا اکاؤنٹ واپس»): نئے فون نے پرانے موبائل نمبر سے درخواست دی — منظور کریں تو یہی ID، پیکج اور (دو موبائل والا) سارا ڈیٹا نئے فون پر */
+  function mvHTML(){ const M = (AIDS || []).filter(x => x.mv && x.mv.at); if (!M.length) return '';
+    return '<div class="aBox" style="border:3px solid #0284c7;background:#f0f9ff"><b style="font-size:17px;color:#075985">📲 نیا موبائل — پرانا اکاؤنٹ واپس (' + M.length + ')</b><div class="aSub">گاہک نے نئے موبائل پر اپنا پرانا موبائل نمبر لکھ کر اکاؤنٹ واپس مانگا ہے۔ تصدیق کر لیں (فون کر کے) کہ یہ وہی گاہک ہے — منظور کرتے ہی یہی ID اور پیکج نئے موبائل پر، پرانا موبائل الگ۔</div>'
+      + M.map(x => '<div style="margin-top:8px;padding:8px;border:1px solid #7dd3fc;border-radius:12px;background:#fff"><div class="aRow" style="flex-wrap:nowrap"><b dir="ltr" style="color:#0369a1;font:900 17px Arial,sans-serif">' + esc(x.aio) + '</b><b style="flex:1;min-width:0;margin-inline-start:8px">' + esc(x.name || '') + '</b></div>'
+        + '<div class="aSub" style="color:#0f172a">📱 <span dir="ltr">' + esc(aPh(x.mobile) || '—') + '</span>' + (x.ent ? ' · 📦 ' + esc(x.ent.pkg || '') + (x.ent.active ? ' ✅' : ' ⛔') : ' · پیکج نہیں') + ' · 🕒 ' + dmy(x.mv.at) + ' ' + hm(x.mv.at) + (x.mv.name ? ' · ' + esc(x.mv.name) : '') + '</div>'
+        + '<div class="aRow" style="margin-top:6px;flex-wrap:nowrap"><button class="aBtn grn" data-a="mvok" data-v="' + esc(x.aio) + '" style="flex:1">✅ منظور — نئے موبائل پر منتقل</button><button class="aBtn" data-a="mvdel" data-v="' + esc(x.aio) + '" style="border-color:#dc2626;color:#b91c1c" aria-label="رد">🗑️</button></div></div>').join('') + '</div>'; }
   function rqHTML(){
     const R = (AIDS || []).filter(wantOpen), D = (AIDS || []).filter(x => x.ent && x.ent.due && x.ent.due.amt > 0);
-    if (!R.length && !D.length) return '';
+    if (!R.length && !D.length) return mvHTML();
     const amtOf = w => { const p = PK.find(x => x.id === w.pkg); return Number(String(w.amt || PRICE[w.pkg] || (p && p.price) || 0).replace(/[^0-9]/g, '')) || 0; };
     let h = '';
     if (R.length) h += '<div class="aBox" style="border:3px solid #ea580c;background:#fff7ed"><b style="font-size:17px;color:#9a3412">📩 پیکج کی درخواستیں (' + R.length + ')</b><div class="aSub">گاہک نے ایپ سے پیکج مانگا ہے — پیسے وصول کر کے چالو کریں، فون خود چالو ہو جائے گا۔</div>'
@@ -190,7 +196,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       + D.map(x => '<div style="margin-top:8px;padding:8px;border:1px solid #fca5a5;border-radius:12px;background:#fff"><div class="aRow" style="flex-wrap:nowrap"><b dir="ltr" style="color:#0369a1;font:900 17px Arial,sans-serif">' + esc(x.aio) + '</b><b style="flex:1;min-width:0;margin-inline-start:8px">' + esc(x.name || '') + '</b></div>'
         + '<div class="aSub" style="color:#0f172a">📱 <span dir="ltr">' + esc(aPh(x.mobile) || '—') + '</span> · 📦 ' + esc(x.ent.due.pkg || x.ent.pkg || '') + ' · <b style="color:#b91c1c">⏳ باقی Rs ' + Number(x.ent.due.amt).toLocaleString('en-US') + '</b> · ' + dmy(x.ent.due.at) + ' سے</div>'
         + '<div class="aRow" style="margin-top:6px"><button class="aBtn grn" data-a="dpay" data-v="' + esc(x.aio) + '">✅ باقی رقم وصول</button><button class="aBtn" data-a="rqopen" data-v="' + esc(x.aio) + '">👁️ تفصیل</button></div></div>').join('') + '</div>';
-    return h;
+    return mvHTML() + h;
   }
   let RQPOP = {};
   function rqPop(){ try { const R = (AIDS || []).filter(wantOpen), D = (AIDS || []).filter(x => x.ent && x.ent.due && x.ent.due.amt > 0); if (!R.length && !D.length || RQPOP[APP]) return; RQPOP[APP] = 1;
@@ -760,6 +766,15 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       if (!/^03\d{9}$/.test(mob) || code.length !== 8) { say('⚠️ پیغام میں موبائل (03…) اور 8 حروف کا کوڈ (مثلاً R4S7-RM97) نہیں ملا', false); return; }
       RC = { m: mob, c: code, shop: sh.trim(), owner: '', list: [] }; v = ''; a = 'rwait'; }
     if (a === 'wlr') { WL = null; draw(); return; }
+    if (a === 'mvok' || a === 'mvdel') {   /* MD#227 */
+      const x = (AIDS || []).find(y => y.aio === v) || { aio: v };
+      guarded(a === 'mvok' ? '📲 ' + v + ' «' + (x.name || '—') + '» (' + (aPh(x.mobile) || '') + ')\n\nکیا یہ اکاؤنٹ نئے موبائل پر منتقل کر دیں؟\n• یہی MD ID، نام اور پیکج نئے موبائل پر\n• پرانا موبائل اس ID سے الگ ہو جائے گا\n\nپہلے گاہک کو فون کر کے تصدیق کر لیں۔' : '🗑️ ' + v + ' کی نئے موبائل والی درخواست رد کریں؟', async () => {
+        const r = await call({ op: a === 'mvok' ? 'aiomove' : 'aiomovedel', aio: v });
+        if (!r || !r.ok) throw new Error((r && r.reason) || 'نہیں ہوا');
+        await loadAll(); RES = null; MSG = a === 'mvok' ? '✅ ' + v + ' نئے موبائل پر منتقل — گاہک کے نئے موبائل پر چند سیکنڈ میں خود کھل جائے گا' : '✅ درخواست رد'; OK = true;
+      });
+      return;
+    }
     if (a === 'rqdel') {   /* HD2611TH192 (مالک کا حکم): پیکج کی درخواست صاف کرنے کا بٹن — صرف درخواست ہٹتی ہے، ID / پیکج / ٹرائل کو کچھ نہیں ہوتا */
       const x = (AIDS || []).find(y => y.aio === v) || { aio: v }, p = PK.find(y => x.want && y.id === x.want.pkg);
       guarded('🗑️ کیا آپ ' + v + ' «' + (x.name || '—') + '» کی پیکج کی درخواست حذف کرنا چاہتے ہیں؟\n\n📦 ' + (p ? p.name : ((x.want && x.want.pkg) || '')) + '\n\nصرف درخواست فہرست سے ہٹے گی — ID اور اس کا پیکج / ٹرائل ویسا ہی رہے گا۔', async () => {

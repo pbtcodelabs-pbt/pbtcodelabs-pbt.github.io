@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#329';
-const UPDATE_NOTE = '🔴 آٹو کریش والا مسئلہ اب سرخ کنارے + سرخ زیبرا پٹیوں میں، اوپر دو بار AUTO-CRASH؛ اس کی گٹھڑی فوراً خود ڈاؤن لوڈ (خود گٹھڑی بند ہو تب بھی)، نام پر بھی AUTO-CRASH';
+const APP_VERSION = 'HD#330';
+const UPDATE_NOTE = '📲 مدرسہ: «نیا موبائل — پرانا اکاؤنٹ واپس» کی درخواستیں اوپر نیلے ڈبے میں — «✅ منظور» دبائیں تو یہی MD ID، پیکج اور ریکارڈ نئے موبائل پر';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
