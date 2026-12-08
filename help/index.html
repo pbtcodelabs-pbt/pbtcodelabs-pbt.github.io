@@ -866,6 +866,27 @@ html.tzOn .dTx,html.tzOn .pvTxt,html.tzOn .apX,html.tzOn .tx{font-size:calc(15.5
 <script src="app.js"></script>
 <!-- HD0212WE264 -->
 <script src="shotedit.js"></script>
+<!-- HD#334 (#616): لکھنے کا فونٹ -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=Noto+Naskh+Arabic&family=Noto+Nastaliq+Urdu&display=swap">
+<style>
+.wfRow{flex-wrap:wrap;margin-bottom:6px}
+html[data-wf="noori"] #fText{font-family:Noori,'Jameel Noori Nastaleeq',serif!important}html[data-wf="noori"] [data-fnt="noori"]{outline:2px solid var(--b2);background:var(--soft)}
+html[data-wf="kash"] #fText{font-family:NooriK,Noori,serif!important}html[data-wf="kash"] [data-fnt="kash"]{outline:2px solid var(--b2);background:var(--soft)}
+html[data-wf="noto"] #fText{font-family:'Noto Nastaliq Urdu',Noori,serif!important}html[data-wf="noto"] [data-fnt="noto"]{outline:2px solid var(--b2);background:var(--soft)}
+html[data-wf="naskh"] #fText{font-family:'Noto Naskh Arabic',serif!important}html[data-wf="naskh"] [data-fnt="naskh"]{outline:2px solid var(--b2);background:var(--soft)}
+html[data-wf="amiri"] #fText{font-family:Amiri,serif!important}html[data-wf="amiri"] [data-fnt="amiri"]{outline:2px solid var(--b2);background:var(--soft)}
+</style>
+<script>
+(function(){
+  var K='pbthd_wfont', h=document.documentElement;
+  try{ var v=localStorage.getItem(K); if(v) h.setAttribute('data-wf',v); }catch(e){}
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-fnt]'); if(!b) return;
+    var v=b.getAttribute('data-fnt'); h.setAttribute('data-wf',v);
+    try{ localStorage.setItem(K,v); }catch(x){}
+  });
+})();
+</script>
 <script src="hdapp.js"></script>
 <script src="lic.js"></script>
 <script src="aioid.js"></script>

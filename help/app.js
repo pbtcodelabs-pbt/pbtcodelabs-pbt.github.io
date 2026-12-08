@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#333';
-const UPDATE_NOTE = '🔴 ایپ کیپسول کے گرد پروگریس اب شروع سے آخر تک ایک ہی چمکتا ہوا سرخ رنگ';
+const APP_VERSION = 'HD#334';
+const UPDATE_NOTE = '🔤 مسئلہ لکھتے وقت اب اپنی مرضی کا فونٹ چنیں';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -2000,6 +2000,7 @@ function vForm() {
 
   <div class="fs"><div class="fh"><span class="n">2</span>${T('q2')} <b class="req">*</b> <small>— ${T('q2s')}</small></div>
     <div class="tzRow">${tzBar()}</div>
+    <div class="tools wfRow"><button type="button" class="tb" data-fnt="noori" style="font-family:Noori,'Jameel Noori Nastaleeq',serif">نوری نستعلیق</button><button type="button" class="tb" data-fnt="kash" style="font-family:NooriK,Noori,serif">نوری کشیدہ</button><button type="button" class="tb" data-fnt="noto" style="font-family:'Noto Nastaliq Urdu',Noori,serif">نوٹو نستعلیق</button><button type="button" class="tb" data-fnt="naskh" style="font-family:'Noto Naskh Arabic',serif">نسخ</button><button type="button" class="tb" data-fnt="amiri" style="font-family:Amiri,serif">امیری</button></div>
     <textarea class="big" id="fText" dir="auto" data-in="text" placeholder="${T('ph')}">${esc(F.text)}</textarea>
     <div class="tools"><button type="button" class="tb" data-act="pasteText">📋 ${T('paste')}</button>
       ${sr ? `<button type="button" class="tb" id="spkBtn" data-act="speak">🎙️ ${T('speak')}</button><select class="tb" id="spkLang" aria-label="language">${SPK_LANGS.map(([c, l, e]) => `<option value="${c}" ${c === spkLang() ? 'selected' : ''}>${l === e ? l : l + ' — ' + e}</option>`).join('')}</select>` : ''}
