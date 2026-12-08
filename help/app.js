@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#334';
-const UPDATE_NOTE = '🔤 مسئلہ لکھتے وقت اب اپنی مرضی کا فونٹ چنیں';
+const APP_VERSION = 'HD#335';
+const UPDATE_NOTE = '🌈 ایپ کیپسول کے گرد پروگریس اب رنگ بدلتا اور چمکتا ہوا';
 const DEV_PHONE = '03206793793';
 
 const APPS = [

@@ -1259,9 +1259,9 @@ html body .pbtPw686:active{transform:scale(.92)}
 .zipEn .zpL>.zpR[data-zi].zbusy .zpIc .tb.zpRf{display:flex!important}
 .zipEn .zpL>.zpR[data-zi] .zpIc .tb.zpRf:active{transform:translate(-50%,-50%) scale(.88)!important}
 .zipEn .zpL>.zpR[data-zi] .zpIc .tb.zpRf .zri{width:16px!important;height:16px!important}
-/* HD#333 (#614): پروگریس کا کنارہ — ہر فیصد پر ایک ہی چمکتا ہوا سرخ (گریڈیئنٹ جیسی ٹمٹماہٹ)، آہستہ آہستہ */
-@keyframes zRedGl{0%{stroke:#b91c1c;filter:drop-shadow(0 0 2px rgba(220,38,38,.55))}50%{stroke:#ff5a5a;filter:drop-shadow(0 0 7px rgba(255,90,90,.95))}100%{stroke:#b91c1c;filter:drop-shadow(0 0 2px rgba(220,38,38,.55))}}
-.zpP.zBrd .rg,.zipEn .zpP.zBrd .rg,.zpP.ring .rg{stroke:#dc2626;animation:zRedGl 1.8s ease-in-out infinite}
+/* HD#335 (#617): پروگریس کا کنارہ — سارے رنگ باری باری بدلتے اور چمکتے ہوئے */
+@keyframes zMulti{0.00%{stroke:#ff1744;filter:drop-shadow(0 0 3px #ff1744) brightness(1)}7.14%{stroke:#ff1744;filter:drop-shadow(0 0 9px #ff1744) brightness(1.35)}14.29%{stroke:#ff9100;filter:drop-shadow(0 0 3px #ff9100) brightness(1)}21.43%{stroke:#ff9100;filter:drop-shadow(0 0 9px #ff9100) brightness(1.35)}28.57%{stroke:#ffea00;filter:drop-shadow(0 0 3px #ffea00) brightness(1)}35.71%{stroke:#ffea00;filter:drop-shadow(0 0 9px #ffea00) brightness(1.35)}42.86%{stroke:#00e676;filter:drop-shadow(0 0 3px #00e676) brightness(1)}50.00%{stroke:#00e676;filter:drop-shadow(0 0 9px #00e676) brightness(1.35)}57.14%{stroke:#00e5ff;filter:drop-shadow(0 0 3px #00e5ff) brightness(1)}64.29%{stroke:#00e5ff;filter:drop-shadow(0 0 9px #00e5ff) brightness(1.35)}71.43%{stroke:#2979ff;filter:drop-shadow(0 0 3px #2979ff) brightness(1)}78.57%{stroke:#2979ff;filter:drop-shadow(0 0 9px #2979ff) brightness(1.35)}85.71%{stroke:#d500f9;filter:drop-shadow(0 0 3px #d500f9) brightness(1)}92.86%{stroke:#d500f9;filter:drop-shadow(0 0 9px #d500f9) brightness(1.35)}100%{stroke:#ff1744;filter:drop-shadow(0 0 3px #ff1744) brightness(1)}}
+.zpP.zBrd .rg,.zipEn .zpP.zBrd .rg,.zpP.ring .rg{stroke:#ff1744;animation:zMulti 4.2s linear infinite}
 </style>
 </body>
 </html>
