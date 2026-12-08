@@ -2,11 +2,11 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#339';
+const APP_VERSION = 'HD#340';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n";
 
-const UPDATE_NOTE = '📨 گٹھڑی کی ہدایت: فری Claude بار بار نہ پوچھے، سیدھا حل کر کے زپ دے';
+const UPDATE_NOTE = '🔵 پروگریس اب دائیں کونے پر آئیکن جتنا بڑا نیلا گول — زرد گھومتی پٹی اور زرد ٪';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1005,12 +1005,12 @@ function zpgHtml(id) {
   return `<div class="zpP zBrd${p >= 100 ? ' ok' : ''}" data-zp="${esc(id)}"><svg aria-hidden="true"><rect class="rt" pathLength="${ZC}"/><rect class="rg" pathLength="${ZC}" style="stroke:${zCol(p)};stroke-dasharray:${ZC};stroke-dashoffset:${zOff(p)}"/></svg><span class="pc">${p >= 100 ? '✓' : p + '%'}</span>${p >= 100 ? '' : zEtaHtml(id)}</div>`;
 }
 /* HD#338 (#621): Upload بٹن کی گول پروگریس (باریک سالڈ سرخ، بغیر چمک) */
-const ZUC = 81.68;
+const ZUC = 113.1;
 function zUpRing(id) {
   const g = ZPG[id]; if (!g) return '';
   const p = Math.max(0, Math.min(100, g.pct | 0));
   if (p >= 100 && ZDN[id] && Date.now() - ZDN[id] > 2500) return '';
-  return `<span class="zUr${p >= 100 ? ' ok' : ''}" data-zr="${esc(id)}"><svg viewBox="0 0 30 30" aria-hidden="true"><circle class="zt0" cx="15" cy="15" r="13"/><circle class="zg0" cx="15" cy="15" r="13" style="stroke-dasharray:${ZUC};stroke-dashoffset:${(ZUC * (1 - p / 100)).toFixed(1)}"/></svg><b>${p >= 100 ? '✓' : p + '%'}</b></span>`;
+  return `<span class="zUr${p >= 100 ? ' ok' : ''}" data-zr="${esc(id)}"><svg viewBox="0 0 42 42" aria-hidden="true"><circle class="zt0" cx="21" cy="21" r="18"/><circle class="zg0" cx="21" cy="21" r="18" style="stroke-dasharray:${ZUC};stroke-dashoffset:${(ZUC * (1 - p / 100)).toFixed(1)}"/></svg><b>${p >= 100 ? '✓' : p + '%'}</b></span>`;
 }
 function zUpRingUpd(id, pct) {
   const el = document.querySelector(`#sheet [data-zr="${(window.CSS && CSS.escape) ? CSS.escape(id) : id}"]`); if (!el) return;
@@ -1291,9 +1291,10 @@ function zRow308(a, c) {
   const L = (href, ic, t, cls) => `<a class="tb z8 ${cls}" href="${esc(href)}" target="_blank" rel="noopener"><i>${ic}</i><s>${t}</s></a>`;
   const PLAYLOGO = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 2.6v18.8L13 12z" fill="#00A0FF"/><path d="M4 2.6 16.3 9 13 12z" fill="#00E676"/><path d="M4 21.4 16.3 15 13 12z" fill="#FF3D00"/><path d="M16.3 9l4.5 2.6a.8.8 0 0 1 0 1.4L16.3 15 13 12z" fill="#FFD600"/></svg>';
   const main = k.play ? L(k.play, PLAYLOGO, 'Play', 'z8P') : k.apk ? L(k.apk, ZSV(ZIC.dn), 'APK', 'z8A') : k.web ? L(k.web, ZSV('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/>'), 'Web', 'z8W') : '';
+  /* HD#340 (#623): پروگریس اب Upload بٹن پر نہیں — دائیں کونے پر آئیکن جتنا بڑا نیلا گول (زرد پٹی، زرد ٪)، بٹن اندر کو */
   /* HD#338 (#621): Upload بٹن گول سفید — اس کے کنارے باریک سالڈ سرخ پروگریس، اندر ٪، 100 پر ✓ */
   const ur = zUpRing(a.id);
-  const P = { dl: B('zipGo', ZSV(ZIC.dn), 'Download', 'z8D', ' title="Download zip"'), ul: B('zipUp', ur || ZSV(ZIC.up), 'Upload', 'z8U' + (ur ? ' zUbusy' : ''), ' title="Upload zip"'), apk: main };
+  const P = { dl: B('zipGo', ZSV(ZIC.dn), 'Download', 'z8D', ' title="Download zip"'), ul: B('zipUp', ZSV(ZIC.up), 'Upload', 'z8U', ' title="Upload zip"'), apk: main };
   const M = (act, ic, t, cls) => `<button class="z8m ${cls || ''}" data-act="${act}" data-id="${i}">${ic}<span>${t}</span></button>`;
   const ML = (href, ic, t) => `<a class="z8m" href="${esc(href)}" target="_blank" rel="noopener">${ic}<span>${t}</span></a>`;
   const menu = [
@@ -1307,7 +1308,7 @@ function zRow308(a, c) {
     M('zipCx', '✖', busy ? 'Cancel (running)' : 'Cancel', 'z8x')
   ].join('');
   const copy = '';
-  return `<div class="z8r">${c && c.blob ? B('zipDl', ZSV(ZIC.ok), 'Save', 'z8S') : ''}${zSecOrder().map(x => P[x] || '').join('')}<details class="z8more"><summary class="tb z8 z8M${busy ? ' z8busy' : ''}" title="More"><i>⋮</i><s>More</s></summary><div class="z8mm">${menu}</div></details>${copy}</div>`;
+  return `<div class="z8r">${c && c.blob ? B('zipDl', ZSV(ZIC.ok), 'Save', 'z8S') : ''}${zSecOrder().map(x => P[x] || '').join('')}<details class="z8more"><summary class="tb z8 z8M${busy ? ' z8busy' : ''}" title="More"><i>⋮</i><s>More</s></summary><div class="z8mm">${menu}</div></details>${copy}${ur ? '<div class="zBigR">' + ur + '</div>' : ''}</div>`;
 }
 function apkRow(a) {
   const k = APKS[a.id]; if (!k) return ''; const i = esc(a.id);
