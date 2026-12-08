@@ -868,6 +868,7 @@ html.tzOn .dTx,html.tzOn .pvTxt,html.tzOn .apX,html.tzOn .tx{font-size:calc(15.5
 <script src="shotedit.js"></script>
 <!-- HD#334 (#616): لکھنے کا فونٹ -->
 <!-- HD#337 (#619): 📎 مینو ایک قطار میں -->
+<!-- HD#338 (#621): Upload پر گول پروگریس، Copy Link More میں، 📎 فائل = فائل مینجر -->
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=Noto+Naskh+Arabic&family=Noto+Nastaliq+Urdu&display=swap">
 <style>
@@ -1286,6 +1287,17 @@ html body .pbtPw686:active{transform:scale(.92)}
 /* HD#335 (#617): پروگریس کا کنارہ — سارے رنگ باری باری بدلتے اور چمکتے ہوئے */
 @keyframes zMulti{0.00%{stroke:#ff1744;filter:drop-shadow(0 0 3px #ff1744) brightness(1)}7.14%{stroke:#ff1744;filter:drop-shadow(0 0 9px #ff1744) brightness(1.35)}14.29%{stroke:#ff9100;filter:drop-shadow(0 0 3px #ff9100) brightness(1)}21.43%{stroke:#ff9100;filter:drop-shadow(0 0 9px #ff9100) brightness(1.35)}28.57%{stroke:#ffea00;filter:drop-shadow(0 0 3px #ffea00) brightness(1)}35.71%{stroke:#ffea00;filter:drop-shadow(0 0 9px #ffea00) brightness(1.35)}42.86%{stroke:#00e676;filter:drop-shadow(0 0 3px #00e676) brightness(1)}50.00%{stroke:#00e676;filter:drop-shadow(0 0 9px #00e676) brightness(1.35)}57.14%{stroke:#00e5ff;filter:drop-shadow(0 0 3px #00e5ff) brightness(1)}64.29%{stroke:#00e5ff;filter:drop-shadow(0 0 9px #00e5ff) brightness(1.35)}71.43%{stroke:#2979ff;filter:drop-shadow(0 0 3px #2979ff) brightness(1)}78.57%{stroke:#2979ff;filter:drop-shadow(0 0 9px #2979ff) brightness(1.35)}85.71%{stroke:#d500f9;filter:drop-shadow(0 0 3px #d500f9) brightness(1)}92.86%{stroke:#d500f9;filter:drop-shadow(0 0 9px #d500f9) brightness(1.35)}100%{stroke:#ff1744;filter:drop-shadow(0 0 3px #ff1744) brightness(1)}}
 .zpP.zBrd .rg,.zipEn .zpP.zBrd .rg,.zpP.ring .rg{stroke:#ff1744;animation:zMulti 4.2s linear infinite}
+/* HD#338 (#621): پروگریس اب Upload بٹن پر گول (باریک سالڈ سرخ، سفید اندر، ٪ / ✓)؛ ڈبے کے کنارے کی موٹی چمکتی گھومتی پٹی ختم؛ الٹی گنتی (ٹائمر) ڈبے کے اوپر ویسی ہی چلتی ہے */
+.zipEn .zpP.zBrd svg,.zipEn .zpP.zBrd .pc,.zipEn .zpP.zBrd.ok .pc{display:none!important}
+.zpP.zBrd .rg,.zipEn .zpP.zBrd .rg{animation:none!important;filter:none!important}
+.zipEn .z8r .tb.z8.zUbusy i{position:relative;background:#fff!important;box-shadow:none!important;border:0!important;color:#dc2626}
+.zUr{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:#fff}
+.zUr svg{position:absolute;inset:0;width:100%!important;height:100%!important;transform:rotate(-90deg)}
+.zUr circle{fill:none;stroke-width:1.6}
+.zUr .zt0{stroke:#fee2e2}
+.zUr .zg0{stroke:#e00000;stroke-linecap:round;transition:stroke-dashoffset .3s ease;filter:none;animation:none}
+.zUr b{position:relative;font:800 8px/1 Arial,sans-serif;color:#e00000;direction:ltr}
+.zUr.ok b{font-size:15px;color:#16a34a}
 </style>
 </body>
 </html>

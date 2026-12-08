@@ -491,7 +491,7 @@
     else if (m === 'clip') { const cm = document.getElementById('mhdClipM'); if (cm) cm.classList.toggle('on'); }
     else if (m === 'gal' || m === 'pic') pick('image/*');
     else if (m === 'cam') pick('image/*', true);
-    else if (m === 'doc') pick('');
+    else if (m === 'doc') pick('image/*,application/pdf');   /* HD#338 (#621): فائل — فون کا اپنا فائل مینجر کھلے (صرف image/* ہو تو گیلری کھلتی تھی) */
     else if (m === 'rmShot') { if (!confirm(L('یہ تصویر ہٹائیں؟', 'Remove this picture?'))) return; M.shots.splice(+b.dataset.k, 1); const th = document.getElementById('mhdTh'); if (th) th.innerHTML = shotsHTML(); }
     else if (m === 'shotEdit') { const k = +b.dataset.k, src = M.shots[k]; if (window.PBTShotEdit) PBTShotEdit.edit(src, out => { M.shots[k] = out; const th = document.getElementById('mhdTh'); if (th) th.innerHTML = shotsHTML(); }); }
     else if (m === 'shotView') { const src = M.det && M.det.shots && M.det.shots[+b.dataset.k]; if (src && window.PBTShotEdit) PBTShotEdit.view(src); }

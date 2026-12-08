@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#337';
-const UPDATE_NOTE = '📎 تصویر / کیمرہ / فائل اب ایک قطار میں، بٹنوں میں فاصلہ';
+const APP_VERSION = 'HD#338';
+const UPDATE_NOTE = '⭕ Upload بٹن پر گول پروگریس (٪ اور ✓)، Copy Link «More» میں، 📎 فائل سے فون کا فائل مینجر';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1001,9 +1001,26 @@ function zpgHtml(id) {
   /* HD0412FR306 (مالک کا حکم): گول پروگریس کی جگہ پورے ڈبے کا کنارہ بھرتا ہے (VN جیسا) — 0–50 پیلا، 50–75 نیلا، 75–100 سبز، پھر بیچ میں ✓ */
   return `<div class="zpP zBrd${p >= 100 ? ' ok' : ''}" data-zp="${esc(id)}"><svg aria-hidden="true"><rect class="rt" pathLength="${ZC}"/><rect class="rg" pathLength="${ZC}" style="stroke:${zCol(p)};stroke-dasharray:${ZC};stroke-dashoffset:${zOff(p)}"/></svg><span class="pc">${p >= 100 ? '✓' : p + '%'}</span>${p >= 100 ? '' : zEtaHtml(id)}</div>`;
 }
+/* HD#338 (#621): Upload بٹن کی گول پروگریس (باریک سالڈ سرخ، بغیر چمک) */
+const ZUC = 81.68;
+function zUpRing(id) {
+  const g = ZPG[id]; if (!g) return '';
+  const p = Math.max(0, Math.min(100, g.pct | 0));
+  if (p >= 100 && ZDN[id] && Date.now() - ZDN[id] > 2500) return '';
+  return `<span class="zUr${p >= 100 ? ' ok' : ''}" data-zr="${esc(id)}"><svg viewBox="0 0 30 30" aria-hidden="true"><circle class="zt0" cx="15" cy="15" r="13"/><circle class="zg0" cx="15" cy="15" r="13" style="stroke-dasharray:${ZUC};stroke-dashoffset:${(ZUC * (1 - p / 100)).toFixed(1)}"/></svg><b>${p >= 100 ? '✓' : p + '%'}</b></span>`;
+}
+function zUpRingUpd(id, pct) {
+  const el = document.querySelector(`#sheet [data-zr="${(window.CSS && CSS.escape) ? CSS.escape(id) : id}"]`); if (!el) return;
+  pct = Math.max(0, Math.min(100, pct | 0));
+  const g = el.querySelector('.zg0'), t = el.querySelector('b');
+  if (g) g.style.strokeDashoffset = (ZUC * (1 - pct / 100)).toFixed(1);
+  if (t) t.textContent = pct >= 100 ? '✓' : pct + '%';
+  el.classList.toggle('ok', pct >= 100);
+}
 function zRingUpd(el, pct) {
   pct = Math.max(0, Math.min(100, pct | 0));
   const g = el.querySelector('.rg'), t = el.querySelector('.pc'), id = el.getAttribute('data-zp');
+  zUpRingUpd(id, pct);
   if (g) { g.style.strokeDashoffset = zOff(pct); g.style.stroke = zCol(pct); }
   if (t) t.textContent = pct >= 100 ? '✓' : pct + '%';
   el.classList.toggle('ok', pct >= 100);
@@ -1271,19 +1288,22 @@ function zRow308(a, c) {
   const L = (href, ic, t, cls) => `<a class="tb z8 ${cls}" href="${esc(href)}" target="_blank" rel="noopener"><i>${ic}</i><s>${t}</s></a>`;
   const PLAYLOGO = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 2.6v18.8L13 12z" fill="#00A0FF"/><path d="M4 2.6 16.3 9 13 12z" fill="#00E676"/><path d="M4 21.4 16.3 15 13 12z" fill="#FF3D00"/><path d="M16.3 9l4.5 2.6a.8.8 0 0 1 0 1.4L16.3 15 13 12z" fill="#FFD600"/></svg>';
   const main = k.play ? L(k.play, PLAYLOGO, 'Play', 'z8P') : k.apk ? L(k.apk, ZSV(ZIC.dn), 'APK', 'z8A') : k.web ? L(k.web, ZSV('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/>'), 'Web', 'z8W') : '';
-  const P = { dl: B('zipGo', ZSV(ZIC.dn), 'Download', 'z8D', ' title="Download zip"'), ul: B('zipUp', ZSV(ZIC.up), 'Upload', 'z8U', ' title="Upload zip"'), apk: main };
+  /* HD#338 (#621): Upload بٹن گول سفید — اس کے کنارے باریک سالڈ سرخ پروگریس، اندر ٪، 100 پر ✓ */
+  const ur = zUpRing(a.id);
+  const P = { dl: B('zipGo', ZSV(ZIC.dn), 'Download', 'z8D', ' title="Download zip"'), ul: B('zipUp', ur || ZSV(ZIC.up), 'Upload', 'z8U' + (ur ? ' zUbusy' : ''), ' title="Upload zip"'), apk: main };
   const M = (act, ic, t, cls) => `<button class="z8m ${cls || ''}" data-act="${act}" data-id="${i}">${ic}<span>${t}</span></button>`;
   const ML = (href, ic, t) => `<a class="z8m" href="${esc(href)}" target="_blank" rel="noopener">${ic}<span>${t}</span></a>`;
   const menu = [
     M('zipSrv', '📦🖥️', 'Zip + worker.js — Download'),
     M('zipSrvUp', '⬆️🖥️', 'Upload worker.js only'),
+    (k.apk || k.play || k.web) ? M('apkCp', '🔗', 'Copy link') : '',   /* HD#338 (#621): Copy Link اب «More» کے اندر */
     (k.apk || k.play || k.web) ? M('apkSh', '📤', 'Share link') : '',
     k.web && (k.apk || k.play) ? ML(k.web, '🌐', 'Open web app') : '',
     PLAY_PKG[a.id] ? M('playHub', '▶️', 'Play+ — AAB / store page') : '',
     a.id !== 'HD' ? M('arcIn', ARC_ICO(16), 'Move to cabinet') : '',
     M('zipCx', '✖', busy ? 'Cancel (running)' : 'Cancel', 'z8x')
   ].join('');
-  const copy = (k.apk || k.play || k.web) ? `<button class="tb z8 z8K" data-act="apkCp" data-id="${i}" title="Copy link"><i>${ZSV('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>', 18)}</i><s>Copy Link</s></button>` : '';
+  const copy = '';
   return `<div class="z8r">${c && c.blob ? B('zipDl', ZSV(ZIC.ok), 'Save', 'z8S') : ''}${zSecOrder().map(x => P[x] || '').join('')}<details class="z8more"><summary class="tb z8 z8M${busy ? ' z8busy' : ''}" title="More"><i>⋮</i><s>More</s></summary><div class="z8mm">${menu}</div></details>${copy}</div>`;
 }
 function apkRow(a) {
