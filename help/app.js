@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#331';
-const UPDATE_NOTE = '📎 نیا مسئلہ لکھتے وقت «📎 Zip» (صرف مالک): زپ مسئلے کے ساتھ — 🎨 فری Claude کو صرف یہ زپ (ایپ کی index.html ساتھ نہیں)، 🎒 زپ + ایپ، یا 🧠 پیڈ Claude کے لیے (گٹھڑی میں نہیں)';
+const APP_VERSION = 'HD#332';
+const UPDATE_NOTE = '✏️ نیا مسئلہ لکھتے وقت پہلے نام اور موبائل نمبر، پھر مسئلہ/مشورہ، عنوان اور تفصیل';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
