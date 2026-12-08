@@ -142,6 +142,11 @@
 .mhd .att2{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
 .mhd .att2>button{height:30px;border-radius:9px;border:1px dashed #a9cdb6;background:#f6fbf7;font-weight:700;font-size:13px;color:#065c2b;cursor:pointer;padding:0 12px}
 .mhd.rtl .att2>button{font-family:Noori,'Jameel Noori Nastaleeq',serif;font-weight:400;font-size:16px}
+.mhd .fnR{margin:6px 0 0}.mhd .fnR select{height:30px;border-radius:9px;border:1px solid #a9cdb6;background:#f6fbf7;font-size:14px;color:#065c2b;padding:0 8px;max-width:100%}
+.mhd .clipW{position:relative;display:inline-block}.mhd .clipW .clipB{height:30px;width:40px;border-radius:9px;border:1px dashed #a9cdb6;background:#f6fbf7;font-size:17px;cursor:pointer;padding:0}
+.mhd .clipM{display:none;position:absolute;top:34px;left:0;z-index:20;background:#fff;border:1px solid #bcd9c6;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.2);padding:3px;min-width:110px}.mhd.rtl .clipM{left:auto;right:0}.mhd .clipM.on{display:block}
+.mhd .clipM button{display:flex;gap:6px;align-items:center;width:100%;height:32px;border:0;background:none;border-radius:7px;font-size:13px;font-weight:700;color:#065c2b;cursor:pointer;padding:0 8px;font-family:inherit;white-space:nowrap}.mhd .clipM button:active{background:#e9f7ee}
+.mhd.rtl .clipM button,.mhd.rtl .fnR select{font-family:Noori,'Jameel Noori Nastaleeq',serif;font-weight:400;font-size:16px}
 .mhd .att2 .th{display:flex;flex-wrap:wrap;gap:4px}.mhd .att2 .th span{position:relative;width:34px;height:34px;border-radius:7px;overflow:hidden;border:1px solid #bcd9c6}.mhd .att2 .th img{width:100%;height:100%;object-fit:cover}.mhd .att2 .th i{position:absolute;top:0;right:0;background:rgba(185,28,28,.9);color:#fff;font-style:normal;font-size:11px;line-height:14px;width:14px;text-align:center;cursor:pointer}
 .mhd .bt{margin-top:8px}.mhd .bt button{height:38px}
 .mhd .ls2{display:flex;flex-direction:column;gap:8px}
@@ -238,7 +243,8 @@
     <input class="in ${E.subj ? 'bad' : ''}" id="mhdSubj" maxlength="120" autocomplete="off" placeholder="${L('مختصر عنوان لکھیں', 'Short title of your request')}" value="${esc(M.subj)}" dir="auto">
     <div class="er ${E.subj ? 'on' : ''}">${L('عنوان لکھیں', 'Please write a subject')}</div>
     <div class="tl"><div class="lb" style="margin:0">${M.type === 'idea' ? L('مشورے کی تفصیل', 'Suggestion details') : L('مسئلے کی تفصیل', 'Problem details')}</div>${drChips()}<button type="button" class="ps" data-m="paste">📋 ${L('پیسٹ', 'Paste')}</button></div>
-    <div class="att2 atTop"><button type="button" data-m="pic">🖼️ ${L('تصویر', 'Picture')}</button><button type="button" data-m="doc">📄 ${L('فائل', 'Documents')}</button><button type="button" class="sTop" data-m="submit" ${M.sending ? 'disabled' : ''}>${SUB}</button><div class="th" id="mhdTh">${shotsHTML()}</div></div>
+    <div class="fnR"><select data-fntsel aria-label="font"><option value="noori" ${(document.documentElement.getAttribute('data-wf') || 'noori') === 'noori' ? 'selected' : ''}>نوری نستعلیق</option><option value="kash" ${(document.documentElement.getAttribute('data-wf') || 'noori') === 'kash' ? 'selected' : ''}>نوری کشیدہ</option><option value="noto" ${(document.documentElement.getAttribute('data-wf') || 'noori') === 'noto' ? 'selected' : ''}>نوٹو نستعلیق</option><option value="naskh" ${(document.documentElement.getAttribute('data-wf') || 'noori') === 'naskh' ? 'selected' : ''}>نسخ</option><option value="amiri" ${(document.documentElement.getAttribute('data-wf') || 'noori') === 'amiri' ? 'selected' : ''}>امیری</option><option value="alqalam" ${(document.documentElement.getAttribute('data-wf') || 'noori') === 'alqalam' ? 'selected' : ''}>القلم خاور</option><option value="alfars" ${(document.documentElement.getAttribute('data-wf') || 'noori') === 'alfars' ? 'selected' : ''}>الفارس ابان</option><option value="sameer" ${(document.documentElement.getAttribute('data-wf') || 'noori') === 'sameer' ? 'selected' : ''}>سمیر الماس</option><option value="akram" ${(document.documentElement.getAttribute('data-wf') || 'noori') === 'akram' ? 'selected' : ''}>اکرم یونیکوڈ</option><option value="gandhara" ${(document.documentElement.getAttribute('data-wf') || 'noori') === 'gandhara' ? 'selected' : ''}>گندھارا ثلث</option></select></div>
+    <div class="att2 atTop"><span class="clipW"><button type="button" class="clipB" data-m="clip">📎</button><div class="clipM" id="mhdClipM"><button type="button" data-m="gal">🖼️ ${L('تصویر', 'Picture')}</button><button type="button" data-m="cam">📷 ${L('کیمرہ', 'Camera')}</button><button type="button" data-m="doc">📄 ${L('فائل', 'File')}</button></div></span><button type="button" class="sTop" data-m="submit" ${M.sending ? 'disabled' : ''}>${SUB}</button><div class="th" id="mhdTh">${shotsHTML()}</div></div>
     <textarea class="in ${E.text ? 'bad' : ''}" id="mhdText" placeholder="${L('اپنا مسئلہ یا مشورہ تفصیل سے لکھیں…', 'Write your problem or suggestion in detail…')}" dir="auto">${esc(M.text)}</textarea>
     <div class="er ${E.text ? 'on' : ''}">${L('تفصیل لکھیں', 'Please write the details')}</div>
     <div class="bt b3"><button type="button" class="sm" data-m="submit" ${M.sending ? 'disabled' : ''}>${M.sending ? '⏳ ' + L('بھیج رہے ہیں…', 'Submitting…') : '✔ ' + L('بھیجیں', 'Submit') + ((drMine().length + (curFilled() ? 1 : 0)) > 1 ? ' (' + drNo(drMine().length + (curFilled() ? 1 : 0)) + ')' : '')}</button><button type="button" class="pl" data-m="drAdd" ${M.sending ? 'disabled' : ''}>➕ ${L('ایک اور', 'Add another')}</button><button type="button" class="cx" data-m="cancel">✕ ${L('منسوخ', 'Cancel')}</button></div>
@@ -412,9 +418,9 @@
   /* ---------- فارم ---------- */
   function sync() { const s = document.getElementById('mhdSubj'), t = document.getElementById('mhdText'), n = document.getElementById('mhdName'), p = document.getElementById('mhdPhone'); if (s) M.subj = s.value; if (t) M.text = t.value; if (n) M.name = n.value; if (p) M.phone = p.value; }
   function redraw(nosync) { if (!nosync) sync(); const m = document.getElementById('main'); if (m && R.v === 'app') m.innerHTML = view(); }
-  function pick(accept) {
-    const f = document.createElement('input'); f.type = 'file'; f.accept = accept; f.multiple = true;
-    f.onchange = async () => { for (const x of f.files) { if (!/^image\//.test(x.type)) { toast('Only pictures / screenshots can be attached'); continue; } if (M.shots.length >= 10) { toast('Maximum 10 attachments'); break; } try { M.shots.push(await shrink(x)); } catch (e) {} } const th = document.getElementById('mhdTh'); if (th) th.innerHTML = shotsHTML(); };
+  function pick(accept, cam) {
+    const f = document.createElement('input'); f.type = 'file'; if (accept) f.accept = accept; if (cam) f.capture = 'environment'; else f.multiple = true;
+    f.onchange = async () => { for (const x of f.files) { if (!/^image\//.test(x.type)) { toast(L('⚠️ ابھی صرف تصویر یا اسکرین شاٹ لگ سکتا ہے', 'Only pictures / screenshots can be attached'), 4000); continue; } if (M.shots.length >= 10) { toast('Maximum 10 attachments'); break; } try { M.shots.push(await shrink(x)); } catch (e) {} } const th = document.getElementById('mhdTh'); if (th) th.innerHTML = shotsHTML(); };
     f.click();
   }
   /* HD0512SA318 (#554): «➕ ایک اور» — موجودہ مسئلہ (عنوان + تفصیل + اسکرین شاٹ) ڈرافٹ بن کر اوپر چپ بن جائے، فارم خالی ہو کر اگلا مسئلہ لکھنے کو تیار */
@@ -477,12 +483,15 @@
     const b = e.target.closest('[data-m]'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
     const m = b.dataset.m;
+    if (m !== 'clip') { const cm = document.getElementById('mhdClipM'); if (cm) cm.classList.remove('on'); }
     if (m === 'qx') { sync(); M.q = ''; M.qf = false; redraw(true); return; }
     if (m === 'qpick') { sync(); M.q = String(b.dataset.no || ''); M.qf = false; redraw(true); return; }
     if (m === 'tab') { sync(); M.tab = b.dataset.t; redraw(true); window.scrollTo(0, 0); return; }
     if (m === 'ty') { sync(); M.type = b.dataset.t; M.err.type = false; redraw(); }
-    else if (m === 'pic') pick('image/*');
-    else if (m === 'doc') pick('image/*,.png,.jpg,.jpeg,.webp');
+    else if (m === 'clip') { const cm = document.getElementById('mhdClipM'); if (cm) cm.classList.toggle('on'); }
+    else if (m === 'gal' || m === 'pic') pick('image/*');
+    else if (m === 'cam') pick('image/*', true);
+    else if (m === 'doc') pick('');
     else if (m === 'rmShot') { if (!confirm(L('یہ تصویر ہٹائیں؟', 'Remove this picture?'))) return; M.shots.splice(+b.dataset.k, 1); const th = document.getElementById('mhdTh'); if (th) th.innerHTML = shotsHTML(); }
     else if (m === 'shotEdit') { const k = +b.dataset.k, src = M.shots[k]; if (window.PBTShotEdit) PBTShotEdit.edit(src, out => { M.shots[k] = out; const th = document.getElementById('mhdTh'); if (th) th.innerHTML = shotsHTML(); }); }
     else if (m === 'shotView') { const src = M.det && M.det.shots && M.det.shots[+b.dataset.k]; if (src && window.PBTShotEdit) PBTShotEdit.view(src); }
@@ -501,6 +510,7 @@
     M.q = qNum(e.target.value); if (e.target.value !== M.q) e.target.value = M.q;
     const r = document.getElementById('mhdRes'), b = document.getElementById('mhdBody'), x = document.getElementById('mhdQx');
     if (r) r.innerHTML = results(); if (b) b.style.display = M.q ? 'none' : 'block'; if (x) x.style.display = M.q ? 'block' : 'none'; M.qf = true; sugPaint(); });
+  document.addEventListener('click', e => { if (e.target.closest && !e.target.closest('.clipW')) { const cm = document.getElementById('mhdClipM'); if (cm) cm.classList.remove('on'); } });   /* HD#336: 📎 مینو باہر ٹچ پر بند */
   document.addEventListener('focusin', e => { if (e.target && e.target.id === 'mhdQ') { M.qf = true; sugPaint(); } });
   document.addEventListener('focusout', e => { if (e.target && e.target.id === 'mhdQ') setTimeout(() => { const a = document.activeElement; if (a && a.id === 'mhdQ') return; M.qf = false; sugPaint(); }, 250); });
   document.addEventListener('input', e => { if (e.target.closest && e.target.closest('.mhd')) { sync(); if (e.target.id === 'mhdText') mhdGrow(e.target); } });   /* HD0512SA318 (#554، مالک کا حکم): «بہت لمبا لکھا ہے» والا پیغام ختم */

@@ -867,6 +867,7 @@ html.tzOn .dTx,html.tzOn .pvTxt,html.tzOn .apX,html.tzOn .tx{font-size:calc(15.5
 <!-- HD0212WE264 -->
 <script src="shotedit.js"></script>
 <!-- HD#334 (#616): لکھنے کا فونٹ -->
+<link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=Noto+Naskh+Arabic&family=Noto+Nastaliq+Urdu&display=swap">
 <style>
 .wfRow{flex-wrap:wrap;margin-bottom:6px}
@@ -875,6 +876,22 @@ html[data-wf="kash"] #fText{font-family:NooriK,Noori,serif!important}html[data-w
 html[data-wf="noto"] #fText{font-family:'Noto Nastaliq Urdu',Noori,serif!important}html[data-wf="noto"] [data-fnt="noto"]{outline:2px solid var(--b2);background:var(--soft)}
 html[data-wf="naskh"] #fText{font-family:'Noto Naskh Arabic',serif!important}html[data-wf="naskh"] [data-fnt="naskh"]{outline:2px solid var(--b2);background:var(--soft)}
 html[data-wf="amiri"] #fText{font-family:Amiri,serif!important}html[data-wf="amiri"] [data-fnt="amiri"]{outline:2px solid var(--b2);background:var(--soft)}
+/* HD#336 (#618): نئے فونٹ + ہر ایپ کے اندر مسئلہ لکھنے کے ڈبے (#mhdText) میں بھی فونٹ */
+html[data-wf="noori"] #mhdText{font-family:Noori,'Jameel Noori Nastaleeq',serif!important;line-height:2.1}
+html[data-wf="kash"] #mhdText{font-family:NooriK,Noori,serif!important;line-height:2.1}
+html[data-wf="noto"] #mhdText{font-family:'Noto Nastaliq Urdu',Noori,serif!important;line-height:2.1}
+html[data-wf="naskh"] #mhdText{font-family:'Noto Naskh Arabic',serif!important;line-height:2.1}
+html[data-wf="amiri"] #mhdText{font-family:Amiri,serif!important;line-height:2.1}
+html[data-wf="alqalam"] #fText{font-family:AlQalam,Noori,serif!important}html[data-wf="alqalam"] [data-fnt="alqalam"]{outline:2px solid var(--b2);background:var(--soft)}
+html[data-wf="alqalam"] #mhdText{font-family:AlQalam,Noori,serif!important;line-height:2.1}
+html[data-wf="alfars"] #fText{font-family:AlFars,Noori,serif!important}html[data-wf="alfars"] [data-fnt="alfars"]{outline:2px solid var(--b2);background:var(--soft)}
+html[data-wf="alfars"] #mhdText{font-family:AlFars,Noori,serif!important;line-height:2.1}
+html[data-wf="sameer"] #fText{font-family:SameerAlmas,Noori,serif!important}html[data-wf="sameer"] [data-fnt="sameer"]{outline:2px solid var(--b2);background:var(--soft)}
+html[data-wf="sameer"] #mhdText{font-family:SameerAlmas,Noori,serif!important;line-height:2.1}
+html[data-wf="akram"] #fText{font-family:AkramU,Noori,serif!important}html[data-wf="akram"] [data-fnt="akram"]{outline:2px solid var(--b2);background:var(--soft)}
+html[data-wf="akram"] #mhdText{font-family:AkramU,Noori,serif!important;line-height:2.1}
+html[data-wf="gandhara"] #fText{font-family:GandharaSuls,Noori,serif!important}html[data-wf="gandhara"] [data-fnt="gandhara"]{outline:2px solid var(--b2);background:var(--soft)}
+html[data-wf="gandhara"] #mhdText{font-family:GandharaSuls,Noori,serif!important;line-height:2.1}
 </style>
 <script>
 (function(){
@@ -883,6 +900,12 @@ html[data-wf="amiri"] #fText{font-family:Amiri,serif!important}html[data-wf="ami
   document.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('[data-fnt]'); if(!b) return;
     var v=b.getAttribute('data-fnt'); h.setAttribute('data-wf',v);
+    try{ localStorage.setItem(K,v); }catch(x){}
+  });
+  /* HD#336: ہر ایپ کے اندر والے فارم کی فونٹ ڈبی */
+  document.addEventListener('change',function(e){
+    var s=e.target; if(!s||!s.hasAttribute||!s.hasAttribute('data-fntsel')) return;
+    var v=s.value; h.setAttribute('data-wf',v);
     try{ localStorage.setItem(K,v); }catch(x){}
   });
 })();
