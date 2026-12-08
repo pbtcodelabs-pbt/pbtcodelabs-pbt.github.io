@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#330';
-const UPDATE_NOTE = '📲 مدرسہ: «نیا موبائل — پرانا اکاؤنٹ واپس» کی درخواستیں اوپر نیلے ڈبے میں — «✅ منظور» دبائیں تو یہی MD ID، پیکج اور ریکارڈ نئے موبائل پر';
+const APP_VERSION = 'HD#331';
+const UPDATE_NOTE = '📎 نیا مسئلہ لکھتے وقت «📎 Zip» (صرف مالک): زپ مسئلے کے ساتھ — 🎨 فری Claude کو صرف یہ زپ (ایپ کی index.html ساتھ نہیں)، 🎒 زپ + ایپ، یا 🧠 پیڈ Claude کے لیے (گٹھڑی میں نہیں)';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1069,14 +1069,14 @@ async function zipLatestOne(id, repo, force) {
     LATEST[id] = v;
   } catch (e) { if (LATEST[id] === undefined) LATEST[id] = ''; }
   if (PEND[id] && (LATEST[id] === PEND[id] || (HDZips.serial(LATEST[id]) >= 0 && HDZips.serial(LATEST[id]) >= HDZips.serial(PEND[id])))) delete PEND[id];
-  if (was && LATEST[id] && LATEST[id] !== was && HDZips.serial(LATEST[id]) > HDZips.serial(was) && ISSUES.some(i => i.fcAt && i.fcApp === id && i.status !== 'done' && i.status !== 'dup')) setTimeout(() => { try { if (!document.querySelector('#sheet [data-fc]')) fcAutoDone(id, LATEST[id]); } catch (e) {} }, 400);   // نئی زپ کسی بھی فون سے لائیو ہوئی — خود پوچھے
+  if (was && LATEST[id] && LATEST[id] !== was && HDZips.serial(LATEST[id]) > HDZips.serial(was) && ISSUES.some(i => i.fcAt && i.fcApp === id && !zipOnly(i) && i.status !== 'done' && i.status !== 'dup')) setTimeout(() => { try { if (!document.querySelector('#sheet [data-fc]')) fcAutoDone(id, LATEST[id]); } catch (e) {} }, 400);   // نئی زپ کسی بھی فون سے لائیو ہوئی — خود پوچھے
   if (LATEST[id] !== was) zipChanged = true;
   fcSweep(id);
 }
 function fcSweep(id) {
   try {
     const v = LATEST[id]; if (!v || !Store.isOwner()) return;
-    const L = ISSUES.filter(i => i.fcAt && i.fcApp === id && i.status !== 'done' && i.status !== 'dup'); if (!L.length) return;
+    const L = ISSUES.filter(i => i.fcAt && i.fcApp === id && !zipOnly(i) && i.status !== 'done' && i.status !== 'dup'); if (!L.length) return;   /* HD#331: «صرف زپ» والا کام ایپ کی زپ سے خود حل نہیں */
     const done = [], fix = [];
     L.forEach(i => { if (!i.fcVer) fix.push(i); else if (i.fcVer !== v && HDZips.serial(v) > HDZips.serial(i.fcVer)) done.push(i.id); });
     fix.forEach(i => { i.fcVer = v; Store.update(i.id, { fcVer: v }).catch(() => {}); });   /* پرانی گٹھڑی: آج کا لائیو ورژن یاد — اگلی زپ پر خود حل */
@@ -2011,8 +2011,10 @@ function vForm() {
       <button type="button" class="tb" data-act="gallery">🖼️ ${T('gallery')}</button>
       <button type="button" class="tb" data-act="camera">📷</button>
       <button type="button" class="tb" data-act="pasteImg">📋 ${T('pasteImg')}</button>
+      ${Store.isOwner() ? `<button type="button" class="tb" data-act="pickZip">📎 Zip</button><input type="file" id="zipIn" accept=".zip,application/zip,application/x-zip-compressed" hidden>` : ''}
       <input type="file" id="fileIn" accept="image/*" multiple hidden><input type="file" id="camIn" accept="image/*" capture="environment" hidden></div>
     <div class="shots" id="shots">${shotsHTML()}</div>
+    <div id="zipBox">${zipBoxHTML()}</div>
     <div class="err" id="eText">${T('errText')}</div></div>
 
   <div class="fs"><div class="fh"><span class="n">3</span>${T('q5')} <small>— 🔒 ${T('q5s')}</small></div>
@@ -2062,6 +2064,51 @@ async function addShots(files) {
   }
   const s = $('#shots'); if (s) s.innerHTML = shotsHTML();
 }
+
+/* HD#331 (مالک کا حکم، 8 دسمبر 2026 — «مسئلے کے ساتھ زپ بھی لگے، گٹھڑی میں ساتھ جائے»): صرف مالک — «📎 Zip» (مثلاً MRD010.zip)؛
+   بھیجتے وقت زپ نجی ریپو APP-BUILDER کے `hd-zips/` میں (وہی گیٹ ہب اجازت نامہ `pbthd_ghtok`)، مسئلے پر `zip {path, name, size, mode}` (مالک کا update — اصول نہیں بدلے)۔
+   mode: only = 🎨 صرف یہ زپ (ڈیزائن / الگ کام — گٹھڑی میں ایپ کی index.html / sw.js / worker.js بالکل نہیں، الگ «ZIP-…» گٹھڑی؛ ایپ کی نئی زپ لائیو ہونے پر خود «حل» نہیں)؛
+   app = زپ + ایپ کی فائلیں (عام گٹھڑی، زپ `attached/<نمبر>/` میں)؛ paid = 🧠 پیڈ Claude کے لیے — کسی گٹھڑی میں نہیں (FCSK)۔ */
+const ZIP_REPO = 'pbtcodelabs-pbt/APP-BUILDER', ZIP_MAX = 40 * 1024 * 1024;
+const zipMB = n => (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + ' MB';
+function zipBoxHTML() {
+  if (!F || !F.zip) return '';
+  const E = LANG === 'en', z = F.zip, o = (v, ic, ur, en) => `<label class="zpM" style="display:flex;gap:8px;align-items:center;padding:7px 4px;font-size:14px"><input type="radio" name="zpMode" value="${v}" data-act="zipMode" ${z.mode === v ? 'checked' : ''}> ${ic} ${E ? en : ur}</label>`;
+  return `<div class="zpBox" style="border:2px solid #7c3aed;border-radius:14px;padding:10px;margin-top:8px;background:#faf5ff"><div style="display:flex;gap:8px;align-items:center"><b dir="ltr" style="flex:1;min-width:0;word-break:break-all">📦 ${esc(z.name)}</b><small>${zipMB(z.size)}</small><button type="button" class="tb red" data-act="rmZip">✕</button></div>
+    ${o('only', '🎨', 'فری Claude — صرف یہ زپ (ایپ کی فائلیں ساتھ نہیں)', 'Free Claude — only this zip (no app files)')}
+    ${o('app', '🎒', 'فری Claude — یہ زپ + ایپ کی فائلیں', 'Free Claude — this zip + app files')}
+    ${o('paid', '🧠', 'پیڈ Claude کے لیے — کسی گٹھڑی میں نہیں', 'For paid Claude — not in any bundle')}</div>`;
+}
+function zipPick(f) {
+  if (!f) return;
+  if (!/\.zip$/i.test(f.name)) { toast(LANG === 'en' ? '⚠️ Only a .zip file' : '⚠️ صرف .zip فائل', 4000); return; }
+  if (f.size > ZIP_MAX) { toast((LANG === 'en' ? '⚠️ Zip too big — max ' : '⚠️ زپ بہت بڑی — زیادہ سے زیادہ ') + zipMB(ZIP_MAX), 5000); return; }
+  F.zip = { file: f, name: f.name, size: f.size, mode: /^MRD/i.test(f.name) ? 'only' : 'app' };
+  const b = $('#zipBox'); if (b) b.innerHTML = zipBoxHTML();
+}
+async function zipSendUp(r, it) {
+  const z = it.zip; if (!z || !z.file || !Store.isOwner()) return;
+  const E = LANG === 'en';
+  if (!ghTok()) { toast(E ? '⚠️ Problem sent, but zip not attached — GitHub permission missing (📦 → 🔑)' : '⚠️ مسئلہ چلا گیا مگر زپ نہیں لگی — گیٹ ہب اجازت نامہ نہیں (📦 ← 🔑)', 8000); return; }
+  busy(true, '📎 ' + z.name + ' …');
+  try {
+    const path = 'hd-zips/' + r.no + '-' + z.name.replace(/[^A-Za-z0-9._-]+/g, '_');
+    const content = await z.file.arrayBuffer().then(b64);
+    const x = await fetch(`https://api.github.com/repos/${ZIP_REPO}/contents/${path}`, { method: 'PUT', headers: { Authorization: 'token ' + ghTok(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: `HD #${r.no}: zip ${z.name} (Help Desk)`, content, branch: 'main' }) });
+    if (!x.ok) throw new Error('GitHub ' + x.status);
+    const zp = { path, name: z.name, size: z.size, mode: z.mode };
+    await Store.update(r.id, { zip: zp });
+    const g = ISSUES.find(i => i.id === r.id); if (g) g.zip = zp;
+    if (z.mode === 'paid') { FCSK.add(r.id); fcSkSave(); }
+  } catch (e) { toast((E ? '⚠️ Problem sent, but zip not attached: ' : '⚠️ مسئلہ چلا گیا مگر زپ نہیں لگی: ') + (e.message || e), 8000); }
+}
+async function zipFetch(z) {
+  const r = await fetch(`https://api.github.com/repos/${ZIP_REPO}/contents/${z.path}?ref=main`, { headers: { Authorization: 'token ' + ghTok(), Accept: 'application/vnd.github.raw' }, cache: 'no-store' });
+  if (!r.ok) throw new Error('zip ' + r.status);
+  return new Uint8Array(await r.arrayBuffer());
+}
+const zipOnly = i => !!(i && i.zip && i.zip.mode === 'only');
 
 /* آواز */
 const REC = { on: false, mr: null, t0: 0, tm: 0, chunks: [] };
@@ -2135,16 +2182,16 @@ let LAST_SENT = [];
 let FCA_HOLD = 0;   /* بھیجنے کے دوران خودکار گٹھڑی چند سیکنڈ رکتی ہے تاکہ سب مسئلے ایک ہی گٹھڑی میں آئیں؛ بھیجنے کے فوراً بعد خود تیار ہوتی ہے */
 function mdSave() {
   try { localStorage.setItem('pbthd_multiDraft', JSON.stringify(MD)); }
-  catch (e) { try { localStorage.setItem('pbthd_multiDraft', JSON.stringify(MD.map(d => Object.assign({}, d, { shots: [], audio: null, audioMs: 0 })))); } catch (e2) {} }
+  catch (e) { try { localStorage.setItem('pbthd_multiDraft', JSON.stringify(MD.map(d => Object.assign({}, d, { shots: [], audio: null, audioMs: 0, zip: null })))); } catch (e2) {} }
 }
-const mdCur = () => ({ app: F.app, type: F.type, text: F.text.trim(), shots: (F.shots || []).slice(), audio: F.audio || null, audioMs: F.audioMs || 0 });
+const mdCur = () => ({ app: F.app, type: F.type, text: F.text.trim(), shots: (F.shots || []).slice(), audio: F.audio || null, audioMs: F.audioMs || 0, zip: F.zip || null });
 function mdAdd() {
   if (!F || F.acct) return;
   if (REC.on) { toast(T('mdRec'), 3000); return; }
   if (needText()) return;
   try { if (SR) SR.stop(); } catch (e) {}
   MD.push(mdCur()); mdSave();
-  F.text = ''; F.shots = []; F.audio = null; F.audioMs = 0; F.type = 'bug';
+  F.text = ''; F.shots = []; F.audio = null; F.audioMs = 0; F.type = 'bug'; F.zip = null;
   render(); window.scrollTo(0, 0);
   toast(T('mdAdded'), 3500);
 }
@@ -2156,7 +2203,7 @@ function mdEdit(k) {
   const d = MD[k]; if (!d || !F || REC.on) return;
   if (F.text.trim().length >= 3) MD[k] = mdCur(); else MD.splice(k, 1);
   mdSave();
-  F.type = d.type; F.text = d.text; F.shots = d.shots.slice(); F.audio = d.audio; F.audioMs = d.audioMs;
+  F.type = d.type; F.text = d.text; F.shots = d.shots.slice(); F.audio = d.audio; F.audioMs = d.audioMs; F.zip = d.zip && d.zip.file ? d.zip : null;
   if (d.app && d.app !== F.app) { F.app = d.app; history.replaceState(null, '', '#/new/' + encodeURIComponent(F.app)); parse(); }
   render(); window.scrollTo(0, 0);
 }
@@ -2188,6 +2235,7 @@ async function send() {
       const r = await Store.add({ app: it.app, type: it.type, text: it.text, name: nm, phone: P, ver: vr, dev: DEV, shots: it.shots.length, audio: !!it.audio, lang: LANG, hold: it.type === 'idea' && !Store.isOwner() ? 'decide' : '' }, blobs);
       rememberMine(r.id, 'new|0');
       addGhost({ id: r.id, no: r.no, app: it.app, type: it.type, text: it.text, created: Date.now() });
+      if (it.zip) await zipSendUp(r, it);   /* HD#331: زپ گٹھڑی بننے سے پہلے (FCA_HOLD) */
       sent.push({ r, app: it.app });
       if (k < nDraft) { MD.shift(); mdSave(); }   // بھیجا جا چکا ڈرافٹ فہرست سے نکلے؛ ناکامی پر باقی بچے رہیں
     }
@@ -2960,6 +3008,7 @@ function needText() {
 function bindForm() {
   const fi = $('#fileIn'); fi.onchange = () => { addShots([...fi.files]); fi.value = ''; };
   const ci = $('#camIn'); ci.onchange = () => { addShots([...ci.files]); ci.value = ''; };
+  const zi = $('#zipIn'); if (zi) zi.onchange = () => { zipPick(zi.files && zi.files[0]); zi.value = ''; };   /* HD#331 */
   const d = $('#drop');
   d.ondragover = e => { e.preventDefault(); d.classList.add('over'); };
   d.ondragleave = () => d.classList.remove('over');
@@ -3509,20 +3558,21 @@ async function fcBundles() {
   const picks = aiPicked(); if (!picks.length) return;
   if (!window.HDZips || !HDZips.zip) { toast('⚠️ zip'); return; }
   const E = LANG === 'en', enc = new TextEncoder(), done = [], fail = [], wait = ms => new Promise(r => setTimeout(r, ms)), wks = {};
-  const grp = new Map(); picks.forEach(p => { const k = appOf(p.i.app).id; if (!grp.has(k)) grp.set(k, []); grp.get(k).push(p.i); });
+  const grp = new Map(); picks.forEach(p => { const k = appOf(p.i.app).id + (zipOnly(p.i) ? '|zip|' + p.i.id : ''); if (!grp.has(k)) grp.set(k, []); grp.get(k).push(p.i); });   /* HD#331: «صرف زپ» والا مسئلہ اپنی الگ گٹھڑی */
   const jobs = [...grp.entries()];
   try {
     for (let k = 0; k < jobs.length; k++) {
-      const [aid, arr] = jobs[k], a = appOf(aid), nm = ZN(a), step = `(${k + 1}/${jobs.length})`;
+      const [gk, arr] = jobs[k], aid = gk.split('|')[0], zo = gk.includes('|zip|'), a = appOf(aid), nm = ZN(a), step = `(${k + 1}/${jobs.length})`;
       busy(true, `🎒 ${nm} ${step}`);
       try {
         const files = [], notes = []; let ver = '';
-        if (a.repo && HDZips.has(a.id)) {
+        if (zo) { /* HD#331: «صرف زپ» — ایپ کی فائلیں نہیں */ }
+        else if (a.repo && HDZips.has(a.id)) {
           const r = await HDZips.build(a.id, a.repo, st => busy(true, `🎒 ${nm} ${step} ${st || ''}`));
           ver = r.ver; r.files.forEach(f => files.push({ name: f.name, data: f.data }));
         } else notes.push('App files: not available from the zip system — ask the owner for the zip.');
         const z = (HDZips.ZA && HDZips.ZA[a.id]) || {}, sv = Object.assign({}, SRV, z.srv || {});
-        const withSrv = !!z.srv || FC_SRV_APPS.includes(a.id) || (typeof BN_SRV_RX !== 'undefined' && arr.some(i => BN_SRV_RX.test(i.text || '')));
+        const withSrv = !zo && (!!z.srv || FC_SRV_APPS.includes(a.id) || (typeof BN_SRV_RX !== 'undefined' && arr.some(i => BN_SRV_RX.test(i.text || ''))));
         if (withSrv) {
           try { const key = sv.repo + sv.path; if (!wks[key]) { const r = await fetch(`https://raw.githubusercontent.com/${sv.repo}/main/${sv.path}?t=${Date.now()}`, { cache: 'no-store' }); if (!r.ok) throw new Error('worker.js ' + r.status); wks[key] = new Uint8Array(await r.arrayBuffer()); }
             files.push({ name: 'server/worker.js', data: wks[key] }); } catch (e) { notes.push('server/worker.js: could not read (' + (e.message || e) + ')'); }
@@ -3537,7 +3587,11 @@ async function fcBundles() {
               if (b.kind === 'shot') { ns++; files.push({ name: `screenshots/${i.no}_${ns}.${/png/i.test(mt) ? 'png' : /webp/i.test(mt) ? 'webp' : 'jpg'}`, data: by }); }
               else if (b.kind === 'audio') { na++; files.push({ name: `voice/${i.no}_${na}.${/ogg/i.test(mt) ? 'ogg' : /mp4|m4a|aac/i.test(mt) ? 'm4a' : 'webm'}`, data: by }); } } catch (e) {}
           }
-          const txt = (claudeText(i) || i.text || '').replace(/\nScreenshots:[^\n]*/g, '').trim();
+          let zn = 0; const zb = zo ? 'attached/' : 'attached/' + i.no + '/';   /* HD#331: مسئلے کے ساتھ لگی زپ کھول کر اندر */
+          if (i.zip && i.zip.path) { busy(true, `📎 ${nm} #${i.no} ${i.zip.name}`);
+            try { (await zipRead(await zipFetch(i.zip))).forEach(x => { if (x && x.name && !/\/$/.test(x.name) && x.data) { files.push({ name: zb + x.name, data: x.data }); zn++; } }); }
+            catch (e) { notes.push(`#${i.no}: attached zip ${i.zip.name} could not be read (${e.message || e})`); } }
+          const txt = (claudeText(i) || i.text || '').replace(/\nScreenshots:[^\n]*/g, '').trim() + (zn ? `\nAttached zip: ${i.zip.name} → ${zb} (${zn} files)` : '');
           parts.push(`──────── ISSUE #${i.no} (${q + 1} of ${arr.length}) — ${i.type || ''} — ${fcBrief(i)} ────────\n${txt}\nScreenshots: ${ns ? 'screenshots/' + i.no + '_1…' + ns : 'none'}${na ? '   |   Voice: voice/' + i.no + '_…' : ''}`);
         }
         const url = aiRepo(a), nos = arr.map(i => '#' + i.no).join(', ');
@@ -3552,9 +3606,21 @@ async function fcBundles() {
           `=== مالک کے لیے ===\nیہ زپ فری Claude کو دیں: «سب مسئلے حل کرو»۔ واپسی: ایپ کی زپ → ہیلپ ڈیسک «📦 تازہ زپ» ← ${nm} ← «⬆️ Upload zip»${withSrv ? '؛ worker.js → اسی قطار میں «⬆️🖥️ Upload new worker.js»' : ''}۔ لائیو ہوتے ہی ہیلپ ڈیسک پوچھے گا کہ (${nos}) میں سے کون سے حل ہوئے — ✓ والے «✅ حل» اور گاہکوں کو جواب؛ باقی Claude کے پاس رہیں گے۔\n` +
           (notes.length ? '\n⚠️ ' + notes.join('\n⚠️ ') + '\n' : '');
         files.unshift({ name: 'issues.txt', data: enc.encode(title + '\n\n' + parts.join('\n\n')) });
-        files.unshift({ name: 'PROMPT.txt', data: enc.encode(promptTxt(a, arr, ver, url, withSrv)) });   /* HD0412FR308 */
-        files.unshift({ name: '00-READ-ME-FREE-CLAUDE.txt', data: enc.encode(readme) });
-        download(HDZips.zip(files), fcZipName(a, arr, ver));
+        if (zo) {   /* HD#331: «صرف زپ» — ایپ کا کوڈ نہیں؛ فری Claude صرف لگی ہوئی زپ کی اپنی ہدایت (START-HERE) پر */
+          const sh = files.find(f => /(^|\/)START-HERE\.md$/i.test(f.name));
+          files.unshift({ name: '00-READ-ME-FREE-CLAUDE.txt', data: enc.encode(`${title}\n${'='.repeat(70)}\n\nThis bundle has NO app code on purpose (no index.html, no sw.js, no worker.js). Do NOT ask for them and do NOT rebuild the app.\n\n` +
+            `=== WHAT TO DO ===\n1. Open ${sh ? sh.name : 'the instructions inside attached/ (START-HERE.md or README)'} FIRST and follow it exactly — it says what to make, the rules, and the name of the zip you must return.\n` +
+            `2. issues.txt = what the owner asked now (and screenshots/, voice/ if any). Where it differs from START-HERE, the owner's newest words win.\n` +
+            `3. Return ONE zip exactly as START-HERE says (next number, complete folder). No SOLVED.txt.\n` +
+            `4. LANGUAGE: talk to the owner ONLY in everyday spoken Urdu (اردو) — every message. Code and file names may stay English.\n\n` +
+            `=== مالک کے لیے ===\nیہ گٹھڑی فری Claude کو دیں: «START-HERE.md پڑھ کر کام کرو»۔ واپسی والی زپ: ہیلپ ڈیسک ← نیا مسئلہ ← «📎 Zip» ← «🧠 پیڈ Claude کے لیے» ← بھیج دیں؛ پھر پیڈ Claude کو چیٹ میں صرف مسئلے کا نمبر بتائیں۔\n` +
+            (notes.length ? '\n⚠️ ' + notes.join('\n⚠️ ') + '\n' : '')) });
+          download(HDZips.zip(files), 'ZIP-' + fcZipName(a, arr, ver));
+        } else {
+          files.unshift({ name: 'PROMPT.txt', data: enc.encode(promptTxt(a, arr, ver, url, withSrv)) });   /* HD0412FR308 */
+          files.unshift({ name: '00-READ-ME-FREE-CLAUDE.txt', data: enc.encode(readme) });
+          download(HDZips.zip(files), fcZipName(a, arr, ver));
+        }
         const now = Date.now();
         for (const i of arr) { const p = { fcAt: now, fcApp: a.id, fcRef: fcTag(a, arr, ver), fcVer: ver || LATEST[a.id] || '', status: i.status === 'new' ? 'work' : (i.status || 'work'), stage: 'claude', stageAt: now }; try { try { await Store.update(i.id, p); } catch (e0) { delete p.fcRef; await Store.update(i.id, p); } Object.assign(i, p); delete AI.sel[i.id]; } catch (e) { notes.push('#' + i.no + ': mark failed'); } }
         done.push(`${nm}: ${nos}`);
@@ -3577,7 +3643,7 @@ function fcAutoDone(appId, ver) {
       if (ids.length) fcMarkDone(ids, ver); else toast(LANG === 'en' ? 'Zip live — no open issue numbers in SOLVED.txt' : 'زپ لائیو — SOLVED.txt کے نمبروں میں کوئی کھلا مسئلہ نہیں', 5000);
       return; } } catch (e) {}
   /* HD0212WE262 (مالک کا حکم — «ٹک کا امتحان نہیں»): اسی ایپ کی نئی زپ لائیو = اس کی سب گٹھڑی والے مسئلے خود «✅ حل» + گاہک کو جواب؛ کوئی سوال / ٹک نہیں — حل نہ ہوا ہو تو گاہک دوبارہ لکھ دے گا */
-  const L = ISSUES.filter(i => i.fcAt && i.fcApp === appId && i.status !== 'done' && i.status !== 'dup'); if (!L.length) return;
+  const L = ISSUES.filter(i => i.fcAt && i.fcApp === appId && !zipOnly(i) && i.status !== 'done' && i.status !== 'dup'); if (!L.length) return;   /* HD#331 */
   fcMarkDone(L.map(i => i.id), ver);
 }
 /* HD0112TU259 (مالک کا حکم): نیا مسئلہ آتے ہی (مالک کے فون پر ہیلپ ڈیسک کھلا ہو) اسی ایپ کی گٹھڑی خود بن کر ڈاؤن لوڈ — بٹن / ٹک نہیں؛
@@ -3847,6 +3913,9 @@ document.addEventListener('click', async e => {
     case 'speak': toggleSpeak(); break;
     case 'gallery': $('#fileIn').click(); break;
     case 'camera': $('#camIn').click(); break;
+    case 'pickZip': { const zi = $('#zipIn'); if (zi) zi.click(); break; }   /* HD#331 */
+    case 'rmZip': if (F) { F.zip = null; const b = $('#zipBox'); if (b) b.innerHTML = ''; } break;
+    case 'zipMode': if (F && F.zip) F.zip.mode = t.value; return;
     case 'embedClose': try { parent.postMessage({ pbthd: 'close' }, '*'); } catch (_) {} break;
     case 'pasteImg': { const b = await clipImages(); if (b.length) { await addShots(b.map(x => new File([x], 'p.png', { type: x.type }))); toast('📋 ' + T('pasted')); } break; }
     case 'rmShot': if (!confirm(LANG === 'en' ? 'Remove this picture?' : 'یہ تصویر ہٹائیں؟')) break; F.shots.splice(+id, 1); $('#shots').innerHTML = shotsHTML(); break;
