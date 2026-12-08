@@ -2,8 +2,8 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#332';
-const UPDATE_NOTE = '✏️ نیا مسئلہ لکھتے وقت پہلے نام اور موبائل نمبر، پھر مسئلہ/مشورہ، عنوان اور تفصیل';
+const APP_VERSION = 'HD#333';
+const UPDATE_NOTE = '🔴 ایپ کیپسول کے گرد پروگریس اب شروع سے آخر تک ایک ہی چمکتا ہوا سرخ رنگ';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -991,7 +991,7 @@ function zEtaHtml(id) {
 setInterval(() => { document.querySelectorAll('#sheet [data-zeta]').forEach(el => { const id = el.getAttribute('data-zeta'), g = ZPG[id]; if (!g || g.pct >= 100 || !(PEND[id] || ZTRK[id])) { el.remove(); return; } const x = zEtaTxt(id); if (el.textContent !== x.main) el.textContent = x.main; el.classList.toggle('w', !x.num); }); }, 1000);
 /* HD0112TU258 (مالک کا حکم #507): گول پروگریس — خالی سے بھرتی؛ سرخ (0–25) ← پیلا (25–50) ← نیلا (50–75) ← سبز (75–100)؛ بیچ میں فیصد، 100 پر ✓ پھر غائب */
 const ZC = 113.1, ZDN = {}, ZFX = {}, ZRFB = {};
-const zCol = p => p > 75 ? '#16a34a' : p > 50 ? '#2563eb' : '#eab308';   /* HD0412FR306: 0–50 پیلا، 50–75 نیلا، 75–100 سبز */
+const zCol = p => '#dc2626';   /* HD#333 (#614): پورا پروگریس ایک ہی چمکتا ہوا سرخ رنگ (پہلے پیلا/نیلا/سبز) */
 const zOff = p => (ZC * (1 - p / 100)).toFixed(1);
 function zDoneHide(id) { if (ZDN[id]) return; ZDN[id] = Date.now(); setTimeout(() => { try { if (ZPG[id] && ZPG[id].pct >= 100) zipRefresh(); } catch (e) {} }, 2600); }
 function zpgHtml(id) {
