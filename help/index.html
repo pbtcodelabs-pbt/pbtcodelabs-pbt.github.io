@@ -820,6 +820,36 @@ html[lang=en] .dQDone b{font-family:var(--en);font-weight:700;font-size:20px}
 .htab span{font-size:18px;line-height:1.1}
 .htab.on{background:linear-gradient(135deg,#15803d,#166534);color:#fff}
 .hTab{display:none}.hTab.on{display:block}
+/* HD#345: نیا ڈیزائن (تصویر جیسا) — صرف شکل، مواد وہی */
+.stats{background:transparent!important;box-shadow:none!important;padding:0!important;gap:8px!important;margin:0 0 8px!important}
+.stats .st{border-radius:14px;padding:7px 4px 6px!important;box-shadow:0 1px 5px rgba(15,23,42,.09);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62px}
+.stats .st .v{font-size:23px!important;line-height:1.15!important}
+.stats .st .l{font-size:11.5px!important;line-height:1.35!important;color:#334155;font-weight:700}
+.stats .st.g{background:#e2f5e8!important}.stats .st.o{background:#fdeedb!important}.stats .st.b{background:#e1eafd!important}.stats .st.r{background:#fde3e6!important}
+.stats .st.g .v{color:#15803d}.stats .st.o .v{color:#c2570c}.stats .st.b .v{color:#1d4ed8}.stats .st.r .v{color:#dc2626}
+.hs{margin:0 0 10px!important}
+.hs .hsBx,.hs .hsBar #hsAppB{border:1px solid #d5dce8!important;background:#fff!important;border-radius:14px!important;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+.hs .hsBar button:not(#hsAppB){border-radius:14px!important}
+.htabs{padding:3px!important;border-radius:16px!important;margin:0 0 10px!important;gap:0!important;box-shadow:0 1px 6px rgba(15,23,42,.08)!important}
+.htab{border-radius:13px!important;padding:6px 2px 5px!important;font-size:11.5px!important;color:#334155;position:relative}
+.htab+.htab:not(.on)::before{content:"";position:absolute;inset-inline-start:0;top:22%;bottom:22%;width:1px;background:var(--line)}
+.htab span{font-size:19px!important}
+.htab.on{background:linear-gradient(180deg,#16a34a,#166534)!important;color:#fff!important;box-shadow:0 2px 6px rgba(22,101,52,.35)}
+.htab.on::before{display:none}
+.hTab[data-t="apps"] .secT{font-size:15px;margin:2px 4px 8px}
+.hTab[data-t="apps"] .apps{background:var(--card);border-radius:16px;box-shadow:0 1px 6px rgba(15,23,42,.08);padding:10px 8px;gap:8px}
+.hTab[data-t="apps"] .ap{background:#f6f8fc;border:1px solid #edf0f6;box-shadow:none;border-radius:13px}
+.hTab[data-t="apps"] .ap .n{font-weight:700}
+.hTab[data-t="videos"] #vbox{background:var(--card);border-radius:16px;box-shadow:0 1px 6px rgba(15,23,42,.08);padding:4px 10px 8px}
+.hTab[data-t="videos"] .secT{font-size:15px;margin:8px 2px 6px}
+.hTab[data-t="videos"] .vids{display:flex;overflow-x:auto;gap:8px;scroll-snap-type:x proximity;padding:0 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hTab[data-t="videos"] .vids::-webkit-scrollbar{display:none}
+.hTab[data-t="videos"] .vid{flex:0 0 47%;scroll-snap-align:start;box-shadow:none;border:1px solid var(--line);border-radius:14px;padding:6px;background:#fff}
+.hTab[data-t="videos"] .vth{border-radius:10px}
+.issHm .issB{border-radius:14px!important;height:56px!important;box-shadow:0 2px 7px rgba(15,23,42,.18)!important}
+.rk{border-radius:14px!important;box-shadow:0 1px 6px rgba(15,23,42,.09)!important}
+.hTab>.card,.hTab[data-t="upd"] .card,.hTab[data-t="info"] .card{border-radius:16px;box-shadow:0 1px 6px rgba(15,23,42,.08)}
+.urgHome{border-radius:16px!important}
 
 .zpTop .zpNo{flex:0 0 auto;min-width:22px;height:22px;border-radius:11px;background:#e2e8f0;color:#334155;font:800 12px/22px var(--en,sans-serif);text-align:center}
 .zpBar .tb{padding:7px 6px!important;font-size:13px}
@@ -876,7 +906,7 @@ html.tzOn .dTx,html.tzOn .pvTxt,html.tzOn .apX,html.tzOn .tx{font-size:calc(15.5
 <script src="shotedit.js"></script>
 <!-- HD#334 (#616): لکھنے کا فونٹ -->
 <!-- HD#337 (#619): 📎 مینو ایک قطار میں -->
-<!-- HD#344: ہوم کے چھ ٹیبز (ہوم · ایپس · ویڈیوز · اپڈیٹس · آرکائیو · معلومات) — پرانا سب کچھ وہی، صرف ترتیب -->
+<!-- HD#345 (نیا ڈیزائن) + HD#344: ہوم کے چھ ٹیبز (ہوم · ایپس · ویڈیوز · اپڈیٹس · آرکائیو · معلومات) — پرانا سب کچھ وہی، صرف ترتیب -->
 <!-- HD#342 (#627): فری Claude کی ہدایات میں پانچ پکے حکم (اردو، ورژن +۱، چیک، پہلے کا کام، اسکرین شاٹ) -->
 <!-- HD#341 (#625): پروگریس بڑا، سالڈ نیلا + سفید -->
 <!-- HD#340 (#623): پروگریس دائیں کونے پر بڑا نیلا گول -->

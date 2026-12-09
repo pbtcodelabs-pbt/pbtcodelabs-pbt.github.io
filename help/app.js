@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#344';
+const APP_VERSION = 'HD#345';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🗂️ ہوم اب ٹیبز میں — صرف ایپ کی اپنی چیزیں: ہوم · ایپس · ویڈیوز · اپڈیٹس · آرکائیو · معلومات';
+const UPDATE_NOTE = '🎨 نیا ڈیزائن: رنگین گنتی کے خانے، صاف ٹیبز، کارڈ میں ایپس، ویڈیوز کی قطار';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -611,9 +611,6 @@ function vHome() {
   if (!hDef.some(t => t[0] === HTAB)) HTAB = 'home';
   const hOn = t => (HTAB === t ? ' on' : '');
   return `
-  <div class="htabs">${hDef.map(t => `<button class="htab${hOn(t[0])}" data-act="htab" data-id="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('')}</div>
-  <div class="hTab${hOn('home')}" data-t="home">
-  ${own ? apprStrip() : ''}
   ${own ? `<div class="card stats" data-act="goOwner" style="cursor:pointer;grid-template-columns:repeat(4,1fr)">${countsHTML(hdCounts())}<div class="st g"><span class="v">${weekSolved(ISSUES)}</span><span class="l">✅ ${T('solvedWeek')}</span></div></div>` : `
   <div class="card stats">
     <div class="st g"><span class="v">${weekSolved(ISSUES)}</span><span class="l">✅ ${T('solvedWeek')}</span></div>
@@ -622,6 +619,9 @@ function vHome() {
       : `<div class="st b"><span class="v" style="font-size:19px">${avgReply()}</span><span class="l">⏱️ ${T('avgReply')}</span></div>`}
   </div>`}
   ${own ? homeSearch() : ''}
+  <div class="htabs">${hDef.map(t => `<button class="htab${hOn(t[0])}" data-act="htab" data-id="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('')}</div>
+  <div class="hTab${hOn('home')}" data-t="home">
+  ${own ? apprStrip() : ''}
   ${own ? issHomeBtns() : ''}
   ${mine && !own ? `<button class="mineBtn" data-act="mine"><span class="i">📋</span><span class="t"><b>${T('mine')} <span class="num">(${mine})</span></b><small>${T('mineSub')}</small></span>${un ? `<span class="dot">${un}</span>` : ''}<span>${LANG === 'en' ? '›' : '‹'}</span></button>` : ''}
   ${own ? urgHome() : ''}
