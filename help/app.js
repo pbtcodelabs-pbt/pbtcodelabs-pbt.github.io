@@ -2,11 +2,11 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#341';
+const APP_VERSION = 'HD#342';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n";
 
-const UPDATE_NOTE = '🔵 پروگریس گول بڑا — سالڈ نیلا بیک گراؤنڈ، سفید پٹی اور سفید ٪، بغیر بلر';
+const UPDATE_NOTE = '🧭 ہوم میں 6 ٹیب (Home/Apps/Videos/Updates/Archive/Info)، اور زپ اپلوڈ میں فیصد کی پٹی کے ساتھ تفصیل';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -585,6 +585,18 @@ document.addEventListener('click', e => {
   const q = $('#hsQ'), a = $('#hsApp'); if (q) q.value = ''; if (a) a.value = '';
   hsPaint();
 });
+/* HD#342 (#626): ہوم کے ٹیب — Home / Apps / Videos / Updates / Archive / Info؛ سب پرانے بٹن اور حصے وہیں ہیں، صرف الگ الگ ٹیب میں سجے ہیں */
+let HT = (() => { try { return localStorage.getItem('pbthd_htab') || 'home'; } catch (_) { return 'home'; } })();
+function htabBar(own) {
+  const E = LANG === 'en';
+  const T6 = [['home', '🏠', 'Home', 'ہوم'], ['apps', '▦', 'Apps', 'ایپس'], ['videos', '▶', 'Videos', 'ویڈیوز'], ['updates', '🔄', 'Updates', 'اپڈیٹس'], ['archive', '🗂', 'Archive', 'آرکائیو'], ['info', 'ⓘ', 'Info', 'معلومات']].filter(t => t[0] !== 'archive' || own);
+  if (!T6.some(t => t[0] === HT)) HT = 'home';
+  return `<div class="htabs" role="tablist">${T6.map(t => `<button class="htab${t[0] === HT ? ' on' : ''}" role="tab" data-act="htab" data-id="${t[0]}"><i>${t[1]}</i><span>${E ? t[2] : t[3]}</span></button>`).join('')}</div>`;
+}
+function updTabHTML(own) {
+  const E = LANG === 'en';
+  return `<div class="card"><div class="info"><span class="i">🔄</span><div><b>${esc(APP_VERSION)}</b> — ${esc(UPDATE_NOTE)}</div></div>${own ? `<button class="tb" data-act="zips" style="width:100%;margin-top:10px">📦 ${E ? 'Latest zip' : 'تازہ زپ'}</button>` : ''}</div>`;
+}
 function vHome() {
   const own = Store.isOwner();
   const pub = publicList();
@@ -597,7 +609,8 @@ function vHome() {
     const n = open.filter(i => i.app === a.id).length - nn; // نیلا = جن پر کام چل رہا ہے (نئے الگ سرخ میں)
     return `<button class="ap" data-act="${own && a.id !== 'HD' ? 'oapp' : 'app'}" data-id="${esc(a.id)}">${nn ? `<span class="bd2">${nn} ${LANG === 'en' ? 'new' : (nn === 1 ? 'نیا' : 'نئے')}</span>` : ''}${appIcon(a)}<span class="n ${/[a-z]/i.test(AN(a)) && LANG !== 'en' ? 'en' : ''}">${esc(AN(a))}</span>${n ? `<span class="bd">${n}</span>` : ''}</button>`;
   }).join('');
-  return `
+  return `${htabBar(own)}
+  ${HT === 'home' ? `
   ${own ? apprStrip() : ''}
   ${own ? `<div class="card stats" data-act="goOwner" style="cursor:pointer;grid-template-columns:repeat(4,1fr)">${countsHTML(hdCounts())}<div class="st g"><span class="v">${weekSolved(ISSUES)}</span><span class="l">✅ ${T('solvedWeek')}</span></div></div>` : `
   <div class="card stats">
@@ -610,17 +623,22 @@ function vHome() {
   ${own ? issHomeBtns() : ''}
   ${mine && !own ? `<button class="mineBtn" data-act="mine"><span class="i">📋</span><span class="t"><b>${T('mine')} <span class="num">(${mine})</span></b><small>${T('mineSub')}</small></span>${un ? `<span class="dot">${un}</span>` : ''}<span>${LANG === 'en' ? '›' : '‹'}</span></button>` : ''}
   ${own ? urgHome() : ''}
+  ` : ''}
+  ${HT === 'apps' ? `
   <div class="secT">📱 ${T('chooseApp')} <small>— ${T('chooseAppSub')}</small></div>
   ${own ? ordBar() : ''}
   <div class="apps">${tiles}</div>
-  ${own ? `<div style="text-align:center;margin:8px 0"><button class="arcBtn" data-act="arcOpen">${ARC_ICO(24)}<span>ARCHIVE <b>${arcList().length}</b></span></button></div>` : ''}
   ${own ? rankBtns() : ''}
-  ${videosHTML()}
+  ` : ''}
+  ${HT === 'videos' ? `${videosHTML()}` : ''}
+  ${HT === 'updates' ? `${updTabHTML(own)}` : ''}
+  ${HT === 'archive' && own ? `${own ? `<div style="text-align:center;margin:8px 0"><button class="arcBtn" data-act="arcOpen">${ARC_ICO(24)}<span>ARCHIVE <b>${arcList().length}</b></span></button></div>` : ''}` : ''}
+  ${HT === 'info' ? `
   <div class="card" style="margin-top:16px">
     <div class="info"><span class="i">🕘</span><div><b>${T('hours')}:</b> ${esc(hrs)}</div></div>
     <div class="info" style="margin-top:6px"><span class="i">🛡️</span><div>${T('whyHere')}</div></div>
   </div>
-  ${foot()}`;
+  ${foot()}` : ''}`;
 }
 
 /* HD0211MO020 — گاہک کی پیش رفت پٹی (مالک کا حکم): سادہ الفاظ، کوئی تکنیکی نام نہیں — «ہماری ٹیم / ہمارے انجینئر» */
@@ -1116,12 +1134,15 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && $(
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 setInterval(() => { try { if (!document.hidden && window.HDZips && Store.isOwner() && ISSUES.some(i => i.fcAt && i.status !== 'done' && i.status !== 'dup')) zipLatestAll(true); } catch (e) {} }, 90000);
 /* پروگریس بار + پیغام کو بغیر پورا پینل دوبارہ بنائے آہستہ آہستہ چلانا (پینل بند ہو تو چپ چاپ صرف حالت یاد رکھتا ہے) */
+/* HD#342 (#626): اپلوڈ کی سیدھی پٹی — فیصد + ساتھ تفصیل (زپ جا رہی ہے / انزپ / گیٹ ہب پش / لائیو) */
+function zLn(id) { const g = ZPG[id]; if (!g) return ''; const p = Math.max(0, Math.min(100, g.pct | 0)); return `<div class="zLn${p >= 100 ? ' ok' : ''}" data-zl="${esc(id)}"><div class="zLb"><i style="width:${p}%"></i></div><b>${p >= 100 ? '✓ 100%' : p + '%'}</b></div>`; }
 function zpUpd(id, pct, msg) {
   if (pct != null) ZPG[id] = { pct }; if (msg != null) ZUP[id] = msg;
   if (!$('#sheet [data-zi]')) return;
   const q = s => document.querySelector(`#sheet [data-zi="${(window.CSS && CSS.escape) ? CSS.escape(id) : id}"] ${s}`), bar = q('.zpP'), u = q('.zpU');
   if ((pct != null && !bar) || (msg && !u)) { zipSheet(); return; }
   if (pct != null) zRingUpd(bar, pct);
+  if (pct != null) { const l = q('.zLb i'), lp = q('.zLn b'), ln = q('.zLn'); if (l) l.style.width = pct + '%'; if (lp) lp.textContent = pct >= 100 ? '✓ 100%' : pct + '%'; if (ln) ln.classList.toggle('ok', pct >= 100); }
   if (msg != null && u) u.textContent = msg;
 }
 /* HD1211TH085 (مالک کا حکم): زپ فہرست — A→Z / Z→A، تیر ▲▼ سے اپنی مرضی کی ترتیب، 💾 Save دبانے پر یہ ترتیب اسی فون میں پکی (✅) */
@@ -1251,6 +1272,7 @@ function zipSheet() {
       ${zRow308(a, c)}
       ${'' && zSecOrder().map(k => k === 'dl' ? `<div class="zq zqD zq2" title="DOWNLOAD"><span class="zqL"><s>DOWNLOAD</s></span><button class="tb sq" data-act="zipGo" data-id="${esc(a.id)}"><i>${ZSV(ZIC.box)}</i><s>Zip</s></button><button class="tb sq zW zZW" data-act="zipSrv" data-id="${esc(a.id)}" title="Zip + worker.js"><em>📦<b>+</b>🖥️</em><s>Zip + worker</s></button>${c && c.blob ? `<button class="tb sq zpRdy" data-act="zipDl" data-id="${esc(a.id)}"><i>${ZSV(ZIC.ok)}</i><s>Save</s></button>` : ''}</div>` : k === 'ul' ? `<div class="zq zqU zq2" title="UPLOAD"><span class="zqL"><s>UPLOAD</s></span><button class="tb sq" data-act="zipUp" data-id="${esc(a.id)}"><i>${ZSV(ZIC.box)}</i><s>Zip</s></button><button class="tb sq zW" data-act="zipSrvUp" data-id="${esc(a.id)}"><i>${ZSV(ZIC.srv)}</i><s>worker</s></button><button class="tb sq zpCx${(PEND[a.id] || ZTRK[a.id] || ZXHR[a.id] || zlsGet(ZPK)[a.id] || ZPG[a.id]) ? '' : ' idle'}" data-act="zipCx" data-id="${esc(a.id)}" title="Cancel"><i>${ZSV('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>')}</i><s>Cancel</s></button></div>` : apkRow(a)).join('')}
       <div class="zpFt"><div class="zpFtL">${zpgHtml(a.id)}</div></div>
+      ${ZPG[a.id] ? zLn(a.id) : ''}
       ${ZUP[a.id] ? `<div class="zpU" dir="auto">${esc(ZUP[a.id])}</div>` : ''}
     </div>`; }).join('')}</div></div>`, true);
   { const o2 = document.querySelector('#sheet .zOrd'); if (o2 && osT) o2.scrollTop = osT; zFxApply(); }
@@ -1869,7 +1891,7 @@ async function zipUpGo(id, f) {
     const r = await new Promise((res, rej) => {
       const x = new XMLHttpRequest(); ZXHR[id] = x; x.open('PUT', `https://api.github.com/repos/${repo}/contents/${encodeURIComponent(name)}`);
       x.setRequestHeader('Authorization', 'token ' + ghTok()); x.setRequestHeader('Content-Type', 'application/json');
-      x.upload.onprogress = e => { if (live() && e.lengthComputable) zpUpd(id, Math.min(24, Math.floor(e.loaded / e.total * 24))); };
+      x.upload.onprogress = e => { if (live() && e.lengthComputable) { const n = Math.min(24, Math.floor(e.loaded / e.total * 24)); zpUpd(id, n, '⬆️ Uploading zip to GitHub… ' + Math.round(e.loaded / e.total * 100) + '%'); } };
       x.onload = () => res({ status: x.status, ok: x.status >= 200 && x.status < 300 });
       x.onerror = () => rej(new Error(E ? 'network error' : 'نیٹ ورک خرابی')); x.onabort = () => rej(new Error('cancelled')); x.timeout = 300000; x.ontimeout = () => rej(new Error('upload timed out — try again'));
       x.send(JSON.stringify(body));
@@ -3830,6 +3852,7 @@ document.addEventListener('click', async e => {
       toast(LANG === 'en' ? '📋 Copied — paste it in the Claude chat and send' : '📋 کاپی ہو گیا — Claude کی چیٹ میں پیسٹ کر کے بھیج دیں', 6000);
       setTimeout(() => window.open(CLAUDE_CHAT, '_blank'), 700);
       break; }
+    case 'htab': HT = id; try { localStorage.setItem('pbthd_htab', id); } catch (_) {} render(); window.scrollTo(0, 0); break;
     case 'vtab': { VTAB = id; try { localStorage.setItem('pbthd_vtab', id); } catch (_) {} const vb = document.getElementById('vbox'); if (vb) vb.outerHTML = videosHTML(); break; }
     case 'vplay': playVideo(id); break;
     case 'vshare': shareVideo(id); break;
