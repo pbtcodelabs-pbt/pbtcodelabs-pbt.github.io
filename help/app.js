@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#353';
+const APP_VERSION = 'HD#354';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '💬 چیٹ باکس پورے پیج میں، بائیں طرف کھڑا مائک (بول کر اردو لکھیں)؛ پوسٹر بھیجنے پر سیدھی اسی بندے کی واٹس ایپ چیٹ کھلتی ہے اور My City Shines کا Play Store لنک ساتھ جاتا ہے';
+const UPDATE_NOTE = '✍️ نیا مسئلہ لکھنے کا خانہ دبانے پر پورے پیج میں کھلتا ہے، بائیں طرف کھڑا مائک (بول کر اردو لکھیں)؛ ہیڈر کا عنوان اب کٹتا نہیں';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -2078,9 +2078,10 @@ function vForm() {
   <div class="fs"><div class="fh"><span class="n">2</span>${T('q2')} <b class="req">*</b> <small>— ${T('q2s')}</small></div>
     <div class="tzRow">${tzBar()}</div>
     <div class="tools wfRow"><button type="button" class="tb" data-fnt="noori" style="font-family:Noori,'Jameel Noori Nastaleeq',serif">نوری نستعلیق</button><button type="button" class="tb" data-fnt="kash" style="font-family:NooriK,Noori,serif">نوری کشیدہ</button><button type="button" class="tb" data-fnt="noto" style="font-family:'Noto Nastaliq Urdu',Noori,serif">نوٹو نستعلیق</button><button type="button" class="tb" data-fnt="naskh" style="font-family:'Noto Naskh Arabic',serif">نسخ</button><button type="button" class="tb" data-fnt="amiri" style="font-family:Amiri,serif">امیری</button><button type="button" class="tb" data-fnt="alqalam" style="font-family:AlQalam,Noori,serif">القلم خاور</button><button type="button" class="tb" data-fnt="alfars" style="font-family:AlFars,Noori,serif">الفارس ابان</button><button type="button" class="tb" data-fnt="sameer" style="font-family:SameerAlmas,Noori,serif">سمیر الماس</button><button type="button" class="tb" data-fnt="akram" style="font-family:AkramU,Noori,serif">اکرم یونیکوڈ</button><button type="button" class="tb" data-fnt="gandhara" style="font-family:GandharaSuls,Noori,serif">گندھارا ثلث</button></div>
-    <textarea class="big" id="fText" dir="auto" data-in="text" placeholder="${T('ph')}">${esc(F.text)}</textarea>
+    <div class="fTxW" id="fTxW"><div class="fTxTop"><b>${T('q2')}</b><button type="button" class="tb" data-act="fTxClose">✓ ${LANG === 'en' ? 'Done' : 'مکمل'}</button></div>
+      <div class="fTxIn">${sr ? `<button type="button" class="chMicB" id="spkBtn" data-act="speak" aria-label="${T('speak')}" title="${T('speak')}">${chMicSvg()}<i class="chRec"></i></button><span class="chMicL" aria-hidden="true"></span>` : ''}<textarea class="big" id="fText" dir="auto" data-in="text" placeholder="${T('ph')}">${esc(F.text)}</textarea></div></div>
     <div class="tools"><button type="button" class="tb" data-act="pasteText">📋 ${T('paste')}</button>
-      ${sr ? `<button type="button" class="tb" id="spkBtn" data-act="speak">🎙️ ${T('speak')}</button><select class="tb" id="spkLang" aria-label="language">${SPK_LANGS.map(([c, l, e]) => `<option value="${c}" ${c === spkLang() ? 'selected' : ''}>${l === e ? l : l + ' — ' + e}</option>`).join('')}</select>` : ''}
+      ${sr ? `<select class="tb" id="spkLang" aria-label="language">${SPK_LANGS.map(([c, l, e]) => `<option value="${c}" ${c === spkLang() ? 'selected' : ''}>${l === e ? l : l + ' — ' + e}</option>`).join('')}</select>` : ''}
       <button type="button" class="tb" data-act="pvText">👁️ ${T('pv')}</button>
       <span class="cnt" id="cnt">${F.text.length}</span></div>
     <!-- HD0411WE036 (مالک کا حکم): آواز اور اسکرین شاٹ اسی ڈبے کے نیچے ایک قطار میں — پہلے بھی لگ سکیں، روک صرف بھیجتے وقت -->
@@ -2226,6 +2227,10 @@ function pvTextSheet() {
     <div class="pvTxt" dir="auto">${t ? esc(t).replace(/\n/g, '<br>') : `<i>${T('pvE')}</i>`}</div>
     <button type="button" class="btn pvEd" data-act="pvEdit">${T('pvEdit')}</button>`);
 }
+/* HD#354 (#635/#636): نیا مسئلہ لکھنے کا خانہ دبانے پر پورے پیج میں کھلے؛ «✓ مکمل» پر واپس */
+function fTxOpen() { const w = $('#fTxW'); if (w) { w.classList.add('full'); document.documentElement.classList.add('fTxOn'); } }
+function fTxClose() { const w = $('#fTxW'); if (w) w.classList.remove('full'); document.documentElement.classList.remove('fTxOn'); try { if (SR) SR.stop(); } catch (e) {} try { const x = $('#fText'); if (x) { x.blur(); fitText(x); } } catch (e) {} }
+document.addEventListener('focusin', e => { if (e.target && e.target.id === 'fText') fTxOpen(); });
 function toggleSpeak() {
   const btn = $('#spkBtn');
   if (SR) { SR.stop(); return; }
@@ -2237,10 +2242,11 @@ function toggleSpeak() {
       const ta = $('#fText'); if (ta) { ta.value = F.text; fitText(ta); } $('#cnt') && ($('#cnt').textContent = F.text.length);
     }
   };
-  SR.onend = () => { SR = null; if (btn) { btn.classList.remove('rec'); btn.innerHTML = '🎙️ ' + T('speak'); } };
+  const mic = !!(btn && btn.classList.contains('chMicB'));
+  SR.onend = () => { SR = null; if (btn) { btn.classList.remove('rec', 'on'); if (!mic) btn.innerHTML = '🎙️ ' + T('speak'); } };
   SR.onerror = () => toast(T('micErr'));
   SR.start();
-  if (btn) { btn.classList.add('rec'); btn.innerHTML = '⏹ ' + T('stopSpeak'); }
+  if (btn) { btn.classList.add('rec'); if (mic) btn.classList.add('on'); else btn.innerHTML = '⏹ ' + T('stopSpeak'); }
 }
 async function clipText() {
   try { return await navigator.clipboard.readText(); } catch (e) { toast(T('noClip'), 3500); return null; }
@@ -3067,6 +3073,7 @@ function render() {
   const V = { home: vHome, app: vApp, new: vForm, thanks: vThanks, mine: vMine, i: vOne, owner: vOwner, party: vParty, chat: vChat, chats: vChats, ochat: vOChat, faqs: vFaqs }[R.v] || vHome;
   if (forceEn) LANG = 'en';
   try { $('#main').innerHTML = V(); } finally { LANG = keepL; }
+  document.documentElement.classList.remove('fTxOn');
   try { document.documentElement.classList.toggle('chPg', R.v === 'chat' || R.v === 'ochat'); if (CHSR && R.v !== 'chat' && R.v !== 'ochat') CHSR.stop(); } catch (e) {}
   if (R.v === 'new' && F && F.acct) { setTimeout(acctSend, 300); }
   else if (R.v === 'new') { bindForm(); const ft = $('#fText'); if (ft && ft.value) { ft.style.height = 'auto'; ft.style.height = Math.min(ft.scrollHeight + 4, Math.round(innerHeight * 0.6)) + 'px'; } }
@@ -3317,6 +3324,14 @@ html.chPg,html.chPg body{overflow:hidden}
 .chMicB.on{background:radial-gradient(ellipse 80% 30% at 50% 100%,rgba(255,255,255,.6),rgba(255,255,255,0) 72%),linear-gradient(180deg,#fda4af 0%,#f43f5e 55%,#9f1239 100%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),0 0 0 3px rgba(244,63,94,.35)}
 .chMicB.on .chRec{display:block;animation:chRecP 1.1s infinite}
 @keyframes chRecP{0%{box-shadow:0 0 0 0 rgba(239,68,68,.75)}100%{box-shadow:0 0 0 9px rgba(239,68,68,0)}}
+.fTxW .fTxTop{display:none}.fTxIn{display:flex;gap:6px;align-items:stretch;direction:ltr}.fTxIn textarea.big{flex:1;min-width:0}
+.fTxW .chMicB{min-height:96px}
+.fTxW.full{position:fixed;left:0;right:0;top:0;bottom:calc(var(--navH,62px) + env(safe-area-inset-bottom));z-index:60;background:#fff;padding:10px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
+body.kb .fTxW.full,html.embed .fTxW.full{bottom:0}
+.fTxW.full .fTxTop{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:17px}
+.fTxW.full .fTxIn{flex:1 1 auto;min-height:0}
+.fTxW.full textarea.big{height:100%!important;max-height:none!important;resize:none}
+html.fTxOn,html.fTxOn body{overflow:hidden}
 .chMicL{flex:none;width:2px;align-self:stretch;border-radius:2px;background:linear-gradient(180deg,rgba(148,163,184,0),#94a3b8 14%,#94a3b8 86%,rgba(148,163,184,0))}`; document.head.appendChild(s); })();
 
 /* ---------- واقعات ---------- */
@@ -4063,7 +4078,8 @@ document.addEventListener('click', async e => {
     case 'copyAcct': { const i = ISSUES.find(x => x.id === DET.id); try { await navigator.clipboard.writeText(i.text || ''); toast('📋 ✅'); } catch (_) { toast('⚠️'); } break; }
     case 'pvEdit': { closeSheet(); const t = $('#fText'); if (t) { t.scrollIntoView({ block: 'center' }); setTimeout(() => { t.focus(); t.setSelectionRange(t.value.length, t.value.length); fitText(t); }, 200); } break; }
     case 'pasteText': { const s = await clipText(); if (s) { F.text = (F.text ? F.text + '\n' : '') + s; $('#fText').value = F.text; fitText($('#fText')); $('#cnt').textContent = F.text.length; toast('📋 ' + T('pasted')); } break; }
-    case 'speak': toggleSpeak(); break;
+    case 'speak': fTxOpen(); try { const x = $('#fText'); if (x) x.blur(); } catch (e) {} toggleSpeak(); break;
+    case 'fTxClose': fTxClose(); break;
     case 'gallery': $('#fileIn').click(); break;
     case 'camera': $('#camIn').click(); break;
     case 'pickZip': { const zi = $('#zipIn'); if (zi) zi.click(); break; }   /* HD#331 */
