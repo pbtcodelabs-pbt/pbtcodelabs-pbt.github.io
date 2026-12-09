@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#343';
+const APP_VERSION = 'HD#344';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🗂️ ہوم اب ٹیبز میں: ہوم · ایپس · ویڈیوز · اپڈیٹس · آرکائیو · معلومات';
+const UPDATE_NOTE = '🗂️ ہوم اب ٹیبز میں — صرف ایپ کی اپنی چیزیں: ہوم · ایپس · ویڈیوز · اپڈیٹس · آرکائیو · معلومات';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -593,18 +593,6 @@ document.addEventListener('click', e => {
   const q = $('#hsQ'), a = $('#hsApp'); if (q) q.value = ''; if (a) a.value = '';
   hsPaint();
 });
-/* HD#342 (#626): ہوم کے ٹیب — Home / Apps / Videos / Updates / Archive / Info؛ سب پرانے بٹن اور حصے وہیں ہیں، صرف الگ الگ ٹیب میں سجے ہیں */
-let HT = (() => { try { return localStorage.getItem('pbthd_htab') || 'home'; } catch (_) { return 'home'; } })();
-function htabBar(own) {
-  const E = LANG === 'en';
-  const T6 = [['home', '🏠', 'Home', 'ہوم'], ['apps', '▦', 'Apps', 'ایپس'], ['videos', '▶', 'Videos', 'ویڈیوز'], ['updates', '🔄', 'Updates', 'اپڈیٹس'], ['archive', '🗂', 'Archive', 'آرکائیو'], ['info', 'ⓘ', 'Info', 'معلومات']].filter(t => t[0] !== 'archive' || own);
-  if (!T6.some(t => t[0] === HT)) HT = 'home';
-  return `<div class="htabs" role="tablist">${T6.map(t => `<button class="htab${t[0] === HT ? ' on' : ''}" role="tab" data-act="htab" data-id="${t[0]}"><i>${t[1]}</i><span>${E ? t[2] : t[3]}</span></button>`).join('')}</div>`;
-}
-function updTabHTML(own) {
-  const E = LANG === 'en';
-  return `<div class="card"><div class="info"><span class="i">🔄</span><div><b>${esc(APP_VERSION)}</b> — ${esc(UPDATE_NOTE)}</div></div>${own ? `<button class="tb" data-act="zips" style="width:100%;margin-top:10px">📦 ${E ? 'Latest zip' : 'تازہ زپ'}</button>` : ''}</div>`;
-}
 function vHome() {
   const own = Store.isOwner();
   const pub = publicList();
@@ -651,7 +639,6 @@ function vHome() {
   <div class="card">
     <div class="info"><span class="i">🔖</span><div><b>${E ? 'Current version' : 'موجودہ ورژن'}:</b> <span class="num">${APP_VERSION}</span></div></div>
     <div class="info" style="margin-top:6px"><span class="i">🆕</span><div><b>${E ? 'What’s new' : 'کیا نیا ہے'}:</b> ${esc(UPDATE_NOTE)}</div></div>
-    <button class="tb" data-act="htUpdChk" style="margin-top:10px">🔄 ${E ? 'Check for update' : 'اپڈیٹ چیک کریں'}</button>
   </div>
   </div>
   ${own ? `<div class="hTab${hOn('arc')}" data-t="arc">
@@ -662,7 +649,6 @@ function vHome() {
     <div class="info"><span class="i">🕘</span><div><b>${T('hours')}:</b> ${esc(hrs)}</div></div>
     <div class="info" style="margin-top:6px"><span class="i">🛡️</span><div>${T('whyHere')}</div></div>
   </div>
-  <button class="tb" data-act="faqs" style="width:100%">📖 ${E ? 'Questions & answers (FAQ)' : 'سوالات و جوابات (FAQ)'}</button>
   </div>
   ${foot()}`;
 }
@@ -1160,15 +1146,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && $(
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 setInterval(() => { try { if (!document.hidden && window.HDZips && Store.isOwner() && ISSUES.some(i => i.fcAt && i.status !== 'done' && i.status !== 'dup')) zipLatestAll(true); } catch (e) {} }, 90000);
 /* پروگریس بار + پیغام کو بغیر پورا پینل دوبارہ بنائے آہستہ آہستہ چلانا (پینل بند ہو تو چپ چاپ صرف حالت یاد رکھتا ہے) */
-/* HD#342 (#626): اپلوڈ کی سیدھی پٹی — فیصد + ساتھ تفصیل (زپ جا رہی ہے / انزپ / گیٹ ہب پش / لائیو) */
-function zLn(id) { const g = ZPG[id]; if (!g) return ''; const p = Math.max(0, Math.min(100, g.pct | 0)); return `<div class="zLn${p >= 100 ? ' ok' : ''}" data-zl="${esc(id)}"><div class="zLb"><i style="width:${p}%"></i></div><b>${p >= 100 ? '✓ 100%' : p + '%'}</b></div>`; }
 function zpUpd(id, pct, msg) {
   if (pct != null) ZPG[id] = { pct }; if (msg != null) ZUP[id] = msg;
   if (!$('#sheet [data-zi]')) return;
   const q = s => document.querySelector(`#sheet [data-zi="${(window.CSS && CSS.escape) ? CSS.escape(id) : id}"] ${s}`), bar = q('.zpP'), u = q('.zpU');
   if ((pct != null && !bar) || (msg && !u)) { zipSheet(); return; }
   if (pct != null) zRingUpd(bar, pct);
-  if (pct != null) { const l = q('.zLb i'), lp = q('.zLn b'), ln = q('.zLn'); if (l) l.style.width = pct + '%'; if (lp) lp.textContent = pct >= 100 ? '✓ 100%' : pct + '%'; if (ln) ln.classList.toggle('ok', pct >= 100); }
   if (msg != null && u) u.textContent = msg;
 }
 /* HD1211TH085 (مالک کا حکم): زپ فہرست — A→Z / Z→A، تیر ▲▼ سے اپنی مرضی کی ترتیب، 💾 Save دبانے پر یہ ترتیب اسی فون میں پکی (✅) */
@@ -1298,7 +1281,6 @@ function zipSheet() {
       ${zRow308(a, c)}
       ${'' && zSecOrder().map(k => k === 'dl' ? `<div class="zq zqD zq2" title="DOWNLOAD"><span class="zqL"><s>DOWNLOAD</s></span><button class="tb sq" data-act="zipGo" data-id="${esc(a.id)}"><i>${ZSV(ZIC.box)}</i><s>Zip</s></button><button class="tb sq zW zZW" data-act="zipSrv" data-id="${esc(a.id)}" title="Zip + worker.js"><em>📦<b>+</b>🖥️</em><s>Zip + worker</s></button>${c && c.blob ? `<button class="tb sq zpRdy" data-act="zipDl" data-id="${esc(a.id)}"><i>${ZSV(ZIC.ok)}</i><s>Save</s></button>` : ''}</div>` : k === 'ul' ? `<div class="zq zqU zq2" title="UPLOAD"><span class="zqL"><s>UPLOAD</s></span><button class="tb sq" data-act="zipUp" data-id="${esc(a.id)}"><i>${ZSV(ZIC.box)}</i><s>Zip</s></button><button class="tb sq zW" data-act="zipSrvUp" data-id="${esc(a.id)}"><i>${ZSV(ZIC.srv)}</i><s>worker</s></button><button class="tb sq zpCx${(PEND[a.id] || ZTRK[a.id] || ZXHR[a.id] || zlsGet(ZPK)[a.id] || ZPG[a.id]) ? '' : ' idle'}" data-act="zipCx" data-id="${esc(a.id)}" title="Cancel"><i>${ZSV('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>')}</i><s>Cancel</s></button></div>` : apkRow(a)).join('')}
       <div class="zpFt"><div class="zpFtL">${zpgHtml(a.id)}</div></div>
-      ${ZPG[a.id] ? zLn(a.id) : ''}
       ${ZUP[a.id] ? `<div class="zpU" dir="auto">${esc(ZUP[a.id])}</div>` : ''}
     </div>`; }).join('')}</div></div>`, true);
   { const o2 = document.querySelector('#sheet .zOrd'); if (o2 && osT) o2.scrollTop = osT; zFxApply(); }
@@ -1917,7 +1899,7 @@ async function zipUpGo(id, f) {
     const r = await new Promise((res, rej) => {
       const x = new XMLHttpRequest(); ZXHR[id] = x; x.open('PUT', `https://api.github.com/repos/${repo}/contents/${encodeURIComponent(name)}`);
       x.setRequestHeader('Authorization', 'token ' + ghTok()); x.setRequestHeader('Content-Type', 'application/json');
-      x.upload.onprogress = e => { if (live() && e.lengthComputable) { const n = Math.min(24, Math.floor(e.loaded / e.total * 24)); zpUpd(id, n, '⬆️ Uploading zip to GitHub… ' + Math.round(e.loaded / e.total * 100) + '%'); } };
+      x.upload.onprogress = e => { if (live() && e.lengthComputable) zpUpd(id, Math.min(24, Math.floor(e.loaded / e.total * 24))); };
       x.onload = () => res({ status: x.status, ok: x.status >= 200 && x.status < 300 });
       x.onerror = () => rej(new Error(E ? 'network error' : 'نیٹ ورک خرابی')); x.onabort = () => rej(new Error('cancelled')); x.timeout = 300000; x.ontimeout = () => rej(new Error('upload timed out — try again'));
       x.send(JSON.stringify(body));
@@ -3879,7 +3861,6 @@ document.addEventListener('click', async e => {
       setTimeout(() => window.open(CLAUDE_CHAT, '_blank'), 700);
       break; }
     case 'htab': { HTAB = id; try { sessionStorage.setItem('pbthd_htab', id); } catch (_) {} document.querySelectorAll('.htab').forEach(b => b.classList.toggle('on', b.dataset.id === id)); document.querySelectorAll('.hTab').forEach(q => q.classList.toggle('on', q.dataset.t === id)); window.scrollTo(0, 0); break; }
-    case 'htUpdChk': { const En = LANG === 'en'; toast(En ? 'Checking…' : 'چیک ہو رہا ہے…', 2500); const done = () => toast(En ? 'You have the latest version ✅ (a new one installs by itself)' : 'آپ کے پاس تازہ ورژن ہے ✅ (نیا ملا تو خود لگ جائے گا)', 5000); try { navigator.serviceWorker.getRegistration().then(r => r ? r.update() : null).then(done, done); } catch (e) { done(); } break; }
     case 'vtab': { VTAB = id; try { localStorage.setItem('pbthd_vtab', id); } catch (_) {} const vb = document.getElementById('vbox'); if (vb) vb.outerHTML = videosHTML(); break; }
     case 'vplay': playVideo(id); break;
     case 'vshare': shareVideo(id); break;
