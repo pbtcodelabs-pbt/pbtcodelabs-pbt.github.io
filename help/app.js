@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#352';
+const APP_VERSION = 'HD#353';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🏠 ہوم: فیچرڈ ایپ دبانے پر ویڈیو نہیں نکلتی (ویڈیو کا ڈبہ الگ، ایپ دبائیں تو ایپ کھلے)؛ ہیلپ ڈیسک سے «سوالات» والا حصہ ختم؛ پروگریس گول باریک';
+const UPDATE_NOTE = '💬 چیٹ باکس پورے پیج میں، بائیں طرف کھڑا مائک (بول کر اردو لکھیں)؛ پوسٹر بھیجنے پر سیدھی اسی بندے کی واٹس ایپ چیٹ کھلتی ہے اور My City Shines کا Play Store لنک ساتھ جاتا ہے';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -3067,6 +3067,7 @@ function render() {
   const V = { home: vHome, app: vApp, new: vForm, thanks: vThanks, mine: vMine, i: vOne, owner: vOwner, party: vParty, chat: vChat, chats: vChats, ochat: vOChat, faqs: vFaqs }[R.v] || vHome;
   if (forceEn) LANG = 'en';
   try { $('#main').innerHTML = V(); } finally { LANG = keepL; }
+  try { document.documentElement.classList.toggle('chPg', R.v === 'chat' || R.v === 'ochat'); if (CHSR && R.v !== 'chat' && R.v !== 'ochat') CHSR.stop(); } catch (e) {}
   if (R.v === 'new' && F && F.acct) { setTimeout(acctSend, 300); }
   else if (R.v === 'new') { bindForm(); const ft = $('#fText'); if (ft && ft.value) { ft.style.height = 'auto'; ft.style.height = Math.min(ft.scrollHeight + 4, Math.round(innerHeight * 0.6)) + 'px'; } }
   if (DET && $('#ov').classList.contains('on')) sheet(detailHTML(), true);
@@ -3159,16 +3160,70 @@ function tzApply() { try { document.documentElement.style.setProperty('--tz', St
 function tzStep(d) { TZ = Math.round(Math.min(1.8, Math.max(0.8, TZ + d)) * 100) / 100; try { localStorage.setItem('pbthd_tz', String(TZ)); } catch (e) {} tzApply(); document.querySelectorAll('.tzV').forEach(e => { e.textContent = Math.round(TZ * 100) + '%'; }); }
 function tzBar() { return `<span class="tzBar"><button type="button" class="tzB" data-act="tzm" aria-label="smaller">A−</button><span class="tzV">${Math.round(TZ * 100)}%</span><button type="button" class="tzB" data-act="tzp" aria-label="bigger">A+</button></span>`; }
 tzApply();
+function chMicSvg() {
+  /* HD#353 (#636): چاندی کے اسٹینڈ پر کھڑا مائک — کالے فوم کا سر، گول کالی بیس، تار؛ اندر کے رنگ ہر بیک گراؤنڈ پر خود ملتے ہیں */
+  return `<svg class="chMicSvg" viewBox="0 0 64 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="chmP" x1="0" x2="1"><stop offset="0" stop-color="#4b5563"/><stop offset=".3" stop-color="#f8fafc"/><stop offset=".6" stop-color="#cbd5e1"/><stop offset="1" stop-color="#475569"/></linearGradient>
+      <linearGradient id="chmB" x1="0" x2="1"><stop offset="0" stop-color="#0b0f19"/><stop offset=".4" stop-color="#3b4252"/><stop offset="1" stop-color="#05070c"/></linearGradient>
+      <radialGradient id="chmF" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#4b5563"/><stop offset=".45" stop-color="#1f2937"/><stop offset="1" stop-color="#030712"/></radialGradient>
+      <radialGradient id="chmS" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      <linearGradient id="chmBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5563"/><stop offset=".25" stop-color="#111827"/><stop offset="1" stop-color="#020617"/></linearGradient>
+    </defs>
+    <ellipse cx="32" cy="143" rx="29" ry="5.5" fill="url(#chmS)"/>
+    <path d="M10 137 Q10 132 32 131.5 Q54 132 54 137 L54 141 Q54 146.5 32 146.5 Q10 146.5 10 141Z" fill="url(#chmBase)"/>
+    <ellipse cx="32" cy="136.6" rx="22" ry="4.3" fill="#1f2937"/><ellipse cx="32" cy="135.8" rx="15" ry="2.5" fill="#9ca3af" opacity=".75"/>
+    <rect x="27.5" y="120" width="9" height="15" rx="2" fill="url(#chmB)"/><rect x="26.5" y="132.4" width="11" height="3" rx="1.2" fill="url(#chmP)"/>
+    <rect x="29.4" y="52" width="5.2" height="70" rx="2.2" fill="url(#chmP)"/>
+    <rect x="26.5" y="76" width="11" height="17" rx="2.4" fill="url(#chmB)"/><g stroke="#6b7280" stroke-width=".7" opacity=".85"><path d="M27.4 79.5h9.2M27.4 82.5h9.2M27.4 85.5h9.2M27.4 88.5h9.2"/></g>
+    <path d="M26.2 40 h11.6 l-1.4 13 h-8.8z" fill="url(#chmB)"/><circle cx="32" cy="46.5" r="1.7" fill="#9ca3af"/>
+    <path d="M46 31 C60 40 63 60 56 86 C52 100 56 112 52 124" fill="none" stroke="#0b0f19" stroke-width="2.1" stroke-linecap="round"/>
+    <g transform="rotate(-36 32 43)">
+      <rect x="25" y="14" width="14" height="32" rx="4.4" fill="url(#chmB)"/>
+      <rect x="24.2" y="26" width="15.6" height="3.6" rx="1.4" fill="url(#chmP)"/>
+      <rect x="25.2" y="34" width="13.6" height="5" rx="1.6" fill="#0b0f19"/><path d="M25.6 36.5h12.8" stroke="#9ca3af" stroke-width=".6"/>
+      <ellipse cx="32" cy="9" rx="11.2" ry="12.4" fill="url(#chmF)"/>
+      <ellipse cx="28.6" cy="4.6" rx="3.4" ry="2.3" fill="#fff" opacity=".16"/>
+    </g>
+  </svg>`;
+}
+let CHSR = null;
+function chMicBtnSync(on) { const b = $('#chMic'); if (!b) return; b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+/* HD#353 (#635/#636): مائک دباتے ہی بول کر اردو (یا چنی ہوئی زبان) میں لکھنا؛ کی بورڈ نہیں کھلتا */
+function chMicToggle() {
+  const tx = $('#chTx'); if (!tx) return;
+  const C = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!C) { toast(chatE() ? 'Voice typing is not supported in this browser' : 'اس براؤزر میں بول کر لکھنا نہیں چلتا'); return; }
+  if (CHSR) { try { CHSR.stop(); } catch (e) {} return; }
+  try { tx.blur(); } catch (e) {}
+  let base = tx.value, fin = '';
+  const sep = s => (s && !/\s$/.test(s) ? s + ' ' : s);
+  const r = new C(); CHSR = r;
+  r.lang = spkLang(); r.continuous = true; r.interimResults = true;
+  r.onresult = e => {
+    let interim = '';
+    for (let k = e.resultIndex; k < e.results.length; k++) { const s = e.results[k][0].transcript; if (e.results[k].isFinal) fin += (fin ? ' ' : '') + s.trim(); else interim += s; }
+    const cur = $('#chTx'); if (!cur) return;
+    cur.value = sep(base) + (fin + (fin && interim.trim() ? ' ' : '') + interim.trim()).trim();
+    cur.scrollTop = cur.scrollHeight; try { faqSug(); } catch (er) {}
+  };
+  r.onerror = ev => { if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) toast(T('micErr')); };
+  r.onend = () => { if (CHSR === r) CHSR = null; chMicBtnSync(false); };
+  try { r.start(); chMicBtnSync(true); } catch (e) { CHSR = null; chMicBtnSync(false); toast(T('micErr')); }
+}
+function chInHTML(sendAct, id, ph, E) {
+  return `<div class="chIn"><button type="button" class="chMicB" id="chMic" data-act="chMic" aria-label="${E ? 'Speak to type' : 'بول کر لکھیں'}" aria-pressed="false" title="${E ? 'Speak to type' : 'بول کر لکھیں'}">${chMicSvg()}<i class="chRec"></i></button><span class="chMicL" aria-hidden="true"></span><textarea id="chTx" dir="auto" rows="2" maxlength="1000"${sendAct === 'chSend' ? ' oninput="faqSug()"' : ''} placeholder="${ph}"></textarea><button class="chSend" data-act="${sendAct}"${id ? ` data-id="${esc(id)}"` : ''} aria-label="send">➤</button></div>`;
+}
 function vChat() {
   chatMineOn();
   const a = appOf(R.a), me = ls.get('me', {}), E = chatE();
   setTimeout(chatPaint, 30);
-  return `<div class="card chBox"><div class="chH">${appIcon(a, 'appMini')}<div><b>💬 ${E ? 'Ask a question' : 'سوال پوچھیں / رہنمائی'}</b><small>${E ? 'Not a problem report — just ask. The reply comes here.' : 'یہ مسئلہ رپورٹ نہیں — بس پوچھیں؛ جواب اسی جگہ آئے گا'}</small></div>${tzBar()}</div>
+  return `<div class="card chBox chFull"><div class="chH">${appIcon(a, 'appMini')}<div><b>💬 ${E ? 'Ask a question' : 'سوال پوچھیں / رہنمائی'}</b><small>${E ? 'Not a problem report — just ask. The reply comes here.' : 'یہ مسئلہ رپورٹ نہیں — بس پوچھیں؛ جواب اسی جگہ آئے گا'}</small></div>${tzBar()}</div>
+    <div class="chTip">${E ? 'Something not working?' : 'کوئی خرابی / مسئلہ ہے؟'} <button class="tb" data-act="new" data-id="${esc(a.id)}">➕ ${T('tellBtn')}</button></div>
     <div id="chatMsgs" class="chMsgs"></div>
     <div id="chSug" class="chSug"></div>
     ${me.name ? '' : `<input id="chName" class="inp" maxlength="40" placeholder="${E ? 'Your name' : 'آپ کا نام'}" value="${esc(new URLSearchParams(location.search).get('name') || '')}">`}
-    <div class="chIn"><textarea id="chTx" dir="auto" rows="2" maxlength="1000" oninput="faqSug()" placeholder="${E ? 'Type your question…' : 'اپنا سوال لکھیں…'}"></textarea><button class="chSend" data-act="chSend" aria-label="send">➤</button></div></div>
-    <div class="tip">${E ? 'Something not working?' : 'کوئی خرابی / مسئلہ ہے؟'} <button class="tb" data-act="new" data-id="${esc(a.id)}">➕ ${T('tellBtn')}</button></div>${foot()}`;
+    ${chInHTML('chSend', '', E ? 'Type your question…' : 'اپنا سوال لکھیں…', E)}</div>`;
 }
 function chatListHTML() {
   const L = CHAT.all.slice().sort((x, y) => ((y.unO || 0) > 0) - ((x.unO || 0) > 0) || y.upd - x.upd);
@@ -3188,9 +3243,9 @@ function vOChat() {
   chatAllOn();
   const c = CHAT.all.find(x => x.id === R.a) || {}, a = appOf(c.app || ''), E = chatE();
   setTimeout(chatPaint, 30);
-  return `<div class="card chBox"><div class="chH">${appIcon(a, 'appMini')}<div><b>${esc(c.name || '—')} <span class="num">${esc(c.phone || '')}</span></b><small>${esc(AN(a))}${c.ver ? ' · ' + esc(c.ver) : ''}</small></div>${tzBar()}<button class="tb" data-act="chats">←</button></div>
+  return `<div class="card chBox chFull"><div class="chH">${appIcon(a, 'appMini')}<div><b>${esc(c.name || '—')} <span class="num">${esc(c.phone || '')}</span></b><small>${esc(AN(a))}${c.ver ? ' · ' + esc(c.ver) : ''}</small></div>${tzBar()}<button class="tb" data-act="chats">←</button></div>
     <div id="chatMsgs" class="chMsgs"></div>
-    <div class="chIn"><textarea id="chTx" dir="auto" rows="2" maxlength="1000" placeholder="${E ? 'Reply…' : 'جواب لکھیں…'}"></textarea><button class="chSend" data-act="ocSend" data-id="${esc(R.a)}" aria-label="send">➤</button></div></div>${foot()}`;
+    ${chInHTML('ocSend', R.a, E ? 'Reply…' : 'جواب لکھیں…', E)}</div>`;
 }
 /* مالک: اپنے جواب کو «⭐ عام جواب» بنائیں — meta/cfg.faq (گاہک پڑھ سکتے ہیں؛ گاہک کا نام / نمبر کبھی نہیں) */
 async function faqSave(t) {
@@ -3220,6 +3275,7 @@ function vFaqs() {
     <div class="secT">📌 ${E ? 'Prepared' : 'تیار شدہ'} (${st.length})</div>${st.map(f => row(f, false)).join('')}${foot()}`;
 }
 async function chatSend(owner, uid) {
+  try { if (CHSR) CHSR.stop(); } catch (e) {}
   const tx = $('#chTx'), x = String(tx && tx.value || '').trim(); if (!x) { if (tx) tx.focus(); return; }
   if (!Store.chatSend) { toast('⚠️ offline'); return; }
   try {
@@ -3233,12 +3289,12 @@ async function chatSend(owner, uid) {
 }
 (function () { if (document.getElementById('chCss')) return; const s = document.createElement('style'); s.id = 'chCss'; s.textContent = `
 .chBox{display:flex;flex-direction:column;gap:8px}.chH{display:flex;align-items:center;gap:10px}.chH b{display:block;font-size:17px}.chH small{display:block;color:var(--mut);font-size:13px}
-.chMsgs{height:min(58vh,520px);overflow-y:auto;background:#eef2f7;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.chMsgs{height:min(58vh,520px);overflow-y:auto;overscroll-behavior:contain;background:#eef2f7;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px}
 .chM{display:flex}.chM.me{justify-content:flex-end}.chM .b{max-width:80%;padding:7px 11px 4px;border-radius:14px;font-size:15.5px;line-height:1.7;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12);word-wrap:break-word}
 .chM.me .b{background:#d9fdd3}.chM .b i{display:block;font-style:normal;font-size:11.5px;color:#0f766e;font-weight:700}.chM .tm{display:block;font:11px Arial;color:#64748b;text-align:end;margin-top:2px;direction:ltr;unicode-bidi:isolate}
 .chEmpty{margin:auto;color:#64748b;text-align:center;font-size:15px}
-.chIn{display:flex;gap:6px;align-items:flex-end}.chIn textarea{flex:1;border:1.5px solid #cbd5e1;border-radius:14px;padding:8px 10px;font:inherit;font-size:16px;resize:vertical;max-height:60vh}
-.chSend{width:48px;height:48px;border-radius:50%;border:0;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-size:20px;flex:none;cursor:pointer}
+.chIn{display:flex;gap:6px;align-items:stretch;direction:ltr}.chIn textarea{flex:1;min-width:0;min-height:92px;border:1.5px solid #cbd5e1;border-radius:14px;padding:8px 10px;font:inherit;font-size:16px;resize:none;max-height:40vh}
+.chSend{width:48px;height:48px;border-radius:50%;border:0;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-size:20px;flex:none;cursor:pointer;align-self:flex-end}
 .chRow{display:flex;align-items:center;gap:10px;cursor:pointer}.chRow .t{flex:1;min-width:0}.chRow .x{color:var(--mut);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chRow .r{text-align:center}.chRow .r small{display:block;font:11px Arial;color:var(--mut)}.chRow .r i{display:inline-block;font:700 12px Arial;background:#dc2626;color:#fff;border-radius:999px;padding:1px 8px;font-style:normal}
 .chRow.un{border-inline-start:4px solid #16a34a}.chAsk{background:linear-gradient(135deg,#0ea5e9,#2563eb)!important}
@@ -3248,7 +3304,20 @@ async function chatSend(owner, uid) {
 .faqImgs{display:flex;gap:6px;overflow-x:auto;margin-top:8px}.faqImgs img{height:220px;border-radius:10px;border:1px solid #e2e8f0;flex:none}
 .chAck{background:#f1f5f9!important;color:#475569;font-size:14px!important}
 .faqStar{display:block;margin-top:4px;border:1px solid #fcd34d;background:#fffbeb;color:#92400e;border-radius:999px;padding:1px 10px;font:inherit;font-size:12.5px;cursor:pointer}
-.faqRow .h{display:flex;align-items:center;gap:8px}.faqRow .h b{flex:1}.faqRow .x{color:var(--mut);font-size:14px;line-height:1.9;margin-top:4px}`; document.head.appendChild(s); })();
+.faqRow .h{display:flex;align-items:center;gap:8px}.faqRow .h b{flex:1}.faqRow .x{color:var(--mut);font-size:14px;line-height:1.9;margin-top:4px}.chBox.chFull{position:fixed;left:0;right:0;top:0;bottom:calc(var(--navH,62px) + env(safe-area-inset-bottom));z-index:60;margin:0;border-radius:0;border:0;padding:10px 10px 8px;background:#fff;gap:6px;overflow:hidden;box-sizing:border-box}
+body.kb .chBox.chFull,html.embed .chBox.chFull{bottom:0}
+.chBox.chFull .chMsgs{flex:1 1 auto;height:auto;min-height:0}
+.chBox.chFull .chIn{flex:none}
+html.chPg,html.chPg body{overflow:hidden}
+.chTip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mut);padding:0 2px}.chTip .tb{padding:2px 10px;font-size:14px}
+.chMicB{position:relative;flex:none;width:60px;align-self:stretch;border:0;border-radius:14px;padding:3px 2px 0;cursor:pointer;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;-webkit-tap-highlight-color:transparent;background:radial-gradient(ellipse 80% 30% at 50% 100%,rgba(255,255,255,.55),rgba(255,255,255,0) 72%),linear-gradient(180deg,#7dd3fc 0%,#818cf8 52%,#4338ca 100%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4),0 2px 6px rgba(67,56,202,.3)}
+.chMicB .chMicSvg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.chMicB:active{transform:scale(.97)}
+.chMicB .chRec{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 0 rgba(239,68,68,.7);display:none}
+.chMicB.on{background:radial-gradient(ellipse 80% 30% at 50% 100%,rgba(255,255,255,.6),rgba(255,255,255,0) 72%),linear-gradient(180deg,#fda4af 0%,#f43f5e 55%,#9f1239 100%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),0 0 0 3px rgba(244,63,94,.35)}
+.chMicB.on .chRec{display:block;animation:chRecP 1.1s infinite}
+@keyframes chRecP{0%{box-shadow:0 0 0 0 rgba(239,68,68,.75)}100%{box-shadow:0 0 0 9px rgba(239,68,68,0)}}
+.chMicL{flex:none;width:2px;align-self:stretch;border-radius:2px;background:linear-gradient(180deg,rgba(148,163,184,0),#94a3b8 14%,#94a3b8 86%,rgba(148,163,184,0))}`; document.head.appendChild(s); })();
 
 /* ---------- واقعات ---------- */
 let taps = 0, tapT = 0;
@@ -3951,6 +4020,7 @@ document.addEventListener('click', async e => {
     case 'faqSave': faqSave(+id); break;
     case 'faqDel': faqDel(id); break;
     case 'faqs': go('#/faqs'); break;
+    case 'chMic': chMicToggle(); break;
     case 'chSend': chatSend(false); break;
     case 'ocSend': chatSend(true, id); break;
     case 'atab': appTab = id; render(); break;

@@ -372,6 +372,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     });
     document.body.appendChild(o);
   }
+  window.PBTWaGo = waGo;   /* HD#353 (#635): remindfix.js پوسٹر بھیجتے وقت سیدھی اسی نمبر کی چیٹ کھولنے کے لیے */
   function trialMsg(a) {
     const t = a && a.made ? trial(a) : null;
     if (APP === 'MD') return t && t.k === 'trial'
