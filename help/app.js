@@ -2,11 +2,18 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#342';
+const APP_VERSION = 'HD#343';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
-const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n";
+const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
+  "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
+  "P2. VERSION +1: take the latest version shown in this zip and return the app with the version raised by exactly one, everywhere it appears (index.html + sw.js + app + update note).\n" +
+  "P3. CHECK EVERYTHING before you hand over: syntax-check every changed JS file and every inline script (for example node --check), open the app in a headless browser and confirm there are no console errors, and re-read your own changes line by line. Make NO mistakes.\n" +
+  "P4. DO NOT BREAK EARLIER WORK: change only what the issue needs. Everything that worked before (features, stored data, wording, screens) must still work exactly as before — compare with the original files and confirm nothing else changed.\n" +
+  "P5. SCREENSHOTS IN THE CHAT (must): after the work is done, take screenshots of the new / changed screens (headless browser, phone size about 390x800) and SHOW them in the chat, with one short Urdu line under each («یہ کام کیا ہے»). If a screen really cannot be captured (needs login or a server), say so in Urdu and show the nearest screen you can.\n" +
+  "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
+const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🧭 ہوم میں 6 ٹیب (Home/Apps/Videos/Updates/Archive/Info)، اور زپ اپلوڈ میں فیصد کی پٹی کے ساتھ تفصیل';
+const UPDATE_NOTE = '🗂️ ہوم اب ٹیبز میں: ہوم · ایپس · ویڈیوز · اپڈیٹس · آرکائیو · معلومات';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -426,6 +433,7 @@ const POST_TEXT = "❓ *نئی سہولت — PBT Help Desk*\n\nالسلام ع�
 const VTABS = [['MCS', 'My City Shines', 'My City Shines'], ['AIO', 'AIO POS', 'AIO POS'], ['DR', 'AIO Direct', 'AIO Direct'], ['MA', 'میرا مکتبہ', 'Mera Maktaba'], ['MD', 'مدرسہ', 'Madrasa'], ['HD', 'Help Desk', 'Help Desk']];
 const VAPP = { 'mcs-signup': 'MCS', helpdesk: 'HD', maktaba: 'MA', 'maktaba-st': 'MA', 'aio-staff': ['AIO', 'DR'], 'aio-staff-en': ['AIO', 'DR'], 'aio-ur': 'AIO', 'aio-en': 'AIO', 'aio-tour-ur': 'AIO', 'aio-tour-en': 'AIO' };
 const vApps = v => [].concat(v.app || VAPP[v.id] || 'HD');
+let HTAB = (() => { try { return sessionStorage.getItem('pbthd_htab') || 'home'; } catch (_) { return 'home'; } })();   /* HD#343: ہوم کے ٹیبز */
 let VTAB = (() => { try { return localStorage.getItem('pbthd_vtab') || 'MCS'; } catch (_) { return 'MCS'; } })();
 function videosHTML() {
   const E = LANG === 'en', own = Store.isOwner(), ALL = VIDEOS.filter(v => !v.own || own);
@@ -609,8 +617,14 @@ function vHome() {
     const n = open.filter(i => i.app === a.id).length - nn; // نیلا = جن پر کام چل رہا ہے (نئے الگ سرخ میں)
     return `<button class="ap" data-act="${own && a.id !== 'HD' ? 'oapp' : 'app'}" data-id="${esc(a.id)}">${nn ? `<span class="bd2">${nn} ${LANG === 'en' ? 'new' : (nn === 1 ? 'نیا' : 'نئے')}</span>` : ''}${appIcon(a)}<span class="n ${/[a-z]/i.test(AN(a)) && LANG !== 'en' ? 'en' : ''}">${esc(AN(a))}</span>${n ? `<span class="bd">${n}</span>` : ''}</button>`;
   }).join('');
-  return `${htabBar(own)}
-  ${HT === 'home' ? `
+  const E = LANG === 'en';
+  const hDef = [['home', '🏠', E ? 'Home' : 'ہوم'], ['apps', '📱', E ? 'Apps' : 'ایپس'], ['videos', '🎬', E ? 'Videos' : 'ویڈیوز'], ['upd', '🔄', E ? 'Updates' : 'اپڈیٹس']]
+    .concat(own ? [['arc', '🗂️', E ? 'Archive' : 'آرکائیو']] : []).concat([['info', 'ℹ️', E ? 'Info' : 'معلومات']]);
+  if (!hDef.some(t => t[0] === HTAB)) HTAB = 'home';
+  const hOn = t => (HTAB === t ? ' on' : '');
+  return `
+  <div class="htabs">${hDef.map(t => `<button class="htab${hOn(t[0])}" data-act="htab" data-id="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('')}</div>
+  <div class="hTab${hOn('home')}" data-t="home">
   ${own ? apprStrip() : ''}
   ${own ? `<div class="card stats" data-act="goOwner" style="cursor:pointer;grid-template-columns:repeat(4,1fr)">${countsHTML(hdCounts())}<div class="st g"><span class="v">${weekSolved(ISSUES)}</span><span class="l">✅ ${T('solvedWeek')}</span></div></div>` : `
   <div class="card stats">
@@ -623,22 +637,34 @@ function vHome() {
   ${own ? issHomeBtns() : ''}
   ${mine && !own ? `<button class="mineBtn" data-act="mine"><span class="i">📋</span><span class="t"><b>${T('mine')} <span class="num">(${mine})</span></b><small>${T('mineSub')}</small></span>${un ? `<span class="dot">${un}</span>` : ''}<span>${LANG === 'en' ? '›' : '‹'}</span></button>` : ''}
   ${own ? urgHome() : ''}
-  ` : ''}
-  ${HT === 'apps' ? `
+  ${own ? rankBtns() : ''}
+  </div>
+  <div class="hTab${hOn('apps')}" data-t="apps">
   <div class="secT">📱 ${T('chooseApp')} <small>— ${T('chooseAppSub')}</small></div>
   ${own ? ordBar() : ''}
   <div class="apps">${tiles}</div>
-  ${own ? rankBtns() : ''}
-  ` : ''}
-  ${HT === 'videos' ? `${videosHTML()}` : ''}
-  ${HT === 'updates' ? `${updTabHTML(own)}` : ''}
-  ${HT === 'archive' && own ? `${own ? `<div style="text-align:center;margin:8px 0"><button class="arcBtn" data-act="arcOpen">${ARC_ICO(24)}<span>ARCHIVE <b>${arcList().length}</b></span></button></div>` : ''}` : ''}
-  ${HT === 'info' ? `
-  <div class="card" style="margin-top:16px">
+  </div>
+  <div class="hTab${hOn('videos')}" data-t="videos">
+  ${videosHTML()}
+  </div>
+  <div class="hTab${hOn('upd')}" data-t="upd">
+  <div class="card">
+    <div class="info"><span class="i">🔖</span><div><b>${E ? 'Current version' : 'موجودہ ورژن'}:</b> <span class="num">${APP_VERSION}</span></div></div>
+    <div class="info" style="margin-top:6px"><span class="i">🆕</span><div><b>${E ? 'What’s new' : 'کیا نیا ہے'}:</b> ${esc(UPDATE_NOTE)}</div></div>
+    <button class="tb" data-act="htUpdChk" style="margin-top:10px">🔄 ${E ? 'Check for update' : 'اپڈیٹ چیک کریں'}</button>
+  </div>
+  </div>
+  ${own ? `<div class="hTab${hOn('arc')}" data-t="arc">
+  ${own ? `<div style="text-align:center;margin:8px 0"><button class="arcBtn" data-act="arcOpen">${ARC_ICO(24)}<span>ARCHIVE <b>${arcList().length}</b></span></button></div>` : ''}
+  </div>` : ''}
+  <div class="hTab${hOn('info')}" data-t="info">
+  <div class="card" style="margin-top:4px">
     <div class="info"><span class="i">🕘</span><div><b>${T('hours')}:</b> ${esc(hrs)}</div></div>
     <div class="info" style="margin-top:6px"><span class="i">🛡️</span><div>${T('whyHere')}</div></div>
   </div>
-  ${foot()}` : ''}`;
+  <button class="tb" data-act="faqs" style="width:100%">📖 ${E ? 'Questions & answers (FAQ)' : 'سوالات و جوابات (FAQ)'}</button>
+  </div>
+  ${foot()}`;
 }
 
 /* HD0211MO020 — گاہک کی پیش رفت پٹی (مالک کا حکم): سادہ الفاظ، کوئی تکنیکی نام نہیں — «ہماری ٹیم / ہمارے انجینئر» */
@@ -3659,7 +3685,7 @@ async function fcBundles() {
             `=== WHAT TO DO ===\n1. Open ${sh ? sh.name : 'the instructions inside attached/ (START-HERE.md or README)'} FIRST and follow it exactly — it says what to make, the rules, and the name of the zip you must return.\n` +
             `2. issues.txt = what the owner asked now (and screenshots/, voice/ if any). Where it differs from START-HERE, the owner's newest words win.\n` +
             `3. Return ONE zip exactly as START-HERE says (next number, complete folder). No SOLVED.txt.\n` +
-            `4. LANGUAGE: talk to the owner ONLY in everyday spoken Urdu (اردو) — every message. Code and file names may stay English.\n\n` +
+            `4. LANGUAGE: talk to the owner ONLY in everyday spoken Urdu (اردو) — every message. Code and file names may stay English.\n5. CHECK everything (syntax, no mistakes) before handing over, do NOT break earlier work, and after finishing SHOW screenshots of the finished work in the chat (with a short Urdu line). مالک کا پکا حکم: چیک کر کے دیں، پہلے کا کام نہ بگاڑیں، کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n` +
             `=== مالک کے لیے ===\nیہ گٹھڑی فری Claude کو دیں: «START-HERE.md پڑھ کر کام کرو»۔ واپسی والی زپ: ہیلپ ڈیسک ← نیا مسئلہ ← «📎 Zip» ← «🧠 پیڈ Claude کے لیے» ← بھیج دیں؛ پھر پیڈ Claude کو چیٹ میں صرف مسئلے کا نمبر بتائیں۔\n` +
             (notes.length ? '\n⚠️ ' + notes.join('\n⚠️ ') + '\n' : '')) });
           download(HDZips.zip(files), 'ZIP-' + fcZipName(a, arr, ver));
@@ -3852,7 +3878,8 @@ document.addEventListener('click', async e => {
       toast(LANG === 'en' ? '📋 Copied — paste it in the Claude chat and send' : '📋 کاپی ہو گیا — Claude کی چیٹ میں پیسٹ کر کے بھیج دیں', 6000);
       setTimeout(() => window.open(CLAUDE_CHAT, '_blank'), 700);
       break; }
-    case 'htab': HT = id; try { localStorage.setItem('pbthd_htab', id); } catch (_) {} render(); window.scrollTo(0, 0); break;
+    case 'htab': { HTAB = id; try { sessionStorage.setItem('pbthd_htab', id); } catch (_) {} document.querySelectorAll('.htab').forEach(b => b.classList.toggle('on', b.dataset.id === id)); document.querySelectorAll('.hTab').forEach(q => q.classList.toggle('on', q.dataset.t === id)); window.scrollTo(0, 0); break; }
+    case 'htUpdChk': { const En = LANG === 'en'; toast(En ? 'Checking…' : 'چیک ہو رہا ہے…', 2500); const done = () => toast(En ? 'You have the latest version ✅ (a new one installs by itself)' : 'آپ کے پاس تازہ ورژن ہے ✅ (نیا ملا تو خود لگ جائے گا)', 5000); try { navigator.serviceWorker.getRegistration().then(r => r ? r.update() : null).then(done, done); } catch (e) { done(); } break; }
     case 'vtab': { VTAB = id; try { localStorage.setItem('pbthd_vtab', id); } catch (_) {} const vb = document.getElementById('vbox'); if (vb) vb.outerHTML = videosHTML(); break; }
     case 'vplay': playVideo(id); break;
     case 'vshare': shareVideo(id); break;
