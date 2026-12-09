@@ -227,7 +227,7 @@
       <div class="dtl">📅 ${dt(i.created)}${g === 'done' && i.doneAt ? ' · ✅ ' + dt(i.doneAt) : ''}</div></div>`;
   }
   function view() {
-    css();
+    css(); vfCss();
     const Ls = list(), who = me(), C = { sent: 0, work: 0, done: 0 }; Ls.forEach(i => C[grp(i)]++);
     const needWho = !who.name || !(typeof phoneOk === 'function' ? phoneOk(who.phone) : who.phone);
     if (needWho && !M.name && !M.phone) { M.name = who.name; M.phone = who.phone; }
@@ -237,18 +237,11 @@
     let main;
     if (tab === 'new') main = `<section class="card" id="mhdForm">
     ${needWho ? `<div class="nm"><div><div class="lb">${L('آپ کا نام', 'Your name')}</div><input class="in ${E.name ? 'bad' : ''}" id="mhdName" value="${esc(M.name)}" dir="auto"></div><div><div class="lb">${L('موبائل نمبر', 'Mobile number')}</div><input class="in ${E.phone ? 'bad' : ''}" id="mhdPhone" inputmode="tel" value="${esc(M.phone)}"></div></div><div class="er ${E.name || E.phone ? 'on' : ''}">${L('نام اور درست موبائل نمبر لکھیں', 'Please write your name and a correct mobile number')}</div>` : ''}
-    <div class="ty"><button type="button" data-m="ty" data-t="bug" class="${M.type === 'bug' ? 'on' : ''}">⚠️ ${L('مسئلہ', 'Problem')}</button><button type="button" data-m="ty" data-t="idea" class="${M.type === 'idea' ? 'on' : ''}">💡 ${L('مشورہ', 'Suggestion')}</button></div>
-    <div class="er ${E.type ? 'on' : ''}">${L('مسئلہ یا مشورہ — ایک چنیں', 'Please choose Problem or Suggestion')}</div>
-    <div class="lb">${L('عنوان', 'Subject')}</div>
-    <input class="in ${E.subj ? 'bad' : ''}" id="mhdSubj" maxlength="120" autocomplete="off" placeholder="${L('مختصر عنوان لکھیں', 'Short title of your request')}" value="${esc(M.subj)}" dir="auto">
-    <div class="er ${E.subj ? 'on' : ''}">${L('عنوان لکھیں', 'Please write a subject')}</div>
-    <div class="tl"><div class="lb" style="margin:0">${M.type === 'idea' ? L('مشورے کی تفصیل', 'Suggestion details') : L('مسئلے کی تفصیل', 'Problem details')}</div>${drChips()}<button type="button" class="ps" data-m="paste">📋 ${L('پیسٹ', 'Paste')}</button></div>
-    <div class="fnR"><select data-fntsel aria-label="font"><option value="noori" ${(document.documentElement.getAttribute('data-wf') || 'noori') === 'noori' ? 'selected' : ''}>نوری نستعلیق</option><option value="kash" ${(document.documentElement.getAttribute('data-wf') || 'noori') === 'kash' ? 'selected' : ''}>نوری کشیدہ</option><option value="noto" ${(document.documentElement.getAttribute('data-wf') || 'noori') === 'noto' ? 'selected' : ''}>نوٹو نستعلیق</option><option value="naskh" ${(document.documentElement.getAttribute('data-wf') || 'noori') === 'naskh' ? 'selected' : ''}>نسخ</option><option value="amiri" ${(document.documentElement.getAttribute('data-wf') || 'noori') === 'amiri' ? 'selected' : ''}>امیری</option><option value="alqalam" ${(document.documentElement.getAttribute('data-wf') || 'noori') === 'alqalam' ? 'selected' : ''}>القلم خاور</option><option value="alfars" ${(document.documentElement.getAttribute('data-wf') || 'noori') === 'alfars' ? 'selected' : ''}>الفارس ابان</option><option value="sameer" ${(document.documentElement.getAttribute('data-wf') || 'noori') === 'sameer' ? 'selected' : ''}>سمیر الماس</option><option value="akram" ${(document.documentElement.getAttribute('data-wf') || 'noori') === 'akram' ? 'selected' : ''}>اکرم یونیکوڈ</option><option value="gandhara" ${(document.documentElement.getAttribute('data-wf') || 'noori') === 'gandhara' ? 'selected' : ''}>گندھارا ثلث</option></select></div>
-    <div class="att2 atTop"><span class="clipW"><button type="button" class="clipB" data-m="clip">📎</button><div class="clipM" id="mhdClipM"><button type="button" data-m="gal"><span style="font-size:20px">🖼️</span>${L('تصویر', 'Picture')}</button><button type="button" data-m="cam"><span style="font-size:20px">📷</span>${L('کیمرہ', 'Camera')}</button><button type="button" data-m="doc"><span style="font-size:20px">📄</span>${L('فائل', 'File')}</button></div></span><button type="button" class="sTop" data-m="submit" ${M.sending ? 'disabled' : ''}>${SUB}</button><div class="th" id="mhdTh">${shotsHTML()}</div></div>
-    <textarea class="in ${E.text ? 'bad' : ''}" id="mhdText" placeholder="${L('اپنا مسئلہ یا مشورہ تفصیل سے لکھیں…', 'Write your problem or suggestion in detail…')}" dir="auto">${esc(M.text)}</textarea>
-    <div class="er ${E.text ? 'on' : ''}">${L('تفصیل لکھیں', 'Please write the details')}</div>
-    <div class="bt b3"><button type="button" class="sm" data-m="submit" ${M.sending ? 'disabled' : ''}>${M.sending ? '⏳ ' + L('بھیج رہے ہیں…', 'Submitting…') : '✔ ' + L('بھیجیں', 'Submit') + ((drMine().length + (curFilled() ? 1 : 0)) > 1 ? ' (' + drNo(drMine().length + (curFilled() ? 1 : 0)) + ')' : '')}</button><button type="button" class="pl" data-m="drAdd" ${M.sending ? 'disabled' : ''}>➕ ${L('ایک اور', 'Add another')}</button><button type="button" class="cx" data-m="cancel">✕ ${L('منسوخ', 'Cancel')}</button></div>
-    <button type="button" class="full" data-act="new" data-id="${esc(APPID)}">🎙️ ${L('آواز ریکارڈ / بول کر لکھیں / تصویر پیسٹ — مکمل فارم', 'Voice note / speak to type / paste picture — full form')}</button>
+    <button type="button" class="vfNew" data-m="vfOpen" ${M.sending ? 'disabled' : ''}><span class="vfPl">＋</span><b>${L('نیا مسئلہ لکھیں', 'Write a new problem')}</b></button>
+    ${drMine().length ? `<div class="tl" style="justify-content:center">${drChips()}</div>` : ''}
+    ${curFilled() ? `<div class="vfPv" data-m="vfOpen" dir="auto">${esc(String(M.text || '').trim().slice(0, 160)) || '🖼️'}</div>${M.shots.length ? `<div class="th vfTh" id="mhdTh">${shotsHTML()}</div>` : ''}` : ''}
+    <div class="er ${E.text || E.subj ? 'on' : ''}">${L('تفصیل لکھیں', 'Please write the details')}</div>
+    ${curFilled() || drMine().length ? `<div class="bt b3"><button type="button" class="sm" data-m="submit" ${M.sending ? 'disabled' : ''}>${M.sending ? '⏳ ' + L('بھیج رہے ہیں…', 'Submitting…') : '✔ ' + L('بھیجیں', 'Submit') + ((drMine().length + (curFilled() ? 1 : 0)) > 1 ? ' (' + drNo(drMine().length + (curFilled() ? 1 : 0)) + ')' : '')}</button><button type="button" class="pl" data-m="vfOpen" ${M.sending ? 'disabled' : ''}>✏️ ${L('کھولیں', 'Open')}</button><button type="button" class="cx" data-m="cancel">✕ ${L('منسوخ', 'Cancel')}</button></div>` : ''}
   </section>`;   /* HD#352 (#629): «سوالات» / «حل شدہ سوالات» / نیچے کی سطر ختم — اسکرین کم سکرول */
     else { const LL = Ls.filter(i => grp(i) === tab);
       main = `${tab === 'sent' && LL.length ? `<div class="wm">⏳ ${sentMsg()}</div>` : ''}<div class="ls2">${LL.length ? LL.map(card).join('') : `<div class="em">${{ sent: L('کوئی بھیجا گیا مسئلہ انتظار میں نہیں', 'Nothing waiting'), work: L('ابھی کسی پر کام جاری نہیں', 'Nothing in progress'), done: L('ابھی کوئی حل شدہ نہیں', 'Nothing solved yet') }[tab]}</div>`}</div>`; }
@@ -496,8 +489,13 @@
     else if (m === 'shotEdit') { const k = +b.dataset.k, src = M.shots[k]; if (window.PBTShotEdit) PBTShotEdit.edit(src, out => { M.shots[k] = out; const th = document.getElementById('mhdTh'); if (th) th.innerHTML = shotsHTML(); }); }
     else if (m === 'shotView') { const src = M.det && M.det.shots && M.det.shots[+b.dataset.k]; if (src && window.PBTShotEdit) PBTShotEdit.view(src); }
     else if (m === 'paste') { const t = document.getElementById('mhdText'); let c = null; try { c = await navigator.clipboard.readText(); } catch (x) {} if (!c) { toast('Nothing to paste — or long-press the box and choose Paste', 3500); t && t.focus(); return; } if (t) { const s = t.selectionStart ?? t.value.length, en = t.selectionEnd ?? s; t.value = t.value.slice(0, s) + c + t.value.slice(en); t.selectionStart = t.selectionEnd = s + c.length; t.focus(); M.text = t.value; } }
-    else if (m === 'submit') submit();
-    else if (m === 'drAdd') drAdd();
+    else if (m === 'vfOpen') vfOpen();
+    else if (m === 'vfClose') vfClose();
+    else if (m === 'vfSend') vfSend();
+    else if (m === 'vfAdd') vfAdd();
+    else if (m === 'vfPaste') vfPaste();
+    else if (m === 'submit') { vfAuto(); submit(); }
+    else if (m === 'drAdd') { vfAuto(); drAdd(); }
     else if (m === 'drEdit') drEdit(+b.dataset.k);
     else if (m === 'drRm') drRm(+b.dataset.k);
     else if (m === 'cancel') { Object.assign(M, { type: '', subj: '', text: '', shots: [], err: {} }); redraw(true); }
@@ -520,6 +518,156 @@
   function mhdKb(t) { setTimeout(() => { try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {} }, 320); }
   document.addEventListener('focusin', e => { if (e.target && e.target.id === 'mhdText') { mhdGrow(e.target); mhdKb(e.target); } });
   if (window.visualViewport) visualViewport.addEventListener('resize', () => { const a = document.activeElement; if (a && a.id === 'mhdText') { mhdGrow(a); mhdKb(a); } });
+  /* ======== HD#355 (مالک کا حکم): مسئلہ / مشورہ / عنوان بٹن ختم — «＋ نیا مسئلہ لکھیں» دبانے پر پورا چیٹ باکس؛ اندر ہاتھ سے کھسکنے والا رنگین مائک (بول کر فوراً لکھے، کی پیڈ نہ کھلے)، «بھیجیں» ہمیشہ سامنے ======== */
+  const VF = { on: false, sr: null, drag: null, pos: null, vv: null };
+  const VK = 'pbthd_vfmic';
+  const FONTS = [['noori', 'نوری نستعلیق'], ['kash', 'نوری کشیدہ'], ['noto', 'نوٹو نستعلیق'], ['naskh', 'نسخ'], ['amiri', 'امیری'], ['alqalam', 'القلم خاور'], ['alfars', 'الفارس ابان'], ['sameer', 'سمیر الماس'], ['akram', 'اکرم یونیکوڈ'], ['gandhara', 'گندھارا ثلث']];
+  const FF = { noori: "Noori,'Jameel Noori Nastaleeq',serif", kash: 'NooriK,Noori,serif', noto: "'Noto Nastaliq Urdu',Noori,serif", naskh: "'Noto Naskh Arabic',serif", amiri: 'Amiri,serif', alqalam: 'AlQalam,Noori,serif', alfars: 'AlFars,Noori,serif', sameer: 'SameerAlmas,Noori,serif', akram: 'AkramU,Noori,serif', gandhara: 'GandharaSuls,Noori,serif' };
+  function vfCss() {
+    if (document.getElementById('vfCss')) return;
+    const s = document.createElement('style'); s.id = 'vfCss';
+    s.textContent = `
+.mhd .vfNew{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:118px;border:0;border-radius:20px;background:linear-gradient(180deg,#16a34a,#0e7a3c);color:#fff;box-shadow:0 5px 0 #065c2b,0 10px 20px rgba(6,92,43,.25);margin:6px 0 10px;font-family:inherit}
+.mhd .vfNew:active{transform:translateY(3px);box-shadow:0 2px 0 #065c2b}.mhd .vfNew[disabled]{opacity:.6}
+.mhd .vfNew .vfPl{font-size:52px;line-height:1;font-weight:300;font-family:Arial,sans-serif}.mhd .vfNew b{font-size:23px;font-family:Noori,'Jameel Noori Nastaleeq',serif;line-height:1.7}
+.mhd .vfPv{border:1.5px dashed #86c9a0;background:#f3fbf6;border-radius:14px;padding:8px 12px;margin:0 0 8px;font-size:15px;color:#13261b;max-height:96px;overflow:hidden;cursor:pointer;font-family:Noori,'Jameel Noori Nastaleeq',serif;line-height:2}
+.mhd .vfTh{display:flex;flex-wrap:wrap;gap:12px;margin:4px 8px 8px}.mhd .vfTh span{position:relative;width:64px;height:64px}.mhd .vfTh img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid #bcd9c6}.mhd .vfTh i{position:absolute;top:-9px;right:-9px;width:26px;height:26px;line-height:22px;text-align:center;font-style:normal;font-size:14px;border-radius:50%;border:2px solid #fff;box-sizing:border-box;background:#dc2626;color:#fff}.mhd .vfTh u{display:none}
+html.vfOn #toast{z-index:2147483000}html.vfOn,html.vfOn body{overflow:hidden}
+#vf{position:fixed;left:0;right:0;top:0;height:100dvh;z-index:9990;display:flex;flex-direction:column;background:linear-gradient(180deg,#f2fbf5,#e6f5ec);direction:ltr;font-family:'Segoe UI',Roboto,Arial,sans-serif}
+#vf .vfT{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(135deg,#065c2b,#0e7a3c);color:#fff}
+#vf .vfT b{flex:1;text-align:center;font:700 20px Noori,'Jameel Noori Nastaleeq',serif;line-height:1.7}
+#vf .vfX{width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:20px}
+#vf .vfT select{max-width:112px;height:38px;border-radius:10px;border:0;padding:0 6px;font-size:14px;background:#fff;color:#13261b}
+#vf .vfB{position:relative;flex:1;min-height:0;margin:8px 8px 4px}
+#vf .vfB textarea{position:absolute;top:0;bottom:0;border:2px solid #86c9a0;border-radius:16px;background:#fff;padding:12px 14px;font-size:20px;line-height:2.1;color:#13261b;resize:none;outline:0;box-sizing:border-box;font-family:Noori,'Jameel Noori Nastaleeq',serif}
+#vf .vfB.mL textarea{left:78px;right:0}#vf .vfB.mR textarea{left:0;right:78px}
+#vf .vfB textarea:focus{border-color:#0e7a3c}
+#vf .vfRail{position:absolute;top:0;bottom:0;width:68px;border-radius:16px;background:repeating-linear-gradient(180deg,rgba(14,122,60,.08) 0 10px,rgba(14,122,60,.02) 10px 20px);border:1.5px dashed #9fd2b4}
+#vf .vfB.mL .vfRail{left:0}#vf .vfB.mR .vfRail{right:0}
+#vf .vfMic{position:absolute;width:64px;height:150px;padding:0;border:0;border-radius:18px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overflow:hidden;background:radial-gradient(ellipse 80% 26% at 50% 100%,rgba(255,255,255,.6),rgba(255,255,255,0) 72%),linear-gradient(180deg,#7dd3fc 0%,#818cf8 52%,#4338ca 100%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),0 4px 10px rgba(67,56,202,.4)}
+#vf .vfB.mL .vfMic{left:2px}#vf .vfB.mR .vfMic{right:2px}
+#vf .vfMic svg{display:block;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+#vf .vfMic .vfRec{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#ef4444;display:none}
+#vf .vfMic.on{background:radial-gradient(ellipse 80% 26% at 50% 100%,rgba(255,255,255,.6),rgba(255,255,255,0) 72%),linear-gradient(180deg,#fda4af 0%,#f43f5e 55%,#9f1239 100%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 0 0 4px rgba(244,63,94,.4);animation:vfP 1.1s infinite}
+#vf .vfMic.on .vfRec{display:block}
+@keyframes vfP{50%{box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 0 0 9px rgba(244,63,94,.12)}}
+#vf .vfF{flex:none;padding:4px 10px calc(10px + env(safe-area-inset-bottom));background:#e6f5ec}
+#vf .th{display:flex;flex-wrap:wrap;gap:12px;margin:2px 4px 6px}#vf .th:empty{display:none}
+#vf .th span{position:relative;width:56px;height:56px}#vf .th img{width:100%;height:100%;object-fit:cover;border-radius:9px;border:1px solid #bcd9c6}
+#vf .th i{position:absolute;top:-8px;right:-8px;width:24px;height:24px;line-height:20px;text-align:center;font-style:normal;font-size:13px;border-radius:50%;border:2px solid #fff;box-sizing:border-box;background:#dc2626;color:#fff}#vf .th u{display:none}
+#vf .vfR{display:flex;gap:6px;margin-bottom:8px}
+#vf .vfR button{flex:1;height:42px;border-radius:12px;border:1.5px solid #bcd9c6;background:#fff;font-size:17px;color:#13261b;font-family:Noori,'Jameel Noori Nastaleeq',serif}
+#vf .vfR button.pl{flex:1.6;background:#fff7ed;color:#c2410c;border-color:#fdba74;font-size:15px}
+#vf .vfS{width:100%;height:56px;border:0;border-radius:16px;background:linear-gradient(180deg,#16a34a,#0e7a3c);color:#fff;font:800 22px Noori,'Jameel Noori Nastaleeq',serif;box-shadow:0 4px 0 #065c2b}
+#vf .vfS:active{transform:translateY(3px);box-shadow:0 1px 0 #065c2b}
+${FONTS.map(([k]) => `html[data-wf="${k}"] #vf textarea{font-family:${FF[k]}!important;line-height:2.1}`).join('\n')}`;
+    document.head.appendChild(s);
+  }
+  const vfTa = () => document.getElementById('vfText');
+  function vfAuto() {
+    sync(); if (!M.type) M.type = 'bug';
+    if (!String(M.subj || '').trim() && String(M.text || '').trim()) M.subj = M.text.trim().replace(/\s+/g, ' ').split(' ').slice(0, 8).join(' ').slice(0, 60);
+  }
+  function vfLoadPos() { try { const v = JSON.parse(localStorage.getItem(VK) || 'null'); if (v && (v.side === 'l' || v.side === 'r')) return { side: v.side, top: Math.max(0, +v.top || 0) }; } catch (e) {} return { side: 'l', top: 10 }; }
+  function vfPlace() {
+    const b = document.getElementById('vfB'), m = document.getElementById('vfMic'); if (!b || !m || !VF.pos) return;
+    const P = VF.pos, max = Math.max(0, b.clientHeight - m.offsetHeight);
+    P.top = Math.min(Math.max(0, P.top), max); m.style.top = P.top + 'px';
+    b.classList.toggle('mR', P.side === 'r'); b.classList.toggle('mL', P.side !== 'r');
+  }
+  function vfFit() { const o = document.getElementById('vf'); if (!o) return; const v = window.visualViewport; if (v) { o.style.height = v.height + 'px'; o.style.top = v.offsetTop + 'px'; } vfPlace(); }
+  function vfLbl() {
+    const n = drMine().length + ((String(M.text || '').trim() || M.shots.length) ? 1 : 0), b = document.getElementById('vfSend');
+    if (b) b.textContent = '✔ ' + L('بھیجیں', 'Submit') + (n > 1 ? ' (' + drNo(n) + ')' : '');
+  }
+  function vfOpen() {
+    if (M.sending || document.getElementById('vf')) return;
+    sync(); if (!M.type) M.type = 'bug';
+    const th0 = document.getElementById('mhdTh'); if (th0) th0.id = 'mhdThOff';
+    VF.pos = vfLoadPos();
+    const wf = document.documentElement.getAttribute('data-wf') || 'noori';
+    const o = document.createElement('div'); o.id = 'vf';
+    o.innerHTML = `<div class="vfT"><button type="button" class="vfX" data-m="vfClose" aria-label="close">✕</button><b>${L('نیا مسئلہ', 'New problem')}</b><select data-fntsel aria-label="font">${FONTS.map(([k, n]) => `<option value="${k}" ${k === wf ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      <div class="vfB ${VF.pos.side === 'r' ? 'mR' : 'mL'}" id="vfB"><div class="vfRail"></div>
+        <textarea id="vfText" dir="${UR() ? 'rtl' : 'ltr'}" placeholder="${L('اپنا مسئلہ لکھیں، یا مائک دبا کر بولیں…', 'Write your problem, or tap the mic and speak…')}"></textarea>
+        <button type="button" class="vfMic" id="vfMic" aria-label="${L('بول کر لکھیں', 'Speak to type')}">${typeof chMicSvg === 'function' ? chMicSvg() : '<span style="font-size:40px">🎤</span>'}<i class="vfRec"></i></button></div>
+      <div class="vfF"><div class="th" id="mhdTh">${shotsHTML()}</div>
+        <div class="vfR"><button type="button" data-m="gal" aria-label="gallery">🖼️</button><button type="button" data-m="cam" aria-label="camera">📷</button><button type="button" data-m="doc" aria-label="file">📄</button><button type="button" data-m="vfPaste" aria-label="paste">📋</button><button type="button" class="pl" data-m="vfAdd">➕ ${L('ایک اور', 'Add another')}</button></div>
+        <button type="button" class="vfS" id="vfSend" data-m="vfSend"></button></div>`;
+    document.body.appendChild(o); document.documentElement.classList.add('vfOn');
+    const ta = vfTa(); ta.value = M.text || '';
+    ta.addEventListener('input', () => { M.text = ta.value; vfLbl(); });
+    ta.addEventListener('focus', () => { vfMicStop(); });   /* ہاتھ سے لکھنا شروع کریں تو مائک خود رک جائے */
+    const mic = document.getElementById('vfMic');
+    mic.addEventListener('pointerdown', e => { VF.drag = { x: e.clientX, y: e.clientY, top: VF.pos.top, moved: false }; try { mic.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); });
+    mic.addEventListener('pointermove', e => {
+      const d = VF.drag; if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (!d.moved && Math.hypot(dx, dy) > 8) d.moved = true;
+      if (!d.moved) return;
+      const b = document.getElementById('vfB'), br = b.getBoundingClientRect();
+      VF.pos.top = d.top + dy; VF.pos.side = (e.clientX - br.left) > br.width / 2 ? 'r' : 'l'; vfPlace(); e.preventDefault();
+    });
+    const up = () => { const d = VF.drag; VF.drag = null; if (!d) return; if (d.moved) { try { localStorage.setItem(VK, JSON.stringify(VF.pos)); } catch (x) {} } else vfMicToggle(); };
+    mic.addEventListener('pointerup', up); mic.addEventListener('pointercancel', () => { VF.drag = null; });
+    mic.addEventListener('contextmenu', e => e.preventDefault());
+    if (window.visualViewport) { VF.vv = vfFit; visualViewport.addEventListener('resize', vfFit); visualViewport.addEventListener('scroll', vfFit); }
+    vfFit(); vfLbl(); setTimeout(vfPlace, 60);
+  }
+  function vfClose() {
+    vfMicStop();
+    const ta = vfTa(); if (ta) M.text = ta.value;
+    const o = document.getElementById('vf'); if (o) o.remove();
+    document.documentElement.classList.remove('vfOn');
+    if (VF.vv && window.visualViewport) { visualViewport.removeEventListener('resize', VF.vv); visualViewport.removeEventListener('scroll', VF.vv); VF.vv = null; }
+    redraw(true);
+  }
+  function vfPaste() {
+    const t = vfTa(); if (!t) return;
+    navigator.clipboard.readText().then(c => {
+      if (!c) { toast(L('کلپ بورڈ خالی ہے', 'Clipboard is empty'), 2500); return; }
+      const s = t.selectionStart ?? t.value.length, en = t.selectionEnd ?? s;
+      t.value = t.value.slice(0, s) + c + t.value.slice(en); M.text = t.value; vfLbl();
+    }).catch(() => toast(L('پیسٹ کی اجازت نہیں — ڈبے کو دبائے رکھیں اور Paste چنیں', 'Paste not allowed — long-press the box and choose Paste'), 3500));
+  }
+  function vfSend() {
+    const ta = vfTa(); if (ta) M.text = ta.value;
+    if (String(M.text || '').trim().length < 3 && !M.shots.length && !drMine().length) { toast(L('پہلے مسئلہ لکھیں یا بولیں', 'Please write or speak your problem first'), 2800); return; }
+    vfClose(); vfAuto(); submit();
+  }
+  function vfAdd() {
+    const ta = vfTa(); if (ta) M.text = ta.value;
+    if (String(M.text || '').trim().length < 3) { toast(L('پہلے مسئلہ لکھیں یا بولیں', 'Please write or speak your problem first'), 2800); return; }
+    vfMicStop(); vfAuto(); drAdd();
+    if (ta) ta.value = ''; const th = document.getElementById('mhdTh'); if (th) th.innerHTML = ''; M.type = 'bug'; vfLbl();
+  }
+  function vfMicSet(on) { const b = document.getElementById('vfMic'); if (b) b.classList.toggle('on', !!on); }
+  function vfMicStop() { VF.on = false; try { if (VF.sr) VF.sr.stop(); } catch (e) {} vfMicSet(false); }
+  function vfMicToggle() {
+    const C = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!C) { toast(L('اس براؤزر میں بول کر لکھنا نہیں چلتا — Chrome میں کھولیں', 'Voice typing is not supported here — open in Chrome'), 4000); return; }
+    const ta = vfTa(); if (!ta) return;
+    if (VF.on) { vfMicStop(); return; }
+    try { ta.blur(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}   /* کی پیڈ بند رہے */
+    VF.on = true; vfMicSet(true); vfListen();
+  }
+  function vfListen() {
+    const C = window.SpeechRecognition || window.webkitSpeechRecognition, ta = vfTa(); if (!VF.on || !ta || !C) return;
+    const base = ta.value, sep = base && !/\s$/.test(base) ? base + ' ' : base;
+    const r = new C(); VF.sr = r;
+    r.lang = (typeof spkLang === 'function' ? spkLang() : '') || (UR() ? 'ur-PK' : 'en-US'); r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+    r.onresult = e => {   /* ہر بار پورا نتیجہ دوبارہ جوڑتے ہیں — اینڈرائیڈ پر لفظ دہرانے سے بچاؤ؛ بولتے ساتھ ہی (عارضی لفظ بھی) لکھا جاتا ہے */
+      let s = ''; for (let k = 0; k < e.results.length; k++) s += (k ? ' ' : '') + e.results[k][0].transcript.trim();
+      const cur = vfTa(); if (!cur) return; cur.value = sep + s.trim(); M.text = cur.value; cur.scrollTop = cur.scrollHeight; vfLbl();
+    };
+    r.onerror = ev => {
+      const er = ev && ev.error;
+      if (er === 'not-allowed' || er === 'service-not-allowed') { VF.on = false; vfMicSet(false); toast(L('مائیک کی اجازت نہیں ملی — براؤزر سیٹنگ میں مائیک کی اجازت دیں', 'Microphone permission denied'), 4000); }
+      else if (er === 'network' || er === 'audio-capture' || er === 'language-not-supported') { VF.on = false; vfMicSet(false); toast(L('بول کر لکھنے کے لیے انٹرنیٹ اور مائیک درکار ہے', 'Voice typing needs internet and a microphone'), 4000); }
+    };
+    r.onend = () => { if (VF.sr === r) VF.sr = null; if (VF.on && vfTa()) setTimeout(vfListen, 120); else vfMicSet(false); };   /* خاموشی پر کروم بند کر دے تو خود دوبارہ سنے */
+    try { r.start(); } catch (e) { VF.on = false; vfMicSet(false); }
+  }
+
   const orig = vApp;
   vApp = function () { let a = null; try { a = appOf(R.a); } catch (e) {} if (!a || !a.id) return orig.apply(this, arguments);
     if (APPID !== a.id) { Object.assign(M, { type: '', subj: '', text: '', shots: [], err: {}, name: '', phone: '', q: '' }); APPID = a.id; } else sync();
