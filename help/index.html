@@ -1349,17 +1349,138 @@ html body .pbtPw686:active{transform:scale(.92)}
 .zUr .zg0{stroke:#fff;stroke-linecap:round;filter:none!important}
 .zUr b{font:900 15px/1 Arial,sans-serif;color:#fff;text-shadow:none}
 .zUr.ok b{font-size:26px;color:#fff}
-
-/* HD#342 (#626): ہوم ٹیب پٹی + اپلوڈ پٹی */
-.htabs{display:flex;background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:4px;margin:0 0 10px;gap:2px}
-.htab{flex:1;min-width:0;border:0;background:transparent;border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;font:inherit;font-size:12px;color:var(--mut);cursor:pointer}
-.htab i{font-style:normal;font-size:17px;line-height:1.2}
-.htab.on{background:var(--b1,#075e1f);color:#fff;font-weight:700}
-.zLn{display:flex;align-items:center;gap:8px;margin:6px 0 2px;direction:ltr}
-.zLb{flex:1;height:8px;border-radius:6px;background:#e3e8e0;overflow:hidden}
-.zLb i{display:block;height:100%;width:0;background:#2563eb;border-radius:6px;transition:width .35s}
-.zLn.ok .zLb i{background:#16a34a}
-.zLn b{font-size:12px;min-width:46px;text-align:right}
 </style>
 </body>
 </html>
+<!-- HD#346: ہوم نئے ڈیزائن جیسا — فیچرڈ ایپس، تربیتی ویڈیوز کی ایک قطار (ایپ آئیکن سے فلٹر)، آرکائیو ہوم سے ہٹا کر مسائل کے اندر -->
+<style id="hd346">
+/* ہیڈر: ایک قطار — لوگو · نام · HD نمبر · بٹن (ورژن اب قطار کے اندر) */
+.hdIn .hVer{display:block;margin:0;flex:0 0 auto;padding:0 12px;font:800 15px/1.9 Arial,sans-serif;letter-spacing:.3px;border-radius:999px}
+html.isHome .hd{border-bottom:0!important;border-radius:0 0 26px 26px!important;padding:calc(env(safe-area-inset-top) + 10px) 14px 38px!important;background:linear-gradient(165deg,#0b5a1f 0,#136b2c 60%,#1a7f37 100%)!important}
+html.isHome .hd .logo{width:44px;height:44px;border-radius:12px}
+html.isHome .hd .brand span{font-size:13px;line-height:1.5}
+html.isHome .hd:before,html.isHome .hd:after{display:none}
+html.isHome .hdIn{gap:7px}
+html.isHome .hdIn .hVer{padding:0 8px;font-size:12.5px;line-height:1.7}
+html.isHome .hdIn .hBtn{padding:3px 8px;font-size:13px}
+html.isHome .hd .brand b{font-size:clamp(15px,4.6vw,20px)}
+html.isHome .hd .brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* گنتی کے خانے کچھ چھوٹے */
+html.isHome .stats .st{min-height:56px}
+/* ہوم کے رنگین بٹن: پہلی قطار 4، دوسری قطار 2 چوڑے */
+.issHm .issB:nth-child(n+5){grid-column:span 2!important}
+.issHm .issB{height:50px!important;font-size:12.5px!important}
+/* کارڈ: فیچرڈ ایپس / تربیتی ویڈیوز */
+.hCard{background:#fff;border:1px solid #e3e9f1;border-radius:16px;box-shadow:0 1px 6px rgba(15,23,42,.08);padding:8px 8px 10px;margin:0 0 10px}
+.hCH{display:flex;align-items:center;gap:6px;margin:0 2px 8px}
+.hCH b{font-size:15.5px;color:#0f172a;white-space:nowrap}
+.hCI{font-size:18px;line-height:1}
+.hCF{flex:1;min-width:0;font-size:12px;font-weight:700;color:#166534;background:#e7f7ec;border-radius:999px;padding:0 9px;line-height:1.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:max-content}
+.hCH button{margin-inline-start:auto;border:0;background:none;color:#334155;font:inherit;font-size:13px;font-weight:700;padding:2px 4px;cursor:pointer}
+.faG{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:calc((100% - 24px)/5);gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:1px 1px 3px}
+.faG::-webkit-scrollbar{display:none}
+.fa{border:1px solid #edf0f6;background:#f7f9fc;border-radius:12px;padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;min-width:0;cursor:pointer;transition:transform .1s}
+.fa:active{transform:scale(.95)}
+.fa img,.fa .em{width:42px;height:42px;border-radius:11px;object-fit:cover;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:24px}
+.fa .n{font-size:11.5px;line-height:1.35;text-align:center;font-weight:700;color:#0f172a;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+.fa .n.en{font-size:11px}
+.fa.on{border-color:#16a34a;background:#e7f7ec;box-shadow:0 0 0 2px #16a34a inset}
+.hvR{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 1px 4px}
+.hvR::-webkit-scrollbar{display:none}
+.hv{flex:0 0 30%;min-width:104px;scroll-snap-align:start;display:flex;flex-direction:column;gap:5px}
+.hvT{position:relative;border:0;padding:0;border-radius:12px;overflow:hidden;background:#0f3d1f;aspect-ratio:3/4;cursor:pointer}
+.hvT img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92}
+.hvP{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:rgba(220,38,38,.93);color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px rgba(255,255,255,.35)}
+.hvD{position:absolute;bottom:5px;inset-inline-start:5px;background:rgba(0,0,0,.68);color:#fff;font-size:11.5px;border-radius:8px;padding:0 6px;line-height:1.6}
+.hvN{font-size:12px;line-height:1.55;font-weight:700;color:#0f172a;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hvE{padding:14px 6px;text-align:center;color:#64748b;font-size:13.5px}
+</style>
+<!-- HD#347: نمونے کے اور قریب — فوری کام کا کارڈ، ویڈیو کے چوڑے خانے، گنتی کے خانوں پر رنگین کنارہ -->
+<style id="hd347">
+/* «لیٹسٹ اپڈیٹس» جیسا کارڈ: ہلکا نارنجی، اندر سفید قطاریں */
+.urgHome{background:#fff1e6!important;border:1.5px solid #f6c9a3!important;border-radius:18px!important;padding:10px 10px 8px!important;box-shadow:none!important}
+.urgHome>b{font-size:16px!important;color:#1f2937!important;display:block;margin:0 2px 8px}
+.urgHome .uh{background:#fff;border:0!important;border-radius:14px;padding:8px 10px!important;margin:0 0 6px;box-shadow:0 1px 4px rgba(15,23,42,.08)}
+.urgHome .uh:last-child{margin-bottom:0}
+.urgHome .uh .upBar{height:8px;border-radius:6px;background:#fde1c8}
+.urgHome .uh .upBar i{background:#f97316;border-radius:6px}
+/* گنتی کے خانے: رنگین کنارہ */
+html.isHome .stats .st.g{border:1px solid #bfe5cb}html.isHome .stats .st.o{border:1px solid #f6d3a8}html.isHome .stats .st.b{border:1px solid #bcd0f5}html.isHome .stats .st.r{border:1px solid #f6c3c9}
+/* ویڈیو: چوڑے خانے، ایک قطار */
+.hv{flex:0 0 40%;min-width:118px}
+.hvT{aspect-ratio:4/3!important;border-radius:10px}
+.hCard{border-radius:18px}
+</style>
+<!-- HD#348: ہوم ایک ہی اسکرین میں — نمونے کی طرح چھوٹا اور سمٹا ہوا (لمبا مینار نہیں) -->
+<style id="hd348">
+html.isHome .hd{padding:calc(env(safe-area-inset-top) + 6px) 12px 30px!important;border-radius:0 0 22px 22px!important}
+html.isHome .hd .logo{width:38px;height:38px;border-radius:10px}
+html.isHome .hd .brand b{font-size:clamp(15px,4.4vw,19px)!important;line-height:1.15}
+html.isHome .hd .brand span{font-size:12px!important;line-height:1.3!important}
+html.isHome main{margin-top:-24px;padding-left:10px;padding-right:10px}
+/* چار خانے: ایک قطار، چھوٹے */
+html.isHome .stats{gap:6px!important;margin:0 0 6px!important}
+html.isHome .stats .st{min-height:0!important;padding:4px 2px 3px!important;border-radius:12px}
+html.isHome .stats .st .v{font-size:19px!important;line-height:1.1!important}
+html.isHome .stats .st .l{font-size:10.5px!important;line-height:1.25!important}
+/* سرچ: ایک قطار؛ حالت والے تین بٹن چھپے (سرچ پر انگلی لگے تو نظر آئیں) */
+html.isHome .hs{margin:0 0 6px!important}
+html.isHome .hs .hsBx,html.isHome .hs .hsBar #hsAppB{min-height:0!important;height:38px!important;font-size:13px!important}
+html.isHome .hs #hsFs{display:none}
+html.isHome .hs:focus-within #hsFs{display:flex}
+/* ٹیبز چھوٹے */
+html.isHome .htabs{margin:0 0 6px!important}
+html.isHome .htab{padding:3px 2px 3px!important;font-size:10.5px!important}
+html.isHome .htab span{font-size:15px!important}
+/* منظوری کی پٹی ایک چھوٹی قطار */
+html.isHome .apprStrip{padding:3px 8px!important;margin:0 0 6px!important;border-radius:12px!important;border-width:1.5px!important}
+html.isHome .apprStrip .aT{font-size:12.5px!important;line-height:1.35!important}
+html.isHome .apprStrip .aN{min-width:26px!important;height:26px!important;font-size:14px!important}
+/* فوری کام: کم اونچائی، زیادہ ہوں تو کارڈ کے اندر سکرول */
+html.isHome .urgHome{padding:6px 8px 4px!important;margin:0 0 6px!important;max-height:152px;overflow-y:auto;border-radius:14px!important}
+html.isHome .urgHome>b{font-size:13.5px!important;margin:0 2px 4px}
+html.isHome .urgHome .uh{padding:4px 8px!important;margin:0 0 4px;border-radius:10px;position:relative}
+html.isHome .urgHome .uh .t{font-size:12px!important;gap:4px}
+html.isHome .urgHome .uh .appMini{width:20px!important;height:20px!important;border-radius:6px}
+html.isHome .urgHome .upMini{margin-top:2px}
+html.isHome .urgHome .upMini span{font-size:11px!important}
+html.isHome .urgHome .upBar{height:6px!important}
+html.isHome .urgHome .rsB,html.isHome .urgHome .uh .rs,html.isHome .urgHome .uh>button{transform:scale(.6);transform-origin:left bottom}
+/* رنگین بٹن چھوٹے */
+html.isHome .issHm{gap:5px!important;margin:0 0 6px!important}
+html.isHome .issHm .issB{height:38px!important;font-size:11px!important;padding:2px!important;border-radius:11px!important;line-height:1.25!important}
+html.isHome .issHm .issB i{font-size:10px!important;padding:0 5px!important}
+/* فیچرڈ ایپس: 5 فی قطار، دو قطار */
+html.isHome .hCard{padding:5px 6px 6px;margin:0 0 6px;border-radius:14px}
+html.isHome .hCH{margin:0 2px 4px}
+html.isHome .hCH b{font-size:13.5px}
+html.isHome .hCI{font-size:15px}
+html.isHome .hCH button{font-size:11.5px}
+html.isHome .faG{gap:4px;grid-auto-columns:calc((100% - 16px)/5)}
+html.isHome .fa{padding:3px 1px 2px;gap:1px;border-radius:10px}
+html.isHome .fa img,html.isHome .fa .em{width:30px;height:30px;border-radius:8px;font-size:18px}
+html.isHome .fa .n{font-size:9.5px;line-height:1.2;-webkit-line-clamp:1}
+/* تربیتی ویڈیوز: چار ایک ساتھ، ایک قطار */
+html.isHome .hvR{gap:6px}
+html.isHome .hv{flex:0 0 calc((100% - 18px)/4);min-width:0;gap:3px}
+html.isHome .hvT{aspect-ratio:16/11!important;border-radius:8px}
+html.isHome .hvP{width:24px;height:24px;font-size:10px;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+html.isHome .hvD{font-size:9.5px;bottom:3px;inset-inline-start:3px;padding:0 4px}
+html.isHome .hvN{font-size:9.5px;line-height:1.3}
+</style>
+<!-- HD#349: ٹیب پٹی نمونے جیسی (لائن آئیکن، ہرا ٹیب، نیچے لکیر)، اوپر کے چار گنتی بٹن ختم -->
+<style id="hd349">
+.htab span{display:flex;align-items:center;justify-content:center;line-height:1;font-size:0!important}
+.htab span svg{width:23px;height:23px}
+html.isHome .htab{gap:3px!important;padding:5px 2px 5px!important;font-size:11.5px!important;color:#334155}
+html.isHome .htab span svg{width:22px;height:22px}
+html.isHome .htab.on{position:relative;background:linear-gradient(180deg,#16a34a,#0f6b32)!important;color:#fff!important}
+html.isHome .htabs{padding:3px 3px 5px!important;position:relative}
+html.isHome .htab.on::after{content:"";position:absolute;left:18%;right:18%;bottom:-6px;height:3px;border-radius:3px;background:#0f6b32}
+html.isHome main{padding-top:6px}
+</style>
+<style id="hd349b">
+/* ہوم (مالک) انگلش لے آؤٹ: بائیں سے دائیں */
+html.isHome #hd,html.isHome #main{direction:ltr}
+html.isHome #main .hCH button{margin-inline-start:auto}
+</style>

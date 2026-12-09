@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#345';
+const APP_VERSION = 'HD#350';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🎨 نیا ڈیزائن: رنگین گنتی کے خانے، صاف ٹیبز، کارڈ میں ایپس، ویڈیوز کی قطار';
+const UPDATE_NOTE = '🎨 ہوم نئے ڈیزائن جیسا: فیچرڈ ایپس (آئیکن دبائیں تو ویڈیوز اسی ایپ کی)، تربیتی ویڈیوز ایک قطار میں سکرول؛ آرکائیو اب ہوم سے ہٹ کر مسائل کے اندر';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -387,9 +387,11 @@ function header() {
     (showBack ? `<button class="hBtn back" data-act="back" aria-label="back">${LANG === 'en' ? '←' : '→'}</button>` : '') +
     (!EMBED && R.v !== 'home' ? `<button class="hBtn back" data-act="goHome" aria-label="home">🏠</button>` : '');
   // HD1511SU090 (مالک کا حکم): ورژن سب سے اوپر موٹا — ایک ٹیپ پر مالک (سات ٹیپ کی ضرورت نہیں)
-  $('#hd').innerHTML = `<button class="hVer" data-act="verTap" aria-label="version">${APP_VERSION}</button><div class="hdIn">${back}
+  document.documentElement.classList.toggle('isHome', R.v === 'home');   /* HD#350: ہوم کا نیا انداز صرف ہوم پر */
+  $('#hd').innerHTML = `<div class="hdIn">${back}
     <img class="logo" src="icons/icon-192.png" alt="" data-act="tap7">
     <div class="brand"><b>PBT Help Desk</b><span>${T('sub')}</span></div>
+    <button class="hVer" data-act="verTap" aria-label="version">${APP_VERSION}</button>
     ${own && R.v === 'home' ? `<button class="hBtn" data-act="goOwner" title="Developer">🛠️</button>` : ''}
     <button class="hBtn ${LANG === 'en' ? '' : 'en'}" data-act="lang">${T('langBtn')}</button></div>
     ${Store.mode === 'demo' ? `<div class="demo">${T('demo')}</div>` : ''}`;
@@ -593,6 +595,23 @@ document.addEventListener('click', e => {
   const q = $('#hsQ'), a = $('#hsApp'); if (q) q.value = ''; if (a) a.value = '';
   hsPaint();
 });
+/* HD#350: ہوم — «فیچرڈ ایپس» (آئیکن دبائیں تو نیچے ویڈیوز اسی ایپ کی) اور «تربیتی ویڈیوز» (ساری ویڈیوز ایک قطار میں، سائیڈ پر سکرول) */
+const HVMAP = { 'AIO': 'AIO', 'AIO-POS-DIRECT': 'DR', 'MCS': 'MCS', 'MA': 'MA', 'Hifz-progress': 'MD', 'HD': 'HD' };   // ایپ ← ویڈیو کی قسم (VTABS)
+let HVAPP = (() => { try { return sessionStorage.getItem('pbthd_hvapp') || ''; } catch (_) { return ''; } })();
+function featApps() { const own = Store.isOwner(); return own ? orderedApps(APPS.filter(a => !a.gone && !isArc(a.id))) : APPS.filter(a => !a.hide && !a.gone); }
+function featHTML() {
+  const E = LANG === 'en', L = featApps(); if (!L.length) return '';
+  if (HVAPP && !L.some(a => a.id === HVAPP)) HVAPP = '';
+  return `<div class="hCard" id="hFeat"><div class="hCH"><span class="hCI">⭐</span><b>${E ? 'Featured Apps' : 'فیچرڈ ایپس'}</b><button type="button" data-act="htab" data-id="apps">${E ? 'All Apps' : 'سب ایپس'} ${E ? '›' : '‹'}</button></div>
+  <div class="faG">${L.map(a => `<button type="button" class="fa${HVAPP === a.id ? ' on' : ''}" data-act="hvapp" data-id="${esc(a.id)}">${appIcon(a)}<span class="n ${/[a-z]/i.test(AN(a)) && LANG !== 'en' ? 'en' : ''}">${esc(AN(a))}</span></button>`).join('')}</div></div>`;
+}
+function trainHTML() {
+  const E = LANG === 'en', own = Store.isOwner(), ALL = VIDEOS.filter(v => !v.own || own);
+  const k = HVAPP ? (HVMAP[HVAPP] || '-') : '', L = k ? ALL.filter(v => vApps(v).includes(k)) : ALL, a = HVAPP ? appOf(HVAPP) : null;
+  return `<div class="hCard" id="hTrain"><div class="hCH"><span class="hCI">▶️</span><b>${E ? 'Training Videos' : 'تربیتی ویڈیوز'}</b>${a ? `<span class="hCF">${esc(AN(a))}</span>` : ''}<button type="button" data-act="htab" data-id="videos">${E ? 'All Videos' : 'سب ویڈیوز'} ${E ? '›' : '‹'}</button></div>
+  ${L.length ? `<div class="hvR">${L.map(v => `<div class="hv"><button type="button" class="hvT" data-act="vplay" data-id="${v.id}"><img src="${v.poster}" alt="" loading="lazy"><span class="hvP">▶</span><span class="hvD num">${v.dur}</span></button><span class="hvN">${v.own ? '🔒 ' : ''}${esc(E ? v.en : v.ur)}</span></div>`).join('')}</div>`
+    : `<div class="hvE">${E ? 'No video for this app yet' : 'اس ایپ کی ابھی کوئی ویڈیو نہیں'}</div>`}</div>`;
+}
 function vHome() {
   const own = Store.isOwner();
   const pub = publicList();
@@ -606,12 +625,16 @@ function vHome() {
     return `<button class="ap" data-act="${own && a.id !== 'HD' ? 'oapp' : 'app'}" data-id="${esc(a.id)}">${nn ? `<span class="bd2">${nn} ${LANG === 'en' ? 'new' : (nn === 1 ? 'نیا' : 'نئے')}</span>` : ''}${appIcon(a)}<span class="n ${/[a-z]/i.test(AN(a)) && LANG !== 'en' ? 'en' : ''}">${esc(AN(a))}</span>${n ? `<span class="bd">${n}</span>` : ''}</button>`;
   }).join('');
   const E = LANG === 'en';
-  const hDef = [['home', '🏠', E ? 'Home' : 'ہوم'], ['apps', '📱', E ? 'Apps' : 'ایپس'], ['videos', '🎬', E ? 'Videos' : 'ویڈیوز'], ['upd', '🔄', E ? 'Updates' : 'اپڈیٹس']]
-    .concat(own ? [['arc', '🗂️', E ? 'Archive' : 'آرکائیو']] : []).concat([['info', 'ℹ️', E ? 'Info' : 'معلومات']]);
+  const SV = d => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const IC = { home: SV('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>'), apps: SV('<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'),
+    videos: SV('<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>'), upd: SV('<path d="M20 11a8 8 0 0 0-14-4.5L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14 4.5L20 15"/><path d="M20 20v-5h-5"/>'),
+    arc: SV('<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 11h18"/>'), info: SV('<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/>') };
+  const hDef = [['home', IC.home, E ? 'Home' : 'ہوم'], ['apps', IC.apps, E ? 'Apps' : 'ایپس'], ['videos', IC.videos, E ? 'Videos' : 'ویڈیوز'], ['upd', IC.upd, E ? 'Updates' : 'اپڈیٹس']]
+    .concat(own ? [['arc', IC.arc, E ? 'Archive' : 'آرکائیو']] : []).concat([['info', IC.info, E ? 'Info' : 'معلومات']]);
   if (!hDef.some(t => t[0] === HTAB)) HTAB = 'home';
   const hOn = t => (HTAB === t ? ' on' : '');
   return `
-  ${own ? `<div class="card stats" data-act="goOwner" style="cursor:pointer;grid-template-columns:repeat(4,1fr)">${countsHTML(hdCounts())}<div class="st g"><span class="v">${weekSolved(ISSUES)}</span><span class="l">✅ ${T('solvedWeek')}</span></div></div>` : `
+  ${own ? `` : `
   <div class="card stats">
     <div class="st g"><span class="v">${weekSolved(ISSUES)}</span><span class="l">✅ ${T('solvedWeek')}</span></div>
     <div class="st o"><span class="v">${open.length}</span><span class="l">🔧 ${T('pending')}</span></div>
@@ -624,7 +647,8 @@ function vHome() {
   ${own ? apprStrip() : ''}
   ${own ? issHomeBtns() : ''}
   ${mine && !own ? `<button class="mineBtn" data-act="mine"><span class="i">📋</span><span class="t"><b>${T('mine')} <span class="num">(${mine})</span></b><small>${T('mineSub')}</small></span>${un ? `<span class="dot">${un}</span>` : ''}<span>${LANG === 'en' ? '›' : '‹'}</span></button>` : ''}
-  ${own ? urgHome() : ''}
+  ${featHTML()}
+  ${trainHTML()}
   ${own ? rankBtns() : ''}
   </div>
   <div class="hTab${hOn('apps')}" data-t="apps">
@@ -642,7 +666,7 @@ function vHome() {
   </div>
   </div>
   ${own ? `<div class="hTab${hOn('arc')}" data-t="arc">
-  ${own ? `<div style="text-align:center;margin:8px 0"><button class="arcBtn" data-act="arcOpen">${ARC_ICO(24)}<span>ARCHIVE <b>${arcList().length}</b></span></button></div>` : ''}
+  <div style="text-align:center;margin:8px 0"><button class="arcBtn" data-act="arcOpen">${ARC_ICO(24)}<span>ARCHIVE <b>${arcList().length}</b></span></button></div>
   </div>` : ''}
   <div class="hTab${hOn('info')}" data-t="info">
   <div class="card" style="margin-top:4px">
@@ -2705,7 +2729,7 @@ function vOwner() {
   return `<div class="own">
     <div class="card" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
       <b style="font-size:19px;flex:1;white-space:nowrap">🛠️ ${LANG === 'en' ? 'Developer panel' : 'ڈویلپر پینل'}</b>
-      <button class="tb ${chatUnreadO() ? 'grn' : ''}" data-act="chats">💬 ${LANG === 'en' ? 'Questions' : 'سوالات'}${chatUnreadO() ? ` <b>(${chatUnreadO()})</b>` : ''}</button><button class="tb ${pushOn() ? 'grn' : 'pri'}" data-act="push" title="Notifications">🔔${pushOn() ? ' ✓' : ` ${LANG === 'en' ? 'Turn on alerts' : 'اطلاعات چالو کریں'}`}</button><button class="tb" data-act="settings">⚙️</button><button class="tb" data-act="logout">🚪</button></div>
+      <button class="tb ${chatUnreadO() ? 'grn' : ''}" data-act="chats">💬 ${LANG === 'en' ? 'Questions' : 'سوالات'}${chatUnreadO() ? ` <b>(${chatUnreadO()})</b>` : ''}</button><button class="tb ${pushOn() ? 'grn' : 'pri'}" data-act="push" title="Notifications">🔔${pushOn() ? ' ✓' : ` ${LANG === 'en' ? 'Turn on alerts' : 'اطلاعات چالو کریں'}`}</button><button class="tb" data-act="settings">⚙️</button><button class="tb" data-act="logout">🚪</button><button class="arcBtn" data-act="arcOpen">${ARC_ICO(22)}<span>ARCHIVE <b>${arcList().length}</b></span></button></div>
     <div class="oTabs oT308">${tabs.map(([k, l]) => `<button class="${O.tab === k ? 'on' : ''} t-${k}" data-act="otab" data-id="${k}">${l}${k !== 'all' ? `<i>${C(k)}</i>` : ''}</button>`).join('')}</div>
     <div class="row"><select class="inp" data-oin="app">${opts}</select>
       <select class="inp" data-oin="sort"><option value="old" ${O.sort === 'old' ? 'selected' : ''}>⏳ ${LANG === 'en' ? 'Oldest first' : 'پرانے پہلے'}</option><option value="new" ${O.sort === 'new' ? 'selected' : ''}>🕒 ${LANG === 'en' ? 'Newest' : 'نئے پہلے'}</option><option value="votes" ${O.sort === 'votes' ? 'selected' : ''}>👋 ${LANG === 'en' ? 'Most voted' : 'زیادہ لوگ پہلے'}</option></select>
@@ -3038,9 +3062,12 @@ function crashInfoSheet() {
 
 /* ---------- رینڈر ---------- */
 function render() {
-  header();
+  const keepL = LANG, forceEn = R.v === 'home' && Store.isOwner();   /* HD#350 (مالک کا حکم): ہوم کا سارا لے آؤٹ انگلش میں — نمونے کی طرح */
+  if (forceEn) LANG = 'en';
+  try { header(); } finally { LANG = keepL; }
   const V = { home: vHome, app: vApp, new: vForm, thanks: vThanks, mine: vMine, i: vOne, owner: vOwner, party: vParty, chat: vChat, chats: vChats, ochat: vOChat, faqs: vFaqs }[R.v] || vHome;
-  $('#main').innerHTML = V();
+  if (forceEn) LANG = 'en';
+  try { $('#main').innerHTML = V(); } finally { LANG = keepL; }
   if (R.v === 'new' && F && F.acct) { setTimeout(acctSend, 300); }
   else if (R.v === 'new') { bindForm(); const ft = $('#fText'); if (ft && ft.value) { ft.style.height = 'auto'; ft.style.height = Math.min(ft.scrollHeight + 4, Math.round(innerHeight * 0.6)) + 'px'; } }
   if (DET && $('#ov').classList.contains('on')) sheet(detailHTML(), true);
@@ -3861,6 +3888,7 @@ document.addEventListener('click', async e => {
       setTimeout(() => window.open(CLAUDE_CHAT, '_blank'), 700);
       break; }
     case 'htab': { HTAB = id; try { sessionStorage.setItem('pbthd_htab', id); } catch (_) {} document.querySelectorAll('.htab').forEach(b => b.classList.toggle('on', b.dataset.id === id)); document.querySelectorAll('.hTab').forEach(q => q.classList.toggle('on', q.dataset.t === id)); window.scrollTo(0, 0); break; }
+    case 'hvapp': { HVAPP = HVAPP === id ? '' : id; try { sessionStorage.setItem('pbthd_hvapp', HVAPP); } catch (_) {} document.querySelectorAll('#hFeat .fa').forEach(b => b.classList.toggle('on', b.dataset.id === HVAPP)); const t = document.getElementById('hTrain'); if (t) t.outerHTML = trainHTML(); break; }
     case 'vtab': { VTAB = id; try { localStorage.setItem('pbthd_vtab', id); } catch (_) {} const vb = document.getElementById('vbox'); if (vb) vb.outerHTML = videosHTML(); break; }
     case 'vplay': playVideo(id); break;
     case 'vshare': shareVideo(id); break;
