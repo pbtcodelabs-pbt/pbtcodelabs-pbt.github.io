@@ -249,7 +249,7 @@
     <div class="er ${E.text ? 'on' : ''}">${L('تفصیل لکھیں', 'Please write the details')}</div>
     <div class="bt b3"><button type="button" class="sm" data-m="submit" ${M.sending ? 'disabled' : ''}>${M.sending ? '⏳ ' + L('بھیج رہے ہیں…', 'Submitting…') : '✔ ' + L('بھیجیں', 'Submit') + ((drMine().length + (curFilled() ? 1 : 0)) > 1 ? ' (' + drNo(drMine().length + (curFilled() ? 1 : 0)) + ')' : '')}</button><button type="button" class="pl" data-m="drAdd" ${M.sending ? 'disabled' : ''}>➕ ${L('ایک اور', 'Add another')}</button><button type="button" class="cx" data-m="cancel">✕ ${L('منسوخ', 'Cancel')}</button></div>
     <button type="button" class="full" data-act="new" data-id="${esc(APPID)}">🎙️ ${L('آواز ریکارڈ / بول کر لکھیں / تصویر پیسٹ — مکمل فارم', 'Voice note / speak to type / paste picture — full form')}</button>
-  </section>${extras()}`;
+  </section>`;   /* HD#352 (#629): «سوالات» / «حل شدہ سوالات» / نیچے کی سطر ختم — اسکرین کم سکرول */
     else { const LL = Ls.filter(i => grp(i) === tab);
       main = `${tab === 'sent' && LL.length ? `<div class="wm">⏳ ${sentMsg()}</div>` : ''}<div class="ls2">${LL.length ? LL.map(card).join('') : `<div class="em">${{ sent: L('کوئی بھیجا گیا مسئلہ انتظار میں نہیں', 'Nothing waiting'), work: L('ابھی کسی پر کام جاری نہیں', 'Nothing in progress'), done: L('ابھی کوئی حل شدہ نہیں', 'Nothing solved yet') }[tab]}</div>`}</div>`; }
     return `<div class="mhd ${UR() ? 'rtl' : ''}">
@@ -258,7 +258,7 @@
   <div class="sg" id="mhdSug">${sug()}</div>
   <div class="ls2" id="mhdRes">${results()}</div>
   <div id="mhdBody" style="display:${M.q ? 'none' : 'block'}"><div class="tabs2">${T_('new', '✏️', L('نیا', 'New'))}${T_('sent', '📨', L('بھیجے گئے', 'Sent'), C.sent)}${T_('work', '🛠️', L('کام جاری', 'In progress'), C.work)}${T_('done', '✅', L('حل شدہ', 'Solved'), C.done)}</div>
-  ${main}</div></div>${typeof foot === 'function' ? foot() : ''}`;
+  ${main}</div></div>`;   /* HD#352 (#629): نیچے کا فوٹر بھی ختم */
   }
 
   /* ---------- پاپ اپ ---------- */

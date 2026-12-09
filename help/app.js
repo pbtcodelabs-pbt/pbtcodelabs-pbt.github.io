@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#351';
+const APP_VERSION = 'HD#352';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🔵 زپ پینل: Upload کا نیلا گول تھوڑا بڑا، سفید پروگریس باریک؛ کیا ہو رہا ہے والی سطر کیپسول کے اندر چھوٹے ڈبے میں؛ ہوم پر «اردو» بٹن ختم';
+const UPDATE_NOTE = '🏠 ہوم: فیچرڈ ایپ دبانے پر ویڈیو نہیں نکلتی (ویڈیو کا ڈبہ الگ، ایپ دبائیں تو ایپ کھلے)؛ ہیلپ ڈیسک سے «سوالات» والا حصہ ختم؛ پروگریس گول باریک';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -602,14 +602,13 @@ let HVAPP = (() => { try { return sessionStorage.getItem('pbthd_hvapp') || ''; }
 function featApps() { const own = Store.isOwner(); return own ? orderedApps(APPS.filter(a => !a.gone && !isArc(a.id))) : APPS.filter(a => !a.hide && !a.gone); }
 function featHTML() {
   const E = LANG === 'en', L = featApps(); if (!L.length) return '';
-  if (HVAPP && !L.some(a => a.id === HVAPP)) HVAPP = '';
   return `<div class="hCard" id="hFeat"><div class="hCH"><span class="hCI">⭐</span><b>${E ? 'Featured Apps' : 'فیچرڈ ایپس'}</b><button type="button" data-act="htab" data-id="apps">${E ? 'All Apps' : 'سب ایپس'} ${E ? '›' : '‹'}</button></div>
-  <div class="faG">${L.map(a => `<button type="button" class="fa${HVAPP === a.id ? ' on' : ''}" data-act="hvapp" data-id="${esc(a.id)}">${appIcon(a)}<span class="n ${/[a-z]/i.test(AN(a)) && LANG !== 'en' ? 'en' : ''}">${esc(AN(a))}</span></button>`).join('')}</div></div>`;
+  <div class="faG">${L.map(a => `<button type="button" class="fa" data-act="${Store.isOwner() && a.id !== 'HD' ? 'oapp' : 'app'}" data-id="${esc(a.id)}">${appIcon(a)}<span class="n ${/[a-z]/i.test(AN(a)) && LANG !== 'en' ? 'en' : ''}">${esc(AN(a))}</span></button>`).join('')}</div></div>`;
 }
 function trainHTML() {
   const E = LANG === 'en', own = Store.isOwner(), ALL = VIDEOS.filter(v => !v.own || own);
-  const k = HVAPP ? (HVMAP[HVAPP] || '-') : '', L = k ? ALL.filter(v => vApps(v).includes(k)) : ALL, a = HVAPP ? appOf(HVAPP) : null;
-  return `<div class="hCard" id="hTrain"><div class="hCH"><span class="hCI">▶️</span><b>${E ? 'Training Videos' : 'تربیتی ویڈیوز'}</b>${a ? `<span class="hCF">${esc(AN(a))}</span>` : ''}<button type="button" data-act="htab" data-id="videos">${E ? 'All Videos' : 'سب ویڈیوز'} ${E ? '›' : '‹'}</button></div>
+  const L = ALL;   /* HD#352 (#630): ہوم کے ویڈیو ڈبے میں ہمیشہ ساری ویڈیوز؛ ایپ کے لحاظ سے فلٹر «Videos» ٹیب میں */
+  return `<div class="hCard" id="hTrain"><div class="hCH"><span class="hCI">▶️</span><b>${E ? 'Training Videos' : 'تربیتی ویڈیوز'}</b><button type="button" data-act="htab" data-id="videos">${E ? 'All Videos' : 'سب ویڈیوز'} ${E ? '›' : '‹'}</button></div>
   ${L.length ? `<div class="hvR">${L.map(v => `<div class="hv"><button type="button" class="hvT" data-act="vplay" data-id="${v.id}"><img src="${v.poster}" alt="" loading="lazy"><span class="hvP">▶</span><span class="hvD num">${v.dur}</span></button><span class="hvN">${v.own ? '🔒 ' : ''}${esc(E ? v.en : v.ur)}</span></div>`).join('')}</div>`
     : `<div class="hvE">${E ? 'No video for this app yet' : 'اس ایپ کی ابھی کوئی ویڈیو نہیں'}</div>`}</div>`;
 }
