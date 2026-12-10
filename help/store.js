@@ -83,6 +83,7 @@
         shots: f.shots || 0, audio: !!f.audio, lang: f.lang || 'ur', hold: f.hold || '', uid: user.uid,
         created: t, upd: t, status: 'new', pub: false, metoo: [], reply: '', replyAt: 0, doneAt: 0, dupOf: 0
       };
+      if (f.rich && typeof f.rich === 'string' && f.rich.length <= 24000) d.rich = f.rich;   /* HD#358: رنگ / فونٹ والا متن (صاف کیا ہوا HTML) — صرف جب ہو، سادہ مسئلوں کی شکل نہیں بدلتی */
       const b = F.writeBatch(db);
       b.set(ref, d);
       b.set(F.doc(db, 'issues', id, 'priv', 'c'), { name: name || '', phone: phone || '', uid: user.uid });

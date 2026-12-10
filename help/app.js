@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#355';
+const APP_VERSION = 'HD#358';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '✍️ «＋ نیا مسئلہ لکھیں» دبائیں تو پورا چیٹ باکس کھلتا ہے؛ اندر رنگین مائک (ہاتھ سے آگے پیچھے کھسکائیں) — بول کر فوراً اردو لکھیں، کی پیڈ نہیں کھلتا؛ «بھیجیں» ہمیشہ سامنے';
+const UPDATE_NOTE = '🎨 مسئلہ جس فونٹ، رنگ اور پس منظر میں لکھیں، مالک کے پاس اور آپ کی تفصیل میں بالکل اسی انداز میں پہنچے';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -267,6 +267,52 @@ if (EMBED) document.documentElement.classList.add('embed');
 /* ---------- مددگار ---------- */
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* HD#358 (مالک کا حکم): رِچ ٹیکسٹ — گاہک جس فونٹ / رنگ / پس منظر / موٹائی / سائز میں مسئلہ لکھے، مسئلے کے ساتھ `rich` (صاف کیا ہوا HTML) محفوظ ہو
+   اور مالک کی طرف، گاہک کی تفصیل میں اور فہرستوں میں بالکل اسی انداز میں دکھے۔ `text` (سادہ متن) ویسا ہی رہتا ہے — Claude کی گٹھڑی، تلاش، کاپی سب اسی سے۔
+   حفاظت: `rich` کو محفوظ کرتے وقت بھی اور دکھاتے وقت بھی richClean سے گزارا جاتا ہے (صرف چند ٹیگ + چند style خصوصیات؛ اسکرپٹ / تصویر / لنک سب خارج)۔
+   اگر `text` بعد میں ایڈٹ ہو جائے اور `rich` کے متن سے نہ ملے تو خود سادہ متن دکھتا ہے (پرانا انداز غلط متن پر نہیں لگتا)۔ */
+const RICH_MAX = 24000;
+const RICH_TAGS = { b: 1, strong: 1, i: 1, em: 1, u: 1, s: 1, strike: 1, sub: 1, sup: 1, span: 1, div: 1, p: 1, font: 1 };
+const RICH_DROP = /^(script|style|template|noscript|iframe|object|embed|svg|math|img|picture|video|audio|canvas|textarea|input|select|button|form|link|meta|base|head|title)$/;
+const RICH_PROPS = ['font-family', 'color', 'background-color', 'font-size', 'font-weight', 'font-style', 'text-decoration', 'text-decoration-line'];
+const RICH_VAL = /^[\w\s#.,%'"()\-+؀-ۿ]{1,200}$/;
+function richClean(html) {
+  try {
+    html = String(html == null ? '' : html); if (!html.trim() || html.length > RICH_MAX * 4) return '';
+    const doc = new DOMParser().parseFromString('<!DOCTYPE html><body>' + html, 'text/html'), out = document.createElement('div');
+    const walk = (src, dst) => {
+      src.childNodes.forEach(n => {
+        if (n.nodeType === 3) { dst.appendChild(document.createTextNode(n.data)); return; }
+        if (n.nodeType !== 1) return;
+        const t = n.tagName.toLowerCase();
+        if (t === 'br') { dst.appendChild(document.createElement('br')); return; }
+        if (RICH_DROP.test(t)) return;
+        if (!RICH_TAGS[t]) { walk(n, dst); return; }
+        const e = document.createElement(t === 'font' ? 'span' : t);
+        const put = (p, v) => { v = String(v || '').trim(); if (v && RICH_VAL.test(v) && !/url\s*\(|expression|import|javascript|var\s*\(/i.test(v)) try { e.style.setProperty(p, v); } catch (x) {} };
+        RICH_PROPS.forEach(p => put(p, n.style && n.style.getPropertyValue(p)));
+        if (t === 'font') { put('font-family', n.getAttribute('face')); put('color', n.getAttribute('color')); }
+        walk(n, e); dst.appendChild(e);
+      });
+    };
+    walk(doc.body, out);
+    if (!out.querySelector('[style],b,strong,i,em,u,s,strike,sub,sup')) return '';   /* کوئی انداز نہیں — سادہ متن ہی کافی */
+    const h = out.innerHTML; return h.length > RICH_MAX ? '' : h;
+  } catch (e) { return ''; }
+}
+const _rcMap = new Map();
+const richSafe = h => { h = String(h == null ? '' : h); if (!h) return ''; let v = _rcMap.get(h); if (v === undefined) { v = richClean(h); if (_rcMap.size > 300) _rcMap.clear(); _rcMap.set(h, v); } return v; };
+const richNorm = s => String(s == null ? '' : s).replace(/[\s​-‏‪-‮﻿]+/g, '');
+const richTxt = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent || ''; };
+/* rich اور سادہ متن (بغیر «📌 Subject» لائن) ایک ہی ہوں تو صاف رِچ HTML، ورنہ '' */
+const richFor = (body, rich) => { const r = richSafe(rich); return r && richNorm(richTxt(r)) === richNorm(body) ? r : ''; };
+/* مسئلے i کا متن رِچ انداز میں (HTML)؛ رِچ نہ ہو تو null — پھر پرانا سادہ راستہ۔ bodyOnly: «📌 Subject» لائن کے بغیر */
+function richOf(i, bodyOnly) {
+  if (!i || !i.rich) return null;
+  const t = String(i.text || ''), m = /^📌 Subject: (.*)\n\n?/.exec(t), r = richFor(m ? t.slice(m[0].length) : t, i.rich);
+  if (!r) return null;
+  return bodyOnly || !m ? r : `<div>📌 Subject: ${esc(m[1])}</div><br>` + r;
+}
 const ls = {
   get(k, d) { try { const v = localStorage.getItem('pbthd_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('pbthd_' + k, JSON.stringify(v)); } catch (e) {} }
@@ -758,7 +804,7 @@ function dCard(i, n, kind) {
       <button class="dB o wide" data-act="resend" data-id="${i.id}">🔁 ${E ? 'Send again' : 'دوبارہ بھیجیں'}</button>`;
   else acts = `<div class="dAct">${i.reply ? `<button class="dB g" data-act="oneSheet" data-id="${i.id}">${E ? 'View reply' : 'جواب دیکھیں'}</button>` : `<button class="dB g" data-act="oneSheet" data-id="${i.id}">🔎 ${E ? 'Details' : 'تفصیل'}</button>`}${i.status === 'new' && !i._loc ? `<button class="dB r" data-act="withdraw" data-id="${i.id}">↩ ${E ? 'Withdraw' : 'واپس لیں'}</button>` : `<button class="dB r" data-act="delMine" data-id="${i.id}">🗑</button>`}</div>`;
   return `<div class="dCard ${q ? 'q' : ''} s-${i.status}"><div class="dTop"><span class="dNo">${n}</span><span class="dChip ${c[0]}">${c[2]} ${c[1]}</span></div>
-    <div class="dTx clamp" dir="auto" data-act="oneSheet" data-id="${i.id}">${esc(i.text || '')}</div>
+    <div class="dTx clamp" dir="auto" data-act="oneSheet" data-id="${i.id}">${richOf(i) || esc(i.text || '')}</div>
     <div class="dSep"></div>${acts}<div class="dDate">📅 ${dmy(done ? (i.doneAt || i.upd) : i.created)}</div></div>`;
 }
 function oneSheet(id) {
@@ -766,7 +812,7 @@ function oneSheet(id) {
   const E = LANG === 'en', c = dChip(i);
   sheet(`<h2>#${i.no} <span class="dChip ${c[0]}">${c[2]} ${c[1]}</span><button class="x" data-act="close">✕</button></h2>
     <div class="dDates">📅 ${E ? 'Sent' : 'بھیجا'}: <b class="num">${dmy(i.created)}</b>${i.status === 'done' ? ` · ✅ ${E ? 'Solved' : 'حل'}: <b class="num">${dmy(i.doneAt || i.upd)}</b>` : ''}</div>
-    <div class="pvTxt" dir="auto">${esc(i.text || '').replace(/\n/g, '<br>')}</div>
+    <div class="pvTxt" dir="auto">${richOf(i) || esc(i.text || '').replace(/\n/g, '<br>')}</div>
     ${i.reply ? `<div class="reply" dir="auto"><span class="rh">${T('pbtReply')}</span>${esc(i.reply)}</div>` : `<div class="rev">⏳ ${E ? 'No reply yet' : 'ابھی جواب نہیں آیا'}</div>`}
     ${!i._loc && i.status !== 'done' && i.status !== 'dup' && i.type !== 'ask' ? custProgress(i) : ''}
     ${i._loc ? `<div class="rsNote" style="margin-top:8px">💾 ${E ? 'Saved copy on this phone' : 'اس فون میں محفوظ نقل'}</div>` : ''}
@@ -1008,7 +1054,7 @@ function partyCard(i) {
     <div class="pRib"><span>${lbl}</span></div>
     <div class="pTop">${appIcon(app, 'appMini')} <b>${esc(AN(app))}</b> <span class="num">#${i.no}</span> ${tyChip(i.type)}</div>
     ${c === 'done' ? `<div class="pTick">✓</div>` : ''}
-    <div class="tx clamp" dir="auto">${esc(i.text || '🎤')}</div>
+    <div class="tx clamp" dir="auto">${richOf(i) || esc(i.text || '🎤')}</div>
     <div class="pBar"><i style="width:${pct}%"></i><span class="num">${pct}%</span></div>
     ${i.reply ? `<div class="reply" dir="auto"><span class="rh">${T('pbtReply')}</span>${esc(i.reply)}</div>` : ''}
     <div class="pWhen">🕒 <span class="num">${fullDate(i.created)}</span>${i.doneAt ? ` · ✅ <span class="num">${fullDate(i.doneAt)}</span>` : ''}</div></div>`;
@@ -2633,7 +2679,7 @@ function apprSheet() {
     <div class="aiBar"><button class="tb grn" data-act="rbOkAll">✅ ${E ? 'Accept all' : 'سب منظور'}</button><button class="tb pri" data-act="rbCopyAll" data-id="appr">📋 ${E ? 'Copy all' : 'سب کاپی'}</button></div>
     ${L.map(i => `<div class="apI" data-api="${i.id}">
       ${rbn(i, 'appr')}<div class="apH" data-act="apView" data-id="${i.id}">${appIcon(appOf(i.app), 'appMini')} <b class="num">#${i.no}</b> <span>${esc(AN(appOf(i.app)))}</span> <span class="tg">${i.hold === 'approve' ? (E ? 'Ready to go live' : 'لائیو کی منظوری') : (E ? 'Suggestion' : 'مشورہ')}</span></div>
-      <div class="apX clamp" dir="auto" data-act="apView" data-id="${i.id}">${esc(i.text || '🎤')}</div>
+      <div class="apX clamp" dir="auto" data-act="apView" data-id="${i.id}">${richOf(i) || esc(i.text || '🎤')}</div>
       <div class="apB">
         <button class="tb grn" data-act="apGo" data-id="${i.id}">✅ ${i.hold === 'approve' ? (E ? 'Approve — go live' : 'منظور — لائیو کریں') : (E ? 'Urgent ⚡ — start now' : 'فوری ⚡ ابھی کام شروع')}</button>
         ${i.hold === 'approve' ? '' : `<button class="tb" data-act="apNext" data-id="${i.id}">⏭️ ${E ? 'Next review' : 'اگلے جائزے پر'}</button>`}
@@ -2723,7 +2769,7 @@ function vOwner() {
       ${own ? `<div class="oiTag own">🟢 ${LANG === 'en' ? 'My request' : 'میرا اپنا'}</div>` : co ? `<div class="oiTag co">👨‍💻 ${LANG === 'en' ? 'Co-developer' : 'کو ڈویلپر'}</div>` : ''}
       <div class="top">${appIcon(a, 'appMini')} <b style="font-size:14px">${esc(AN(a))}</b>${isCrash(i) ? '<span class="chip crash308">🐞 AUTO-CRASH</span>' : tyChip(i.type)}${stChip(i.status)}
         <span class="chip ${i.pub ? 'globe' : 'lock'}">${i.pub ? '🌐' : '🔒'}</span>${isHeld(i) ? '<span class="chip work">⏳</span>' : ''}${i.urgent ? '<span class="chip work">⚡</span>' : ''}${needsSend(i) ? '<span class="chip mine">📨</span>' : ''}${fcMk(i)}<span class="no">HD-${String(i.no || 0).padStart(4, '0')}</span></div>
-      <div class="tx clamp" dir="auto">${esc(i.text || (i.audio ? '🎤' : ''))}</div>
+      <div class="tx clamp" dir="auto">${richOf(i) || esc(i.text || (i.audio ? '🎤' : ''))}</div>
       ${i.urgent || inWork(i) ? urgProgress(i, true) : ''}
       ${i.status === 'done' ? `<button class="tb grn" style="font-size:13px;margin:6px 0 0" data-act="poster" data-id="${i.id}">🖼️ ${LANG === 'en' ? 'Solved post → WhatsApp' : 'حل کی پوسٹ ← واٹس ایپ'}${needsSend(i) ? ' 📨' : ' ✓'}</button>` : ''}
       <div class="ft"><span class="who">👤 ${esc(i.name)} · <span class="num">${esc(i.phone)}</span></span>
@@ -2770,7 +2816,7 @@ function detailHTML() {
       <span class="dcMeta">👤 <b>${esc(i.name)}</b> · <a class="num" href="tel:${esc(i.phone)}">${esc(i.phone)}</a> · <a href="https://wa.me/${waNum(i.phone)}" target="_blank" rel="noopener">💬</a> · <span class="num">${fullDate(i.created)}</span>${i.ver ? ' · <span class="num">' + esc(i.ver) + '</span>' : ''}</span></div>
     ${holdBox(i)}
     ${isAcctReq(i.text) ? `<div class="acctReq">🔑 <b>${/Ad request/.test(i.text) ? (E ? '📢 Ad request' : '📢 اشتہار کی درخواست') : (E ? 'Account sign-in request' : 'اکاؤنٹ سائن اِن کی درخواست')}</b><br><pre class="acctPre" dir="ltr">${esc(i.text || '')}</pre><button class="tb pri" data-act="copyAcct">📋 ${E ? 'Copy & paste in Developer Panel' : 'کاپی کریں — ڈویلپر پینل میں پیسٹ کے لیے'}</button><button class="tb grn acctDone" data-act="acctDone">✅ ${E ? 'Done (given) — close this request' : 'دے دیا — یہ درخواست بند کریں'}</button><div class="acctHow">${/Ad request/.test(i.text) ? (E ? 'MCS → admin → 📢 Ads → «paste message» → fields fill → save' : 'سٹی شائنز ← ایڈمن ← 📢 اشتہار ← «پیغام پیسٹ» ← خانے خود ← محفوظ') : i.app === 'MCS' ? (E ? 'MCS → admin login → Control panel → 👤 Account Access → paste → duration → Give' : 'سٹی شائنز ← ایڈمن لاگ اِن ← کنٹرول پینل ← 👤 Account Access ← پیسٹ ← مدت ← Give') : i.app === 'AIO-POS-DIRECT' ? (E ? 'Direct app → Developer panel → 🎁 Generate Code → paste in the yellow box → package & days → Generate → send the code' : 'Direct ایپ ← ڈویلپر پینل ← 🎁 Generate Code ← پیلے خانے میں پیسٹ ← پیکج اور مدت ← Generate ← کوڈ گاہک کو') : (E ? 'App → Developer panel → 👤 Account Access → paste → package → Give' : 'ایپ ← ڈویلپر پینل ← 👤 Account Access ← پیسٹ ← پیکج اور مدت ← Give')}</div></div>` : ''}
-    ${isAcctReq(i.text) ? '' : `<div class="tx dcTx" dir="auto">${phoneLinks(i.text) || '<i style="color:var(--mut)">—</i>'}</div>`}
+    ${isAcctReq(i.text) ? '' : `<div class="tx dcTx" dir="auto">${richOf(i) || phoneLinks(i.text) || '<i style="color:var(--mut)">—</i>'}</div>`}
     <div class="dcSub"${isAcctReq(i.text) ? ' style="display:none"' : ''}>${i.textEd ? `✏️ ${E ? 'Edited' : 'مکمل کیا'} · <span class="num">${fullDate(i.textEd)}</span>${i.origText != null ? ` · <a href="#" data-act="showOrig">${E ? 'original' : 'اصل پیغام'}</a>` : ''} · ` : ''}<a href="#" data-act="editText">✏️ ${E ? 'Complete / edit message' : 'پیغام مکمل / درست کریں'}</a></div>
     <div id="edTextBox" style="display:none">
       <textarea class="big" id="edText" dir="auto" style="min-height:80px">${esc(i.text || '')}</textarea>
@@ -3408,7 +3454,7 @@ function aiCard(i) {
   const ed = AI.edit === i.id, rs = AI.rest === i.id, cf = AI.conf === i.id;
   const txt = ed ? `<textarea class="big" id="aiEdTx" dir="auto" style="min-height:110px">${esc(i.text || '')}</textarea>
       <div class="aiBar"><button class="tb grn" data-act="aiEdSave" data-id="${i.id}">💾 ${E ? 'Save' : 'محفوظ کریں'}</button><button class="tb" data-act="aiEdit" data-id="${i.id}">✖️ ${E ? 'Cancel' : 'رہنے دیں'}</button></div>`
-    : `<div class="aiTx" dir="auto" ${ex ? '' : `data-act="open" data-id="${i.id}"`}>${esc(i.text || (i.audio ? '🎤' : ''))}</div>`;
+    : `<div class="aiTx" dir="auto" ${ex ? '' : `data-act="open" data-id="${i.id}"`}>${richOf(i) || esc(i.text || (i.audio ? '🎤' : ''))}</div>`;
   const rsBox = rs ? `<div class="aiOpts"><div style="width:100%;font-weight:700;font-size:14px">${E ? 'Bring back to the normal list — what now?' : 'نارمل لسٹ میں واپس لائیں — اب کیا کرنا ہے؟'}</div>
       <button class="tb pri" data-act="aiRestGo" data-id="${i.id}|now">⚡ ${E ? 'Urgent — send to Claude now' : 'فوری — ابھی Claude کو بھیجیں'}</button>
       <button class="tb" data-act="aiRestGo" data-id="${i.id}|draft">📝 ${E ? 'Draft (note only)' : 'ڈرافٹ (صرف یادداشت)'}</button>
