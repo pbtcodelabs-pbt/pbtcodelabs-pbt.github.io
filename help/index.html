@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- HD#369 -->
+<!-- HD#370 -->
 <html lang="ur" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -1539,4 +1539,16 @@ html.isHome #main .hCH button{margin-inline-start:auto}
 .zipEn .zpL>.zpR .zSlot .zUr b{z-index:2;font-weight:600;color:#0c4a6e;text-shadow:0 0 3px #fff,0 0 3px #fff}
 .zipEn .zpL>.zpR .zSlot .zUr.ok b{color:#0c4a6e}
 .zipEn .zpL>.zpR .zSlot .zsT{z-index:3;font-weight:600;color:#0c4a6e;text-shadow:0 0 3px #fff,0 0 3px #fff}
+/* HD#370: مالک کا چنا ڈیزائن — نارنجی گول کڑا، زرد پٹیاں، اندر ورژن یا ہلکے نیلے پانی کے ساتھ ٪ (تاج / ٹائمر نہیں) */
+.zipEn .zpL>.zpR .zSlot{flex:0 0 62px!important;width:62px!important;height:62px!important;border-radius:50%;border:0!important;background:radial-gradient(circle closest-side,#fff 0 74%,#ffb35c 77%,#ff6a00 88%,#d93a00 100%)!important;box-shadow:0 3px 6px rgba(154,52,18,.45)!important}
+.zipEn .zpL>.zpR .zSlot::after{content:"";position:absolute;inset:1px;border-radius:50%;pointer-events:none;z-index:4;background:conic-gradient(#ffd400 0 28%,#0000 0 56%,#ffe234 0 76%,#0000 0);-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,#0000 calc(100% - 6px),#000 calc(100% - 5px))}
+.zipEn .zpL>.zpR .zSlot.busy::after{animation:zWv 1.6s linear infinite}
+.zipEn .zpL>.zpR .zSlot .zvN{font-size:21px;color:#0b2a6f}.zipEn .zpL>.zpR .zSlot .zvP{color:#0b2a6f}
+.zipEn .zpL>.zpR .zSlot .zsT{display:none}
+.zipEn .zpL>.zpR .zSlot .zUr{width:48px!important;height:48px!important;border-radius:50%;box-shadow:none!important}
+.zipEn .zpL>.zpR .zSlot .zUr .zWt{inset:0}
+.zipEn .zpL>.zpR .zSlot .zUr svg{display:none}
+.zipEn .zpL>.zpR .zSlot .zUr b,.zipEn .zpL>.zpR .zSlot .zsT~.zUr b{top:50%!important;transform:translateY(-50%)!important;font-size:15px;font-weight:900;color:#0b2a6f}
+@media(max-width:380px){.zipEn .zpL>.zpR .zSlot{flex-basis:56px!important;width:56px!important;height:56px!important}.zipEn .zpL>.zpR .zSlot .zUr{width:43px!important;height:43px!important}}
 </style>
+
