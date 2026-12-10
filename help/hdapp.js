@@ -579,6 +579,9 @@ html.vfOn #toast{z-index:2147483000}html.vfOn,html.vfOn body{overflow:hidden}
 #vf #vfPn{display:none;position:absolute;left:8px;right:8px;bottom:calc(100% + 4px);background:#fff;border-radius:26px;box-shadow:0 -6px 26px rgba(0,0,0,.22);padding:10px;max-height:46vh;overflow:auto;z-index:5;text-align:center}
 #vf .vfCh{display:inline-block;margin:3px;padding:6px 14px;border-radius:16px;border:1.5px solid #bcd9c6;background:#f3fbf6;font-size:20px;color:#13261b;line-height:1.9}
 #vf .vfCh.sel{background:#0e7a3c;color:#fff}
+#vf .vfPh{position:sticky;top:-10px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-10px -10px 6px;padding:8px 10px;background:#fff;border-bottom:1px solid #e1efe6;border-radius:26px 26px 0 0}
+#vf .vfPh b{font:700 19px Noori,'Jameel Noori Nastaleeq',serif;color:#0e7a3c}
+#vf .vfPx{min-width:104px;height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #fca5a5;background:#fee2e2;color:#b91c1c;font:700 16px Noori,'Jameel Noori Nastaleeq',serif}
 #vf .vfSwc{display:inline-block;width:38px;height:38px;border-radius:50%;margin:4px;border:2px solid #fff;box-shadow:0 0 0 1.5px #b8c7bf;vertical-align:middle}
 #vf .vfSwc.sel{box-shadow:0 0 0 3px #0e7a3c}
 #vf .vfSl{display:flex;align-items:center;gap:8px;margin:8px 4px 4px;font:15px Noori,'Jameel Noori Nastaleeq',serif;color:#13261b}
@@ -623,6 +626,8 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
   function vfApply(kind, val) {
     const ed = vfTa(); if (!ed) return;
     if (kind === 'page') { VF.bg = val || ''; ed.style.background = VF.bg; try { localStorage.setItem(VBG, VF.bg); } catch (e) {} return; }
+    const wasF = document.activeElement === ed;   /* HD#359 (#640): ڈبہ پہلے سے فوکس میں نہ ہو تو رنگ / فونٹ لگاتے وقت کی بورڈ نہ کھلے */
+    if (!wasF) ed.setAttribute('inputmode', 'none');
     const sel = getSelection(); sel.removeAllRanges();
     if (VF.rng && ed.contains(VF.rng.startContainer)) sel.addRange(VF.rng); else { const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); sel.addRange(r); }
     const collapsed = sel.isCollapsed;
@@ -631,15 +636,18 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
     document.execCommand({ font: 'fontName', fore: 'foreColor', hilite: 'hiliteColor' }[kind], false, val);
     if (sel.isCollapsed) { if (val === 'transparent' || val === '#13261b') delete VF.pend[kind]; else VF.pend[kind] = val; }   /* آگے بولنے/لکھنے والا متن اسی انداز میں */
     vfSaveRng(); M.text = vfGet(); vfLbl();
+    if (!wasF) { try { if (document.activeElement === ed) ed.blur(); } catch (e) {} setTimeout(() => { const e2 = vfTa(); if (e2) e2.removeAttribute('inputmode'); }, 500); }
   }
   function vfPanel(mode) {
     const pn = document.getElementById('vfPn'); if (!pn) return;
     document.querySelectorAll('#vf .vfTb button').forEach(b => b.classList.toggle('on', b.dataset.p === mode && VF.pn !== mode));
     if (!mode || VF.pn === mode) { VF.pn = ''; pn.style.display = 'none'; return; }
     VF.pn = mode; pn.style.display = 'block';
-    if (mode === 'font') { pn.innerHTML = FONTS.map(([k, n]) => `<button type="button" class="vfCh" data-vf="font" data-k="${k}" style="font-family:${FF[k]}">${n}</button>`).join(''); return; }
+    try { vfSaveRng(); const ed0 = vfTa(); if (ed0 && document.activeElement === ed0) ed0.blur(); } catch (e) {}   /* HD#359 (#640): پینل کھلے تو کی پیڈ بند، جگہ پینل کے لیے */
+    const PH = `<div class="vfPh"><b>${{ font: '🔤 ' + L('فونٹ', 'Font'), text: '🎨 ' + L('رنگ', 'Color'), hl: '🖍️ ' + L('پس منظر', 'Highlight'), page: '🖼️ ' + L('صفحہ', 'Page') }[mode]}</b><button type="button" class="vfPx" data-vf="close">✕ ${L('بند کریں', 'Close')}</button></div>`;
+    if (mode === 'font') { pn.innerHTML = PH + FONTS.map(([k, n]) => `<button type="button" class="vfCh" data-vf="font" data-k="${k}" style="font-family:${FF[k]}">${n}</button>`).join(''); return; }
     const kind = { text: 'fore', hl: 'hilite', page: 'page' }[mode], Lv = VF.L[kind];
-    pn.innerHTML = `<div id="vfSws">${SWS.map(([h, s], i) => `<i class="vfSwc" data-vf="sw" data-i="${i}" style="background:${hsl(h, s, Lv)}"></i>`).join('')}</div>
+    pn.innerHTML = PH + `<div id="vfSws">${SWS.map(([h, s], i) => `<i class="vfSwc" data-vf="sw" data-i="${i}" style="background:${hsl(h, s, Lv)}"></i>`).join('')}</div>
       <div class="vfSl"><span>${L('گہرا', 'Dark')}</span><input type="range" id="vfL" min="8" max="96" value="${Lv}"><span>${L('ہلکا', 'Light')}</span></div>
       <button type="button" class="vfCh" data-vf="clear">✕ ${L('صاف کریں', 'Clear')}</button>`;
   }
@@ -649,6 +657,7 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
   }
   function vfPanelClick(t) {
     const a = t.dataset.vf; if (!a) return false;
+    if (a === 'close') { vfPanel(''); return true; }
     if (a === 'font') { const k = t.dataset.k; vfApply('font', FF[k]); document.querySelectorAll('#vfPn .vfCh').forEach(b => b.classList.toggle('sel', b === t)); }
     else if (a === 'sw') { const kind = { text: 'fore', hl: 'hilite', page: 'page' }[VF.pn]; VF.sel[kind] = +t.dataset.i; document.querySelectorAll('#vfSws .vfSwc').forEach(b => b.classList.toggle('sel', b === t)); vfColor(kind); }
     else if (a === 'clear') { const kind = { text: 'fore', hl: 'hilite', page: 'page' }[VF.pn]; delete VF.sel[kind]; vfApply(kind, kind === 'fore' ? '#13261b' : kind === 'hilite' ? 'transparent' : ''); }
@@ -675,10 +684,11 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
     if (VF.html) { ed.innerHTML = VF.html; if (vfGet() !== String(M.text || '').replace(/\s+$/, '')) { ed.textContent = M.text || ''; M.rich = ''; } } else if (keepRich) { ed.innerHTML = richSafe(keepRich); if (vfGet() !== String(M.text || '').replace(/\s+$/, '')) { ed.textContent = M.text || ''; M.rich = ''; } } else { ed.textContent = M.text || ''; M.rich = ''; }
     if (VF.bg) ed.style.background = VF.bg;
     ed.addEventListener('input', () => { vfClean(); M.text = vfGet(); vfLbl(); });
+    ed.addEventListener('pointerdown', () => { if (VF.pn) vfPanel(''); });   /* HD#359 (#640): لکھنے کے ڈبے کو چھوئیں تو پینل خود بند */
     ed.addEventListener('focus', () => { vfMicStop(); });   /* ہاتھ سے لکھنا شروع کریں تو مائک خود رک جائے */
     ed.addEventListener('paste', e => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text/plain'); document.execCommand('insertText', false, t); });
     VF.selFn = vfSaveRng; document.addEventListener('selectionchange', VF.selFn);
-    o.addEventListener('pointerdown', e => { if (e.target.closest('.vfTb button,.vfCh,.vfSwc')) e.preventDefault(); });   /* چنی ہوئی تحریر برقرار رہے، کی پیڈ نہ کھلے */
+    o.addEventListener('pointerdown', e => { if (e.target.closest('.vfTb button,.vfCh,.vfSwc,.vfPx')) e.preventDefault(); });   /* چنی ہوئی تحریر برقرار رہے، کی پیڈ نہ کھلے */
     o.addEventListener('click', e => { const t = e.target.closest('[data-vf]'); if (!t) return; if (t.dataset.vf === 'tab') vfPanel(t.dataset.p); else vfPanelClick(t); });
     o.addEventListener('input', e => { if (e.target.id !== 'vfL') return; const kind = { text: 'fore', hl: 'hilite', page: 'page' }[VF.pn]; VF.L[kind] = +e.target.value; document.querySelectorAll('#vfSws .vfSwc').forEach((b, i) => b.style.background = hsl(SWS[i][0], SWS[i][1], VF.L[kind])); vfColor(kind); });
     const mic = document.getElementById('vfMic');
