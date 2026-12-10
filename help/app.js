@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#371';
+const APP_VERSION = 'HD#373';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🎤 مائک لکھنے والے ڈبے کے بائیں کونے پر (اوپر نیچے، چھوٹا بڑا)، اور بھیجتے وقت متن کے اوپر پانی والا گول دائرہ۔';
+const UPDATE_NOTE = '🗑 ہر مسئلے پر لال حذف بٹن، اور ایپ چن کر «🗑 سب حذف» — حل شدہ / کام جاری / بھیجے گئے / تمام۔';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -591,7 +591,7 @@ function hsSugHTML() {
 }
 function hsBtns() {
   const E = LANG === 'en', all = hsList(true), c = k => all.filter(i => hsGrp(i) === k).length;
-  return [['new', '📨', E ? 'New' : 'نئے مسائل'], ['work', '🛠️', E ? 'In progress' : 'کام جاری'], ['done', '✅', E ? 'Solved' : 'حل شدہ']].map(([k, ic, t]) => `<button type="button" class="hsF ${k}${HS.st === k ? ' on' : ''}" data-hs="st" data-k="${k}">${ic} ${t} <b class="num">${c(k)}</b></button>`).join('');
+  return [['new', '📨', E ? 'New' : 'نئے مسائل'], ['work', '🛠️', E ? 'In progress' : 'کام جاری'], ['done', '✅', E ? 'Solved' : 'حل شدہ']].map(([k, ic, t]) => `<button type="button" class="hsF ${k}${HS.st === k ? ' on' : ''}" data-hs="st" data-k="${k}">${ic} ${t} <b class="num">${c(k)}</b></button>`).join('') + (HS.app ? `<button type="button" class="hsF del" data-act="appClear">🗑 ${E ? 'Delete all' : 'سب حذف'}</button>` : '');   /* HD#372: چنی ہوئی ایپ کے مسائل ایک ساتھ حذف */
 }
 function hsAppBtn() {
   const a = HS.app ? appOf(HS.app) : null;
@@ -800,9 +800,9 @@ function dCard(i, n, kind) {
   const E = LANG === 'en', c = dChip(i), done = i.status === 'done';
   const q = kind === 'q';
   let acts = '';
-  if (done) acts = `<div class="dAct"><button class="dB g" data-act="oneSheet" data-id="${i.id}">${E ? 'View reply' : 'جواب دیکھیں'}</button>${q ? '' : `<button class="dB r" data-act="delMine" data-id="${i.id}">🗑 ${E ? 'Delete' : 'حذف کریں'}</button>`}</div>
+  if (done) acts = `<div class="dAct"><button class="dB g" data-act="oneSheet" data-id="${i.id}">${E ? 'View reply' : 'جواب دیکھیں'}</button><button class="dB r" data-act="delMine" data-id="${i.id}">🗑 ${E ? 'Delete' : 'حذف کریں'}</button></div>
       <button class="dB o wide" data-act="resend" data-id="${i.id}">🔁 ${E ? 'Send again' : 'دوبارہ بھیجیں'}</button>`;
-  else acts = `<div class="dAct">${i.reply ? `<button class="dB g" data-act="oneSheet" data-id="${i.id}">${E ? 'View reply' : 'جواب دیکھیں'}</button>` : `<button class="dB g" data-act="oneSheet" data-id="${i.id}">🔎 ${E ? 'Details' : 'تفصیل'}</button>`}${i.status === 'new' && !i._loc ? `<button class="dB r" data-act="withdraw" data-id="${i.id}">↩ ${E ? 'Withdraw' : 'واپس لیں'}</button>` : `<button class="dB r" data-act="delMine" data-id="${i.id}">🗑</button>`}</div>`;
+  else acts = `<div class="dAct">${i.reply ? `<button class="dB g" data-act="oneSheet" data-id="${i.id}">${E ? 'View reply' : 'جواب دیکھیں'}</button>` : `<button class="dB g" data-act="oneSheet" data-id="${i.id}">🔎 ${E ? 'Details' : 'تفصیل'}</button>`}${i.status === 'new' && !i._loc ? `<button class="dB r" data-act="withdraw" data-id="${i.id}">↩ ${E ? 'Withdraw' : 'واپس لیں'}</button>` : ''}<button class="dB r" data-act="delMine" data-id="${i.id}">🗑 ${E ? 'Delete' : 'حذف'}</button></div>`;   /* HD#372 (#654): حذف ہر حالت میں نظر آئے */
   return `<div class="dCard ${q ? 'q' : ''} s-${i.status}"><div class="dTop"><span class="dNo">${n}</span><span class="dChip ${c[0]}">${c[2]} ${c[1]}</span></div>
     <div class="dTx clamp" dir="auto" data-act="oneSheet" data-id="${i.id}">${richOf(i) || esc(i.text || '')}</div>
     <div class="dSep"></div>${acts}<div class="dDate">📅 ${dmy(done ? (i.doneAt || i.upd) : i.created)}</div></div>`;
@@ -817,7 +817,7 @@ function oneSheet(id) {
     ${i.reply ? `<div class="reply" dir="auto"><span class="rh">${T('pbtReply')}</span>${esc(i.reply)}</div>` : `<div class="rev">⏳ ${E ? 'No reply yet' : 'ابھی جواب نہیں آیا'}</div>`}
     ${!i._loc && i.status !== 'done' && i.status !== 'dup' && i.type !== 'ask' ? custProgress(i) : ''}
     ${i._loc ? `<div class="rsNote" style="margin-top:8px">💾 ${E ? 'Saved copy on this phone' : 'اس فون میں محفوظ نقل'}</div>` : ''}
-    <div class="dAct" style="margin-top:10px"><button class="dB g" data-act="cpIssue" data-id="${i.id}">📋 ${E ? 'Copy' : 'کاپی کریں'}</button>${!i._loc && i.status !== 'done' && i.status !== 'dup' ? `<button class="dB o" data-act="edIssue" data-id="${i.id}">✏️ ${E ? 'Edit / add' : 'ایڈٹ / مزید لگائیں'}</button>` : ''}</div>
+    <div class="dAct" style="margin-top:10px"><button class="dB g" data-act="cpIssue" data-id="${i.id}">📋 ${E ? 'Copy' : 'کاپی کریں'}</button>${!i._loc && i.status !== 'done' && i.status !== 'dup' ? `<button class="dB o" data-act="edIssue" data-id="${i.id}">✏️ ${E ? 'Edit / add' : 'ایڈٹ / مزید لگائیں'}</button>` : ''}<button class="dB r" data-act="delMine" data-id="${i.id}">🗑 ${E ? 'Delete' : 'حذف کریں'}</button></div>
     <div style="height:70px"></div>`);
 }
 function qDoneSheet(appId) {
@@ -2551,6 +2551,32 @@ function rankSheet(m) {
       <button class="tb" data-act="rank" data-id="${next}" ${m >= monthKey() ? 'disabled style="opacity:.4"' : ''}>${E ? 'Next ›' : 'اگلا ←'}</button></div>
     ${list.map(([a, n]) => `<div class="rkLine">${appIcon(a, 'appMini')}<span class="rn">${esc(AN(a))}</span>
       <span class="rb"><i style="width:${n / max * 100}%"></i></span><b class="num">${n}</b></div>`).join('')}`);
+}
+/* HD#372 (مالک کا حکم): چنی ہوئی ایپ کے مسائل ایک ساتھ حذف — حل شدہ / کام جاری / بھیجے گئے / تمام؛ آرکائیو اور اکاؤنٹ کی درخواستیں نہیں چھیڑی جاتیں */
+const appClearSet = (appId, k) => ISSUES.filter(i => !i.arch && !isReq(i) && appOf(i.app).id === appId && (k === 'all' || hsGrp(i) === k));
+function appClearSheet() {
+  const E = LANG === 'en', ap = HS.app ? appOf(HS.app) : null; if (!ap) return;
+  const B = (k, ic, t, col) => { const n = appClearSet(ap.id, k).length; return `<button class=\"dB wide ${col}\" style=\"padding:8px 4px;font-size:15px\" data-act=\"appClearDo\" data-id=\"${k}\"${n ? '' : ' disabled'}>${ic} ${t} <b class=\"num\">${n}</b></button>`; };
+  sheet(`<h2>🗑 ${E ? 'Delete issues' : 'مسائل حذف کریں'}<button class=\"x\" data-act=\"close\">✕</button></h2>
+    <div class=\"dDates\">${appIcon(ap, 'appMini')} <b>${esc(ap.en)}</b></div>
+    ${B('done', '✅', E ? 'Solved' : 'حل شدہ', 'g')}${B('work', '🛠️', E ? 'In progress' : 'کام جاری', 'o')}${B('new', '📨', E ? 'Sent' : 'بھیجے گئے', 'g')}${B('all', '🗑', E ? 'All' : 'تمام', 'r')}
+    <div style=\"height:70px\"></div>`);
+}
+async function appClearDo(k) {
+  if (PURGING) return; const E = LANG === 'en', ap = HS.app ? appOf(HS.app) : null; if (!ap) return;
+  const L = appClearSet(ap.id, k); if (!L.length) { toast(E ? 'Nothing to delete' : 'حذف کرنے کو کچھ نہیں'); return; }
+  const nm = { done: E ? 'solved' : 'حل شدہ', work: E ? 'in-progress' : 'کام جاری', new: E ? 'sent' : 'بھیجے گئے', all: E ? 'all' : 'تمام' }[k];
+  if (!confirm(E ? '⚠️ Permanently delete ' + L.length + ' ' + nm + ' issues of ' + ap.en + '?\n\nThis cannot be undone.' : '⚠️ ' + ap.en + ' کے ' + L.length + ' مسئلے (' + nm + ') ہمیشہ کے لیے حذف کریں؟\n\nیہ واپس نہیں آئیں گے — تصویریں اور آواز بھی مٹ جائیں گی۔')) return;
+  PURGING = true; closeSheet(); let n = 0, bad = 0;
+  try { await recordStats(); } catch (e) {}
+  for (const i of L) {
+    busy(true, '🗑 ' + (n + 1) + ' / ' + L.length + ' — #' + i.no);
+    try { await Store.remove(i.id); ISSUES = ISSUES.filter(x => x.id !== i.id); n++; } catch (e) { bad++; }
+    await new Promise(r => setTimeout(r, 120));
+  }
+  busy(false); PURGING = false;
+  toast('🗑 ' + n + (E ? ' deleted' : ' مسئلے حذف ہو گئے') + (bad ? ' · ⚠️ ' + bad : ''), 6000);
+  try { render(); ownerBadge(); hsPaint(); } catch (e) {}
 }
 /* HD2811SA218 (مالک کا حکم): کوئی خودکار صفائی نہیں — صرف بٹن «30 گھنٹے سے پرانے حل شدہ حذف» دبانے پر، سامنے ایک ایک کر کے */
 const oldSolved = () => ISSUES.filter(i => !isReq(i) && !i.arch && (i.status === 'done' || i.status === 'dup') && Date.now() - (i.doneAt || i.upd) > KEEP_MS);
@@ -4371,6 +4397,8 @@ document.addEventListener('click', async e => {
       Store.remove(id).catch(er => { ISSUES.push(i); toast('⚠️ ' + (er.message || er), 4500); aiRedraw(); try { render(); ownerBadge(); } catch (e2) {} });
       break; }
     case 'purgeOld': purgeOld(); break;
+    case 'appClear': appClearSheet(); break;
+    case 'appClearDo': appClearDo(id); break;
     case 'rbOk': { const i = ISSUES.find(x => x.id === id); if (i) rbUpd(i, rbOkPatch(i), LANG === 'en' ? '✅ Accepted — stands in the list, no work started' : '✅ منظور — فہرست میں کھڑا ہے، کام شروع نہیں'); break; }
     case 'rbNo': { const i = ISSUES.find(x => x.id === id); if (!i) break; if (!confirm(LANG === 'en' ? 'Reject and archive #' + i.no + '?' : 'مسئلہ ' + i.no + ' نامنظور — آرکائیو کر دیں؟')) break; rbUpd(i, { arch: true, archAt: Date.now(), urgent: false, hold: '' }, '🗄️ ✅ #' + i.no); break; }
     case 'rbReply': { const i = ISSUES.find(x => x.id === (id || (DET && DET.id))); if (!i) break; const t = prompt(LANG === 'en' ? 'Reply to customer:' : 'گاہک کو جواب لکھیں:', i.reply || ''); if (t == null || !t.trim()) break;
