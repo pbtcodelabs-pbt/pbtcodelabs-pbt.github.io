@@ -312,6 +312,7 @@
     try { if (typeof sig === 'function') rememberMine(i.id, sig(i)); } catch (e) {}
     const draw = () => { const st = stOf(i), done = i.status === 'done' || i.status === 'dup', A = (k, t, c) => `<button type="button" class="${c}" data-act="${k}" data-id="${esc(i.id)}">${t}</button>`;
       ov(`<div class="hdr">📄 ${hid(i.no)}</div>
+      ${done && i.type !== 'ask' && typeof nsBtn === 'function' ? nsBtn(i) : ''}
       <table><tr><td>${L('ہیلپ آئی ڈی', 'Help ID')}</td><td><b>${hid(i.no)}</b></td></tr><tr><td>${L('بھیجنے کا وقت', 'Submitted')}</td><td><b>${dt(i.created)}</b></td></tr>
       <tr><td>${L('عنوان', 'Subject')}</td><td dir="auto" class="${hasUr(subjOf(i)) ? 'urt' : ''}">${esc(subjOf(i))}</td></tr><tr><td>${L('قسم', 'Help Type')}</td><td>${tyL(i)}</td></tr>
       <tr><td>${L('حالت', 'Status')}</td><td><span class="st ${st.split(' ')[0]}">${stL(st)}</span></td></tr>

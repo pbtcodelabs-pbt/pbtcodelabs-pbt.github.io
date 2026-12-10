@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#367';
+const APP_VERSION = 'HD#369';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🌊 تازہ زپ: گول پروگریس اب پانی کی طرح لہروں کے ساتھ بھرتی ہے، اوپر باریک ٪';
+const UPDATE_NOTE = '↶ ↷ 🧹 مسئلہ لکھتے وقت اب واپس (Undo)، دوبارہ (Redo) اور سب صاف کے تین چھوٹے بٹن۔';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -812,12 +812,12 @@ function oneSheet(id) {
   const E = LANG === 'en', c = dChip(i);
   sheet(`<h2>#${i.no} <span class="dChip ${c[0]}">${c[2]} ${c[1]}</span><button class="x" data-act="close">✕</button></h2>
     <div class="dDates">📅 ${E ? 'Sent' : 'بھیجا'}: <b class="num">${dmy(i.created)}</b>${i.status === 'done' ? ` · ✅ ${E ? 'Solved' : 'حل'}: <b class="num">${dmy(i.doneAt || i.upd)}</b>` : ''}</div>
+    ${i.status === 'done' && i.type !== 'ask' ? nsBtn(i) : ''}
     <div class="pvTxt" dir="auto">${richOf(i) || esc(i.text || '').replace(/\n/g, '<br>')}</div>
     ${i.reply ? `<div class="reply" dir="auto"><span class="rh">${T('pbtReply')}</span>${esc(i.reply)}</div>` : `<div class="rev">⏳ ${E ? 'No reply yet' : 'ابھی جواب نہیں آیا'}</div>`}
     ${!i._loc && i.status !== 'done' && i.status !== 'dup' && i.type !== 'ask' ? custProgress(i) : ''}
     ${i._loc ? `<div class="rsNote" style="margin-top:8px">💾 ${E ? 'Saved copy on this phone' : 'اس فون میں محفوظ نقل'}</div>` : ''}
     <div class="dAct" style="margin-top:10px"><button class="dB g" data-act="cpIssue" data-id="${i.id}">📋 ${E ? 'Copy' : 'کاپی کریں'}</button>${!i._loc && i.status !== 'done' && i.status !== 'dup' ? `<button class="dB o" data-act="edIssue" data-id="${i.id}">✏️ ${E ? 'Edit / add' : 'ایڈٹ / مزید لگائیں'}</button>` : ''}</div>
-    ${i.status === 'done' ? `<button class="rsBtn" style="margin-top:10px" data-act="resend" data-id="${i.id}">🔁 ${E ? 'Send again — not solved yet' : 'دوبارہ بھیجیں — مسئلہ حل نہیں ہوا'}</button>` : ''}
     <div style="height:70px"></div>`);
 }
 function qDoneSheet(appId) {
@@ -959,10 +959,34 @@ async function edSave(id) {
    گاہک «حل نہیں ہوا» دبائے تو پرانا مسئلہ + ہمارا جواب + تاریخیں + پرانے اسکرین شاٹس خود نئے مسئلے کے ساتھ آ جاتے ہیں؛ دوبارہ لکھنا / تصویر لگانا نہیں پڑتا۔
    سرور میں کوئی نیا خانہ نہیں — ساری وجہ مسئلے کے متن میں لکھی جاتی ہے۔ */
 const shortDate = t => new Date(t).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+const nsBtn = i => `<button type="button" class="rsBtn nsBig" data-act="resend" data-id="${esc(i.id)}">${LANG === 'en' ? 'Do you think this problem is still not solved?<b>🔁 Send again</b>' : 'کیا یہ مسئلہ آپ کے خیال میں ابھی تک حل نہیں ہوا؟<b>🔁 دوبارہ بھیجیں</b>'}</button>`;
+/* HD#368 (#651): پہلے پوچھیں — ترمیم کرنی ہے یا فوراً بھیجیں */
+function resendAsk(id) {
+  const E = LANG === 'en';
+  sheet(`<h2>🔁 ${E ? 'Send again' : 'دوبارہ بھیجیں'}<button class="x" data-act="close">✕</button></h2>
+    <p style="font-size:19px;font-weight:700;text-align:center;line-height:2.2">${E ? 'Do you want to edit it first?' : 'کیا آپ اس میں ترمیم کرنا چاہتے ہیں؟'}</p>
+    <button type="button" class="bigBtn blue" data-act="resendEdit" data-id="${esc(id)}">✏️ ${E ? 'Yes, edit' : 'ہاں، ترمیم کرنی ہے'}</button>
+    <button type="button" class="bigBtn green" style="margin-top:10px" data-act="resendNow" data-id="${esc(id)}">📨 ${E ? 'No, send now' : 'نہیں، ابھی بھیج دیں'}</button><div style="height:80px"></div>`);
+}
+function resendNow(id) {
+  const me = ls.get('me', {});
+  if (me.name && phoneOk(normPhone(me.phone || ''))) resendGo(id); else resendSheet(id);   // نام / نمبر نہ ہو تو پرانا فارم
+}
+let RS_KEEP = null;   // پہلے سے لکھا ادھورا فارم محفوظ
+async function resendEdit(id) {
+  const i = issueById(id); if (!i) return;
+  closeSheet(); busy(true, '…');
+  let bl = []; try { if (!i._loc) bl = (await Store.blobs(i.id)) || []; } catch (e) {} finally { busy(false); }
+  if (F && !F.rsFrom) RS_KEEP = F;
+  newForm(i.app);
+  const au = bl.find(b => b.kind === 'audio');
+  Object.assign(F, { acct: false, type: i.type, text: resendText(i, '').full, shots: bl.filter(b => b.kind === 'shot').map(b => b.data).slice(0, MAX_SHOTS), audio: au ? au.data : F.audio, rsFrom: i.id });
+  go('#/new/' + encodeURIComponent(i.app));
+}
 function resendBlock(i) {
   const E = LANG === 'en', done = (ls.get('resent', {}) || {})[i.id];
   return `<div class="rsBox">${done ? `<div class="rsNote">🔁 ${E ? 'Sent again as' : 'دوبارہ بھیجا جا چکا'} <b class="num">#${esc(done)}</b></div>` : ''}
-    <button type="button" class="rsBtn" data-act="resend" data-id="${i.id}">🔁 ${E ? 'Send again — not solved yet' : 'دوبارہ بھیجیں — مسئلہ حل نہیں ہوا'}</button></div>`;
+    ${nsBtn(i)}</div>`;
 }
 function resendText(i, note) {
   const E = LANG === 'en', prev = (i.text || '').trim();
@@ -2149,12 +2173,12 @@ function vForm() {
   <div class="fs"><div class="fh"><span class="n">2</span>${T('q2')} <b class="req">*</b> <small>— ${T('q2s')}</small></div>
     <div class="tzRow">${tzBar()}</div>
     <div class="tools wfRow"><button type="button" class="tb" data-fnt="noori" style="font-family:Noori,'Jameel Noori Nastaleeq',serif">نوری نستعلیق</button><button type="button" class="tb" data-fnt="kash" style="font-family:NooriK,Noori,serif">نوری کشیدہ</button><button type="button" class="tb" data-fnt="noto" style="font-family:'Noto Nastaliq Urdu',Noori,serif">نوٹو نستعلیق</button><button type="button" class="tb" data-fnt="naskh" style="font-family:'Noto Naskh Arabic',serif">نسخ</button><button type="button" class="tb" data-fnt="amiri" style="font-family:Amiri,serif">امیری</button><button type="button" class="tb" data-fnt="alqalam" style="font-family:AlQalam,Noori,serif">القلم خاور</button><button type="button" class="tb" data-fnt="alfars" style="font-family:AlFars,Noori,serif">الفارس ابان</button><button type="button" class="tb" data-fnt="sameer" style="font-family:SameerAlmas,Noori,serif">سمیر الماس</button><button type="button" class="tb" data-fnt="akram" style="font-family:AkramU,Noori,serif">اکرم یونیکوڈ</button><button type="button" class="tb" data-fnt="gandhara" style="font-family:GandharaSuls,Noori,serif">گندھارا ثلث</button></div>
-    <div class="fTxW" id="fTxW"><div class="fTxTop"><b>${T('q2')}</b><button type="button" class="tb" data-act="fTxClose">✓ ${LANG === 'en' ? 'Done' : 'مکمل'}</button></div>
-      <div class="fTxIn">${sr ? `<button type="button" class="chMicB" id="spkBtn" data-act="speak" aria-label="${T('speak')}" title="${T('speak')}">${chMicSvg()}<i class="chRec"></i></button><span class="chMicL" aria-hidden="true"></span>` : ''}<textarea class="big" id="fText" dir="auto" data-in="text" placeholder="${T('ph')}">${esc(F.text)}</textarea></div></div>
+    <div class="fTxW" id="fTxW"><div class="fTxTop"><b>${T('q2')}</b>${txCtl()}<button type="button" class="tb" data-act="fTxClose">✓ ${LANG === 'en' ? 'Done' : 'مکمل'}</button></div>
+      <div class="fTxIn">${sr ? `<button type="button" class="chMicB" id="spkBtn" data-act="speak" aria-label="${T('speak')}" title="${T('speak')}">${micStandSvg()}<i class="chRec"></i></button>` : ''}<textarea class="big" id="fText" dir="auto" data-in="text" placeholder="${T('ph')}">${esc(F.text)}</textarea></div></div>
     <div class="tools"><button type="button" class="tb" data-act="pasteText">📋 ${T('paste')}</button>
       ${sr ? `<select class="tb" id="spkLang" aria-label="language">${SPK_LANGS.map(([c, l, e]) => `<option value="${c}" ${c === spkLang() ? 'selected' : ''}>${l === e ? l : l + ' — ' + e}</option>`).join('')}</select>` : ''}
       <button type="button" class="tb" data-act="pvText">👁️ ${T('pv')}</button>
-      <span class="cnt" id="cnt">${F.text.length}</span></div>
+      <span class="cnt" id="cnt">${F.text.length}</span><span class="edRow">${txCtl()}${sr ? micCtl() : ''}</span></div>
     <!-- HD0411WE036 (مالک کا حکم): آواز اور اسکرین شاٹ اسی ڈبے کے نیچے ایک قطار میں — پہلے بھی لگ سکیں، روک صرف بھیجتے وقت -->
     <div class="tools addRow" id="drop"><span class="arL">${T('addL')}</span>
       <span id="recBox" class="recMini">${recHTML()}</span>
@@ -2379,7 +2403,7 @@ async function send() {
   if (F.remember) ls.set('me', { name: F.name.trim(), phone: P }); else ls.set('me', {});
   const nDraft = MD.length, items = MD.slice();
   if (hasCur) items.push(mdCur());
-  const nm = F.name.trim(), vr = F.ver.trim();
+  const nm = F.name.trim(), vr = F.ver.trim(), rsFrom = F.rsFrom;
   const sent = []; FCA_HOLD++;
   try {
     for (let k = 0; k < items.length; k++) {
@@ -2392,6 +2416,7 @@ async function send() {
       addGhost({ id: r.id, no: r.no, app: it.app, type: it.type, text: it.text, created: Date.now() });
       if (it.zip) await zipSendUp(r, it);   /* HD#331: زپ گٹھڑی بننے سے پہلے (FCA_HOLD) */
       sent.push({ r, app: it.app });
+      if (rsFrom && k === items.length - 1) { const rs = ls.get('resent', {}) || {}; rs[rsFrom] = r.no; ls.set('resent', rs); }
       if (k < nDraft) { MD.shift(); mdSave(); }   // بھیجا جا چکا ڈرافٹ فہرست سے نکلے؛ ناکامی پر باقی بچے رہیں
     }
     appTab = 'sent';
@@ -2400,7 +2425,7 @@ async function send() {
     const last = sent[sent.length - 1];
     LAST_SENT = sent.map(x => x.r.no);
     if (sent.length > 1) toast('✅ ' + (LANG === 'en' ? 'Sent ' + sent.length + ' problems: ' : mdN(sent.length) + ' مسئلے بھیج دیے گئے: ') + LAST_SENT.map(n => '#' + n).join(', '), 6000);
-    F = null;
+    F = rsFrom ? RS_KEEP : null; RS_KEEP = null;
     go('#/thanks/' + last.r.no + '/' + encodeURIComponent(last.app));
   } catch (e) {
     if (sent.length) toast('⚠️ ' + (LANG === 'en' ? sent.length + ' sent, the rest are kept — tap Send again. ' : mdN(sent.length) + ' چلے گئے، باقی محفوظ ہیں — دوبارہ «بھیج دیں» دبائیں۔ ') + (e.message || e), 6000);
@@ -2840,6 +2865,7 @@ function detailHTML() {
       ${retryCorner(i).replace('rsCorner', 'rsCorner inH')}<button class="tb red dcDel" data-act="del" title="${E ? 'Delete' : 'حذف'}">🗑️ ${E ? 'Delete' : 'حذف'}</button><button class="x" data-act="close">✕</button></h2>
     ${rbn(i, 'det')}<div class="dcRow">${tyChip(i.type)}${stChip(i.status)}${n ? `<span class="chip work">👋 ${n + 1}</span>` : ''}
       <span class="dcMeta"><a href="https://wa.me/${waNum(i.phone)}" target="_blank" rel="noopener">💬</a> · <span class="num">${fullDate(i.created)}</span>${i.ver ? ' · <span class="num">' + esc(i.ver) + '</span>' : ''}</span></div>
+    ${i.status === 'done' && i.type !== 'ask' && !isReq(i) ? nsBtn(i) : ''}
     ${holdBox(i)}
     ${isAcctReq(i.text) ? `<div class="acctReq">🔑 <b>${/Ad request/.test(i.text) ? (E ? '📢 Ad request' : '📢 اشتہار کی درخواست') : (E ? 'Account sign-in request' : 'اکاؤنٹ سائن اِن کی درخواست')}</b><br><pre class="acctPre" dir="ltr">${esc(i.text || '')}</pre><button class="tb pri" data-act="copyAcct">📋 ${E ? 'Copy & paste in Developer Panel' : 'کاپی کریں — ڈویلپر پینل میں پیسٹ کے لیے'}</button><button class="tb grn acctDone" data-act="acctDone">✅ ${E ? 'Done (given) — close this request' : 'دے دیا — یہ درخواست بند کریں'}</button><div class="acctHow">${/Ad request/.test(i.text) ? (E ? 'MCS → admin → 📢 Ads → «paste message» → fields fill → save' : 'سٹی شائنز ← ایڈمن ← 📢 اشتہار ← «پیغام پیسٹ» ← خانے خود ← محفوظ') : i.app === 'MCS' ? (E ? 'MCS → admin login → Control panel → 👤 Account Access → paste → duration → Give' : 'سٹی شائنز ← ایڈمن لاگ اِن ← کنٹرول پینل ← 👤 Account Access ← پیسٹ ← مدت ← Give') : i.app === 'AIO-POS-DIRECT' ? (E ? 'Direct app → Developer panel → 🎁 Generate Code → paste in the yellow box → package & days → Generate → send the code' : 'Direct ایپ ← ڈویلپر پینل ← 🎁 Generate Code ← پیلے خانے میں پیسٹ ← پیکج اور مدت ← Generate ← کوڈ گاہک کو') : (E ? 'App → Developer panel → 👤 Account Access → paste → package → Give' : 'ایپ ← ڈویلپر پینل ← 👤 Account Access ← پیسٹ ← پیکج اور مدت ← Give')}</div></div>` : ''}
     <div class="whoTop" dir="auto">👤 <b>${esc(i.name)}</b> · <a class="num" href="tel:${esc(i.phone)}"><b>${esc(i.phone)}</b></a></div>
@@ -3268,6 +3294,46 @@ function chMicSvg() {
   </svg>`;
 }
 let CHSR = null;
+/* HD#369: لکھنے کے ڈبے کا واپس / دوبارہ / سب صاف — ٹائپ، آواز اور پیسٹ تینوں پر */
+let TH = null;
+function txRec() {
+  const t = $('#fTxW textarea'); if (!t || !F) return null;
+  if (!TH || TH.f !== F) TH = { f: F, cur: t.value, u: [], r: [] };
+  else if (t.value !== TH.cur) { TH.u.push(TH.cur); if (TH.u.length > 100) TH.u.shift(); TH.r = []; TH.cur = t.value; }
+  return t;
+}
+setInterval(txRec, 600);
+document.addEventListener('focusin', txRec);
+function txAct(k) {
+  const t = txRec(); if (!t) return;
+  const E = LANG === 'en';
+  if (k === 'clear') { if (!t.value) return; TH.u.push(TH.cur); TH.r = []; TH.cur = ''; }
+  else {
+    const from = k === 'undo' ? TH.u : TH.r, to = k === 'undo' ? TH.r : TH.u;
+    if (!from.length) return;
+    to.push(TH.cur); TH.cur = from.pop();
+  }
+  t.value = TH.cur; t.dispatchEvent(new Event('input', { bubbles: true }));
+  if (k === 'clear') toast(E ? '🧹 All cleared — tap ↶ to bring it back' : '🧹 سب صاف ہو گیا — واپس لانے کے لیے ↶ دبائیں', 4000);
+}
+const txCtl = () => `<span class="micCtl">${[['undo', '↶', 'واپس', 'Undo'], ['redo', '↷', 'دوبارہ', 'Redo'], ['clear', '🧹', 'سب صاف', 'All clear']].map(([k, t, u, e]) => `<button type="button" class="tb" data-act="txAct" data-id="${k}" aria-label="${LANG === 'en' ? e : u}" title="${LANG === 'en' ? e : u}">${t}</button>`).join('')}</span>`;
+/* HD#368 (#651): مائک لکھنے والے ڈبے کے بائیں نچلے کونے پر — بیس ڈبے سے باہر، لچکدار پائپ اندر */
+function micStandSvg() {
+  const g = chMicSvg().match(/<defs>[\s\S]*<\/defs>/)[0];
+  return `<svg class="chMicSvg" viewBox="0 0 100 130" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false">${g}
+    <path d="M4 117 Q4 112 26 111.5 Q48 112 48 117 V121 Q48 127 26 127 Q4 127 4 121Z" fill="url(#chmBase)"/><ellipse cx="26" cy="116" rx="15" ry="3" fill="#9ca3af"/>
+    <path d="M26 114 C26 70 20 44 66 40" fill="none" stroke="#475569" stroke-width="6" stroke-linecap="round"/><path d="M26 114 C26 70 20 44 66 40" fill="none" stroke="#e2e8f0" stroke-width="4" stroke-dasharray="1.5 2.5"/>
+    <g transform="translate(70 39) rotate(68)"><rect x="-7" y="-4" width="14" height="22" rx="4" fill="url(#chmB)"/><rect x="-8" y="3" width="16" height="4" rx="1.5" fill="url(#chmP)"/><ellipse cx="0" cy="-14" rx="12" ry="14" fill="url(#chmF)"/></g></svg>`;
+}
+const micCfg = () => { const c = ls.get('micStand', {}) || {}; return { s: c.s || 1, y: c.y || 0 }; };
+function micApply() { const c = micCfg(), r = document.documentElement.style; r.setProperty('--micS', c.s); r.setProperty('--micY', c.y + 'px'); }
+function micAdj(k) {
+  const c = micCfg(), lim = (v, a, b) => Math.min(b, Math.max(a, v));
+  if (k === 'big') c.s = lim(+(c.s + .15).toFixed(2), .7, 1.6); if (k === 'small') c.s = lim(+(c.s - .15).toFixed(2), .7, 1.6);
+  if (k === 'up') c.y = lim(c.y + 15, -30, 90); if (k === 'down') c.y = lim(c.y - 15, -30, 90);
+  ls.set('micStand', c); micApply();
+}
+const micCtl = () => `<span class="micCtl">🎙️${[['big', '➕', 'مائک بڑا', 'Bigger mic'], ['small', '➖', 'مائک چھوٹا', 'Smaller mic'], ['up', '⬆️', 'مائک اوپر', 'Mic up'], ['down', '⬇️', 'مائک نیچے', 'Mic down']].map(([k, t, u, e]) => `<button type="button" class="tb" data-act="micAdj" data-id="${k}" aria-label="${LANG === 'en' ? e : u}">${t}</button>`).join('')}</span>`;
 function chMicBtnSync(on) { const b = $('#chMic'); if (!b) return; b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
 /* HD#353 (#635/#636): مائک دباتے ہی بول کر اردو (یا چنی ہوئی زبان) میں لکھنا؛ کی بورڈ نہیں کھلتا */
 function chMicToggle() {
@@ -3405,7 +3471,13 @@ body.kb .fTxW.full,html.embed .fTxW.full{bottom:0}
 .fTxW.full .fTxIn{flex:1 1 auto;min-height:0}
 .fTxW.full textarea.big{height:100%!important;max-height:none!important;resize:none}
 html.fTxOn,html.fTxOn body{overflow:hidden}
-.chMicL{flex:none;width:2px;align-self:stretch;border-radius:2px;background:linear-gradient(180deg,rgba(148,163,184,0),#94a3b8 14%,#94a3b8 86%,rgba(148,163,184,0))}`; document.head.appendChild(s); })();
+.chMicL{flex:none;width:2px;align-self:stretch;border-radius:2px;background:linear-gradient(180deg,rgba(148,163,184,0),#94a3b8 14%,#94a3b8 86%,rgba(148,163,184,0))}
+.rsBtn.nsBig{display:block;width:100%;margin:8px 0;padding:10px;font-size:18px;font-weight:800;line-height:2.1;background:#ea580c;color:#fff;border:0;border-radius:14px}.rsBtn.nsBig b{display:block;font-size:23px}
+.fTxIn{position:relative;padding:0 0 22px 30px}.fTxIn textarea.big{padding-left:calc(46px*var(--micS,1))}
+.fTxIn .chMicB,.fTxIn .chMicB.on{position:absolute;left:0;bottom:var(--micY,0px);width:calc(92px*var(--micS,1));height:calc(120px*var(--micS,1));min-height:0;padding:0;background:none;box-shadow:none;overflow:visible;z-index:3;pointer-events:none;transform:none}
+.fTxIn .chMicB .chMicSvg{pointer-events:none}.fTxIn .chMicB .chMicSvg>path,.fTxIn .chMicB .chMicSvg>g,.fTxIn .chMicB .chMicSvg>ellipse{pointer-events:visiblePainted;cursor:pointer}
+.fTxIn .chMicB.on .chMicSvg{filter:drop-shadow(0 0 6px #f43f5e)}
+.micCtl{display:inline-flex;align-items:center;gap:3px;direction:ltr}.micCtl .tb{min-width:0;padding-left:7px;padding-right:7px}.edRow{display:flex;width:100%;justify-content:space-between;align-items:center;direction:ltr}`; document.head.appendChild(s); micApply(); })();
 
 /* ---------- واقعات ---------- */
 let taps = 0, tapT = 0;
@@ -4101,7 +4173,7 @@ document.addEventListener('click', async e => {
     case 'ghTokDel': try { localStorage.removeItem('pbthd_ghtok'); } catch (e) {} ghWho = ''; toast('🗑️'); zipSheet(); break;
     case 'party': PF = 'all'; go('#/party/' + encodeURIComponent(id)); break;
     case 'pfilt': PF = id || 'all'; render(); window.scrollTo(0, 0); break;
-    case 'new': go('#/new/' + encodeURIComponent(id)); break;
+    case 'new': if (F && F.rsFrom) { F = RS_KEEP; RS_KEEP = null; } go('#/new/' + encodeURIComponent(id)); break;
     case 'chat': go('#/chat/' + encodeURIComponent(id)); break;
     case 'chats': go('#/chats'); break;
     case 'ochat': go('#/ochat/' + encodeURIComponent(id)); break;
@@ -4124,7 +4196,11 @@ document.addEventListener('click', async e => {
     case 'edRmNew': ED.news.splice(+id, 1); edRedraw(); break;
     case 'edRec': edToggleRec(); break;
     case 'edRmAud': ED.audio = null; ED.audioMs = 0; ED.rmAud = true; edRedraw(); break;
-    case 'resend': resendSheet(id); break;
+    case 'resend': resendAsk(id); break;
+    case 'resendEdit': resendEdit(id); break;
+    case 'resendNow': resendNow(id); break;
+    case 'micAdj': micAdj(id); break;
+    case 'txAct': txAct(id); break;
     case 'oneSheet': oneSheet(id); break;
     case 'delMine': delMine(id); break;
     case 'qDone': qDoneSheet(id); break;
