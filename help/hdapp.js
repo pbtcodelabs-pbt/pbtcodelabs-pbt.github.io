@@ -300,6 +300,7 @@
   }
 
   function okPop(no, subj, idea, ids) {
+    if (VF.busy) { VF.pop = [no, subj, idea, ids]; return; }   /* HD#361 (#643): بھیجتے وقت پہلے پروگریس + کامیابی اینیمیشن، پھر یہ پیغام */
     ov(`<div class="ok">✓</div><h3>${L('کامیابی سے جمع ہو گئی', 'Submitted Successfully')}</h3>
       <div class="ur">${waitMsg(idea)}</div>
       <table><tr><td>${L('ہیلپ آئی ڈی', 'Help ID')}</td><td><b>${ids && ids.length > 1 ? ids.map(hid).join(' · ') : hid(no)}</b></td></tr><tr><td>${L('عنوان', 'Subject')}</td><td dir="auto">${esc(subj)}</td></tr><tr><td>${L('حالت', 'Status')}</td><td><span class="st Under">${stL('Under Review')}</span></td></tr></table>
@@ -497,10 +498,11 @@
     else if (m === 'shotView') { const src = M.det && M.det.shots && M.det.shots[+b.dataset.k]; if (src && window.PBTShotEdit) PBTShotEdit.view(src); }
     else if (m === 'paste') { const t = document.getElementById('mhdText'); let c = null; try { c = await navigator.clipboard.readText(); } catch (x) {} if (!c) { toast('Nothing to paste — or long-press the box and choose Paste', 3500); t && t.focus(); return; } if (t) { const s = t.selectionStart ?? t.value.length, en = t.selectionEnd ?? s; t.value = t.value.slice(0, s) + c + t.value.slice(en); t.selectionStart = t.selectionEnd = s + c.length; t.focus(); M.text = t.value; } }
     else if (m === 'vfOpen') vfOpen();
-    else if (m === 'vfClose') vfClose();
+    else if (m === 'vfClose') { if (!VF.busy) vfClose(); }
     else if (m === 'vfSend') vfSend();
     else if (m === 'vfAdd') vfAdd();
     else if (m === 'vfPaste') vfPaste();
+    else if (m === 'vfPv') vfPv();
     else if (m === 'submit') { vfAuto(); submit(); }
     else if (m === 'drAdd') { vfAuto(); drAdd(); }
     else if (m === 'drEdit') drEdit(+b.dataset.k);
@@ -527,7 +529,7 @@
   if (window.visualViewport) visualViewport.addEventListener('resize', () => { const a = document.activeElement; if (a && a.id === 'mhdText') { mhdGrow(a); mhdKb(a); } });
   /* ======== HD#355 (مالک کا حکم): مسئلہ / مشورہ / عنوان بٹن ختم — «＋ نیا مسئلہ لکھیں» دبانے پر پورا چیٹ باکس؛ اندر ہاتھ سے کھسکنے والا رنگین مائک (بول کر فوراً لکھے، کی پیڈ نہ کھلے)، «بھیجیں» ہمیشہ سامنے ======== */
   const VF = { on: false, sr: null, drag: null, pos: null, vv: null, rng: null, pend: {}, html: '', pn: '', bg: '', L: { fore: 38, hilite: 88, page: 96 }, sel: {} };
-  const VK = 'pbthd_vfmic', VBG = 'pbthd_vfbg';
+  const VK = 'pbthd_vfmic', VBG = 'pbthd_vfbg', VK3 = 'pbthd_vfmic3', VBD = 'pbthd_vfbd';
   const VK2 = 'pbthd_vfmic2';   /* HD#360: نیا (پرانی کنجی VK جوں کی توں) */
   const FONTS = [['noori', 'نوری نستعلیق'], ['kash', 'نوری کشیدہ'], ['noto', 'نوٹو نستعلیق'], ['naskh', 'نسخ'], ['amiri', 'امیری'], ['alqalam', 'القلم خاور'], ['alfars', 'الفارس ابان'], ['sameer', 'سمیر الماس'], ['akram', 'اکرم یونیکوڈ'], ['gandhara', 'گندھارا ثلث']];
   const FF = { noori: "Noori,'Jameel Noori Nastaleeq',serif", kash: 'NooriK,Noori,serif', noto: "'Noto Nastaliq Urdu',Noori,serif", naskh: "'Noto Naskh Arabic',serif", amiri: 'Amiri,serif', alqalam: 'AlQalam,Noori,serif', alfars: 'AlFars,Noori,serif', sameer: 'SameerAlmas,Noori,serif', akram: 'AkramU,Noori,serif', gandhara: 'GandharaSuls,Noori,serif' };
@@ -549,9 +551,10 @@ html.vfOn #toast{z-index:2147483000}html.vfOn,html.vfOn body{overflow:hidden}
 #vf #vfText{position:absolute;top:0;bottom:0;overflow-y:auto;white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;border:2px solid #86c9a0;border-radius:30px;background:#fff;padding:12px 14px;font-size:20px;line-height:2.1;color:#13261b;resize:none;outline:0;box-sizing:border-box;font-family:Noori,'Jameel Noori Nastaleeq',serif}
 #vf #vfText:focus{border-color:#0e7a3c}
 #vf #vfText{left:0;right:0;border:2px solid #1cae45;background:linear-gradient(160deg,#fff,#f0fbf3);box-shadow:0 6px 22px rgba(10,120,40,.16),inset 0 0 30px rgba(255,255,255,.8)}
-#vf #vfMc{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;border-radius:30px}
-#vf .vfHd{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;z-index:3;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;border-radius:50%}
-#vf .vfBs{position:absolute;left:0;bottom:0;width:112px;height:76px;z-index:3;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;border-radius:0 40px 0 30px}
+#vf #vfMk{position:absolute;left:0;top:0;width:250px;height:200px;transform-origin:0 0;z-index:30;pointer-events:none;touch-action:none}
+#vf #vfMc{position:absolute;left:0;top:0;width:250px;height:200px;pointer-events:none}
+#vf .vfHd{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;border-radius:50%}
+#vf .vfBs{position:absolute;left:10px;top:128px;width:112px;height:70px;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;border-radius:0 40px 0 30px}
 html.vfKb #vf .vfR{display:none}
 #vf .vfF{flex:none;padding:4px 10px calc(10px + env(safe-area-inset-bottom));background:#e6f5ec;position:relative;border-radius:28px 28px 0 0}
 #vf .th{display:flex;flex-wrap:wrap;gap:12px;margin:2px 4px 6px}#vf .th:empty{display:none}
@@ -578,6 +581,37 @@ html.vfKb #vf .vfR{display:none}
 #vf .vfSwc.sel{box-shadow:0 0 0 3px #0e7a3c}
 #vf .vfSl{display:flex;align-items:center;gap:8px;margin:8px 4px 4px;font:15px Noori,'Jameel Noori Nastaleeq',serif;color:#13261b}
 #vf .vfSl input{flex:1;height:34px}
+#vf .vfFr{display:flex;gap:6px;align-items:stretch;margin-bottom:6px}
+#vf .vfFg{flex:1;min-width:0;border:1.5px solid #bcd9c6;border-radius:16px;background:#f3fbf6;padding:4px 4px 5px;text-align:center}
+#vf .vfFg:nth-child(1){flex:.8}#vf .vfFg:nth-child(2){flex:1.9}#vf .vfFg:nth-child(3){flex:1.7}#vf .vfFg>div{white-space:nowrap}
+#vf .vfFg small{display:block;font:14px Noori,'Jameel Noori Nastaleeq',serif;color:#0e7a3c;line-height:1.7}
+#vf .vfFg>b{display:block;font:15px Noori,'Jameel Noori Nastaleeq',serif;color:#13261b;line-height:1.9;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#vf .vfFg .vfSwc{width:18px;height:18px;margin:1px;border-width:1.5px}
+#vf .vfFg .vfSt{margin:1px;padding:0;min-width:26px;width:26px;height:28px;border-radius:50%;font-size:16px;line-height:1;font-family:Arial,sans-serif}
+#vf .vfPvB{width:100%;height:50px;margin-bottom:8px;border-radius:20px;border:1.5px solid #bcd9c6;background:#fff;color:#0e7a3c;font:700 20px Noori,'Jameel Noori Nastaleeq',serif}
+#vf .vfS[disabled]{opacity:.65}
+#vf .vfPg{display:none;margin-top:8px;margin-left:62px}#vf .vfPg.on{display:block}
+#vf .vfPgH{display:flex;justify-content:space-between;align-items:center;font:15px Noori,'Jameel Noori Nastaleeq',serif;color:#13261b;margin-bottom:3px;direction:rtl}
+#vf .vfPgH b{font-family:Arial,sans-serif;direction:ltr}
+#vf .vfPgB{height:6px;border-radius:6px;background:#cfe6d6;overflow:hidden}
+#vf .vfPgB i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#16a34a,#0e7a3c);transition:width .35s}
+#vf .vfOk{position:absolute;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(230,245,236,.9)}
+#vf .vfOk b{width:112px;height:112px;border-radius:50%;background:#16a34a;color:#fff;font-size:68px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(22,163,74,.4);animation:vfPop .55s cubic-bezier(.2,1.6,.4,1)}
+#vf .vfOk span{font:700 22px Noori,'Jameel Noori Nastaleeq',serif;color:#065c2b}
+@keyframes vfPop{from{transform:scale(0)}to{transform:scale(1)}}
+#vf #vfPv{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;background:linear-gradient(180deg,#f2fbf5,#e6f5ec)}
+#vf .pvT{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(135deg,#065c2b,#0e7a3c);color:#fff;border-radius:0 0 28px 28px}
+#vf .pvT b{flex:1;text-align:center;font:700 20px Noori,'Jameel Noori Nastaleeq',serif;line-height:1.7}
+#vf .pvT button{min-width:96px;height:42px;border:0;border-radius:21px;font:700 17px Noori,'Jameel Noori Nastaleeq',serif;color:#fff;background:#16a34a}
+#vf .pvT button.pvC{background:#dc2626}
+#vf .pvB{flex:1;min-height:0;overflow-y:auto;margin:8px 8px 4px}
+#vf #pvText{min-height:55%;overflow-y:auto;white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;border:2px solid #1cae45;border-radius:30px;background:linear-gradient(160deg,#fff,#f0fbf3);padding:12px 14px;font-size:20px;line-height:2.1;color:#13261b;outline:0;box-sizing:border-box;font-family:Noori,'Jameel Noori Nastaleeq',serif;box-shadow:0 6px 22px rgba(10,120,40,.16)}
+#vf .pvTh{display:flex;flex-wrap:wrap;gap:12px;margin:12px 4px}#vf .pvTh:empty{display:none}
+#vf .pvTh span{position:relative;width:72px;height:72px}#vf .pvTh img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid #bcd9c6}
+#vf .pvTh i{position:absolute;top:-8px;right:-8px;width:26px;height:26px;line-height:22px;text-align:center;font-style:normal;font-size:14px;border-radius:50%;border:2px solid #fff;box-sizing:border-box;background:#dc2626;color:#fff}
+#vf .pvF{flex:none;padding:6px 10px calc(10px + env(safe-area-inset-bottom));background:#e6f5ec;border-radius:28px 28px 0 0;text-align:center}
+#vf .pvF small{display:block;font:15px Noori,'Jameel Noori Nastaleeq',serif;color:#0e7a3c;line-height:1.8}
+#vf .pvF .vfSwc{width:34px;height:34px}
 ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!important;line-height:2.1}`).join('\n')}`;
     document.head.appendChild(s);
   }
@@ -590,7 +624,7 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
   }
   function vfLoadPos() { try { const v = JSON.parse(localStorage.getItem(VK) || 'null'); if (v && (v.side === 'l' || v.side === 'r')) return { side: v.side, top: Math.max(0, +v.top || 0), sc: Math.min(1.6, Math.max(.6, +v.sc || 1)) }; } catch (e) {} return { side: 'l', top: 10, sc: 1 }; }
   /* ---- HD#360 (#641): گوز نیک مائک — بیس نیچے بائیں کونے میں جمی؛ صرف دھات کی گردن + سر اوپر / نیچے ---- */
-  function vfPlace() { VF.dirty = 1; }
+  function vfPlace() { VF.dirty = 1; try { vfMkApply(); } catch (e) {} }
   function vfRR(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function vfGeo(w, h, a) {
     const bx = 66, by = h - 36, T = { x: bx + 6, y: by - 60 };
@@ -649,23 +683,53 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
   }
   function vfMcLoop(tm) {
     const cv = document.getElementById('vfMc'); if (!cv) { VF.raf = 0; return; }
-    const p = cv.parentNode, w = p.clientWidth, h = p.clientHeight, dpr = window.devicePixelRatio || 1;
-    if (w && h) {
-      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-      const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
-      VF.ac += (VF.at - VF.ac) * .3; if (Math.abs(VF.at - VF.ac) < .05) VF.ac = VF.at;
-      const on = !!(VF.act || VF.touch), g = vfGeo(w, h, VF.ac);
-      (VF.gh || []).forEach((a, i) => { const gg = vfGeo(w, h, a); vfNeck(c, gg, .1 + .06 * i); vfHead(c, gg, .1 + .06 * i, false, tm); });
-      vfNeck(c, g, 1); vfBase(c, g, on, tm); vfHead(c, g, 1, on, tm);
-      if (VF.drag && VF.drag.moved) {
-        const a = Math.round(VF.ac), txt = Math.abs(a) + '°' + (a > 5 ? ' (' + L('اوپر کی طرف', 'Up') + ')' : a < -5 ? ' (' + L('نیچے کی طرف', 'Down') + ')' : ' (' + L('سامنی', 'Front') + ')');
-        c.save(); c.font = '700 15px Noori,"Noto Naskh Arabic",sans-serif'; const tw = c.measureText(txt).width + 24, px = Math.max(tw / 2 + 6, Math.min(w - tw / 2 - 6, g.H.x + 60)), py = Math.max(24, g.H.y - 56);
-        c.shadowColor = 'rgba(0,80,20,.3)'; c.shadowBlur = 8; c.fillStyle = '#0a9a2e'; vfRR(c, px - tw / 2, py - 15, tw, 30, 15); c.fill(); c.shadowBlur = 0;
-        c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, px, py + 1); c.restore();
-      }
-      const hd = document.getElementById('vfHd'); if (hd) { hd.style.left = g.H.x + 'px'; hd.style.top = g.H.y + 'px'; }
-    }
+    const W = 250, H = 200, k = (window.devicePixelRatio || 1) * Math.max(1, (VF.mk && VF.mk.sc) || 1);
+    if (cv.width !== Math.round(W * k) || cv.height !== Math.round(H * k)) { cv.width = Math.round(W * k); cv.height = Math.round(H * k); }
+    const c = cv.getContext('2d'); c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, W, H);
+    VF.ac += (VF.at - VF.ac) * .3; if (Math.abs(VF.at - VF.ac) < .05) VF.ac = VF.at;
+    const on = !!(VF.act || VF.touch), g = vfGeo(W, H, VF.ac);
+    vfNeck(c, g, 1); vfBase(c, g, on, tm); vfHead(c, g, 1, on, tm);
+    const hd = document.getElementById('vfHd'); if (hd) { hd.style.left = g.H.x + 'px'; hd.style.top = g.H.y + 'px'; }
     VF.raf = requestAnimationFrame(vfMcLoop);
+  }
+  /* HD#361 (#643): مائک اب لکھنے کے ڈبے کے باہر تیرتا ہے — پوزیشن / سائز VK3 میں محفوظ */
+  function vfMkApply() {
+    const m = document.getElementById('vfMk'), o = document.getElementById('vf'); if (!m || !o || !VF.mk) return;
+    const s = VF.mk, ow = o.clientWidth, oh = o.clientHeight;
+    s.sc = Math.max(.4, Math.min(1.6, s.sc));
+    if (s.def) { s.x = -8 * s.sc; s.y = oh - 190 * s.sc; }
+    s.x = Math.max(-70 * s.sc, Math.min(ow - 90 * s.sc, s.x)); s.y = Math.max(-20, Math.min(oh - 190 * s.sc, s.y));
+    m.style.transform = 'translate(' + s.x + 'px,' + s.y + 'px) scale(' + s.sc + ')';
+  }
+  function vfMkInit() {
+    const m = document.getElementById('vfMk'), o = document.getElementById('vf'); if (!m || !o) return;
+    let sv = null; try { sv = JSON.parse(localStorage.getItem(VK3) || 'null'); } catch (e) {}
+    VF.mk = sv && isFinite(sv.x) && isFinite(sv.y) && isFinite(sv.sc) ? { x: +sv.x, y: +sv.y, sc: +sv.sc, def: false } : { x: 0, y: 0, sc: .5, def: true };
+    vfMkApply();
+    const P = new Map(); let G = null;
+    const dist = () => { const v = [...P.values()]; return Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1; };
+    const mid = () => { const v = [...P.values()], r = o.getBoundingClientRect(); return { x: (v[0].x + v[1].x) / 2 - r.left, y: (v[0].y + v[1].y) / 2 - r.top }; };
+    const base = () => { const v = [...P.values()]; G = { s: Object.assign({}, VF.mk), p: v.map(q => ({ x: q.x, y: q.y })), d: P.size > 1 ? dist() : 0, md: P.size > 1 ? mid() : null, moved: G ? G.moved : false, pinch: G ? G.pinch : false }; };
+    const down = e => { P.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); VF.touch = true; if (P.size > 1 && G) G.pinch = true; base(); };
+    const move = e => {
+      if (!P.has(e.pointerId) || !G) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); e.preventDefault();
+      if (P.size >= 2) {
+        const r = G.d ? dist() / G.d : 1, sc = Math.max(.4, Math.min(1.6, G.s.sc * r)), md = mid(), u = { x: (G.md.x - G.s.x) / G.s.sc, y: (G.md.y - G.s.y) / G.s.sc };
+        VF.mk.def = false; VF.mk.sc = sc; VF.mk.x = md.x - u.x * sc; VF.mk.y = md.y - u.y * sc; G.moved = true; G.pinch = true; vfMkApply(); return;
+      }
+      const dx = e.clientX - G.p[0].x, dy = e.clientY - G.p[0].y;
+      if (!G.moved && Math.hypot(dx, dy) < 7) return;
+      G.moved = true; VF.mk.def = false; VF.mk.x = G.s.x + dx; VF.mk.y = G.s.y + dy; vfMkApply();
+    };
+    const up = e => {
+      if (!P.has(e.pointerId)) return; P.delete(e.pointerId);
+      if (P.size) { base(); return; }
+      VF.touch = false; const g = G; G = null; if (!g) return;
+      if (g.moved || g.pinch) { try { localStorage.setItem(VK3, JSON.stringify({ x: Math.round(VF.mk.x), y: Math.round(VF.mk.y), sc: +VF.mk.sc.toFixed(3) })); } catch (x) {} }
+      else vfMicToggle();
+    };
+    ['vfHd', 'vfBs'].forEach(id => { const h = document.getElementById(id); if (!h) return; h.addEventListener('pointerdown', down); h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', e => { P.delete(e.pointerId); if (!P.size) { VF.touch = false; G = null; } }); h.addEventListener('contextmenu', e => e.preventDefault()); });
+    if (!VF.raf) VF.raf = requestAnimationFrame(vfMcLoop);
   }
   function vfFit() { const o = document.getElementById('vf'); if (!o) return; const v = window.visualViewport; if (v) { o.style.height = v.height + 'px'; o.style.top = v.offsetTop + 'px'; } try { document.documentElement.classList.toggle('vfKb', !!v && v.height < innerHeight * .75); } catch (e) {} vfPlace(); }
   function vfLbl() {
@@ -689,10 +753,10 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
     const sel = getSelection(); sel.removeAllRanges();
     if (VF.rng && ed.contains(VF.rng.startContainer)) sel.addRange(VF.rng); else { const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); sel.addRange(r); }
     const collapsed = sel.isCollapsed;
-    if (collapsed && kind !== 'font') { try { sel.modify('move', 'backward', 'lineboundary'); sel.modify('extend', 'forward', 'lineboundary'); } catch (e) {} }   /* کچھ چنا نہ ہو تو موجودہ لائن */
+    if (collapsed && (kind === 'fore' || kind === 'hilite')) { try { sel.modify('move', 'backward', 'lineboundary'); sel.modify('extend', 'forward', 'lineboundary'); } catch (e) {} }   /* کچھ چنا نہ ہو تو موجودہ لائن */
     document.execCommand('styleWithCSS', false, true);
-    document.execCommand({ font: 'fontName', fore: 'foreColor', hilite: 'hiliteColor' }[kind], false, val);
-    if (sel.isCollapsed) { if (val === 'transparent' || val === '#13261b') delete VF.pend[kind]; else VF.pend[kind] = val; }   /* آگے بولنے/لکھنے والا متن اسی انداز میں */
+    document.execCommand({ font: 'fontName', fore: 'foreColor', hilite: 'hiliteColor', bold: 'bold', italic: 'italic', under: 'underline', strike: 'strikeThrough' }[kind], false, val);
+    if (sel.isCollapsed && (kind === 'font' || kind === 'fore' || kind === 'hilite')) { if (val === 'transparent' || val === '#13261b') delete VF.pend[kind]; else VF.pend[kind] = val; }   /* آگے بولنے/لکھنے والا متن اسی انداز میں */
     vfSaveRng(); M.text = vfGet(); vfLbl();
     if (!wasF) { try { if (document.activeElement === ed) ed.blur(); } catch (e) {} setTimeout(() => { const e2 = vfTa(); if (e2) e2.removeAttribute('inputmode'); }, 500); }
   }
@@ -702,8 +766,10 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
     if (!mode || VF.pn === mode) { VF.pn = ''; pn.style.display = 'none'; return; }
     VF.pn = mode; pn.style.display = 'block';
     try { vfSaveRng(); const ed0 = vfTa(); if (ed0 && document.activeElement === ed0) ed0.blur(); } catch (e) {}   /* HD#359 (#640): پینل کھلے تو کی پیڈ بند، جگہ پینل کے لیے */
-    const PH = `<div class="vfPh"><b>${{ font: '🔤 ' + L('فونٹ', 'Font'), text: '🎨 ' + L('رنگ', 'Color'), hl: '🖍️ ' + L('پس منظر', 'Highlight'), page: '🖼️ ' + L('صفحہ', 'Page') }[mode]}</b><button type="button" class="vfPx" data-vf="close">✕ ${L('بند کریں', 'Close')}</button></div>`;
-    if (mode === 'font') { pn.innerHTML = PH + FONTS.map(([k, n]) => `<button type="button" class="vfCh" data-vf="font" data-k="${k}" style="font-family:${FF[k]}">${n}</button>`).join(''); return; }
+    const PH = `<div class="vfPh"><b>${{ font: '🔤 ' + L('فونٹ', 'Font'), text: '🎨 ' + L('رنگ', 'Color'), hl: '🖍️ ' + L('پس منظر', 'Highlight'), page: '🖼️ ' + L('صفحہ', 'Page'), bd: '🔲 ' + L('بارڈر', 'Border') }[mode]}</b><button type="button" class="vfPx" data-vf="close">✕ ${L('بند کریں', 'Close')}</button></div>`;
+    if (mode === 'bd') { const BD = ['#1cae45', '#2563eb', '#13261b', '#dc2626', '#7c3aed', '#f97316']; pn.innerHTML = PH + `<div id="vfSws">${BD.map(c => `<i class="vfSwc${VF.bd === c ? ' sel' : ''}" data-vf="bd" data-c="${c}" style="background:${c}"></i>`).join('')}</div><button type="button" class="vfCh" data-vf="bdclr">✕ ${L('صاف کریں', 'Clear')}</button>`; return; }
+    if (mode === 'font') { const QC = ['#16a34a', '#13261b', '#2563eb', '#dc2626', '#7c3aed'], cur = (FONTS.find(f => FF[f[0]] === VF.fcur) || [0, L('فونٹ', 'Font')])[1];
+      pn.innerHTML = PH + `<div class="vfFr"><div class="vfFg"><small>🔤 ${L('فونٹ', 'Font')}</small><b id="vfFcur">${cur}</b></div><div class="vfFg"><small>🎨 ${L('رنگ', 'Color')}</small><div>${QC.map(c => `<i class="vfSwc vfQc" data-vf="qc" data-c="${c}" style="background:${c}"></i>`).join('')}</div></div><div class="vfFg"><small>✍️ ${L('سٹائل', 'Style')}</small><div><button type="button" class="vfCh vfSt" data-vf="st" data-k="bold"><b>B</b></button><button type="button" class="vfCh vfSt" data-vf="st" data-k="italic"><i>I</i></button><button type="button" class="vfCh vfSt" data-vf="st" data-k="under"><u>U</u></button><button type="button" class="vfCh vfSt" data-vf="st" data-k="strike"><s>S</s></button></div></div></div>` + FONTS.map(([k, n]) => `<button type="button" class="vfCh" data-vf="font" data-k="${k}" style="font-family:${FF[k]}">${n}</button>`).join(''); return; }
     const kind = { text: 'fore', hl: 'hilite', page: 'page' }[mode], Lv = VF.L[kind];
     pn.innerHTML = PH + `<div id="vfSws">${SWS.map(([h, s], i) => `<i class="vfSwc" data-vf="sw" data-i="${i}" style="background:${hsl(h, s, Lv)}"></i>`).join('')}</div>
       <div class="vfSl"><span>${L('گہرا', 'Dark')}</span><input type="range" id="vfL" min="8" max="96" value="${Lv}"><span>${L('ہلکا', 'Light')}</span></div>
@@ -716,7 +782,11 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
   function vfPanelClick(t) {
     const a = t.dataset.vf; if (!a) return false;
     if (a === 'close') { vfPanel(''); return true; }
-    if (a === 'font') { const k = t.dataset.k; vfApply('font', FF[k]); document.querySelectorAll('#vfPn .vfCh').forEach(b => b.classList.toggle('sel', b === t)); }
+    if (a === 'font') { const k = t.dataset.k; vfApply('font', FF[k]); VF.fcur = FF[k]; const fc = document.getElementById('vfFcur'); if (fc) fc.textContent = t.textContent; document.querySelectorAll('#vfPn .vfCh[data-vf="font"]').forEach(b => b.classList.toggle('sel', b === t)); }
+    else if (a === 'qc') { vfApply('fore', t.dataset.c); document.querySelectorAll('#vfPn .vfQc').forEach(b => b.classList.toggle('sel', b === t)); }
+    else if (a === 'st') vfApply(t.dataset.k);
+    else if (a === 'bd') { const c = t.dataset.c, ed = vfTa(); VF.bd = c; if (ed) ed.style.borderColor = c; try { localStorage.setItem(VBD, c); } catch (e) {} document.querySelectorAll('#vfPn .vfSwc').forEach(b => b.classList.toggle('sel', b === t)); }
+    else if (a === 'bdclr') { const ed = vfTa(); VF.bd = ''; if (ed) ed.style.borderColor = ''; try { localStorage.removeItem(VBD); } catch (e) {} document.querySelectorAll('#vfPn .vfSwc').forEach(b => b.classList.remove('sel')); }
     else if (a === 'sw') { const kind = { text: 'fore', hl: 'hilite', page: 'page' }[VF.pn]; VF.sel[kind] = +t.dataset.i; document.querySelectorAll('#vfSws .vfSwc').forEach(b => b.classList.toggle('sel', b === t)); vfColor(kind); }
     else if (a === 'clear') { const kind = { text: 'fore', hl: 'hilite', page: 'page' }[VF.pn]; delete VF.sel[kind]; vfApply(kind, kind === 'fore' ? '#13261b' : kind === 'hilite' ? 'transparent' : ''); }
     return true;
@@ -731,11 +801,14 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
     o.innerHTML = `<div class="vfT"><button type="button" class="vfX" data-m="vfClose" aria-label="close">✕</button><b>${L('نیا مسئلہ', 'New problem')}</b><select id="vfFont" aria-label="font">${`<option value="">🔤 ${L('فونٹ', 'Font')}</option>` + FONTS.map(([k, n]) => `<option value="${k}" style="font-family:${FF[k]}">${n}</option>`).join('')}</select></div>
       <div class="vfB" id="vfB">
         <div id="vfText" contenteditable="true" role="textbox" spellcheck="false" dir="${UR() ? 'rtl' : 'ltr'}" data-ph="${L('اپنا مسئلہ لکھیں، یا مائک دبا کر بولیں…', 'Write your problem, or tap the mic and speak…')}"></div>
-        <canvas id="vfMc"></canvas><div class="vfHd" id="vfHd" role="button" aria-label="${L('بول کر لکھیں', 'Speak to type')}"></div><div class="vfBs" id="vfBs" role="button" aria-label="${L('بول کر لکھیں', 'Speak to type')}"></div></div>
+        </div>
       <div class="vfF"><div id="vfPn"></div><div class="th" id="mhdTh">${shotsHTML()}</div>
-        <div class="vfTb"><button type="button" data-vf="tab" data-p="font">🔤 ${L('فونٹ', 'Font')}</button><button type="button" data-vf="tab" data-p="text">🎨 ${L('رنگ', 'Color')}</button><button type="button" data-vf="tab" data-p="hl">🖍️ ${L('پس منظر', 'Highlight')}</button><button type="button" data-vf="tab" data-p="page">🖼️ ${L('صفحہ', 'Page')}</button></div>
+        <div class="vfTb"><button type="button" data-vf="tab" data-p="font">🔤 ${L('فونٹ', 'Font')}</button><button type="button" data-vf="tab" data-p="text">🎨 ${L('رنگ', 'Color')}</button><button type="button" data-vf="tab" data-p="hl">🖍️ ${L('پس منظر', 'Highlight')}</button><button type="button" data-vf="tab" data-p="page">🖼️ ${L('صفحہ', 'Page')}</button><button type="button" data-vf="tab" data-p="bd">🔲 ${L('بارڈر', 'Border')}</button></div>
         <div class="vfR"><button type="button" data-m="gal" aria-label="gallery">🖼️</button><button type="button" data-m="cam" aria-label="camera">📷</button><button type="button" data-m="doc" aria-label="file">📄</button><button type="button" data-m="vfPaste" aria-label="paste">📋</button><button type="button" class="pl" data-m="vfAdd">➕ ${L('ایک اور', 'Add another')}</button></div>
-        <button type="button" class="vfS" id="vfSend" data-m="vfSend"></button></div>`;
+        <button type="button" class="vfPvB" data-m="vfPv">👁 ${L('پری ویو', 'Preview')}</button>
+        <button type="button" class="vfS" id="vfSend" data-m="vfSend"></button>
+        <div class="vfPg" id="vfPg"><div class="vfPgH"><span id="vfPgT">${L('پیغام بھیجا جا رہا ہے...', 'Sending message…')}</span><b id="vfPgP">0%</b></div><div class="vfPgB"><i id="vfPgI"></i></div></div></div>
+      <div id="vfMk"><canvas id="vfMc"></canvas><div class="vfHd" id="vfHd" role="button" aria-label="${L('بول کر لکھیں', 'Speak to type')}"></div><div class="vfBs" id="vfBs" role="button" aria-label="${L('بول کر لکھیں', 'Speak to type')}"></div></div>`;
     document.body.appendChild(o); document.documentElement.classList.add('vfOn');
     const ed = vfTa();
     const keepRich = M.rich;   /* HD#358: ڈرافٹ دوبارہ کھلے تو رنگ / فونٹ سمیت */
@@ -749,24 +822,11 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
     o.addEventListener('pointerdown', e => { if (e.target.closest('.vfTb button,.vfCh,.vfSwc,.vfPx')) e.preventDefault(); });   /* چنی ہوئی تحریر برقرار رہے، کی پیڈ نہ کھلے */
     o.addEventListener('click', e => { const t = e.target.closest('[data-vf]'); if (!t) return; if (t.dataset.vf === 'tab') vfPanel(t.dataset.p); else vfPanelClick(t); });
     o.addEventListener('input', e => { if (e.target.id !== 'vfL') return; const kind = { text: 'fore', hl: 'hilite', page: 'page' }[VF.pn]; VF.L[kind] = +e.target.value; document.querySelectorAll('#vfSws .vfSwc').forEach((b, i) => b.style.background = hsl(SWS[i][0], SWS[i][1], VF.L[kind])); vfColor(kind); });
-    const hd = document.getElementById('vfHd'), bs = document.getElementById('vfBs');   /* HD#360 (#641): بیس جمی رہے، صرف مائک کا سر اوپر / نیچے */
     let a0 = 20; try { const v = JSON.parse(localStorage.getItem(VK2) || 'null'); if (v && isFinite(v.a)) a0 = Math.max(-30, Math.min(90, +v.a)); } catch (e) {}
     VF.ac = VF.at = a0; VF.gh = []; VF.touch = false; VF.drag = null;
-    hd.addEventListener('pointerdown', e => { VF.drag = { y: e.clientY, a: VF.at, moved: false }; VF.touch = true; try { hd.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); });
-    hd.addEventListener('pointermove', e => {
-      const d = VF.drag; if (!d) return; const dy = e.clientY - d.y;
-      if (!d.moved && Math.abs(dy) > 8) { d.moved = true; VF.gh.push(d.a); if (VF.gh.length > 3) VF.gh.shift(); }
-      if (!d.moved) return;
-      const span = Math.max(170, document.getElementById('vfB').clientHeight * .6);
-      VF.at = Math.max(-30, Math.min(90, d.a - dy * 120 / span)); e.preventDefault();
-    });
-    const up = () => { const d = VF.drag; VF.drag = null; VF.touch = false; if (!d) return; if (d.moved) { try { localStorage.setItem(VK2, JSON.stringify({ a: Math.round(VF.at) })); } catch (x) {} } else vfMicToggle(); };
-    hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', () => { VF.drag = null; VF.touch = false; });
-    hd.addEventListener('contextmenu', e => e.preventDefault());
-    bs.addEventListener('pointerdown', e => { VF.touch = true; VF.bt = { x: e.clientX, y: e.clientY }; e.preventDefault(); });
-    bs.addEventListener('pointerup', () => { VF.touch = false; if (VF.bt) { VF.bt = null; vfMicToggle(); } });
-    bs.addEventListener('pointercancel', () => { VF.touch = false; VF.bt = null; });
-    bs.addEventListener('contextmenu', e => e.preventDefault());
+    vfMkInit();   /* HD#361 (#643): مائک چیٹ باکس سے باہر، تیرتا ہوا؛ انگلی سے کہیں بھی کھسکے، دو انگلیوں سے بڑا / چھوٹا */
+    VF.bd = ''; try { VF.bd = localStorage.getItem(VBD) || ''; } catch (e) {}
+    if (VF.bd) ed.style.borderColor = VF.bd;
     if (!VF.raf) VF.raf = requestAnimationFrame(vfMcLoop);
     o.addEventListener('change', e => { if (e.target.id !== 'vfFont') return; const k = e.target.value; if (k) vfApply('font', FF[k]); e.target.selectedIndex = 0; });
     if (window.visualViewport) { VF.vv = vfFit; visualViewport.addEventListener('resize', vfFit); visualViewport.addEventListener('scroll', vfFit); }
@@ -790,10 +850,58 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
       document.execCommand('insertText', false, c); vfSaveRng(); M.text = vfGet(); vfLbl();
     }).catch(() => toast(L('پیسٹ کی اجازت نہیں — ڈبے کو دبائے رکھیں اور Paste چنیں', 'Paste not allowed — long-press the box and choose Paste'), 3500));
   }
-  function vfSend() {
+  async function vfSend() {
+    if (VF.busy) return;
     if (vfTa()) M.text = vfGet();
     if (String(M.text || '').trim().length < 3 && !M.shots.length && !drMine().length) { toast(L('پہلے مسئلہ لکھیں یا بولیں', 'Please write or speak your problem first'), 2800); return; }
-    vfClose(); VF.html = ''; vfAuto(); submit();
+    VF.busy = 1; VF.pop = null; vfMicStop();
+    const o = document.getElementById('vf'), b = document.getElementById('vfSend'), pg = document.getElementById('vfPg'), bar = document.getElementById('vfPgI'), pc = document.getElementById('vfPgP'), tx = document.getElementById('vfPgT'), ed = vfTa();
+    if (ed) ed.setAttribute('contenteditable', 'false');
+    if (b) b.disabled = true; if (pg) pg.classList.add('on');
+    const set = n => { if (bar) bar.style.width = n + '%'; if (pc) pc.textContent = n + '%'; };
+    const ST = [0, 5, 12, 25, 48, 76, 91]; let si = 0; set(0);
+    const tm = setInterval(() => { if (si < ST.length - 1) set(ST[++si]); }, 380);
+    VF.html = ''; vfAuto(); const t0 = Date.now();
+    try { await submit(); } catch (e) {}
+    const w = 2700 - (Date.now() - t0); if (w > 0 && VF.pop) await new Promise(r => setTimeout(r, w));
+    clearInterval(tm);
+    if (!VF.pop && !M.sending && M.err && Object.values(M.err).some(Boolean)) { VF.busy = 0; vfClose(); VF.html = ''; return; }   /* نام / نمبر وغیرہ باقی ہو تو پہلے کی طرح فارم کھلے جہاں سرخ نشان ہے */
+    if (!VF.pop) { VF.busy = 0; if (b) b.disabled = false; if (pg) pg.classList.remove('on'); set(0); if (ed) ed.setAttribute('contenteditable', 'true'); return; }   /* ناکام — کچھ ضائع نہیں، دوبارہ «بھیجیں» */
+    set(100); if (tx) tx.textContent = L('پیغام بھیج دیا گیا', 'Message sent');
+    if (o) { const ok = document.createElement('div'); ok.className = 'vfOk'; ok.innerHTML = '<b>✓</b><span>' + L('کامیابی سے بھیج دیا گیا', 'Sent successfully') + '</span>'; o.appendChild(ok); }
+    await new Promise(r => setTimeout(r, 1300));
+    const a2 = VF.pop; VF.pop = null; VF.busy = 0;
+    const e2 = vfTa(); if (e2) e2.innerHTML = '';
+    vfClose(); VF.html = ''; okPop.apply(null, a2);
+  }
+  /* HD#361 (#643): «👁 پری ویو» — پورا صفحہ؛ متن، تصویریں، بارڈر، پس منظر سب یہیں چھو کر بدلیں؛ ✅ اوکے = لاگو، ❌ کینسل = جوں کا توں */
+  function vfPv() {
+    const ed = vfTa(), o = document.getElementById('vf'); if (!ed || !o || document.getElementById('vfPv')) return;
+    vfMicStop(); M.text = vfGet();
+    let shots = M.shots.slice(), bd = VF.bd || '', bg = VF.bg || '';
+    const BD = ['#1cae45', '#2563eb', '#13261b', '#dc2626', '#7c3aed', '#f97316'], BG = ['', '#fffbe6', '#e0f2fe', '#f3e8ff', '#fce7f3', '#e5e7eb'];
+    const pv = document.createElement('div'); pv.id = 'vfPv';
+    pv.innerHTML = `<div class="pvT"><button type="button" class="pvC" data-pv="cancel">❌ ${L('کینسل', 'Cancel')}</button><b>👁 ${L('پری ویو', 'Preview')}</b><button type="button" class="pvO" data-pv="ok">✅ ${L('اوکے', 'OK')}</button></div>
+      <div class="pvB"><div id="pvText" contenteditable="true" role="textbox" spellcheck="false" dir="${UR() ? 'rtl' : 'ltr'}"></div><div class="pvTh" id="pvTh"></div></div>
+      <div class="pvF"><small>🔲 ${L('بارڈر', 'Border')}</small>${BD.map(c => `<i class="vfSwc" data-pv="bd" data-c="${c}" style="background:${c}"></i>`).join('')}<small>🖼️ ${L('صفحہ', 'Page')}</small>${BG.map(c => `<i class="vfSwc" data-pv="bg" data-c="${c}" style="background:${c || '#fff'}"></i>`).join('')}</div>`;
+    o.appendChild(pv);
+    const t = pv.querySelector('#pvText'), th = pv.querySelector('#pvTh');
+    t.innerHTML = ed.innerHTML; if (bg) t.style.background = bg; if (bd) t.style.borderColor = bd;
+    const drawTh = () => { th.innerHTML = shots.map((d, k) => `<span><img src="${d}" alt=""><i data-pv="rm" data-k="${k}">✕</i></span>`).join(''); };
+    drawTh();
+    pv.addEventListener('click', e => {
+      const x = e.target.closest('[data-pv]'); if (!x) return; const a = x.dataset.pv;
+      if (a === 'cancel') { pv.remove(); return; }
+      if (a === 'bd') { bd = x.dataset.c; t.style.borderColor = bd; return; }
+      if (a === 'bg') { bg = x.dataset.c; t.style.background = bg; return; }
+      if (a === 'rm') { shots.splice(+x.dataset.k, 1); drawTh(); return; }
+      if (a === 'ok') {
+        const cur = vfTa(); if (cur) { cur.innerHTML = t.innerHTML; vfClean(); cur.style.background = bg; cur.style.borderColor = bd; }
+        VF.bg = bg; VF.bd = bd; try { localStorage.setItem(VBG, bg); if (bd) localStorage.setItem(VBD, bd); else localStorage.removeItem(VBD); } catch (er) {}
+        M.shots = shots; const th2 = document.getElementById('mhdTh'); if (th2) th2.innerHTML = shotsHTML();
+        M.text = vfGet(); vfLbl(); pv.remove();
+      }
+    });
   }
   function vfAdd() {
     if (vfTa()) M.text = vfGet();
