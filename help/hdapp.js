@@ -503,6 +503,8 @@
     else if (m === 'vfAdd') vfAdd();
     else if (m === 'vfPaste') vfPaste();
     else if (m === 'vfPv') vfPv();
+    else if (m === 'mkMinus') vfMkSize(1 / 1.18);   /* HD#362 (#644): مائک چھوٹا */
+    else if (m === 'mkPlus') vfMkSize(1.18);   /* HD#362 (#644): مائک بڑا */
     else if (m === 'submit') { vfAuto(); submit(); }
     else if (m === 'drAdd') { vfAuto(); drAdd(); }
     else if (m === 'drEdit') drEdit(+b.dataset.k);
@@ -583,7 +585,7 @@ html.vfKb #vf .vfR{display:none}
 #vf .vfSl input{flex:1;height:34px}
 #vf .vfFr{display:flex;gap:6px;align-items:stretch;margin-bottom:6px}
 #vf .vfFg{flex:1;min-width:0;border:1.5px solid #bcd9c6;border-radius:16px;background:#f3fbf6;padding:4px 4px 5px;text-align:center}
-#vf .vfFg:nth-child(1){flex:.8}#vf .vfFg:nth-child(2){flex:1.9}#vf .vfFg:nth-child(3){flex:1.7}#vf .vfFg>div{white-space:nowrap}
+#vf .vfFg>div{white-space:nowrap}
 #vf .vfFg small{display:block;font:14px Noori,'Jameel Noori Nastaleeq',serif;color:#0e7a3c;line-height:1.7}
 #vf .vfFg>b{display:block;font:15px Noori,'Jameel Noori Nastaleeq',serif;color:#13261b;line-height:1.9;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #vf .vfFg .vfSwc{width:18px;height:18px;margin:1px;border-width:1.5px}
@@ -612,6 +614,17 @@ html.vfKb #vf .vfR{display:none}
 #vf .pvF{flex:none;padding:6px 10px calc(10px + env(safe-area-inset-bottom));background:#e6f5ec;border-radius:28px 28px 0 0;text-align:center}
 #vf .pvF small{display:block;font:15px Noori,'Jameel Noori Nastaleeq',serif;color:#0e7a3c;line-height:1.8}
 #vf .pvF .vfSwc{width:34px;height:34px}
+/* HD#362 (#644): اوپر کی ٹکر پٹی لکھنے کے صفحے کے اوپر والے بٹن (✕ / فونٹ / پری ویو کے ❌ ✅) ڈھانپ رہی تھی — لکھتے وقت چھپا دی؛ واپسی کے بٹن، فونٹ ڈراپ ڈاؤن، مائک ➖➕ */
+html.vfOn #tkBar{display:none!important}
+#vf .vfT .vfMs{flex:none;min-width:44px;height:38px;padding:0 6px;border:0;border-radius:14px;background:rgba(255,255,255,.22);color:#fff;font:700 15px Arial,sans-serif;white-space:nowrap}
+#vf .vfPr{display:flex;gap:6px;margin-bottom:8px}
+#vf .vfPr .vfPvB{flex:1;width:auto;margin:0}
+#vf .vfPr .vfHm{flex:none;min-width:116px;height:50px;border-radius:20px;border:1.5px solid #bcd9c6;background:#fff;color:#0e7a3c;font:700 18px Noori,'Jameel Noori Nastaleeq',serif}
+#vf .vfBk{display:block;width:100%;height:46px;margin-top:8px;border:0;border-radius:20px;background:linear-gradient(180deg,#16a34a,#0e7a3c);color:#fff;font:700 19px Noori,'Jameel Noori Nastaleeq',serif;box-shadow:0 3px 0 #065c2b}
+#vf .vfFsel{display:block;width:100%;height:50px;margin:0 0 8px;padding:0 10px;border-radius:16px;border:1.5px solid #86c9a0;background:#f3fbf6;color:#13261b;font-size:20px}
+#vf .pvBk{display:flex;gap:8px;margin-top:6px}
+#vf .pvBk button{flex:1;height:46px;border:0;border-radius:23px;font:700 17px Noori,'Jameel Noori Nastaleeq',serif;color:#fff;background:#16a34a}
+#vf .pvBk button.pvC{background:#dc2626}
 ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!important;line-height:2.1}`).join('\n')}`;
     document.head.appendChild(s);
   }
@@ -731,6 +744,14 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
     ['vfHd', 'vfBs'].forEach(id => { const h = document.getElementById(id); if (!h) return; h.addEventListener('pointerdown', down); h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', e => { P.delete(e.pointerId); if (!P.size) { VF.touch = false; G = null; } }); h.addEventListener('contextmenu', e => e.preventDefault()); });
     if (!VF.raf) VF.raf = requestAnimationFrame(vfMcLoop);
   }
+  /* HD#362 (#644): مائک چھوٹا / بڑا کرنے کے بٹن (➖ ➕) — نچلا کونا اپنی جگہ رہتا ہے، سائز VK3 میں محفوظ */
+  function vfMkSize(f) {
+    const m = document.getElementById('vfMk'), o = document.getElementById('vf'); if (!m || !o || !VF.mk) return;
+    const s = VF.mk, old = s.sc, ns = Math.max(.4, Math.min(1.6, old * f)); if (Math.abs(ns - old) < .0005) return;
+    if (!s.def) s.y += 190 * (old - ns);
+    s.sc = ns; vfMkApply();
+    try { localStorage.setItem(VK3, JSON.stringify({ x: Math.round(s.x), y: Math.round(s.y), sc: +s.sc.toFixed(3) })); } catch (e) {}
+  }
   function vfFit() { const o = document.getElementById('vf'); if (!o) return; const v = window.visualViewport; if (v) { o.style.height = v.height + 'px'; o.style.top = v.offsetTop + 'px'; } try { document.documentElement.classList.toggle('vfKb', !!v && v.height < innerHeight * .75); } catch (e) {} vfPlace(); }
   function vfLbl() {
     const n = drMine().length + ((String(M.text || '').trim() || M.shots.length) ? 1 : 0), b = document.getElementById('vfSend');
@@ -756,7 +777,7 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
     if (collapsed && (kind === 'fore' || kind === 'hilite')) { try { sel.modify('move', 'backward', 'lineboundary'); sel.modify('extend', 'forward', 'lineboundary'); } catch (e) {} }   /* کچھ چنا نہ ہو تو موجودہ لائن */
     document.execCommand('styleWithCSS', false, true);
     document.execCommand({ font: 'fontName', fore: 'foreColor', hilite: 'hiliteColor', bold: 'bold', italic: 'italic', under: 'underline', strike: 'strikeThrough' }[kind], false, val);
-    if (sel.isCollapsed && (kind === 'font' || kind === 'fore' || kind === 'hilite')) { if (val === 'transparent' || val === '#13261b') delete VF.pend[kind]; else VF.pend[kind] = val; }   /* آگے بولنے/لکھنے والا متن اسی انداز میں */
+    if (kind === 'font' || kind === 'fore' || kind === 'hilite') { if (val === 'transparent' || val === '#13261b') delete VF.pend[kind]; else VF.pend[kind] = val; }   /* HD#363 (#644): چنی ہوئی تحریر پر رنگ / فونٹ لگے تو بھی یاد رہے، آگے لکھنے پر یہی لگے */   /* آگے بولنے/لکھنے والا متن اسی انداز میں */
     vfSaveRng(); M.text = vfGet(); vfLbl();
     if (!wasF) { try { if (document.activeElement === ed) ed.blur(); } catch (e) {} setTimeout(() => { const e2 = vfTa(); if (e2) e2.removeAttribute('inputmode'); }, 500); }
   }
@@ -767,13 +788,14 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
     VF.pn = mode; pn.style.display = 'block';
     try { vfSaveRng(); const ed0 = vfTa(); if (ed0 && document.activeElement === ed0) ed0.blur(); } catch (e) {}   /* HD#359 (#640): پینل کھلے تو کی پیڈ بند، جگہ پینل کے لیے */
     const PH = `<div class="vfPh"><b>${{ font: '🔤 ' + L('فونٹ', 'Font'), text: '🎨 ' + L('رنگ', 'Color'), hl: '🖍️ ' + L('پس منظر', 'Highlight'), page: '🖼️ ' + L('صفحہ', 'Page'), bd: '🔲 ' + L('بارڈر', 'Border') }[mode]}</b><button type="button" class="vfPx" data-vf="close">✕ ${L('بند کریں', 'Close')}</button></div>`;
-    if (mode === 'bd') { const BD = ['#1cae45', '#2563eb', '#13261b', '#dc2626', '#7c3aed', '#f97316']; pn.innerHTML = PH + `<div id="vfSws">${BD.map(c => `<i class="vfSwc${VF.bd === c ? ' sel' : ''}" data-vf="bd" data-c="${c}" style="background:${c}"></i>`).join('')}</div><button type="button" class="vfCh" data-vf="bdclr">✕ ${L('صاف کریں', 'Clear')}</button>`; return; }
-    if (mode === 'font') { const QC = ['#16a34a', '#13261b', '#2563eb', '#dc2626', '#7c3aed'], cur = (FONTS.find(f => FF[f[0]] === VF.fcur) || [0, L('فونٹ', 'Font')])[1];
-      pn.innerHTML = PH + `<div class="vfFr"><div class="vfFg"><small>🔤 ${L('فونٹ', 'Font')}</small><b id="vfFcur">${cur}</b></div><div class="vfFg"><small>🎨 ${L('رنگ', 'Color')}</small><div>${QC.map(c => `<i class="vfSwc vfQc" data-vf="qc" data-c="${c}" style="background:${c}"></i>`).join('')}</div></div><div class="vfFg"><small>✍️ ${L('سٹائل', 'Style')}</small><div><button type="button" class="vfCh vfSt" data-vf="st" data-k="bold"><b>B</b></button><button type="button" class="vfCh vfSt" data-vf="st" data-k="italic"><i>I</i></button><button type="button" class="vfCh vfSt" data-vf="st" data-k="under"><u>U</u></button><button type="button" class="vfCh vfSt" data-vf="st" data-k="strike"><s>S</s></button></div></div></div>` + FONTS.map(([k, n]) => `<button type="button" class="vfCh" data-vf="font" data-k="${k}" style="font-family:${FF[k]}">${n}</button>`).join(''); return; }
+    const BK = `<button type="button" class="vfBk" data-vf="close">⬅️ ${L('واپس لکھنے پر', 'Back to writing')}</button>`;   /* HD#362 (#644): ہر پینل کے آخر میں لکھنے پر واپسی */
+    if (mode === 'bd') { const BD = ['#1cae45', '#2563eb', '#13261b', '#dc2626', '#7c3aed', '#f97316']; pn.innerHTML = PH + `<div id="vfSws">${BD.map(c => `<i class="vfSwc${VF.bd === c ? ' sel' : ''}" data-vf="bd" data-c="${c}" style="background:${c}"></i>`).join('')}</div><button type="button" class="vfCh" data-vf="bdclr">✕ ${L('صاف کریں', 'Clear')}</button>` + BK; return; }
+    if (mode === 'font') { const QC = ['#16a34a', '#13261b', '#2563eb', '#dc2626', '#7c3aed'], ck = (FONTS.find(f => FF[f[0]] === VF.fcur) || [''])[0];   /* HD#362 (#644): فونٹ اب ڈراپ ڈاؤن مینیو میں (بڑے بٹن ختم) */
+      pn.innerHTML = PH + `<select id="vfFsel" class="vfFsel" aria-label="font"${ck ? ` style="font-family:${FF[ck]}"` : ''}><option value="">🔤 ${L('فونٹ چنیں', 'Choose font')}</option>${FONTS.map(([k, n]) => `<option value="${k}"${k === ck ? ' selected' : ''} style="font-family:${FF[k]}">${n}</option>`).join('')}</select><div class="vfFr"><div class="vfFg"><small>🎨 ${L('رنگ', 'Color')}</small><div>${QC.map(c => `<i class="vfSwc vfQc" data-vf="qc" data-c="${c}" style="background:${c}"></i>`).join('')}</div></div><div class="vfFg"><small>✍️ ${L('سٹائل', 'Style')}</small><div><button type="button" class="vfCh vfSt" data-vf="st" data-k="bold"><b>B</b></button><button type="button" class="vfCh vfSt" data-vf="st" data-k="italic"><i>I</i></button><button type="button" class="vfCh vfSt" data-vf="st" data-k="under"><u>U</u></button><button type="button" class="vfCh vfSt" data-vf="st" data-k="strike"><s>S</s></button></div></div></div>` + BK; return; }
     const kind = { text: 'fore', hl: 'hilite', page: 'page' }[mode], Lv = VF.L[kind];
     pn.innerHTML = PH + `<div id="vfSws">${SWS.map(([h, s], i) => `<i class="vfSwc" data-vf="sw" data-i="${i}" style="background:${hsl(h, s, Lv)}"></i>`).join('')}</div>
       <div class="vfSl"><span>${L('گہرا', 'Dark')}</span><input type="range" id="vfL" min="8" max="96" value="${Lv}"><span>${L('ہلکا', 'Light')}</span></div>
-      <button type="button" class="vfCh" data-vf="clear">✕ ${L('صاف کریں', 'Clear')}</button>`;
+      <button type="button" class="vfCh" data-vf="clear">✕ ${L('صاف کریں', 'Clear')}</button>` + BK;
   }
   function vfColor(kind) {   /* سلائیڈر یا رنگ بدلنے پر اپلائی */
     const sw = VF.sel[kind]; if (sw == null) return; const [h, s] = SWS[sw], Lv = VF.L[kind];
@@ -795,17 +817,17 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
     if (M.sending || document.getElementById('vf')) return;
     sync(); if (!M.type) M.type = 'bug';
     const th0 = document.getElementById('mhdTh'); if (th0) th0.id = 'mhdThOff';
-    VF.pos = vfLoadPos(); VF.pn = ''; VF.rng = null;
+    VF.pos = vfLoadPos(); VF.pn = ''; VF.rng = null; VF.pend = {};
     try { if (!VF.bg) VF.bg = localStorage.getItem(VBG) || ''; } catch (e) {}
     const o = document.createElement('div'); o.id = 'vf';
-    o.innerHTML = `<div class="vfT"><button type="button" class="vfX" data-m="vfClose" aria-label="close">✕</button><b>${L('نیا مسئلہ', 'New problem')}</b><select id="vfFont" aria-label="font">${`<option value="">🔤 ${L('فونٹ', 'Font')}</option>` + FONTS.map(([k, n]) => `<option value="${k}" style="font-family:${FF[k]}">${n}</option>`).join('')}</select></div>
+    o.innerHTML = `<div class="vfT"><button type="button" class="vfX" data-m="vfClose" aria-label="close">✕</button><b>${L('نیا مسئلہ', 'New problem')}</b><button type="button" class="vfMs" data-m="mkMinus" aria-label="${L('مائک چھوٹا', 'Mic smaller')}">🎤➖</button><button type="button" class="vfMs" data-m="mkPlus" aria-label="${L('مائک بڑا', 'Mic bigger')}">🎤➕</button><select id="vfFont" aria-label="font">${`<option value="">🔤 ${L('فونٹ', 'Font')}</option>` + FONTS.map(([k, n]) => `<option value="${k}" style="font-family:${FF[k]}">${n}</option>`).join('')}</select></div>
       <div class="vfB" id="vfB">
         <div id="vfText" contenteditable="true" role="textbox" spellcheck="false" dir="${UR() ? 'rtl' : 'ltr'}" data-ph="${L('اپنا مسئلہ لکھیں، یا مائک دبا کر بولیں…', 'Write your problem, or tap the mic and speak…')}"></div>
         </div>
       <div class="vfF"><div id="vfPn"></div><div class="th" id="mhdTh">${shotsHTML()}</div>
         <div class="vfTb"><button type="button" data-vf="tab" data-p="font">🔤 ${L('فونٹ', 'Font')}</button><button type="button" data-vf="tab" data-p="text">🎨 ${L('رنگ', 'Color')}</button><button type="button" data-vf="tab" data-p="hl">🖍️ ${L('پس منظر', 'Highlight')}</button><button type="button" data-vf="tab" data-p="page">🖼️ ${L('صفحہ', 'Page')}</button><button type="button" data-vf="tab" data-p="bd">🔲 ${L('بارڈر', 'Border')}</button></div>
         <div class="vfR"><button type="button" data-m="gal" aria-label="gallery">🖼️</button><button type="button" data-m="cam" aria-label="camera">📷</button><button type="button" data-m="doc" aria-label="file">📄</button><button type="button" data-m="vfPaste" aria-label="paste">📋</button><button type="button" class="pl" data-m="vfAdd">➕ ${L('ایک اور', 'Add another')}</button></div>
-        <button type="button" class="vfPvB" data-m="vfPv">👁 ${L('پری ویو', 'Preview')}</button>
+        <div class="vfPr"><button type="button" class="vfPvB" data-m="vfPv">👁 ${L('پری ویو', 'Preview')}</button><button type="button" class="vfHm" data-m="vfClose">🏠 ${L('ہوم پیج', 'Home')}</button></div>
         <button type="button" class="vfS" id="vfSend" data-m="vfSend"></button>
         <div class="vfPg" id="vfPg"><div class="vfPgH"><span id="vfPgT">${L('پیغام بھیجا جا رہا ہے...', 'Sending message…')}</span><b id="vfPgP">0%</b></div><div class="vfPgB"><i id="vfPgI"></i></div></div></div>
       <div id="vfMk"><canvas id="vfMc"></canvas><div class="vfHd" id="vfHd" role="button" aria-label="${L('بول کر لکھیں', 'Speak to type')}"></div><div class="vfBs" id="vfBs" role="button" aria-label="${L('بول کر لکھیں', 'Speak to type')}"></div></div>`;
@@ -815,11 +837,30 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
     if (VF.html) { ed.innerHTML = VF.html; if (vfGet() !== String(M.text || '').replace(/\s+$/, '')) { ed.textContent = M.text || ''; M.rich = ''; } } else if (keepRich) { ed.innerHTML = richSafe(keepRich); if (vfGet() !== String(M.text || '').replace(/\s+$/, '')) { ed.textContent = M.text || ''; M.rich = ''; } } else { ed.textContent = M.text || ''; M.rich = ''; }
     if (VF.bg) ed.style.background = VF.bg;
     ed.addEventListener('input', () => { vfClean(); M.text = vfGet(); vfLbl(); });
+    /* HD#363 (#644): رنگ / فونٹ / پس منظر چننے کے بعد جو نیا لکھیں وہ بھی اسی انداز میں ہو (پہلے صرف چنے ہوئے لفظ بدلتے تھے) */
+    const vfNorm = (prop, v) => { const t = document.createElement('i'); t.style[prop] = v; document.body.appendChild(t); const r = getComputedStyle(t)[prop]; t.remove(); return r; };
+    const vfTyped = () => {
+      const p = VF.pend; if (!p || (!p.fore && !p.font && !p.hilite)) return;
+      const s = getSelection(); if (!s.rangeCount || !s.isCollapsed) return;
+      const n = s.anchorNode, off = s.anchorOffset; if (!n || n.nodeType !== 3 || !ed.contains(n)) return;
+      const txt = n.nodeValue; let st = off; while (st > 0 && !/\s/.test(txt.charAt(st - 1))) st--;
+      if (st >= off) return;
+      const cs = getComputedStyle(n.parentElement);
+      const bad = (p.fore && cs.color !== vfNorm('color', p.fore)) || (p.font && cs.fontFamily !== vfNorm('fontFamily', p.font)) || (p.hilite && cs.backgroundColor !== vfNorm('backgroundColor', p.hilite));
+      if (!bad) return;
+      const sp = document.createElement('span');
+      sp.style.cssText = [p.font ? 'font-family:' + p.font : '', p.fore ? 'color:' + p.fore : '', p.hilite ? 'background-color:' + p.hilite : ''].filter(Boolean).join(';');
+      const r = document.createRange(); r.setStart(n, st); r.setEnd(n, off); r.surroundContents(sp);
+      const c = document.createRange(); c.selectNodeContents(sp); c.collapse(false); s.removeAllRanges(); s.addRange(c);
+      M.text = vfGet(); vfLbl();
+    };
+    ed.addEventListener('input', e => { if (!e.isComposing) { try { vfTyped(); } catch (x) {} } });
+    ed.addEventListener('compositionend', () => { setTimeout(() => { try { vfTyped(); } catch (x) {} }, 0); });
     ed.addEventListener('pointerdown', () => { if (VF.pn) vfPanel(''); });   /* HD#359 (#640): لکھنے کے ڈبے کو چھوئیں تو پینل خود بند */
     ed.addEventListener('focus', () => { vfMicStop(); });   /* ہاتھ سے لکھنا شروع کریں تو مائک خود رک جائے */
     ed.addEventListener('paste', e => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text/plain'); document.execCommand('insertText', false, t); });
     VF.selFn = vfSaveRng; document.addEventListener('selectionchange', VF.selFn);
-    o.addEventListener('pointerdown', e => { if (e.target.closest('.vfTb button,.vfCh,.vfSwc,.vfPx')) e.preventDefault(); });   /* چنی ہوئی تحریر برقرار رہے، کی پیڈ نہ کھلے */
+    o.addEventListener('pointerdown', e => { if (e.target.closest('.vfTb button,.vfCh,.vfSwc,.vfPx,.vfMs,.vfBk')) e.preventDefault(); });   /* چنی ہوئی تحریر برقرار رہے، کی پیڈ نہ کھلے */
     o.addEventListener('click', e => { const t = e.target.closest('[data-vf]'); if (!t) return; if (t.dataset.vf === 'tab') vfPanel(t.dataset.p); else vfPanelClick(t); });
     o.addEventListener('input', e => { if (e.target.id !== 'vfL') return; const kind = { text: 'fore', hl: 'hilite', page: 'page' }[VF.pn]; VF.L[kind] = +e.target.value; document.querySelectorAll('#vfSws .vfSwc').forEach((b, i) => b.style.background = hsl(SWS[i][0], SWS[i][1], VF.L[kind])); vfColor(kind); });
     let a0 = 20; try { const v = JSON.parse(localStorage.getItem(VK2) || 'null'); if (v && isFinite(v.a)) a0 = Math.max(-30, Math.min(90, +v.a)); } catch (e) {}
@@ -828,7 +869,9 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
     VF.bd = ''; try { VF.bd = localStorage.getItem(VBD) || ''; } catch (e) {}
     if (VF.bd) ed.style.borderColor = VF.bd;
     if (!VF.raf) VF.raf = requestAnimationFrame(vfMcLoop);
-    o.addEventListener('change', e => { if (e.target.id !== 'vfFont') return; const k = e.target.value; if (k) vfApply('font', FF[k]); e.target.selectedIndex = 0; });
+    o.addEventListener('change', e => {
+      if (e.target.id === 'vfFsel') { const k = e.target.value; if (k) { vfApply('font', FF[k]); VF.fcur = FF[k]; e.target.style.fontFamily = FF[k]; } return; }   /* HD#362 (#644): پینل کا فونٹ ڈراپ ڈاؤن */
+      if (e.target.id !== 'vfFont') return; const k = e.target.value; if (k) { vfApply('font', FF[k]); VF.fcur = FF[k]; } e.target.selectedIndex = 0; });
     if (window.visualViewport) { VF.vv = vfFit; visualViewport.addEventListener('resize', vfFit); visualViewport.addEventListener('scroll', vfFit); }
     vfFit(); vfLbl(); setTimeout(vfPlace, 60);
   }
@@ -883,7 +926,7 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
     const pv = document.createElement('div'); pv.id = 'vfPv';
     pv.innerHTML = `<div class="pvT"><button type="button" class="pvC" data-pv="cancel">❌ ${L('کینسل', 'Cancel')}</button><b>👁 ${L('پری ویو', 'Preview')}</b><button type="button" class="pvO" data-pv="ok">✅ ${L('اوکے', 'OK')}</button></div>
       <div class="pvB"><div id="pvText" contenteditable="true" role="textbox" spellcheck="false" dir="${UR() ? 'rtl' : 'ltr'}"></div><div class="pvTh" id="pvTh"></div></div>
-      <div class="pvF"><small>🔲 ${L('بارڈر', 'Border')}</small>${BD.map(c => `<i class="vfSwc" data-pv="bd" data-c="${c}" style="background:${c}"></i>`).join('')}<small>🖼️ ${L('صفحہ', 'Page')}</small>${BG.map(c => `<i class="vfSwc" data-pv="bg" data-c="${c}" style="background:${c || '#fff'}"></i>`).join('')}</div>`;
+      <div class="pvF"><small>🔲 ${L('بارڈر', 'Border')}</small>${BD.map(c => `<i class="vfSwc" data-pv="bd" data-c="${c}" style="background:${c}"></i>`).join('')}<small>🖼️ ${L('صفحہ', 'Page')}</small>${BG.map(c => `<i class="vfSwc" data-pv="bg" data-c="${c}" style="background:${c || '#fff'}"></i>`).join('')}<div class="pvBk"><button type="button" class="pvC" data-pv="cancel">↩ ${L('کینسل · واپس', 'Cancel · Back')}</button><button type="button" data-pv="ok">✅ ${L('اوکے · واپس', 'OK · Back')}</button></div></div>`;   /* HD#362 (#644): نیچے بھی واپسی کے بٹن */
     o.appendChild(pv);
     const t = pv.querySelector('#pvText'), th = pv.querySelector('#pvTh');
     t.innerHTML = ed.innerHTML; if (bg) t.style.background = bg; if (bd) t.style.borderColor = bd;
