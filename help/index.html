@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- HD#364 -->
+<!-- HD#367 -->
 <html lang="ur" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -1502,4 +1502,41 @@ html.isHome main{padding-top:6px}
 /* ہوم (مالک) انگلش لے آؤٹ: بائیں سے دائیں */
 html.isHome #hd,html.isHome #main{direction:ltr}
 html.isHome #main .hCH button{margin-inline-start:auto}
+</style>
+<style id="hd365">
+/* HD#365 (#650، عبدالحفیظ): تازہ زپ کی پٹی — دائیں پکی جگہ: کام چلے تو گول پروگریس + ٪ + الٹی گنتی (ٹچ پر ریفریش)، ورنہ ورژن موٹے ہندسوں میں؛ نام کے نیچے ورژن اور آئیکن پر 🔄 ختم؛ چار بٹن بائیں */
+.zipEn .zpL>.zpR .zpNm small.zv{display:none!important}
+.zipEn .zpL>.zpR .zpIc .tb.zpRf{display:none!important}
+.zipEn .zpL>.zpR .zSlot{order:4;flex:0 0 54px;width:54px;height:54px;margin:0;position:relative;display:flex;align-items:center;justify-content:center;direction:ltr;box-sizing:border-box;padding:0}
+.zipEn .zpL>.zpR .zSlot.idle{flex-direction:column;gap:1px;border-radius:50%;background:#fff;border:1.5px solid #fecaca;box-shadow:0 2px 0 rgba(127,29,29,.35)}
+.zipEn .zpL>.zpR .zSlot .zvP{font:900 9px/1 Arial,sans-serif;color:#991b1b;letter-spacing:0}
+.zipEn .zpL>.zpR .zSlot .zvN{font:900 20px/1 Arial,sans-serif;color:#7f1d1d;letter-spacing:-.6px}
+.zipEn .zpL>.zpR .zSlot .zvN.s{font-size:10px;letter-spacing:0;max-width:46px;text-align:center;word-break:break-all}
+.zipEn .zpL>.zpR .zSlot.busy{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .08s}
+.zipEn .zpL>.zpR .zSlot.busy:active{transform:scale(.9)}
+.zipEn .zpL>.zpR .zSlot .zUr{position:relative;width:54px!important;height:54px!important;margin:0}
+.zipEn .zpL>.zpR .zSlot .zUr b{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:900 14px/1 Arial,sans-serif;color:#fff}
+.zipEn .zpL>.zpR .zSlot .zUr.ok b{font-size:26px}
+.zipEn .zpL>.zpR .zSlot .zsT~.zUr b{top:10px;transform:none;font-size:13px}
+.zipEn .zpL>.zpR .zSlot .zsT~.zUr.ok b{top:50%;transform:translateY(-50%);font-size:26px}
+.zipEn .zpL>.zpR .zSlot .zsT{position:absolute;left:0;right:0;bottom:11px;z-index:2;text-align:center;font:800 10px/1 Arial,sans-serif;font-style:normal;color:#fff;direction:ltr;pointer-events:none;white-space:nowrap}
+.zipEn .zpL>.zpR .zpFt .zpP.zBrd .zt{display:none!important}
+@media(max-width:380px){.zipEn .zpL>.zpR .zSlot{flex:0 0 48px;width:48px;height:48px}.zipEn .zpL>.zpR .zSlot .zUr{width:48px!important;height:48px!important}.zipEn .zpL>.zpR .zSlot .zUr b{font-size:12px}.zipEn .zpL>.zpR .zSlot .zsT~.zUr b{top:9px;font-size:11.5px}.zipEn .zpL>.zpR .zSlot .zsT{bottom:9px;font-size:9px}.zipEn .zpL>.zpR .zSlot .zvN{font-size:17px}.zipEn .zpL>.zpR .zSlot .zvP{font-size:8px}.zipEn .zpL>.zpR .zSlot .zvN.s{font-size:9px;max-width:40px}.zipEn .zpL>.zpR:nth-child(n){gap:0 4px!important;padding-left:7px!important;padding-right:8px!important}.zipEn .zpL>.zpR .zpNm{flex:1 1 20px}.zipEn .zpL>.zpR .z8r{gap:3px!important}.zipEn .zpL .z8r .tb.z8{width:32px}.zipEn .zpL .z8r .tb.z8 i{width:30px;height:30px}.zipEn .zpL .z8r .tb.z8.z8K{width:32px;margin-left:0!important}.zipEn .zpL>.zpR .zpIc .appMini{width:34px!important;height:34px!important}}
+
+/* HD#366: گول پروگریس کی پٹی باریک */
+.zipEn .zpL>.zpR .zSlot .zUr circle{stroke-width:2.2}
+.zipEn .zpL>.zpR .zSlot .zUr .zt0{stroke:rgba(255,255,255,.28)}
+/* HD#367: گول پانی کا برتن — ہلکا آسمانی پانی لہروں کے ساتھ پروگریس کے مطابق بھرتا ہے، باریک ٪ */
+.zipEn .zpL>.zpR .zSlot .zUr{background:#e0f2fe!important;box-shadow:0 3px 0 #7dd3fc!important}
+.zipEn .zpL>.zpR .zSlot .zUr .zWt{position:absolute;inset:3px;border-radius:50%;overflow:hidden;background:linear-gradient(#f0f9ff,#e0f2fe);z-index:0}
+.zipEn .zpL>.zpR .zSlot .zUr .zWt i{position:absolute;left:-50%;width:200%;height:200%;top:102%;border-radius:42%;transition:top .8s ease;animation:zWv 5s linear infinite}
+.zipEn .zpL>.zpR .zSlot .zUr .zWt .zWa{background:rgba(56,189,248,.6)}
+.zipEn .zpL>.zpR .zSlot .zUr .zWt .zWb{background:rgba(14,165,233,.45);border-radius:38%;animation-duration:8s;animation-direction:reverse}
+@keyframes zWv{to{transform:rotate(360deg)}}
+.zipEn .zpL>.zpR .zSlot .zUr svg{z-index:1}
+.zipEn .zpL>.zpR .zSlot .zUr .zt0{stroke:rgba(2,132,199,.15)!important}
+.zipEn .zpL>.zpR .zSlot .zUr .zg0{stroke:#0284c7!important}
+.zipEn .zpL>.zpR .zSlot .zUr b{z-index:2;font-weight:600;color:#0c4a6e;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.zipEn .zpL>.zpR .zSlot .zUr.ok b{color:#0c4a6e}
+.zipEn .zpL>.zpR .zSlot .zsT{z-index:3;font-weight:600;color:#0c4a6e;text-shadow:0 0 3px #fff,0 0 3px #fff}
 </style>

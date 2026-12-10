@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#364';
+const APP_VERSION = 'HD#367';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🎤 نیا گوز نیک مائک: بیس نیچے بائیں کونے میں پکی جمی؛ گردن کو انگلی سے اوپر / نیچے جھکائیں، لمبا / چھوٹا کریں؛ 🎤➖➕ سے پورا سائز';
+const UPDATE_NOTE = '🌊 تازہ زپ: گول پروگریس اب پانی کی طرح لہروں کے ساتھ بھرتی ہے، اوپر باریک ٪';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1102,15 +1102,17 @@ function zpgHtml(id) {
   const p = Math.max(0, Math.min(100, g.pct | 0));
   if (p >= 100) { zDoneHide(id); if (Date.now() - ZDN[id] > 2500) return ''; } else delete ZDN[id];
   /* HD0412FR306 (مالک کا حکم): گول پروگریس کی جگہ پورے ڈبے کا کنارہ بھرتا ہے (VN جیسا) — 0–50 پیلا، 50–75 نیلا، 75–100 سبز، پھر بیچ میں ✓ */
-  return `<div class="zpP zBrd${p >= 100 ? ' ok' : ''}" data-zp="${esc(id)}"><svg aria-hidden="true"><rect class="rt" pathLength="${ZC}"/><rect class="rg" pathLength="${ZC}" style="stroke:${zCol(p)};stroke-dasharray:${ZC};stroke-dashoffset:${zOff(p)}"/></svg><span class="pc">${p >= 100 ? '✓' : p + '%'}</span>${p >= 100 ? '' : zEtaHtml(id)}</div>`;
+  return `<div class="zpP zBrd${p >= 100 ? ' ok' : ''}" data-zp="${esc(id)}"><svg aria-hidden="true"><rect class="rt" pathLength="${ZC}"/><rect class="rg" pathLength="${ZC}" style="stroke:${zCol(p)};stroke-dasharray:${ZC};stroke-dashoffset:${zOff(p)}"/></svg><span class="pc">${p >= 100 ? '✓' : p + '%'}</span></div>`;
 }
 /* HD#338 (#621): Upload بٹن کی گول پروگریس (باریک سالڈ سرخ، بغیر چمک) */
 const ZUC = 113.1;
+/* HD#367: پانی کی سطح — پروگریس کے ساتھ اوپر چڑھتی ہے */
+const zWTop = p => (102 - p * 1.08).toFixed(1);
 function zUpRing(id) {
   const g = ZPG[id]; if (!g) return '';
   const p = Math.max(0, Math.min(100, g.pct | 0));
   if (p >= 100 && ZDN[id] && Date.now() - ZDN[id] > 2500) return '';
-  return `<span class="zUr${p >= 100 ? ' ok' : ''}" data-zr="${esc(id)}"><svg viewBox="0 0 42 42" aria-hidden="true"><circle class="zt0" cx="21" cy="21" r="18"/><circle class="zg0" cx="21" cy="21" r="18" style="stroke-dasharray:${ZUC};stroke-dashoffset:${(ZUC * (1 - p / 100)).toFixed(1)}"/></svg><b>${p >= 100 ? '✓' : p + '%'}</b></span>`;
+  return `<span class="zUr${p >= 100 ? ' ok' : ''}" data-zr="${esc(id)}"><span class="zWt" aria-hidden="true"><i class="zWa" style="top:${zWTop(p)}%"></i><i class="zWb" style="top:${zWTop(p)}%"></i></span><svg viewBox="0 0 42 42" aria-hidden="true"><circle class="zt0" cx="21" cy="21" r="18"/><circle class="zg0" cx="21" cy="21" r="18" style="stroke-dasharray:${ZUC};stroke-dashoffset:${(ZUC * (1 - p / 100)).toFixed(1)}"/></svg><b>${p >= 100 ? '✓' : p + '%'}</b></span>`;
 }
 function zUpRingUpd(id, pct) {
   const el = document.querySelector(`#sheet [data-zr="${(window.CSS && CSS.escape) ? CSS.escape(id) : id}"]`); if (!el) return;
@@ -1118,6 +1120,7 @@ function zUpRingUpd(id, pct) {
   const g = el.querySelector('.zg0'), t = el.querySelector('b');
   if (g) g.style.strokeDashoffset = (ZUC * (1 - pct / 100)).toFixed(1);
   if (t) t.textContent = pct >= 100 ? '✓' : pct + '%';
+  el.querySelectorAll('.zWa,.zWb').forEach(w => { w.style.top = zWTop(pct) + '%'; });
   el.classList.toggle('ok', pct >= 100);
 }
 function zRingUpd(el, pct) {
@@ -1343,7 +1346,7 @@ function zipSheet() {
     <div class="zpL">${L.map((a, ix) => { const c = ZIPC[a.id]; return `<div class="zpR${ZMOVED === a.id ? ' mvd' : ''}${ZRFB[a.id] ? ' rfing' : ''}${zBusy(a.id, zPk) ? ' zbusy' : ''}" data-zi="${esc(a.id)}" style="--zh:${(ix * 7 % 18) * 20 + 8}">
       <div class="zpTop">
         <span class="zpNo">${ix + 1}</span>
-        <div class="zpIc">${appIcon(a, 'appMini')}<button class="tb zpRf${ZRFB[a.id] ? ' spin' : ''}" data-act="zipRf" data-id="${esc(a.id)}" title="Refresh"><svg class="zri" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button></div>
+        <div class="zpIc">${appIcon(a, 'appMini')}</div>
         <div class="zpNm"><b>${esc(ZN(a))}</b><small class="num${c && (c.err || c.busy) ? '' : ' zv'}">${c && c.err ? '⚠️ ' + esc(c.err) : c && c.busy ? '⏳ ' + esc(c.busy) : zipNum(a.id, c)}</small>${ZUP[a.id] ? `<div class="zpU" dir="auto">${esc(ZUP[a.id])}</div>` : ''}</div>
         ${(a.id === 'AIO' || a.id === 'MCS' || a.id === 'AIO-POS-DIRECT' || a.id === 'SM' || a.id === 'MA' || a.id === 'FM' || a.id === 'Hifz-progress') ? `<div class="zpLic"><div class="zpLicBox"><button class="zpLicB" data-act="lic" data-id="${esc(a.id === 'AIO-POS-DIRECT' ? 'DR' : a.id === 'Hifz-progress' ? 'MD' : a.id)}">${a.id === 'MCS' ? '✅ Activate business (1 year)' : a.id === 'SM' ? '✅ Activate package (SM ID)' : a.id === 'Hifz-progress' ? '✅ Activate package (MD ID)' : a.id === 'MA' ? '✅ Activate package (MA ID)' : a.id === 'FM' ? '✅ Activate package (FM ID)' : '✅ Activate package (AIO ID)'}</button></div></div>` : ''}
       </div>
@@ -1383,6 +1386,28 @@ const ZSV = (d, s = 15) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" 
 const ZIC = { dn: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>', up: '<path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/>', box: '<path d="M21 8v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8"/><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M10 12h4"/>', srv: '<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01"/><path d="M7 17.5h.01"/>', ok: '<path d="M20 6 9 17l-5-5"/>' };
 /* HD0412FR308 (مالک کا حکم — «بٹن بہت زیادہ»): ہر ڈبے میں صرف بڑے کام سامنے — ⬇️ Download، ⬆️ Upload، APK / Play / Web؛
    باقی (Zip + worker، worker اپلوڈ، Cancel، Share، Copy، Web، Play+) «⋮» کے اندر۔ ترتیب «⚙️ Buttons» (zSecOrder) ویسی۔ */
+/* HD#365 (#650، عبدالحفیظ): دائیں پکی جگہ (سلاٹ) — کام چلے تو گول پروگریس + ٪ + الٹی گنتی (ٹچ پر ریفریش)، ورنہ ایپ کا تازہ ورژن موٹے ہندسوں میں؛ آئیکن پر 🔄 تیر ختم */
+function zSlotT(id) {
+  const g = ZPG[id]; if (!g || g.pct >= 100 || !(PEND[id] || ZTRK[id])) return null;
+  const x = zEtaTxt(id); return x.num ? x.main : '…';
+}
+function zVerHtml(v) {
+  if (v === undefined) return '<span class="zvN s">…</span>';
+  if (!v) return '<span class="zvN s">—</span>';
+  const m = /^([A-Za-z0-9-]+)#(\d+)$/.exec(String(v));
+  return m ? `<span class="zvP">${esc(m[1])}#</span><span class="zvN">${esc(m[2])}</span>` : `<span class="zvN s">${esc(String(v))}</span>`;
+}
+function zSlotHtml(a, c, ur) {
+  const id = esc(a.id);
+  if (ur) { const t = zSlotT(a.id); return `<div class="zSlot busy" data-zs="${id}" data-act="zipRf" data-id="${id}" role="button" title="Refresh">${t != null ? `<em class="zsT" data-zst="${id}">${esc(t)}</em>` : ''}${ur}</div>`; }
+  return `<div class="zSlot idle" data-zs="${id}">${zVerHtml((c && c.ver) || LATEST[a.id])}</div>`;
+}
+setInterval(() => { document.querySelectorAll('#sheet .zSlot.busy').forEach(sl => {
+  const id = sl.getAttribute('data-zs'), t = zSlotT(id); let em = sl.querySelector('.zsT');
+  if (t == null) { if (em) em.remove(); return; }
+  if (!em) { em = document.createElement('em'); em.className = 'zsT'; em.setAttribute('data-zst', id); sl.insertBefore(em, sl.firstChild); }
+  if (em.textContent !== t) em.textContent = t;
+}); }, 1000);
 function zRow308(a, c) {
   /* HD0512SA322 (#570، عبدالحفیظ): ایک لائن کا کیپسول — Download / Upload / Play-APK-Web / «Copy Link» باہر؛ باقی (Zip+worker، worker، Share، Web، Play+، Archive، Cancel) «⋮ More» میں۔ Play کا بٹن Google Play کے اپنے رنگوں میں۔ کام وہی، صرف ڈیزائن */
   const i = esc(a.id), k = APKS[a.id] || {}, busy = !!(PEND[a.id] || ZTRK[a.id] || ZXHR[a.id] || zlsGet(ZPK)[a.id] || ZPG[a.id]);
@@ -1407,7 +1432,7 @@ function zRow308(a, c) {
     M('zipCx', '✖', busy ? 'Cancel (running)' : 'Cancel', 'z8x')
   ].join('');
   const copy = '';
-  return `<div class="z8r">${c && c.blob ? B('zipDl', ZSV(ZIC.ok), 'Save', 'z8S') : ''}${zSecOrder().map(x => P[x] || '').join('')}<details class="z8more"><summary class="tb z8 z8M${busy ? ' z8busy' : ''}" title="More"><i>⋮</i><s>More</s></summary><div class="z8mm">${menu}</div></details>${copy}${ur ? '<div class="zBigR">' + ur + '</div>' : ''}</div>`;
+  return `<div class="z8r">${c && c.blob ? B('zipDl', ZSV(ZIC.ok), 'Save', 'z8S') : ''}${zSecOrder().map(x => P[x] || '').join('')}<details class="z8more"><summary class="tb z8 z8M${busy ? ' z8busy' : ''}" title="More"><i>⋮</i><s>More</s></summary><div class="z8mm">${menu}</div></details>${copy}</div>${zSlotHtml(a, c, ur)}`;
 }
 function apkRow(a) {
   const k = APKS[a.id]; if (!k) return ''; const i = esc(a.id);
