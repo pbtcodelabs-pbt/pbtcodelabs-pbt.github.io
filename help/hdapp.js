@@ -553,10 +553,11 @@ html.vfOn #toast{z-index:2147483000}html.vfOn,html.vfOn body{overflow:hidden}
 #vf #vfText{position:absolute;top:0;bottom:0;overflow-y:auto;white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;border:2px solid #86c9a0;border-radius:30px;background:#fff;padding:12px 14px;font-size:20px;line-height:2.1;color:#13261b;resize:none;outline:0;box-sizing:border-box;font-family:Noori,'Jameel Noori Nastaleeq',serif}
 #vf #vfText:focus{border-color:#0e7a3c}
 #vf #vfText{left:0;right:0;border:2px solid #1cae45;background:linear-gradient(160deg,#fff,#f0fbf3);box-shadow:0 6px 22px rgba(10,120,40,.16),inset 0 0 30px rgba(255,255,255,.8)}
-#vf #vfMk{position:absolute;left:0;top:0;width:250px;height:200px;transform-origin:0 0;z-index:30;pointer-events:none;touch-action:none}
-#vf #vfMc{position:absolute;left:0;top:0;width:250px;height:200px;pointer-events:none}
+#vf #vfMk{position:absolute;left:0;top:0;width:300px;height:420px;transform-origin:0 0;z-index:30;pointer-events:none;touch-action:none}
+#vf #vfMc{position:absolute;left:0;top:0;width:300px;height:420px;pointer-events:none}
+#vf .vfNk{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;border-radius:50%}
 #vf .vfHd{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;border-radius:50%}
-#vf .vfBs{position:absolute;left:10px;top:128px;width:112px;height:70px;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;border-radius:0 40px 0 30px}
+#vf .vfBs{position:absolute;left:10px;top:348px;width:112px;height:70px;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;border-radius:0 40px 0 30px}
 html.vfKb #vf .vfR{display:none}
 #vf .vfF{flex:none;padding:4px 10px calc(10px + env(safe-area-inset-bottom));background:#e6f5ec;position:relative;border-radius:28px 28px 0 0}
 #vf .th{display:flex;flex-wrap:wrap;gap:12px;margin:2px 4px 6px}#vf .th:empty{display:none}
@@ -636,58 +637,63 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
     if (!String(M.subj || '').trim() && String(M.text || '').trim()) M.subj = M.text.trim().replace(/\s+/g, ' ').split(' ').slice(0, 8).join(' ').slice(0, 60);
   }
   function vfLoadPos() { try { const v = JSON.parse(localStorage.getItem(VK) || 'null'); if (v && (v.side === 'l' || v.side === 'r')) return { side: v.side, top: Math.max(0, +v.top || 0), sc: Math.min(1.6, Math.max(.6, +v.sc || 1)) }; } catch (e) {} return { side: 'l', top: 10, sc: 1 }; }
-  /* ---- HD#360 (#641): گوز نیک مائک — بیس نیچے بائیں کونے میں جمی؛ صرف دھات کی گردن + سر اوپر / نیچے ---- */
+  /* ---- HD#364 (#649): نیا گوز نیک مائک — بیس نیچے بائیں کونے میں پکی جمی؛ گردن انگلی کے ساتھ اوپر / نیچے جھکتی (0°–90°) اور لمبی / چھوٹی ہوتی ہے؛ پورا مائک ہاتھ سے کھسکانا بند ---- */
+  const MW = 300, MH = 420, MBX = 66, MBY = MH - 36, MTX = MBX + 6, MTY = MBY - 60, MRMIN = 78, MDEF = { p: 22, r: 150 };
+  const VK4 = 'pbthd_vfmic4', VK4H = 'pbthd_vfmic4h';   /* گردن کی حالت (زاویہ + لمبائی)؛ پرانی کنجیاں VK / VK2 / VK3 جوں کی توں */
   function vfPlace() { VF.dirty = 1; try { vfMkApply(); } catch (e) {} }
   function vfRR(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
-  function vfGeo(w, h, a) {
-    const bx = 66, by = h - 36, T = { x: bx + 6, y: by - 60 };
-    const t = (12 + (a + 30) / 120 * 40) * Math.PI / 180;
-    const R = Math.max(110, Math.min(w - T.x - 60, (T.y - 54) / Math.sin(t)));
-    return { bx, by, T, H: { x: T.x + R * Math.cos(t), y: T.y - R * Math.sin(t) }, a };
+  function vfRmax(p) {   /* اس زاویے پر گردن کی زیادہ سے زیادہ لمبائی (کینوس کے اندر رہے) */
+    const q = p * Math.PI / 180, s = Math.sin(q), co = Math.cos(q);
+    return Math.max(MRMIN, Math.min(300, co > .02 ? (MTY - 48) / co : 1e9, s > .02 ? (MW - 52 - MTX) / s : 1e9));
+  }
+  function vfGeo(st) {
+    const q = st.p * Math.PI / 180, ps = (st.p + 20) * Math.PI / 180;
+    const T = { x: MTX, y: MTY }, d = { x: Math.sin(ps), y: -Math.cos(ps) };
+    return { bx: MBX, by: MBY, T, d, rot: Math.atan2(d.y, d.x), H: { x: T.x + st.r * Math.sin(q), y: T.y - st.r * Math.cos(q) } };
   }
   function vfCtrl(g) {
-    const r = g.a * Math.PI / 180, d = { x: Math.cos(r), y: -Math.sin(r) }, E = { x: g.H.x - d.x * 36, y: g.H.y - d.y * 36 };
+    const d = g.d, E = { x: g.H.x - d.x * 36, y: g.H.y - d.y * 36 };
     const L2 = Math.hypot(E.x - g.T.x, E.y - g.T.y), k1 = L2 * .45 + 20, k2 = L2 * .32 + 16;
     return [g.T, { x: g.T.x, y: g.T.y - k1 }, { x: E.x - d.x * k2, y: E.y - d.y * k2 }, E];
   }
   function vfBz(k, t) { const u = 1 - t, A = u * u * u, B = 3 * u * u * t, C = 3 * u * t * t, D = t * t * t; return { x: A * k[0].x + B * k[1].x + C * k[2].x + D * k[3].x, y: A * k[0].y + B * k[1].y + C * k[2].y + D * k[3].y }; }
-  function vfNeck(c, g, al) {
+  function vfNeck(c, g, al) {   /* کالی پسلیوں والی لچکدار گردن */
     const k = vfCtrl(g), o = []; for (let i = 0; i <= 64; i++) o.push(vfBz(k, i / 64));
     const P = () => { c.beginPath(); c.moveTo(o[0].x, o[0].y); for (let i = 1; i < o.length; i++) c.lineTo(o[i].x, o[i].y); };
     c.save(); c.globalAlpha = al; c.lineCap = 'round'; c.lineJoin = 'round';
-    c.shadowColor = 'rgba(0,0,0,.28)'; c.shadowBlur = 8; c.shadowOffsetY = 4; P(); c.strokeStyle = '#4a4e54'; c.lineWidth = 11; c.stroke(); c.shadowColor = 'transparent';
-    P(); c.strokeStyle = '#9ea4ab'; c.lineWidth = 9; c.stroke();
-    P(); c.strokeStyle = '#d8dce0'; c.lineWidth = 6; c.stroke();
-    c.save(); c.translate(-1.6, -1.6); P(); c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 1.8; c.stroke(); c.restore();
-    c.save(); c.translate(2.2, 2.2); P(); c.strokeStyle = 'rgba(40,44,50,.45)'; c.lineWidth = 1.6; c.stroke(); c.restore();
-    c.strokeStyle = 'rgba(60,64,70,.55)'; c.lineWidth = 1; c.beginPath();
+    c.shadowColor = 'rgba(0,0,0,.3)'; c.shadowBlur = 8; c.shadowOffsetY = 4; P(); c.strokeStyle = '#050506'; c.lineWidth = 11; c.stroke(); c.shadowColor = 'transparent';
+    P(); c.strokeStyle = '#1b1c1f'; c.lineWidth = 9; c.stroke();
+    P(); c.strokeStyle = '#3a3d42'; c.lineWidth = 5.5; c.stroke();
+    c.save(); c.translate(-1.8, -1.8); P(); c.strokeStyle = 'rgba(190,196,204,.7)'; c.lineWidth = 1.6; c.stroke(); c.restore();
+    c.save(); c.translate(2.4, 2.4); P(); c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 1.6; c.stroke(); c.restore();
+    c.strokeStyle = 'rgba(120,126,134,.55)'; c.lineWidth = 1; c.beginPath();
     for (let i = 1; i < o.length - 1; i++) for (let s = 0; s < 4; s++) { const q = o[i], pq = o[i - 1], tx = q.x - pq.x, ty = q.y - pq.y, l = Math.hypot(tx, ty) || 1, nx = -ty / l, ny = tx / l, f = s / 4, mx = q.x - tx * f, my = q.y - ty * f; c.moveTo(mx - nx * 4.6, my - ny * 4.6); c.lineTo(mx + nx * 4.6, my + ny * 4.6); }
     c.stroke(); c.restore();
   }
-  function vfBase(c, g, glow, tm) {
+  function vfBase(c, g, glow, tm) {   /* کالی گول بیس، بائیں طرف سرخ روشنی */
     const b = { x: g.bx, y: g.by }, T = g.T; c.save();
-    if (glow) { const gr = c.createRadialGradient(b.x - 26, b.y + 6, 2, b.x - 26, b.y + 6, 60); gr.addColorStop(0, 'rgba(255,40,40,.55)'); gr.addColorStop(1, 'rgba(255,40,40,0)'); c.fillStyle = gr; c.fillRect(b.x - 90, b.y - 54, 150, 120); }
+    const gr = c.createRadialGradient(b.x - 26, b.y + 6, 2, b.x - 26, b.y + 6, 62); gr.addColorStop(0, glow ? 'rgba(255,40,40,.6)' : 'rgba(255,40,40,.3)'); gr.addColorStop(1, 'rgba(255,40,40,0)'); c.fillStyle = gr; c.fillRect(b.x - 92, b.y - 56, 154, 124);
     c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 14; c.shadowOffsetY = 6;
     const g1 = c.createLinearGradient(0, b.y - 14, 0, b.y + 20); g1.addColorStop(0, '#3a3d42'); g1.addColorStop(.45, '#101113'); g1.addColorStop(1, '#000');
     c.fillStyle = g1; c.beginPath(); c.ellipse(b.x + 8, b.y + 4, 52, 19, 0, 0, 7); c.fill(); c.shadowColor = 'transparent';
     c.fillStyle = 'rgba(255,255,255,.14)'; c.beginPath(); c.ellipse(b.x + 8, b.y - 3, 40, 6, 0, Math.PI, 0); c.fill();
     const sg = c.createLinearGradient(b.x - 8, 0, b.x + 18, 0); sg.addColorStop(0, '#222'); sg.addColorStop(.4, '#5a5d63'); sg.addColorStop(1, '#050505');
     c.strokeStyle = sg; c.lineWidth = 13; c.lineCap = 'round'; c.beginPath(); c.moveTo(b.x + 6, b.y - 4); c.lineTo(T.x, T.y); c.stroke();
-    const lx = b.x - 30, ly = b.y + 8; c.shadowColor = '#ff1d1d'; c.shadowBlur = glow ? 26 : 4; c.fillStyle = glow ? '#ff4545' : '#6e1010'; c.beginPath(); c.arc(lx, ly, 4.6, 0, 7); c.fill();
+    const lx = b.x - 30, ly = b.y + 8; c.shadowColor = '#ff1d1d'; c.shadowBlur = glow ? 26 : 8; c.fillStyle = glow ? '#ff4545' : '#a31616'; c.beginPath(); c.arc(lx, ly, 4.6, 0, 7); c.fill();
     c.restore();
   }
-  function vfHead(c, g, al, on, tm) {
-    c.save(); c.globalAlpha = al; c.translate(g.H.x, g.H.y); c.rotate(-g.a * Math.PI / 180);
+  function vfHead(c, g, al, on, tm) {   /* کالی جالی، سرخ چھلا */
+    c.save(); c.globalAlpha = al; c.translate(g.H.x, g.H.y); c.rotate(g.rot);
     if (on) { c.shadowColor = 'rgba(255,30,30,.9)'; c.shadowBlur = 34; c.fillStyle = 'rgba(255,40,40,.14)'; c.beginPath(); c.arc(0, 0, 44, 0, 7); c.fill(); c.shadowBlur = 0; }
     c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 10; c.shadowOffsetY = 4;
-    let gr = c.createLinearGradient(0, -15, 0, 15); gr.addColorStop(0, '#c8ccd1'); gr.addColorStop(.5, '#8d9298'); gr.addColorStop(1, '#4a4d52');
+    let gr = c.createLinearGradient(0, -15, 0, 15); gr.addColorStop(0, '#6b6f75'); gr.addColorStop(.5, '#2c2e32'); gr.addColorStop(1, '#0c0c0d');
     c.fillStyle = gr; vfRR(c, -38, -8, 16, 16, 5); c.fill(); c.shadowColor = 'transparent';
     gr = c.createLinearGradient(0, -15, 0, 15); gr.addColorStop(0, '#4a4c50'); gr.addColorStop(.35, '#17181a'); gr.addColorStop(1, '#000');
     c.fillStyle = gr; vfRR(c, -28, -14, 36, 28, 7); c.fill();
     c.fillStyle = 'rgba(255,255,255,.18)'; vfRR(c, -25, -12, 30, 4, 2); c.fill();
     c.save(); if (on) { c.shadowColor = '#ff2020'; c.shadowBlur = 22; }
-    c.fillStyle = on ? '#ff2b2b' : '#7c1717'; vfRR(c, 0, -15.5, 9, 31, 3); c.fill();
-    c.fillStyle = on ? 'rgba(255,255,255,.78)' : 'rgba(255,255,255,.25)'; vfRR(c, 7, -15.5, 2.5, 31, 1); c.fill(); c.restore();
+    c.fillStyle = on ? '#ff2b2b' : '#d41f1f'; vfRR(c, 0, -15.5, 9, 31, 3); c.fill();
+    c.fillStyle = on ? 'rgba(255,255,255,.78)' : 'rgba(255,255,255,.4)'; vfRR(c, 7, -15.5, 2.5, 31, 1); c.fill(); c.restore();
     const m = c.createRadialGradient(24, -6, 2, 26, 0, 24); m.addColorStop(0, '#555'); m.addColorStop(1, '#0c0c0d');
     c.fillStyle = m; c.beginPath(); c.ellipse(24, 0, 16, 16.5, 0, 0, 7); c.fill();
     c.save(); c.clip(); c.fillStyle = 'rgba(180,184,190,.35)'; for (let x = 10; x < 40; x += 3.4) for (let y = -16; y < 17; y += 3.4) { c.beginPath(); c.arc(x + ((y / 3.4 | 0) % 2) * 1.7, y, .8, 0, 7); c.fill(); } c.restore();
@@ -696,61 +702,81 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
   }
   function vfMcLoop(tm) {
     const cv = document.getElementById('vfMc'); if (!cv) { VF.raf = 0; return; }
-    const W = 250, H = 200, k = (window.devicePixelRatio || 1) * Math.max(1, (VF.mk && VF.mk.sc) || 1);
-    if (cv.width !== Math.round(W * k) || cv.height !== Math.round(H * k)) { cv.width = Math.round(W * k); cv.height = Math.round(H * k); }
-    const c = cv.getContext('2d'); c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, W, H);
-    VF.ac += (VF.at - VF.ac) * .3; if (Math.abs(VF.at - VF.ac) < .05) VF.ac = VF.at;
-    const on = !!(VF.act || VF.touch), g = vfGeo(W, H, VF.ac);
+    const k = (window.devicePixelRatio || 1) * Math.max(1, (VF.mk && VF.mk.sc) || 1);
+    if (cv.width !== Math.round(MW * k) || cv.height !== Math.round(MH * k)) { cv.width = Math.round(MW * k); cv.height = Math.round(MH * k); }
+    const c = cv.getContext('2d'); c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, MW, MH);
+    const cs = VF.cs, ts = VF.ts;
+    cs.p += (ts.p - cs.p) * .35; if (Math.abs(ts.p - cs.p) < .05) cs.p = ts.p;
+    cs.r += (ts.r - cs.r) * .35; if (Math.abs(ts.r - cs.r) < .05) cs.r = ts.r;
+    const on = !!(VF.act || VF.touch), g = vfGeo(cs);
+    if (VF.touch) [0, 48, 90].forEach(p => { const gg = vfGeo({ p, r: vfRmax(p) }); vfNeck(c, gg, .15); vfHead(c, gg, .15, false, tm); });   /* ہاتھ لگاؤ تو ہلکے سائے میں باقی پوزیشنیں */
+    const kk = vfCtrl(g);
     vfNeck(c, g, 1); vfBase(c, g, on, tm); vfHead(c, g, 1, on, tm);
+    if (!VF.hint && !VF.touch) {   /* پہلی بار: گردن پر نیلا نشان — «مائک کو چھوئیں» */
+      const q = vfBz(kk, .45), ph = (tm / 900) % 1; c.save();
+      c.strokeStyle = 'rgba(37,99,235,' + (.8 * (1 - ph)).toFixed(2) + ')'; c.lineWidth = 3; c.beginPath(); c.arc(q.x, q.y, 10 + ph * 20, 0, 7); c.stroke();
+      c.fillStyle = 'rgba(37,99,235,.9)'; c.beginPath(); c.arc(q.x, q.y, 8, 0, 7); c.fill(); c.restore();
+    }
     const hd = document.getElementById('vfHd'); if (hd) { hd.style.left = g.H.x + 'px'; hd.style.top = g.H.y + 'px'; }
+    [.2, .4, .6, .8].forEach((t, i) => { const nk = document.getElementById('vfNk' + i); if (!nk) return; const q = vfBz(kk, t); nk.style.left = q.x + 'px'; nk.style.top = q.y + 'px'; });
     VF.raf = requestAnimationFrame(vfMcLoop);
   }
-  /* HD#361 (#643): مائک اب لکھنے کے ڈبے کے باہر تیرتا ہے — پوزیشن / سائز VK3 میں محفوظ */
+  /* بیس ہمیشہ نیچے بائیں کونے میں پکی؛ صرف سائز (sc) بدلتا ہے */
   function vfMkApply() {
     const m = document.getElementById('vfMk'), o = document.getElementById('vf'); if (!m || !o || !VF.mk) return;
-    const s = VF.mk, ow = o.clientWidth, oh = o.clientHeight;
-    s.sc = Math.max(.4, Math.min(1.6, s.sc));
-    if (s.def) { s.x = -8 * s.sc; s.y = oh - 190 * s.sc; }
-    s.x = Math.max(-70 * s.sc, Math.min(ow - 90 * s.sc, s.x)); s.y = Math.max(-20, Math.min(oh - 190 * s.sc, s.y));
+    const s = VF.mk, oh = o.clientHeight;
+    s.sc = Math.max(.4, Math.min(1.6, (oh + 20) / (MH - 10), s.sc));
+    s.x = -8 * s.sc; s.y = oh - (MH - 10) * s.sc;
     m.style.transform = 'translate(' + s.x + 'px,' + s.y + 'px) scale(' + s.sc + ')';
+  }
+  function vfMkSave(pose) {
+    const s = VF.mk;
+    try { localStorage.setItem(VK3, JSON.stringify({ x: Math.round(s.x), y: Math.round(s.y), sc: +s.sc.toFixed(3) })); } catch (e) {}
+    if (pose) { try { localStorage.setItem(VK4, JSON.stringify({ p: +VF.ts.p.toFixed(1), r: Math.round(VF.ts.r) })); } catch (e) {} }
   }
   function vfMkInit() {
     const m = document.getElementById('vfMk'), o = document.getElementById('vf'); if (!m || !o) return;
-    let sv = null; try { sv = JSON.parse(localStorage.getItem(VK3) || 'null'); } catch (e) {}
-    VF.mk = sv && isFinite(sv.x) && isFinite(sv.y) && isFinite(sv.sc) ? { x: +sv.x, y: +sv.y, sc: +sv.sc, def: false } : { x: 0, y: 0, sc: .5, def: true };
+    let sv = null, pv = null, hv = ''; try { sv = JSON.parse(localStorage.getItem(VK3) || 'null'); } catch (e) {} try { pv = JSON.parse(localStorage.getItem(VK4) || 'null'); } catch (e) {} try { hv = localStorage.getItem(VK4H) || ''; } catch (e) {}
+    VF.mk = { x: 0, y: 0, sc: sv && isFinite(sv.sc) ? +sv.sc : .5, def: false };
+    const p0 = pv && isFinite(pv.p) ? Math.max(0, Math.min(90, +pv.p)) : MDEF.p;
+    const r0 = pv && isFinite(pv.r) ? Math.max(MRMIN, Math.min(vfRmax(p0), +pv.r)) : Math.min(MDEF.r, vfRmax(p0));
+    VF.ts = { p: p0, r: r0 }; VF.cs = { p: p0, r: r0 }; VF.hint = hv === '1';
     vfMkApply();
     const P = new Map(); let G = null;
+    const loc = (cx, cy) => { const r = m.getBoundingClientRect(), k = (r.width / MW) || 1; return { x: (cx - r.left) / k, y: (cy - r.top) / k }; };
     const dist = () => { const v = [...P.values()]; return Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y) || 1; };
-    const mid = () => { const v = [...P.values()], r = o.getBoundingClientRect(); return { x: (v[0].x + v[1].x) / 2 - r.left, y: (v[0].y + v[1].y) / 2 - r.top }; };
-    const base = () => { const v = [...P.values()]; G = { s: Object.assign({}, VF.mk), p: v.map(q => ({ x: q.x, y: q.y })), d: P.size > 1 ? dist() : 0, md: P.size > 1 ? mid() : null, moved: G ? G.moved : false, pinch: G ? G.pinch : false }; };
+    const base = () => {
+      const v = [...P.values()], f = loc(v[0].x, v[0].y), H = vfGeo(VF.ts).H;
+      G = { sc: VF.mk.sc, p0: { x: v[0].x, y: v[0].y }, d: P.size > 1 ? dist() : 0, off: { x: H.x - f.x, y: H.y - f.y }, moved: G ? G.moved : false, pinch: G ? G.pinch : false };
+    };
     const down = e => { P.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); VF.touch = true; if (P.size > 1 && G) G.pinch = true; base(); };
     const move = e => {
       if (!P.has(e.pointerId) || !G) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); e.preventDefault();
-      if (P.size >= 2) {
-        const r = G.d ? dist() / G.d : 1, sc = Math.max(.4, Math.min(1.6, G.s.sc * r)), md = mid(), u = { x: (G.md.x - G.s.x) / G.s.sc, y: (G.md.y - G.s.y) / G.s.sc };
-        VF.mk.def = false; VF.mk.sc = sc; VF.mk.x = md.x - u.x * sc; VF.mk.y = md.y - u.y * sc; G.moved = true; G.pinch = true; vfMkApply(); return;
+      if (P.size >= 2) {   /* دو انگلیاں: پورا مائک بڑا / چھوٹا (بیس اپنی جگہ پکی) */
+        VF.mk.sc = Math.max(.4, Math.min(1.6, G.sc * (G.d ? dist() / G.d : 1))); G.moved = true; G.pinch = true; vfMkApply(); return;
       }
-      const dx = e.clientX - G.p[0].x, dy = e.clientY - G.p[0].y;
-      if (!G.moved && Math.hypot(dx, dy) < 7) return;
-      G.moved = true; VF.mk.def = false; VF.mk.x = G.s.x + dx; VF.mk.y = G.s.y + dy; vfMkApply();
+      if (!G.moved && Math.hypot(e.clientX - G.p0.x, e.clientY - G.p0.y) < 7) return;
+      G.moved = true;
+      const f = loc(e.clientX, e.clientY), vx = f.x + G.off.x - MTX, vy = MTY - (f.y + G.off.y);   /* سر انگلی کے ساتھ: اوپر کھینچیں = لمبا، نیچے = چھوٹا، دائیں بائیں = جھکاؤ */
+      const p = Math.max(0, Math.min(90, Math.atan2(vx, vy) * 180 / Math.PI)), r = Math.max(MRMIN, Math.min(vfRmax(p), Math.hypot(vx, vy)));
+      VF.ts = { p, r };
     };
     const up = e => {
       if (!P.has(e.pointerId)) return; P.delete(e.pointerId);
       if (P.size) { base(); return; }
       VF.touch = false; const g = G; G = null; if (!g) return;
-      if (g.moved || g.pinch) { try { localStorage.setItem(VK3, JSON.stringify({ x: Math.round(VF.mk.x), y: Math.round(VF.mk.y), sc: +VF.mk.sc.toFixed(3) })); } catch (x) {} }
+      if (g.moved || g.pinch) { VF.hint = true; try { localStorage.setItem(VK4H, '1'); } catch (x) {} vfMkSave(true); }
       else vfMicToggle();
     };
-    ['vfHd', 'vfBs'].forEach(id => { const h = document.getElementById(id); if (!h) return; h.addEventListener('pointerdown', down); h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', e => { P.delete(e.pointerId); if (!P.size) { VF.touch = false; G = null; } }); h.addEventListener('contextmenu', e => e.preventDefault()); });
+    ['vfHd', 'vfBs', 'vfNk0', 'vfNk1', 'vfNk2', 'vfNk3'].forEach(id => { const h = document.getElementById(id); if (!h) return; h.addEventListener('pointerdown', down); h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', e => { P.delete(e.pointerId); if (!P.size) { VF.touch = false; G = null; } }); h.addEventListener('contextmenu', e => e.preventDefault()); });
     if (!VF.raf) VF.raf = requestAnimationFrame(vfMcLoop);
   }
-  /* HD#362 (#644): مائک چھوٹا / بڑا کرنے کے بٹن (➖ ➕) — نچلا کونا اپنی جگہ رہتا ہے، سائز VK3 میں محفوظ */
+  /* HD#362 (#644): مائک چھوٹا / بڑا کرنے کے بٹن (➖ ➕) — HD#364: بیس اپنی جگہ پکی رہتی ہے */
   function vfMkSize(f) {
     const m = document.getElementById('vfMk'), o = document.getElementById('vf'); if (!m || !o || !VF.mk) return;
-    const s = VF.mk, old = s.sc, ns = Math.max(.4, Math.min(1.6, old * f)); if (Math.abs(ns - old) < .0005) return;
-    if (!s.def) s.y += 190 * (old - ns);
-    s.sc = ns; vfMkApply();
-    try { localStorage.setItem(VK3, JSON.stringify({ x: Math.round(s.x), y: Math.round(s.y), sc: +s.sc.toFixed(3) })); } catch (e) {}
+    const s = VF.mk, old = s.sc; s.sc = Math.max(.4, Math.min(1.6, old * f)); vfMkApply();
+    if (Math.abs(s.sc - old) < .0005) return;
+    vfMkSave(false);
   }
   function vfFit() { const o = document.getElementById('vf'); if (!o) return; const v = window.visualViewport; if (v) { o.style.height = v.height + 'px'; o.style.top = v.offsetTop + 'px'; } try { document.documentElement.classList.toggle('vfKb', !!v && v.height < innerHeight * .75); } catch (e) {} vfPlace(); }
   function vfLbl() {
@@ -830,7 +856,7 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
         <div class="vfPr"><button type="button" class="vfPvB" data-m="vfPv">👁 ${L('پری ویو', 'Preview')}</button><button type="button" class="vfHm" data-m="vfClose">🏠 ${L('ہوم پیج', 'Home')}</button></div>
         <button type="button" class="vfS" id="vfSend" data-m="vfSend"></button>
         <div class="vfPg" id="vfPg"><div class="vfPgH"><span id="vfPgT">${L('پیغام بھیجا جا رہا ہے...', 'Sending message…')}</span><b id="vfPgP">0%</b></div><div class="vfPgB"><i id="vfPgI"></i></div></div></div>
-      <div id="vfMk"><canvas id="vfMc"></canvas><div class="vfHd" id="vfHd" role="button" aria-label="${L('بول کر لکھیں', 'Speak to type')}"></div><div class="vfBs" id="vfBs" role="button" aria-label="${L('بول کر لکھیں', 'Speak to type')}"></div></div>`;
+      <div id="vfMk"><canvas id="vfMc"></canvas><div class="vfNk" id="vfNk0"></div><div class="vfNk" id="vfNk1"></div><div class="vfNk" id="vfNk2"></div><div class="vfNk" id="vfNk3"></div><div class="vfHd" id="vfHd" role="button" aria-label="${L('بول کر لکھیں', 'Speak to type')}"></div><div class="vfBs" id="vfBs" role="button" aria-label="${L('بول کر لکھیں', 'Speak to type')}"></div></div>`;
     document.body.appendChild(o); document.documentElement.classList.add('vfOn');
     const ed = vfTa();
     const keepRich = M.rich;   /* HD#358: ڈرافٹ دوبارہ کھلے تو رنگ / فونٹ سمیت */
@@ -863,8 +889,7 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
     o.addEventListener('pointerdown', e => { if (e.target.closest('.vfTb button,.vfCh,.vfSwc,.vfPx,.vfMs,.vfBk')) e.preventDefault(); });   /* چنی ہوئی تحریر برقرار رہے، کی پیڈ نہ کھلے */
     o.addEventListener('click', e => { const t = e.target.closest('[data-vf]'); if (!t) return; if (t.dataset.vf === 'tab') vfPanel(t.dataset.p); else vfPanelClick(t); });
     o.addEventListener('input', e => { if (e.target.id !== 'vfL') return; const kind = { text: 'fore', hl: 'hilite', page: 'page' }[VF.pn]; VF.L[kind] = +e.target.value; document.querySelectorAll('#vfSws .vfSwc').forEach((b, i) => b.style.background = hsl(SWS[i][0], SWS[i][1], VF.L[kind])); vfColor(kind); });
-    let a0 = 20; try { const v = JSON.parse(localStorage.getItem(VK2) || 'null'); if (v && isFinite(v.a)) a0 = Math.max(-30, Math.min(90, +v.a)); } catch (e) {}
-    VF.ac = VF.at = a0; VF.gh = []; VF.touch = false; VF.drag = null;
+    VF.gh = []; VF.touch = false; VF.drag = null;
     vfMkInit();   /* HD#361 (#643): مائک چیٹ باکس سے باہر، تیرتا ہوا؛ انگلی سے کہیں بھی کھسکے، دو انگلیوں سے بڑا / چھوٹا */
     VF.bd = ''; try { VF.bd = localStorage.getItem(VBD) || ''; } catch (e) {}
     if (VF.bd) ed.style.borderColor = VF.bd;
