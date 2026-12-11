@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#373';
+const APP_VERSION = 'HD#374';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🗑 ہر مسئلے پر لال حذف بٹن، اور ایپ چن کر «🗑 سب حذف» — حل شدہ / کام جاری / بھیجے گئے / تمام۔';
+const UPDATE_NOTE = '💬 حل شدہ مسئلے پر موٹا «واٹس ایپ پر حل بھیجیں» بٹن — مسئلہ، حل، نیا ورژن اور حل کے بعد کا اسکرین شاٹ، پوسٹ اور پیغام فوراً تیار۔';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -2848,6 +2848,7 @@ function vOwner() {
       <div class="whoTop" dir="auto">👤 <b>${esc(i.name)}</b> · <b class="num">${esc(i.phone)}</b></div>
       <div class="tx clamp" dir="auto">${richOf(i) || esc(i.text || (i.audio ? '🎤' : ''))}</div>
       ${i.urgent || inWork(i) ? urgProgress(i, true) : ''}
+      ${i.status === 'done' && i.type !== 'ask' && !isReq(i) ? swBig(i) : ''}
       ${i.status === 'done' ? `<button class="tb grn" style="font-size:13px;margin:6px 0 0" data-act="poster" data-id="${i.id}">🖼️ ${LANG === 'en' ? 'Solved post → WhatsApp' : 'حل کی پوسٹ ← واٹس ایپ'}${needsSend(i) ? ' 📨' : ' ✓'}</button>` : ''}
       <div class="ft">
         <span class="when">🕒 ${ago(i.created)}</span>${i.shots ? `<span class="when">🖼️ ${i.shots}</span>` : ''}${i.audio ? '<span class="when">🎤</span>' : ''}
@@ -2892,6 +2893,7 @@ function detailHTML() {
     ${rbn(i, 'det')}<div class="dcRow">${tyChip(i.type)}${stChip(i.status)}${n ? `<span class="chip work">👋 ${n + 1}</span>` : ''}
       <span class="dcMeta"><a href="https://wa.me/${waNum(i.phone)}" target="_blank" rel="noopener">💬</a> · <span class="num">${fullDate(i.created)}</span>${i.ver ? ' · <span class="num">' + esc(i.ver) + '</span>' : ''}</span></div>
     ${i.status === 'done' && i.type !== 'ask' && !isReq(i) ? nsBtn(i) : ''}
+    ${i.status === 'done' && !isReq(i) ? swBig(i) : ''}
     ${holdBox(i)}
     ${isAcctReq(i.text) ? `<div class="acctReq">🔑 <b>${/Ad request/.test(i.text) ? (E ? '📢 Ad request' : '📢 اشتہار کی درخواست') : (E ? 'Account sign-in request' : 'اکاؤنٹ سائن اِن کی درخواست')}</b><br><pre class="acctPre" dir="ltr">${esc(i.text || '')}</pre><button class="tb pri" data-act="copyAcct">📋 ${E ? 'Copy & paste in Developer Panel' : 'کاپی کریں — ڈویلپر پینل میں پیسٹ کے لیے'}</button><button class="tb grn acctDone" data-act="acctDone">✅ ${E ? 'Done (given) — close this request' : 'دے دیا — یہ درخواست بند کریں'}</button><div class="acctHow">${/Ad request/.test(i.text) ? (E ? 'MCS → admin → 📢 Ads → «paste message» → fields fill → save' : 'سٹی شائنز ← ایڈمن ← 📢 اشتہار ← «پیغام پیسٹ» ← خانے خود ← محفوظ') : i.app === 'MCS' ? (E ? 'MCS → admin login → Control panel → 👤 Account Access → paste → duration → Give' : 'سٹی شائنز ← ایڈمن لاگ اِن ← کنٹرول پینل ← 👤 Account Access ← پیسٹ ← مدت ← Give') : i.app === 'AIO-POS-DIRECT' ? (E ? 'Direct app → Developer panel → 🎁 Generate Code → paste in the yellow box → package & days → Generate → send the code' : 'Direct ایپ ← ڈویلپر پینل ← 🎁 Generate Code ← پیلے خانے میں پیسٹ ← پیکج اور مدت ← Generate ← کوڈ گاہک کو') : (E ? 'App → Developer panel → 👤 Account Access → paste → package → Give' : 'ایپ ← ڈویلپر پینل ← 👤 Account Access ← پیسٹ ← پیکج اور مدت ← Give')}</div></div>` : ''}
     <div class="whoTop" dir="auto">👤 <b>${esc(i.name)}</b> · <a class="num" href="tel:${esc(i.phone)}"><b>${esc(i.phone)}</b></a></div>
@@ -3006,7 +3008,8 @@ async function claudeAct(kind) {
   } catch (e) { busy(false); if (e && e.name !== 'AbortError') { try { await navigator.clipboard.writeText(txt); ok(LANG === 'en' ? 'Text copied' : 'متن کاپی ہو گیا'); } catch (_) { toast('⚠️ ' + (e.message || e)); } } }
 }
 /* HD0211MO021 (ہیلپ ڈیسک #16، مالک کا حکم): حل شدہ مسئلے کی خوبصورت پوسٹ — مسئلہ، 100% پٹی، جواب، «لائیو — ایپ تازہ کریں» — سیدھی گاہک کی واٹس ایپ چیٹ میں */
-async function solvedPoster(i) {
+async function solvedPoster(i, op) {
+  op = op || {};
   try { await document.fonts.load('40px Noori'); await document.fonts.load('40px NooriK'); } catch (e) {}
   const en = (i.lang || 'ur') === 'en', a = appOf(i.app), W = 1080, P = 56;
   const c = document.createElement('canvas'), x = c.getContext('2d');
@@ -3014,12 +3017,14 @@ async function solvedPoster(i) {
   const tf = (n, b) => en ? EF(n, b) : UF(n);
   const wrapW = (t, f, w, max) => { x.font = f; const out = []; String(t || '').split('\n').forEach(p => { let line = ''; p.split(/\s+/).forEach(wd => { const tt = line ? line + ' ' + wd : wd; if (x.measureText(tt).width > w && line) { out.push(line); line = wd; } else line = tt; }); if (line) out.push(line); }); if (max && out.length > max) { out.length = max; out[max - 1] += ' …'; } return out; };
   const isRtl = t => /[\u0600-\u06FF]/.test(t || '');
-  const L = en ? { t: '✅ Your request is solved', y: 'Your request', r: 'Our reply', d: 'Solved — new update is live', u: '🔄 Refresh the app once — the new version loads by itself', f: 'Software for every business — mobile, Windows, Android, Chromebook — PBT Code Labs' }
-    : { t: '✅ آپ کا مسئلہ حل ہو گیا', y: '📝 آپ کا مسئلہ', r: '💬 ہمارا جواب', d: 'حل ہو گیا — نئی اپڈیٹ لائیو ہے', u: '🔄 ایپ ایک بار تازہ کر لیں — نیا ورژن خود آ جائے گا', f: 'ہر کاروبار کا سافٹ ویئر — موبائل، ونڈوز، اینڈرائیڈ، کروم بک — پی بی ٹی کوڈ لیبز' };
+  const L = en ? { t: '✅ Your request is solved', y: 'Your request', r: 'Our reply', d: 'Solved — new update is live', s: '📸 After the fix', vr: 'Latest app version', u: '🔄 Refresh the app once — the new version loads by itself', f: 'Software for every business — mobile, Windows, Android, Chromebook — PBT Code Labs' }
+    : { t: '✅ آپ کا مسئلہ حل ہو گیا', y: '📝 آپ کا مسئلہ', r: '💬 ہمارا جواب', d: 'حل ہو گیا — نئی اپڈیٹ لائیو ہے', s: '📸 حل کے بعد کی تصویر', vr: 'ایپ کا نیا ورژن', u: '🔄 ایپ ایک بار تازہ کر لیں — نیا ورژن خود آ جائے گا', f: 'ہر کاروبار کا سافٹ ویئر — موبائل، ونڈوز، اینڈرائیڈ، کروم بک — پی بی ٹی کوڈ لیبز' };
   const qF = isRtl(i.text) ? UF(36) : EF(34), rF = isRtl(i.reply) ? UF(36) : EF(34);
   const q = wrapW(i.text || '🎤', qF, W - 2 * P - 40, 9), r = wrapW(i.reply || (en ? 'Done.' : 'ہو گیا۔'), rF, W - 2 * P - 40, 12);
-  const LH = 66, hH = 250, qH = 90 + q.length * LH, pH = 210, rH = 90 + r.length * LH, uH = 110, fH = 150;
-  const H = hH + 40 + qH + 30 + pH + 30 + rH + 30 + uH + 40 + fH;
+  const fx = []; for (const d of (op.fix || []).slice(0, 3)) { try { const im = await loadImg(d); fx.push({ im, h: Math.round(Math.min(900, im.naturalHeight * (W - 2 * P - 40) / im.naturalWidth)) }); } catch (e) {} }
+  const sH = fx.length ? 100 + fx.reduce((n, f) => n + f.h + 20, 0) : 0;
+  const LH = 66, hH = 250, qH = 90 + q.length * LH, pH = 210, rH = 90 + r.length * LH, uH = op.ver ? 190 : 110, fH = 150;
+  const H = hH + 40 + qH + 30 + pH + 30 + rH + 30 + (sH ? sH + 30 : 0) + uH + 40 + fH;
   c.width = W; c.height = H;
   const rr = (X, Y, w, h, rad) => { x.beginPath(); x.moveTo(X + rad, Y); x.arcTo(X + w, Y, X + w, Y + h, rad); x.arcTo(X + w, Y + h, X, Y + h, rad); x.arcTo(X, Y + h, X, Y, rad); x.arcTo(X, Y, X + w, Y, rad); x.closePath(); };
   const T = (t, X, Y, f, col, align) => { x.font = f; x.fillStyle = col; x.textAlign = align; x.direction = isRtl(t) ? 'rtl' : 'ltr'; x.fillText(t, X, Y); };
@@ -3040,7 +3045,11 @@ async function solvedPoster(i) {
   y += pH + 30;
   card(rH, '#fff', '#c7d2fe'); T(L.r, SX, y + 62, tf(38, 1), '#4338ca', side);
   r.forEach((l, k) => T(l, isRtl(l) ? W - P - 30 : P + 30, y + 130 + k * LH, rF, '#1f2937', isRtl(l) ? 'right' : 'left')); y += rH + 30;
-  card(uH, '#fffbeb', '#fcd34d'); T(L.u, W / 2, y + 70, tf(36, 1), '#92400e', 'center'); y += uH + 40;
+  if (sH) { card(sH, '#fff', '#bfdbfe'); T(L.s, SX, y + 62, tf(38, 1), '#1e3a8a', side); let fy = y + 90;
+    fx.forEach(f => { x.save(); rr(P + 20, fy, W - 2 * P - 40, f.h, 18); x.clip(); x.drawImage(f.im, P + 20, fy, W - 2 * P - 40, f.h); x.restore(); rr(P + 20, fy, W - 2 * P - 40, f.h, 18); x.strokeStyle = '#cbd5e1'; x.lineWidth = 2; x.stroke(); fy += f.h + 20; }); y += sH + 30; }
+  card(uH, '#fffbeb', '#fcd34d'); T(L.u, W / 2, y + 70, tf(36, 1), '#92400e', 'center');
+  if (op.ver) T(L.vr + ':  ' + op.ver, W / 2, y + 140, EF(42, 1), '#b45309', 'center');
+  y += uH + 40;
   g = x.createLinearGradient(0, y, W, H); g.addColorStop(0, '#0f172a'); g.addColorStop(1, '#1e3a8a'); x.fillStyle = g; x.fillRect(0, y, W, H - y);
   T(L.f, W / 2, y + 62, en ? EF(26) : UF(30), '#e2e8f0', 'center');
   T('📞 0320 6793793  ·  pbtcodelabs-pbt.github.io', W / 2, y + 112, EF(30, 1), '#fde68a', 'center');
@@ -3086,6 +3095,101 @@ async function posterAct(kind, id) {
       window.open('https://wa.me/' + waNum(i.phone) + '?text=' + encodeURIComponent(posterMsg(i)), '_blank');
     }
     Store.update(i.id, { notified: sig(i) }).catch(() => {});
+  } catch (e) { if (e && e.name !== 'AbortError') toast('⚠️ ' + (e.message || e)); }
+}
+/* HD#374 (#660): حل شدہ مسئلے پر موٹا «واٹس ایپ پر حل بھیجیں» — مسئلہ، حل، نیا ورژن اور حل کے بعد کا اسکرین شاٹ؛ پیغام فوراً تیار (پوسٹ نہ بنے تو بھی) */
+const swBig = i => `<button type="button" class="bigBtn swBig" style="background:linear-gradient(135deg,#16a34a,#15803d);margin:8px 0" data-act="swSheet" data-id="${esc(i.id)}">💬 ${LANG === 'en' ? 'Send solution on WhatsApp' : 'واٹس ایپ پر حل بھیجیں'}</button>`;
+let SW = null;
+const swVerKey = i => 'hd_swver_' + (i.app || '');
+function swVerGet(i) { let v = ''; try { v = i.fixVer || localStorage.getItem(swVerKey(i)) || ''; } catch (e) {} return v || ''; }
+function swMsg(i, ver, nShots) {
+  const a = appOf(i.app), n = greetName(i), en = (i.lang || 'ur') === 'en';
+  const cut = (t, m) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > m ? t.slice(0, m) + '…' : t; };
+  const prob = cut(i.text, 220) || (i.audio ? (en ? '(voice message)' : '(آواز کا پیغام)') : ''), sol = String(i.reply || '').trim() || (en ? 'The problem has been fixed.' : 'مسئلہ حل کر دیا گیا ہے۔');
+  if (en) return `Assalam o Alaikum${n ? ' ' + n : ''}!\n\nYou reported request #${i.no} (${a.en}):\n"${prob}"\n\n✅ It is solved.\n🛠 What we did: ${sol}\n\n🔄 Please update your app — latest version: ${ver || '—'}\nAfter the update, check your problem again.${nShots ? '\n🖼 The picture shows the fixed screen.' : ''}\n\nThank you — PBT Code Labs`;
+  return `السلام علیکم${n ? ' ' + n : ''}!\n\nآپ نے مسئلہ #${i.no} (${a.ur}) بتایا تھا:\n«${prob}»\n\n✅ یہ مسئلہ حل ہو گیا ہے۔\n🛠 ہم نے یہ کیا: ${sol}\n\n🔄 اپنی ایپ اپڈیٹ کریں — نیا ورژن: ${ver || '—'}\nاپڈیٹ ہو جائے تو اپنا مسئلہ دوبارہ چیک کر لیں۔${nShots ? '\n🖼 تصویر میں دیکھ لیں کہ کام کیسے ہوا۔' : ''}\n\nشکریہ — پی بی ٹی کوڈ لیبز`;
+}
+function swThumbs() {
+  const E = LANG === 'en';
+  return (SW.fix.length ? SW.fix.map((f, k) => `<span style="position:relative;display:inline-block;margin:4px"><img src="${f.data}" alt="" style="height:84px;border-radius:10px;border:2px solid #cbd5e1"><button type="button" class="tb red" style="position:absolute;top:-6px;inset-inline-start:-6px;padding:0 7px;min-height:24px" data-act="swRm" data-id="${k}">✕</button></span>`).join('') : `<i style="color:var(--mut);font-size:13px">${E ? 'No screenshot yet' : 'ابھی کوئی اسکرین شاٹ نہیں لگا'}</i>`);
+}
+function swPaint() {
+  if (!SW) return; const E = LANG === 'en', h = $('#swThumbs'); if (h) h.innerHTML = swThumbs();
+  const im = $('#swImg'); if (im) { if (SW.url) { im.src = SW.url; im.style.display = 'block'; } else im.style.display = 'none'; }
+  const st = $('#swPst'); if (st) st.textContent = SW.err ? ('⚠️ ' + (E ? 'Post could not be made — the message below is ready, send it as text.' : 'پوسٹ نہیں بن سکی — نیچے پیغام تیار ہے، وہی بھیج دیں۔')) : (SW.gen ? (E ? '⏳ Making the post…' : '⏳ پوسٹ بن رہی ہے…') : '');
+}
+async function swBuild() {
+  if (!SW) return; const i = ISSUES.find(x => x.id === SW.id); if (!i) return; const my = ++SW.seq; SW.gen = true; SW.err = false; swPaint();
+  let png = null;
+  try { png = await solvedPoster(i, { fix: SW.fix.map(f => f.data), ver: SW.ver }); } catch (e) { png = null; }
+  if (!SW || SW.seq !== my) return;
+  SW.gen = false; if (SW.url) { try { URL.revokeObjectURL(SW.url); } catch (e) {} SW.url = ''; }
+  SW.png = png; SW.err = !png; if (png) SW.url = URL.createObjectURL(png); swPaint();
+}
+async function swSheet(id) {
+  const i = ISSUES.find(x => x.id === id); if (!i) return; const E = LANG === 'en';
+  SW = { id, fix: [], ver: swVerGet(i), png: null, url: '', err: false, gen: false, seq: 0 };
+  const msg = swMsg(i, SW.ver, 0);
+  sheet(`<h2>💬 ${E ? 'Send solution' : 'حل واٹس ایپ پر بھیجیں'} — #${i.no}<button class="x" data-act="close">✕</button></h2>
+    <div class="info" style="margin:0 0 8px">👤 <b>${esc(i.name || '')}</b> · <b class="num">${esc(i.phone || '')}</b></div>
+    <button class="bigBtn" style="background:linear-gradient(135deg,#16a34a,#15803d);margin:6px 0" data-act="swWa" data-id="${esc(i.id)}">💬 ${E ? 'Send on WhatsApp' : 'واٹس ایپ پر بھیجیں'} — ${esc(i.name || '')}</button>
+    <div id="swPst" style="font-size:13px;color:#b45309;text-align:center"></div>
+    <img id="swImg" alt="" style="display:none;width:100%;max-width:420px;margin:8px auto;border-radius:16px;box-shadow:var(--sh)">
+    <label style="font-weight:700;font-size:14px">🔄 ${E ? 'Latest app version' : 'ایپ کا نیا ورژن'}</label>
+    <input class="inp ltr" id="swVer" value="${esc(SW.ver)}" placeholder="HD#374" dir="ltr">
+    <label style="font-weight:700;font-size:14px;display:block;margin-top:8px">📸 ${E ? 'Screenshot after the fix' : 'حل کے بعد کا اسکرین شاٹ'}</label>
+    <div id="swThumbs">${swThumbs()}</div>
+    <div class="tools"><button class="tb pri" data-act="swPick">📷 ${E ? 'Add screenshot' : 'اسکرین شاٹ لگائیں'}</button><button class="tb" data-act="swPaste">📋 ${E ? 'Paste' : 'پیسٹ'}</button></div>
+    <input type="file" id="swFile" accept="image/*" multiple style="display:none">
+    <label style="font-weight:700;font-size:14px;display:block;margin-top:8px">✍️ ${E ? 'Message (editable)' : 'پیغام (بدل سکتے ہیں)'}</label>
+    <textarea class="big" id="swMsg" dir="auto" style="min-height:190px">${esc(msg)}</textarea>
+    <div class="tools"><button class="tb" data-act="swCopy" data-id="${esc(i.id)}">📋 ${E ? 'Copy message' : 'پیغام کاپی'}</button><button class="tb grn" data-act="swShare" data-id="${esc(i.id)}">📤 ${E ? 'Share image + text' : 'تصویر + پیغام شیئر'}</button><button class="tb" data-act="swSave" data-id="${esc(i.id)}">⬇️ ${E ? 'Save' : 'محفوظ'}</button><button class="tb" data-act="swPoster" data-id="${esc(i.id)}">🔄 ${E ? 'Remake post' : 'پوسٹ دوبارہ'}</button></div>`);
+  const fi = $('#swFile'); if (fi) fi.onchange = () => { swAdd([...fi.files]); fi.value = ''; };
+  const vi = $('#swVer'); if (vi) vi.addEventListener('input', () => { if (!SW) return; SW.ver = vi.value.trim(); swRemsg(); clearTimeout(SW.vt); SW.vt = setTimeout(swBuild, 700); });
+  const mt = $('#swMsg'); if (mt) mt.addEventListener('input', () => { if (SW) SW.edited = true; });
+  swBuild();
+  try { const bl = (await Store.blobs(id)) || []; if (!SW || SW.id !== id) return; const fx = bl.filter(b => b.kind === 'fix'); if (fx.length) { SW.fix = fx.map(b => ({ id: b.id, data: b.data })); swRemsg(); swPaint(); swBuild(); } } catch (e) {}
+}
+function swRemsg() { if (!SW || SW.edited) return; const i = ISSUES.find(x => x.id === SW.id), t = $('#swMsg'); if (i && t) t.value = swMsg(i, SW.ver, SW.fix.length); }
+async function swAdd(files) {
+  if (!SW) return; const id = SW.id, E = LANG === 'en'; files = (files || []).filter(f => f && /^image\//.test(f.type)); if (!files.length) return;
+  busy(true);
+  try {
+    const add = []; for (const f of files.slice(0, 3 - SW.fix.length)) { try { add.push({ kind: 'fix', data: await shrink(f) }); } catch (e) {} }
+    if (!add.length) { toast(E ? '⚠️ Maximum 3 screenshots' : '⚠️ زیادہ سے زیادہ 3 اسکرین شاٹ'); return; }
+    let saved = false; try { await Store.addBlobs(id, add); saved = true; } catch (e) {}
+    if (!SW || SW.id !== id) return;
+    if (saved) { try { const bl = (await Store.blobs(id)) || []; SW.fix = bl.filter(b => b.kind === 'fix').map(b => ({ id: b.id, data: b.data })).slice(0, 3); } catch (e) { SW.fix = SW.fix.concat(add.map(b => ({ data: b.data }))); } }
+    else SW.fix = SW.fix.concat(add.map(b => ({ data: b.data })));
+    swRemsg(); swPaint(); swBuild();
+  } finally { busy(false); }
+}
+async function swAct(kind, id, t) {
+  if (!SW || SW.id !== id && kind !== 'swRm' && kind !== 'swPick' && kind !== 'swPaste') return;
+  const i = ISSUES.find(x => x.id === SW.id); if (!i) return; const E = LANG === 'en', name = 'PBT-HelpDesk-' + i.no + '.png';
+  const msg = () => { const m = $('#swMsg'); return (m && m.value.trim()) || swMsg(i, SW.ver, SW.fix.length); };
+  const mark = () => { try { if (SW.ver) localStorage.setItem(swVerKey(i), SW.ver); } catch (e) {} Store.update(i.id, { notified: sig(i), fixVer: SW.ver || '' }).catch(() => {}); };
+  try {
+    if (kind === 'swPick') { const f = $('#swFile'); if (f) f.click(); return; }
+    if (kind === 'swPaste') { const items = await navigator.clipboard.read(); const out = []; for (const it of items) { const ty = it.types.find(x => /^image\//.test(x)); if (ty) out.push(new File([await it.getType(ty)], 'paste.png', { type: ty })); } if (out.length) swAdd(out); else toast(E ? '⚠️ No image in clipboard' : '⚠️ کاپی میں تصویر نہیں ملی'); return; }
+    if (kind === 'swRm') { const k = +(t && t.getAttribute('data-id')), f = SW.fix[k]; if (!f) return; if (f.id) { try { await Store.removeBlobs([f.id]); } catch (e) {} } SW.fix.splice(k, 1); swRemsg(); swPaint(); swBuild(); return; }
+    if (kind === 'swPoster') { swBuild(); return; }
+    if (kind === 'swCopy') { try { await navigator.clipboard.writeText(msg()); toast(E ? '📋 Message copied' : '📋 پیغام کاپی ہو گیا'); } catch (e) { toast('⚠️ ' + (e.message || e)); } return; }
+    if (kind === 'swSave') { if (SW.png) download(SW.png, name); else toast(E ? '⚠️ Post is not ready' : '⚠️ پوسٹ ابھی تیار نہیں'); return; }
+    if (kind === 'swShare') {
+      const m = msg(); mark();
+      if (SW.png) { const files = [new File([SW.png], name, { type: 'image/png' })]; if (navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files, text: m }); return; } }
+      if (navigator.share) { await navigator.share({ text: m }); return; }
+      try { await navigator.clipboard.writeText(m); toast(E ? '📋 Message copied' : '📋 پیغام کاپی ہو گیا'); } catch (e) {} return;
+    }
+    if (kind === 'swWa') {
+      const m = msg(); mark(); let cp = null;
+      if (SW.png) { try { cp = navigator.clipboard.write([new ClipboardItem({ 'image/png': SW.png })]); } catch (e) { cp = null; } }
+      window.open('https://wa.me/' + waNum(i.phone) + '?text=' + encodeURIComponent(m), '_blank');
+      let copied = false; if (cp) { try { await cp; copied = true; } catch (e) {} }
+      if (SW.png && !copied) download(SW.png, name);
+      toast(!SW.png ? (E ? 'Message sent to chat — post could not be made' : 'پیغام تیار — پوسٹ نہیں بن سکی، صرف پیغام بھیجیں') : copied ? (E ? '📋 Image copied — paste it in the chat' : '📋 تصویر کاپی — چیٹ میں پیسٹ کر دیں') : (E ? 'Image saved — attach it in the chat' : 'تصویر محفوظ ہو گئی — چیٹ میں لگا دیں'), 6000);
+    }
   } catch (e) { if (e && e.name !== 'AbortError') toast('⚠️ ' + (e.message || e)); }
 }
 function download(blob, name) { const u = URL.createObjectURL(blob); const l = document.createElement('a'); l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
@@ -4431,9 +4535,13 @@ document.addEventListener('click', async e => {
     case 'saveReply': case 'doneReply': {
       const r = $('#rText').value.trim(); const p = { reply: r, replyAt: r ? Date.now() : 0 };
       if (act === 'doneReply') { p.status = 'done'; p.doneAt = Date.now(); }
-      await Store.update(DET.id, p); toast('✅ ' + (LANG === 'en' ? 'Saved — customer sees it now' : 'محفوظ — گاہک کو ابھی نظر آ گیا')); break;
+      await Store.update(DET.id, p); toast('✅ ' + (LANG === 'en' ? 'Saved — customer sees it now' : 'محفوظ — گاہک کو ابھی نظر آ گیا'));
+      if (act === 'doneReply') { const i3 = ISSUES.find(x => x.id === DET.id); if (i3 && i3.type !== 'ask' && !isReq(i3)) { try { swSheet(i3.id); } catch (e) {} } }
+      break;
     }
     case 'poster': posterSheet(id); break;
+    case 'swSheet': swSheet(id); break;
+    case 'swWa': case 'swShare': case 'swSave': case 'swCopy': case 'swPick': case 'swPaste': case 'swRm': case 'swPoster': swAct(act, id, t); break;
     case 'posterWa': case 'posterShare': case 'posterSave': posterAct(act, id); break;
     case 'notify': { const i = ISSUES.find(x => x.id === DET.id); if (i) { notifyWA(i); Store.update(i.id, { notified: sig(i) }); } break; }
     case 'hold': {
