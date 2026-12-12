@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#374';
+const APP_VERSION = 'HD#375';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '💬 حل شدہ مسئلے پر موٹا «واٹس ایپ پر حل بھیجیں» بٹن — مسئلہ، حل، نیا ورژن اور حل کے بعد کا اسکرین شاٹ، پوسٹ اور پیغام فوراً تیار۔';
+const UPDATE_NOTE = '🔔 نیا مسئلہ آتے ہی پورا متن + اسکرین شاٹ سامنے آتا ہے؛ فیصلہ: ابھی گٹھڑی / 1-2-3 گھنٹے یا کسی وقت تک روکیں، گاہک کو فوری جواب، اپنی تفصیل۔';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -2844,7 +2844,7 @@ function vOwner() {
     return `<div class="is s-${i.status} oi${own ? ' oiOwn' : ''}${co ? ' oiCo' : ''}${SKIP.has(i.id) ? ' oiSkip' : ''}${rc ? ' hasRs' : ''}${isCrash(i) ? ' oiCrash' : ''}" data-act="open" data-id="${i.id}">${rc}${isCrash(i) ? '<div class="crashBar">🔴 AUTO-CRASH · AUTO-CRASH 🔴</div>' : ''}
       ${own ? `<div class="oiTag own">🟢 ${LANG === 'en' ? 'My request' : 'میرا اپنا'}</div>` : co ? `<div class="oiTag co">👨‍💻 ${LANG === 'en' ? 'Co-developer' : 'کو ڈویلپر'}</div>` : ''}
       <div class="top">${appIcon(a, 'appMini')} <b style="font-size:14px">${esc(AN(a))}</b>${isCrash(i) ? '<span class="chip crash308">🐞 AUTO-CRASH</span>' : tyChip(i.type)}${stChip(i.status)}
-        <span class="chip ${i.pub ? 'globe' : 'lock'}">${i.pub ? '🌐' : '🔒'}</span>${isHeld(i) ? '<span class="chip work">⏳</span>' : ''}${i.urgent ? '<span class="chip work">⚡</span>' : ''}${needsSend(i) ? '<span class="chip mine">📨</span>' : ''}${fcMk(i)}<span class="no">HD-${String(i.no || 0).padStart(4, '0')}</span></div>
+        <span class="chip ${i.pub ? 'globe' : 'lock'}">${i.pub ? '🌐' : '🔒'}</span>${isHeld(i) ? '<span class="chip work">⏳</span>' : ''}${i.urgent ? '<span class="chip work">⚡</span>' : ''}${triChip(i)}${needsSend(i) ? '<span class="chip mine">📨</span>' : ''}${fcMk(i)}<span class="no">HD-${String(i.no || 0).padStart(4, '0')}</span></div>
       <div class="whoTop" dir="auto">👤 <b>${esc(i.name)}</b> · <b class="num">${esc(i.phone)}</b></div>
       <div class="tx clamp" dir="auto">${richOf(i) || esc(i.text || (i.audio ? '🎤' : ''))}</div>
       ${i.urgent || inWork(i) ? urgProgress(i, true) : ''}
@@ -2859,6 +2859,7 @@ function vOwner() {
     <div class="card" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
       <b style="font-size:19px;flex:1;white-space:nowrap">🛠️ ${LANG === 'en' ? 'Developer panel' : 'ڈویلپر پینل'}</b>
       <button class="tb ${chatUnreadO() ? 'grn' : ''}" data-act="chats">💬 ${LANG === 'en' ? 'Questions' : 'سوالات'}${chatUnreadO() ? ` <b>(${chatUnreadO()})</b>` : ''}</button><button class="tb ${pushOn() ? 'grn' : 'pri'}" data-act="push" title="Notifications">🔔${pushOn() ? ' ✓' : ` ${LANG === 'en' ? 'Turn on alerts' : 'اطلاعات چالو کریں'}`}</button><button class="tb" data-act="settings">⚙️</button><button class="tb" data-act="logout">🚪</button><button class="arcBtn" data-act="arcOpen">${ARC_ICO(22)}<span>ARCHIVE <b>${arcList().length}</b></span></button></div>
+    ${triCardHTML()}
     <div class="oTabs oT308">${tabs.map(([k, l]) => `<button class="${O.tab === k ? 'on' : ''} t-${k}" data-act="otab" data-id="${k}">${l}${k !== 'all' ? `<i>${C(k)}</i>` : ''}</button>`).join('')}</div>
     <div class="row"><select class="inp" data-oin="app">${opts}</select>
       <select class="inp" data-oin="sort"><option value="old" ${O.sort === 'old' ? 'selected' : ''}>⏳ ${LANG === 'en' ? 'Oldest first' : 'پرانے پہلے'}</option><option value="new" ${O.sort === 'new' ? 'selected' : ''}>🕒 ${LANG === 'en' ? 'Newest' : 'نئے پہلے'}</option><option value="votes" ${O.sort === 'votes' ? 'selected' : ''}>👋 ${LANG === 'en' ? 'Most voted' : 'زیادہ لوگ پہلے'}</option></select>
@@ -2907,7 +2908,8 @@ function detailHTML() {
     ${DET.blobs == null && (i.shots || i.audio) ? '<div class="spin" style="margin:6px auto;width:24px;height:24px"></div>' : ''}
     ${shots.length || au ? `<div class="dcMedia">${shots.map(b => `<img src="${b.data}" data-viewsrc="1" alt="">`).join('')}${au ? `<audio controls src="${au.data}"></audio>` : ''}</div>` : ''}
     ${bulkTodo(i) && !i.cAt && !i.urgent && !i.stage && !isAcctReq(i.text) ? `<button class="bigBtn cMain" data-act="cMain">🤖 ${E ? 'Copy for Claude (text + image)' : 'Claude کے لیے کاپی کریں (متن + تصویر)'}</button>` : ''}
-    ${fcOptHTML(i)}
+    ${triBtnHTML(i)}
+    ${fcOptHTML(i) ? `<details class="dcMore"><summary>🎒 ${E ? 'Bundle options' : 'گٹھڑی کے اختیارات'}</summary>${fcOptHTML(i)}</details>` : ''}
     ${urgSwitch(i)}
     <div class="stBtns">${['new', 'seen', 'work', 'done'].map(s => `<button class="${s} ${i.status === s ? 'on' : ''}" data-act="setSt" data-id="${s}">${ST_IC[s]} ${T('s_' + s)}</button>`).join('')}</div>
     <textarea class="big dcReply" id="rText" dir="auto" placeholder="${E ? 'Reply to customer — write or paste…' : 'گاہک کو جواب — لکھیں یا پیسٹ کریں…'}">${esc(i.reply || '')}</textarea>
@@ -3136,7 +3138,7 @@ async function swSheet(id) {
     <div id="swPst" style="font-size:13px;color:#b45309;text-align:center"></div>
     <img id="swImg" alt="" style="display:none;width:100%;max-width:420px;margin:8px auto;border-radius:16px;box-shadow:var(--sh)">
     <label style="font-weight:700;font-size:14px">🔄 ${E ? 'Latest app version' : 'ایپ کا نیا ورژن'}</label>
-    <input class="inp ltr" id="swVer" value="${esc(SW.ver)}" placeholder="HD#374" dir="ltr">
+    <input class="inp ltr" id="swVer" value="${esc(SW.ver)}" placeholder="HD#375" dir="ltr">
     <label style="font-weight:700;font-size:14px;display:block;margin-top:8px">📸 ${E ? 'Screenshot after the fix' : 'حل کے بعد کا اسکرین شاٹ'}</label>
     <div id="swThumbs">${swThumbs()}</div>
     <div class="tools"><button class="tb pri" data-act="swPick">📷 ${E ? 'Add screenshot' : 'اسکرین شاٹ لگائیں'}</button><button class="tb" data-act="swPaste">📋 ${E ? 'Paste' : 'پیسٹ'}</button></div>
@@ -3224,6 +3226,7 @@ function settingsSheet() {
     <label class="lbl">🕘 ${T('hours')} (اردو)</label><input class="inp" id="hUr" value="${esc(CFG.hoursUr || '')}" placeholder="${DICT.hoursDef[0]}">
     <label class="lbl">🕘 ${T('hours')} (English)</label><input class="inp" id="hEn" value="${esc(CFG.hoursEn || '')}" placeholder="${DICT.hoursDef[1]}" dir="ltr">
     <label class="lbl">🧹 ${E ? 'Remove solved after (days)' : 'حل شدہ کتنے دن بعد خود ہٹیں'}</label><input class="inp ltr" id="kDays" inputmode="numeric" value="${keepDays()}">
+    <button class="tb ${triOn() ? 'grn' : ''}" style="margin-top:12px;width:100%;justify-content:center;white-space:normal" data-act="triTog">🔔 ${triOn() ? 'نئے مسئلے پر پہلے مجھ سے پوچھیں — چالو ✓' : 'نئے مسئلے پر پہلے مجھ سے پوچھیں — بند (خود گٹھڑی فوراً)'}</button>
     <button class="bigBtn blue" style="margin-top:14px" data-act="saveCfg">💾 ${E ? 'Save' : 'محفوظ'}</button>
     <button class="bigBtn" style="margin-top:10px;background:linear-gradient(135deg,#7c3aed,#4338ca)" data-act="ctlOpen">🎛️ ${E ? 'Remote app control — Maintenance / Force update' : 'ریموٹ کنٹرول — مینٹیننس / لازمی اپڈیٹ'}</button>
     <button class="bigBtn" style="margin-top:10px;background:linear-gradient(135deg,#dc2626,#7f1d1d)" data-act="crashInfo">🐞 ${E ? 'Auto crash logger — how it works' : 'خودکار کریش لاگر — کیسے کام کرتا ہے'}</button>
@@ -4096,11 +4099,11 @@ function fcAutoSince() { try { let v = +localStorage.getItem('pbthd_fcAutoSince'
 let FCA_T = 0, FCA_BUSY = false;
 const FCA_FAIL = {};   /* HD0312TH278 (#532): ناکام مسئلہ 2 منٹ آرام، پھر دوبارہ */
 const fcCrashWait = () => ISSUES.some(i => isCrash(i) && i.status === 'new' && !i.fcAt && !i.arch);   /* HD#329 (#585، مالک کا حکم): آٹو کریش کی گٹھڑی ہمیشہ فوراً — «خود گٹھڑی» بند ہو تب بھی */
-function fcAutoSoon() { if ((!fcAutoOn() && !fcCrashWait()) || FCA_T || FCA_HOLD) return; FCA_T = setTimeout(() => { FCA_T = 0; fcAutoRun(); }, 600); }   /* پہلے 8 سیکنڈ رکتا تھا اور ہر تبدیلی گھڑی دوبارہ شروع کر دیتی تھی؛ اب 0.6 سیکنڈ اور گھڑی ری سیٹ نہیں */
+function fcAutoSoon() { if ((!fcAutoOn() && !fcCrashWait() && !triDueWait()) || FCA_T || FCA_HOLD) return; FCA_T = setTimeout(() => { FCA_T = 0; fcAutoRun(); }, 600); }   /* پہلے 8 سیکنڈ رکتا تھا اور ہر تبدیلی گھڑی دوبارہ شروع کر دیتی تھی؛ اب 0.6 سیکنڈ اور گھڑی ری سیٹ نہیں */
 async function fcAutoRun() {
   if (FCA_BUSY || FCA_HOLD || !Store.isOwner() || !window.HDZips || !HDZips.zip) return;
   const since = fcAutoSince(), on = fcAutoOn();
-  const L = ISSUES.filter(i => i.status === 'new' && !i.fcAt && !i.arch && !i.hold && i.type !== 'ask' && i.type !== 'acct' && i.type !== 'password' && !isReq(i) && (isCrash(i) || (on && (i.created || 0) > since))
+  const L = ISSUES.filter(i => i.status === 'new' && !i.fcAt && !i.arch && !i.hold && i.type !== 'ask' && i.type !== 'acct' && i.type !== 'password' && !isReq(i) && (isCrash(i) || triDueNow(i) || (on && (i.created || 0) > since)) && triOk(i)
     && !FCSK.has(i.id) && !FC_SENS.test(String(i.text || '')) && appOf(i.app).repo && HDZips.has(appOf(i.app).id) && !(FCA_FAIL[i.id] && Date.now() - FCA_FAIL[i.id] < 120000));
   if (!L.length) return;
   FCA_BUSY = true; const keep = Object.assign({}, AI.sel);
@@ -4123,7 +4126,7 @@ async function fcMarkDone(ids, ver) {
   if (n) { toast('✅ ' + n + (LANG === 'en' ? ' bundle issue(s) marked solved — customers can see the reply' : ' گٹھڑی والے مسئلے حل — گاہکوں کو جواب نظر آ گیا'), 6000); try { render(); ownerBadge(); } catch (e) {} }
 }
 /* HD0312TH278 (#532): ایپ کھلی رہے، فون میں واپس آئے یا نیٹ لوٹے — فوراً جانچ؛ آئیکن بار بار کھولنے بند کرنے کی ضرورت نہیں */
-setInterval(() => { try { if (!document.hidden && Store.isOwner()) fcAutoSoon(); } catch (e) {} }, 15000);
+setInterval(() => { try { if (!document.hidden && Store.isOwner()) { fcAutoSoon(); triWatch(); } } catch (e) {} }, 15000);
 document.addEventListener('visibilitychange', () => { try { if (!document.hidden && Store.isOwner()) fcAutoSoon(); } catch (e) {} });
 window.addEventListener('online', () => { try { if (Store.isOwner()) fcAutoSoon(); } catch (e) {} });
 /* Claude کے پاس گیا مسئلہ واپس کھڑی فہرست میں */
@@ -4436,6 +4439,9 @@ document.addEventListener('click', async e => {
       const L = new Set((PANEL && PANEL.coDevH) || []); if (L.has(h)) L.delete(h); else L.add(h);
       try { await Store.panelSave({ coDevH: Array.from(L) }); } catch (e) { toast('⚠️ ' + (e.message || e), 4000); break; }
       PANEL = Object.assign({}, PANEL, { coDevH: Array.from(L) }); sheet(detailHTML(), true); render(); toast(L.has(h) ? '👨‍💻 ✓' : '✓'); break; }
+    case 'triOpen': { const i0 = ISSUES.find(x => x.id === id); if (i0) triSheet(id); break; }
+    case 'triTog': { try { localStorage.setItem('pbthd_triage', triOn() ? 'off' : 'on'); } catch (e) {} settingsSheet(); toast(triOn() ? '🔔 نئے مسئلے پر پہلے آپ سے پوچھا جائے گا' : '🔕 بند — نئے مسئلے کی گٹھڑی پہلے کی طرح خود بنے گی', 4000); break; }
+    case 'triQuick': case 'triReplySave': case 'triReplyWa': case 'triNoteSave': case 'triGo': case 'triHold': case 'triHoldH': case 'triHoldT': case 'triLater': triAct(act, id); break;
     case 'open': openDetail(id); break;
     case 'close': closeSheet(); break;
     case 'allIss': aiOpen('view'); break;
@@ -4632,11 +4638,131 @@ $('#vclose').addEventListener('click', () => $('#viewer').classList.remove('on')
   let first = true;
   Store.watch((list, cfg) => {
     ISSUES = list; CFG = cfg || {}; if (list && list.length && !LIVE_T) LIVE_T = setTimeout(() => { LIVE_OK = true; try { softRender(); } catch (e) {} }, 5000); ordAdopt(); try { archSync(); } catch (e) {}
-    if (first) { first = false; render(); const u = unseenMine(); if (u && R.v !== 'mine') setTimeout(() => toast(T('updatedMine'), 4000), 600); try { if (Store.isOwner()) fcAutoSoon(); } catch (e) {} return; }
+    if (first) { first = false; render(); const u = unseenMine(); if (u && R.v !== 'mine') setTimeout(() => toast(T('updatedMine'), 4000), 600); try { if (Store.isOwner()) { fcAutoSoon(); setTimeout(triWatch, 1200); } } catch (e) {} return; }
     softRender();
+    try { if (Store.isOwner()) setTimeout(triWatch, 500); } catch (e) {}
     if (Store.isOwner()) { clearTimeout(recordStats.t); recordStats.t = setTimeout(recordStats, 3000); ownerBadge(); fcAutoSoon(); }
   });
 })();
+
+/* ===== HD#375 (#669، مالک کا حکم): نیا مسئلہ آتے ہی مالک کے سامنے پورا مسئلہ (متن + اسکرین شاٹ + آواز) — پھر فیصلہ:
+   🎒 ابھی گٹھڑی / ⏱️ 1-2-3-6 گھنٹے یا اپنے گھنٹے / 🕑 کسی وقت تک روکیں (وقت پورا ہونے پر خود گٹھڑی) / 💬 گاہک کو فوری جواب / ✍️ اپنی تفصیل۔
+   فیصلے صرف اسی فون پر یاد رہتے ہیں (pbthd_tri، جیسے «گٹھڑی میں نہ ڈالیں» pbthd_fcSkip) — ڈیٹا بیس میں کوئی نیا خانہ نہیں۔ بند کرنا: سیٹنگ ⚙️ میں «🔔 پہلے مجھ سے پوچھیں»۔
+   صرف نئے آنے والے (پرانے ڈھیر کے نہیں)؛ AUTO-CRASH کی گٹھڑی پہلے کی طرح فوراً۔ */
+const TRI = (() => { try { const v = JSON.parse(localStorage.getItem('pbthd_tri') || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } })();
+function triSave() { try { const k = Object.keys(TRI); if (k.length > 800) k.slice(0, k.length - 800).forEach(x => { delete TRI[x]; }); localStorage.setItem('pbthd_tri', JSON.stringify(TRI)); } catch (e) {} }
+const triOn = () => { try { return localStorage.getItem('pbthd_triage') !== 'off'; } catch (e) { return true; } };
+function triSince() { try { let v = +localStorage.getItem('pbthd_triSince') || 0; if (!v) { v = Date.now(); localStorage.setItem('pbthd_triSince', String(v)); } return v; } catch (e) { return Date.now(); } }
+const triPending = i => !!i && i.status === 'new' && !i.arch && !i.fcAt && !i.hold && !isReq(i) && !isCrash(i) && !isAcctReq(i.text || '') && (i.created || 0) > triSince() && !TRI[i.id];
+const triList = () => (Store.isOwner() && triOn()) ? ISSUES.filter(triPending).sort((a, b) => (a.created || 0) - (b.created || 0)) : [];
+const triDueNow = i => !!(i && TRI[i.id] && (TRI[i.id].dec === 'go' || (TRI[i.id].dec === 'hold' && (TRI[i.id].due || 0) <= Date.now())));
+const triOk = i => !triOn() || isCrash(i) || (i.created || 0) <= triSince() || triDueNow(i);
+const triDueWait = () => ISSUES.some(i => triDueNow(i) && i.status === 'new' && !i.fcAt && !i.arch && !i.hold);
+function triFmt(ts) { const d = new Date(ts), n = new Date(); let h = d.getHours(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; const t = h + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + ap; return d.toDateString() === n.toDateString() ? t : d.getDate() + '/' + (d.getMonth() + 1) + ' ' + t; }
+function triChip(i) { const r = TRI[i.id]; return (r && r.dec === 'hold' && i.status === 'new' && !i.fcAt && (r.due || 0) > Date.now()) ? `<span class="chip work" title="گٹھڑی اس وقت بنے گی">⏱️ ${triFmt(r.due)}</span>` : ''; }
+function triCardHTML() { const L = triList(); return L.length ? `<div class="triCard" data-act="triOpen" data-id="${L[0].id}">🔔 <b class="num">${L.length}</b> نیا مسئلہ آپ کے فیصلے کا منتظر — <u>پڑھیں اور فیصلہ کریں</u></div>` : ''; }
+function triBtnHTML(i) { return (Store.isOwner() && bulkTodo(i) && !isReq(i) && !isAcctReq(i.text || '')) ? `<button class="bigBtn blue triOpenBtn" data-act="triOpen" data-id="${i.id}">🎯 فیصلہ کریں — گٹھڑی / روکیں / گاہک کو جواب</button>` : ''; }
+const TRI_SEEN = new Set(); let TRI_CUR = null;
+function triBar(n) {
+  let b = document.getElementById('triBar');
+  if (!n) { if (b) b.style.display = 'none'; return; }
+  if (!b) { b = document.createElement('div'); b.id = 'triBar'; b.setAttribute('data-act', 'triOpen'); document.body.appendChild(b); }
+  const L = triList(); b.setAttribute('data-id', L[0] ? L[0].id : ''); b.textContent = '🔔 ' + n + ' نیا مسئلہ — پڑھیں اور فیصلہ کریں'; b.style.display = 'block';
+}
+function triWatch() {
+  try {
+    if (!Store.isOwner()) return;
+    const L = triList(); triBar(0);
+    if (!L.length) return;
+    const ov = $('#ov').classList.contains('on'), a = document.activeElement;
+    const typing = (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || ['new', 'chat', 'ochat'].includes(R.v);
+    const nx = L.find(i => !TRI_SEEN.has(i.id));
+    if (nx && !ov && !typing && !document.hidden) { triSheet(nx.id); return; }
+    if (nx || ov) triBar(L.length);
+  } catch (e) { console.warn('triWatch', e); }
+}
+async function triSheet(id) {
+  const i = ISSUES.find(x => x.id === id); if (!i) return;
+  DET = null; TRI_SEEN.add(id); TRI_CUR = { id, blobs: null };
+  sheet(triHTML()); triBar(0);
+  try { const b = await Store.blobs(id); if (TRI_CUR && TRI_CUR.id === id && $('#triMedia')) { TRI_CUR.blobs = b; $('#triMedia').innerHTML = triMediaHTML(); } } catch (e) {}
+}
+function triMediaHTML() {
+  const bl = (TRI_CUR && TRI_CUR.blobs) || [], shots = bl.filter(b => b.kind === 'shot'), au = bl.find(b => b.kind === 'audio');
+  const i = ISSUES.find(x => x.id === (TRI_CUR && TRI_CUR.id));
+  if (!shots.length && !au) return (TRI_CUR && TRI_CUR.blobs == null && i && (i.shots || i.audio)) ? '<div class="spin" style="margin:6px auto;width:24px;height:24px"></div>' : '';
+  return `<div class="dcMedia">${shots.map(b => `<img src="${b.data}" data-viewsrc="1" alt="">`).join('')}${au ? `<audio controls src="${au.data}"></audio>` : ''}</div>`;
+}
+function triHTML() {
+  const i = ISSUES.find(x => x.id === TRI_CUR.id); if (!i) return '<div class="empty">—</div>';
+  const a = appOf(i.app), L = triList(), pos = L.findIndex(x => x.id === i.id);
+  const q = pos >= 0 ? ` <span class="num" style="color:var(--mut);font-size:15px">(${pos + 1} / ${L.length})</span>` : '';
+  return `<div class="tri"><h2>🔔 نیا مسئلہ${q}<button class="x" data-act="close">✕</button></h2>
+    <div class="triHd">${appIcon(a, 'appMini')} <b>${esc(AN(a))}</b> <span class="num" style="color:var(--mut)">#${i.no}</span> ${tyChip(i.type)}${i.ver ? ` <span class="num" style="color:var(--mut)">${esc(i.ver)}</span>` : ''}</div>
+    <div class="whoTop" dir="auto">👤 <b>${esc(i.name)}</b> · <a class="num" href="tel:${esc(i.phone)}"><b>${esc(i.phone)}</b></a> · 🕒 ${ago(i.created)}</div>
+    <div class="tx triTx" id="triTx" dir="auto">${richOf(i) || phoneLinks(i.text) || '<i style="color:var(--mut)">—</i>'}</div>
+    <div id="triMedia">${triMediaHTML()}</div>
+    <div class="triSec"><b>💬 گاہک کو فوری جواب</b>
+      <button class="tb grn" data-act="triQuick" data-id="ack">✅ آپ کا مسئلہ ہمیں مل گیا ہے — ہم اس پر کام کر رہے ہیں</button>
+      <button class="tb" data-act="triQuick" data-id="ask">❓ اس بارے میں تھوڑی تفصیل بتائیں (مسئلہ رک جائے گا)</button>
+      <textarea class="big" id="triReply" dir="auto" style="min-height:70px" placeholder="یا اپنا جواب لکھیں… (اوپر والا «تفصیل بتائیں» بٹن بھی یہی لکھا ہوا جواب بھیجتا ہے)">${esc(i.reply || '')}</textarea>
+      <div class="triRow"><button class="tb pri" data-act="triReplySave">💾 جواب بھیجیں</button><button class="tb" data-act="triReplyWa">📨 واٹس ایپ</button></div>
+      <div class="fcNote" id="triRepSt">${i.reply ? '✅ گاہک کو یہ جواب نظر آ رہا ہے' : ''}</div></div>
+    <div class="triSec"><b>✍️ اپنی تفصیل جوڑیں</b>
+      <textarea class="big" id="triNote" dir="auto" style="min-height:70px" placeholder="مسئلے میں اپنی طرف سے کچھ اور لکھنا ہو تو یہاں لکھیں — گٹھڑی میں بھی جائے گا"></textarea>
+      <button class="tb pri" data-act="triNoteSave">💾 تفصیل جوڑیں</button></div>
+    <div class="triSec triDec"><b>🎯 فیصلہ — اس مسئلے پر کیا کرنا ہے؟</b>
+      <button class="bigBtn blue" data-act="triGo">🎒 ابھی فری Claude کی گٹھڑی بنائیں</button>
+      <div class="fcNote" style="margin-top:8px">⏱️ روکیں — وقت پورا ہوتے ہی گٹھڑی خود بن جائے گی</div>
+      <div class="triRow">${[1, 2, 3, 6].map(h => `<button class="tb" data-act="triHold" data-id="${h}">${h} ${h === 1 ? 'گھنٹہ' : 'گھنٹے'}</button>`).join('')}</div>
+      <div class="inpRow"><input class="inp ltr" type="number" id="triH" min="0.25" step="0.25" inputmode="decimal" placeholder="کتنے گھنٹے؟ (مثلاً 4)"><button class="tb" data-act="triHoldH">⏱️ روکیں</button></div>
+      <div class="inpRow"><input class="inp ltr" type="time" id="triT"><button class="tb" data-act="triHoldT">🕑 اس وقت تک روکیں</button></div>
+      <button class="tb" data-act="triLater">⏭️ ابھی فیصلہ نہیں — بعد میں</button></div></div>`;
+}
+function triNext() {
+  const cur = TRI_CUR && TRI_CUR.id, nx = triList().find(x => x.id !== cur);
+  if (nx) triSheet(nx.id); else { closeSheet(); render(); }
+}
+function triHoldTo(due) {
+  const i = ISSUES.find(x => x.id === (TRI_CUR && TRI_CUR.id)); if (!i) return;
+  TRI[i.id] = { dec: 'hold', due, at: Date.now() }; triSave();
+  toast('⏱️ ' + triFmt(due) + ' تک رکا — اس کے بعد گٹھڑی خود بنے گی', 5500);
+  triNext();
+}
+async function triAct(act, id) {
+  const i = ISSUES.find(x => x.id === (TRI_CUR && TRI_CUR.id)); if (!i) return;
+  const en = i.lang === 'en', now = Date.now(), st = t => { const e = $('#triRepSt'); if (e) e.textContent = t; };
+  try {
+    if (act === 'triQuick' || act === 'triReplySave' || act === 'triReplyWa') {
+      const box = $('#triReply'), typed = box ? box.value.trim() : '';
+      if (act === 'triQuick' && id === 'ask') {
+        const def = en ? 'Thank you! Please tell us a little more: what exactly happens, on which screen, and what you expected. A screenshot helps. (Send it as a new message in Help Desk.)' : 'شکریہ! برائے مہربانی تھوڑا مزید بتائیں: بالکل کیا ہوتا ہے، کس صفحے پر، اور آپ کیا چاہتے ہیں — اسکرین شاٹ ہو تو اور اچھا۔ (ہیلپ ڈیسک میں نیا پیغام بھیج دیں)';
+        const p = { hold: 'info', reply: typed && typed !== (i.reply || '') ? typed : def, replyAt: now, urgent: false };
+        await Store.update(i.id, p); Object.assign(i, p); TRI[i.id] = { dec: 'info', at: now }; triSave();
+        toast('❓ گاہک سے تفصیل مانگ لی — مسئلہ «رکے» میں ہے', 4500); triNext(); return;
+      }
+      const r = act === 'triQuick' ? (en ? 'We have received your issue and are working on it. Thank you!' : 'آپ کا مسئلہ ہمیں مل گیا ہے، ہم اس پر کام کر رہے ہیں۔ شکریہ!') : typed;
+      if (!r) { toast('پہلے جواب لکھیں'); return; }
+      const p = { reply: r, replyAt: now }; await Store.update(i.id, p); Object.assign(i, p);
+      if (box) box.value = r; st('✅ گاہک کو یہ جواب نظر آ رہا ہے');
+      if (act === 'triReplyWa') { notifyWA(i); try { Store.update(i.id, { notified: sig(i) }); } catch (e) {} } else toast('✅ جواب بھیج دیا — گاہک کو ابھی نظر آ گیا', 3500);
+      return;
+    }
+    if (act === 'triNoteSave') {
+      const n = $('#triNote'), v = n ? n.value.trim() : ''; if (!v) { toast('پہلے تفصیل لکھیں'); return; }
+      const p = { text: (i.text ? i.text.trimEnd() + '\n\n' : '') + '📝 ڈویلپر کی تفصیل:\n' + v, textEd: now }; if (i.origText == null) p.origText = i.text || '';
+      await Store.update(i.id, p); Object.assign(i, p); n.value = ''; const tx = $('#triTx'); if (tx) tx.innerHTML = richOf(i) || phoneLinks(i.text); toast('✅ تفصیل جڑ گئی', 3000); return;
+    }
+    if (act === 'triGo') { TRI[i.id] = { dec: 'go', at: now }; triSave(); fcOne(i.id); setTimeout(triWatch, 2500); return; }
+    if (act === 'triLater') { closeSheet(); render(); toast('⏭️ ٹھیک ہے — اوپر والی پٹی سے جب چاہیں فیصلہ کریں', 3500); setTimeout(triWatch, 300); return; }
+    if (act === 'triHold') { triHoldTo(now + (+id) * 3600e3); return; }
+    if (act === 'triHoldH') { const h = parseFloat(($('#triH').value || '').replace(',', '.')); if (!(h > 0) || h > 720) { toast('گھنٹے درست لکھیں (مثلاً 4 یا 1.5)'); return; } triHoldTo(now + Math.round(h * 3600e3)); return; }
+    if (act === 'triHoldT') {
+      const m = /^(\d{1,2}):(\d{2})/.exec($('#triT').value || ''); if (!m) { toast('پہلے وقت چنیں'); return; }
+      const d = new Date(); d.setHours(+m[1], +m[2], 0, 0); if (d.getTime() <= now + 30e3) d.setDate(d.getDate() + 1); triHoldTo(d.getTime()); return;
+    }
+  } catch (e) { toast('⚠️ ' + (e && e.message || e), 4500); }
+}
 
 /* ---------- اپڈیٹ (یکساں نظام) ---------- */
 if ('serviceWorker' in navigator) {
