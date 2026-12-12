@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#375';
+const APP_VERSION = 'HD#376';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🔔 نیا مسئلہ آتے ہی پورا متن + اسکرین شاٹ سامنے آتا ہے؛ فیصلہ: ابھی گٹھڑی / 1-2-3 گھنٹے یا کسی وقت تک روکیں، گاہک کو فوری جواب، اپنی تفصیل۔';
+const UPDATE_NOTE = '🛠️ اوپر کی چلتی پٹی اب پاپ اپ کا حذف / ✕ بٹن نہیں ڈھانپتی؛ نئے مسئلے کی سکرین میں اسکرین شاٹ چھوٹا (تھمب نیل) اور سارے بٹن سامنے۔';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -3138,7 +3138,7 @@ async function swSheet(id) {
     <div id="swPst" style="font-size:13px;color:#b45309;text-align:center"></div>
     <img id="swImg" alt="" style="display:none;width:100%;max-width:420px;margin:8px auto;border-radius:16px;box-shadow:var(--sh)">
     <label style="font-weight:700;font-size:14px">🔄 ${E ? 'Latest app version' : 'ایپ کا نیا ورژن'}</label>
-    <input class="inp ltr" id="swVer" value="${esc(SW.ver)}" placeholder="HD#375" dir="ltr">
+    <input class="inp ltr" id="swVer" value="${esc(SW.ver)}" placeholder="HD#376" dir="ltr">
     <label style="font-weight:700;font-size:14px;display:block;margin-top:8px">📸 ${E ? 'Screenshot after the fix' : 'حل کے بعد کا اسکرین شاٹ'}</label>
     <div id="swThumbs">${swThumbs()}</div>
     <div class="tools"><button class="tb pri" data-act="swPick">📷 ${E ? 'Add screenshot' : 'اسکرین شاٹ لگائیں'}</button><button class="tb" data-act="swPaste">📋 ${E ? 'Paste' : 'پیسٹ'}</button></div>
@@ -3583,7 +3583,7 @@ async function chatSend(owner, uid) {
 .faqImgs{display:flex;gap:6px;overflow-x:auto;margin-top:8px}.faqImgs img{height:220px;border-radius:10px;border:1px solid #e2e8f0;flex:none}
 .chAck{background:#f1f5f9!important;color:#475569;font-size:14px!important}
 .faqStar{display:block;margin-top:4px;border:1px solid #fcd34d;background:#fffbeb;color:#92400e;border-radius:999px;padding:1px 10px;font:inherit;font-size:12.5px;cursor:pointer}
-.faqRow .h{display:flex;align-items:center;gap:8px}.faqRow .h b{flex:1}.faqRow .x{color:var(--mut);font-size:14px;line-height:1.9;margin-top:4px}.chBox.chFull{position:fixed;left:0;right:0;top:0;bottom:calc(var(--navH,62px) + env(safe-area-inset-bottom));z-index:60;margin:0;border-radius:0;border:0;padding:10px 10px 8px;background:#fff;gap:6px;overflow:hidden;box-sizing:border-box}
+.faqRow .h{display:flex;align-items:center;gap:8px}.faqRow .h b{flex:1}.faqRow .x{color:var(--mut);font-size:14px;line-height:1.9;margin-top:4px}.chBox.chFull{position:fixed;left:0;right:0;top:var(--tkH,0px);bottom:calc(var(--navH,62px) + env(safe-area-inset-bottom));z-index:60;margin:0;border-radius:0;border:0;padding:10px 10px 8px;background:#fff;gap:6px;overflow:hidden;box-sizing:border-box}
 body.kb .chBox.chFull,html.embed .chBox.chFull{bottom:0}
 .chBox.chFull .chMsgs{flex:1 1 auto;height:auto;min-height:0}
 .chBox.chFull .chIn{flex:none}
@@ -3598,7 +3598,7 @@ html.chPg,html.chPg body{overflow:hidden}
 @keyframes chRecP{0%{box-shadow:0 0 0 0 rgba(239,68,68,.75)}100%{box-shadow:0 0 0 9px rgba(239,68,68,0)}}
 .fTxW .fTxTop{display:none}.fTxIn{display:flex;gap:6px;align-items:stretch;direction:ltr}.fTxIn textarea.big{flex:1;min-width:0}
 .fTxW .chMicB{min-height:96px}
-.fTxW.full{position:fixed;left:0;right:0;top:0;bottom:calc(var(--navH,62px) + env(safe-area-inset-bottom));z-index:60;background:#fff;padding:10px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
+.fTxW.full{position:fixed;left:0;right:0;top:var(--tkH,0px);bottom:calc(var(--navH,62px) + env(safe-area-inset-bottom));z-index:60;background:#fff;padding:10px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
 body.kb .fTxW.full,html.embed .fTxW.full{bottom:0}
 .fTxW.full .fTxTop{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:17px}
 .fTxW.full .fTxIn{flex:1 1 auto;min-height:0}

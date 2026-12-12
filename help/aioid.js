@@ -1025,7 +1025,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   }
   function tkDraw() {
     let b = document.getElementById('tkBar');
-    if (!window.Store || !Store.isOwner || !Store.isOwner()) { if (b) { b.remove(); document.body.style.paddingTop = ''; } return; }
+    if (!window.Store || !Store.isOwner || !Store.isOwner()) { if (b) { b.remove(); document.body.style.paddingTop = ''; } document.documentElement.style.setProperty('--tkH', '0px'); return; }
     if (!b) {
       const st = document.createElement('style'); st.textContent = '#tkBar{position:fixed;top:0;left:0;right:0;z-index:2147483000;box-shadow:0 2px 5px rgba(0,0,0,.25);font:700 12.5px/1 Arial,sans-serif}#tkBar .tkR{height:' + TKH + 'px;display:flex;align-items:center;overflow:hidden;color:#fff}#tkBar .tkL{flex:0 0 auto;height:100%;display:flex;align-items:center;padding:0 6px;font-weight:900;background:rgba(0,0,0,.22);white-space:nowrap}#tkBar .tkW{flex:1;overflow:hidden;white-space:nowrap;direction:ltr}#tkBar .tkT{display:inline-block;padding-left:100%;animation:tkM linear infinite}#tkBar .tkR:active .tkT,#tkBar .tkT:hover{animation-play-state:paused}#tkBar .tkI{display:inline-block;margin:0 12px;cursor:pointer;direction:rtl}#tkBar .tkI b{font-family:Arial,sans-serif}#tkBar .tkA{flex:0 0 auto;height:100%;display:flex;align-items:center;padding:0 7px;background:#0f172a;color:#fde68a;cursor:pointer;white-space:nowrap;font-weight:900}#tkBar .tkE{flex:0 0 auto;height:100%;display:flex;align-items:center;padding:0 7px;background:#0f172a;color:#fff;cursor:pointer;font-size:12px}#tkBar.min .tkR{display:none}#tkBar.min{background:#0f172a;height:' + TKH + 'px;width:34px;left:auto;border-radius:0 0 0 10px}#tkBar.min .tkE{display:flex}body:has(#aiOv) #tkBar,body:has(#licOv) #tkBar{display:none}@keyframes tkM{from{transform:translateX(0)}to{transform:translateX(-100%)}}@keyframes tkMr{from{transform:translateX(-100%)}to{transform:translateX(0)}}#tkMenu{position:fixed;z-index:2147483001;background:#fff;color:#0f172a;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3);padding:6px;display:flex;gap:5px;flex-wrap:wrap;max-width:300px;font:700 13px/1.2 Arial,sans-serif}#tkMenu button{border:1px solid #cbd5e1;background:#f8fafc;border-radius:9px;padding:6px 9px;font:inherit;cursor:pointer}#tkMenu b{width:100%;text-align:center;padding:2px 0}';
       document.head.appendChild(st);
@@ -1049,6 +1049,8 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       + (hide || (!rows.length && !selAp) ? '<span class="tkE">' + (hide ? '👁️' : '✅') + '</span>' : '');
     if (b.dataset.h !== html) { b.innerHTML = html; b.dataset.h = html; }
     document.body.style.paddingTop = hide ? '' : (Math.max(rows.length, selAp ? 1 : 0) * TKH) + 'px';
+    /* HD#376 (#672): پٹی کی اونچائی CSS میں — پاپ اپ / شیٹ پٹی کے نیچے سے شروع ہوں، کوئی بٹن نہ ڈھکے */
+    document.documentElement.style.setProperty('--tkH', hide ? TKH + 'px' : (Math.max(rows.length, selAp ? 1 : 0) * TKH) + 'px');
   }
   setTimeout(function tk() { try { if (window.Store && Store.isOwner && Store.isOwner()) { if (Date.now() - TKAT > 10 * 60e3) tkLoad(); else tkDraw(); } else tkDraw(); } catch (e) {} setTimeout(tk, 20e3); }, 4000);
   window.aioTicker = tkLoad;

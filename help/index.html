@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- HD#375 -->
+<!-- HD#376 -->
 <html lang="ur" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -805,6 +805,25 @@ html[lang=en] .dQDone b{font-family:var(--en);font-weight:700;font-size:20px}
 .zipEn .zpR{min-width:0!important;max-width:100%!important;box-sizing:border-box}
 /* اپلوڈ کی چھوٹی سطر ڈبے کی اونچائی نہ بدلے — ڈبے کے نیچے تیرتی ہے */
 .zipEn .zpR>.zpU{position:absolute!important;left:2px;right:2px;top:100%;margin:2px 0 0!important;z-index:5;padding:1px 6px;border-radius:8px;background:rgba(255,255,255,.96);box-shadow:0 1px 4px rgba(0,0,0,.25);pointer-events:none;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* HD#376 (#672، #673): ۱) اوپر کی چلتی پٹی کے نیچے سے پاپ اپ شروع ہوں — حذف / ✕ بٹن کبھی نہ ڈھکیں، حذف والی قطار سکرول میں بھی اوپر جمی رہے، سکرول ٹھہراؤ بھی پٹی کے نیچے
+   ۲) نیا مسئلہ والی سکرین میں اسکرین شاٹ پورے سائز میں کھل کر صفحہ چوڑا کر دیتا تھا — اب چھوٹی تھمب نیل (دبانے پر بڑی)، صفحہ کبھی دائیں بائیں نہیں کھسکتا */
+:root{--tkH:0px}
+html{scroll-padding-top:calc(var(--tkH,0px) + 8px)}
+html.vfOn{--tkH:0px!important}
+#ov{top:var(--tkH,0px)}
+body.kb #ov{top:0}
+.sheet{max-height:calc(94vh - var(--navH) - var(--tkH,0px))}
+#viewer{padding-top:var(--tkH,0px);box-sizing:border-box}
+#triBar{top:calc(var(--tkH,0px) + 8px)}
+.sheet{overflow-x:hidden}
+.sheet .det.dc>h2,.sheet .tri>h2{position:sticky;top:0;z-index:6;background:#fff;padding:6px 0;margin-top:0}
+.tri{max-width:100%;overflow-x:hidden}
+.tri img,.tri audio{max-width:100%}
+.tri .triTx{overflow-wrap:anywhere;word-break:break-word}
+.tri .dcMedia{display:flex;gap:6px;align-items:center;overflow-x:auto;margin:6px 0;max-width:100%}
+.tri .dcMedia img{width:72px;height:124px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;flex:0 0 auto}
+.tri .dcMedia audio{height:34px;flex:1;min-width:180px}
 </style>
 </head>
 <body>
