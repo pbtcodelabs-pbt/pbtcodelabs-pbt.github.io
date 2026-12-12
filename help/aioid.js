@@ -452,7 +452,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     } else if (s.k === 'trial') {
       cls = 't'; head = '🎁 ٹرائل چل رہا ہے — ' + s.left + ' دن باقی';
       rows.push('📥 ڈاؤن لوڈ (ID بنی): <b>' + dmy(w.made) + '</b> · ٹرائل ختم ہو گا: <b>' + dmy(s.exp) + '</b> <small>(ٹرائل ' + TD() + ' دن)</small>');
-      btn = '<div class="aRow" style="margin-top:8px"><button class="aBtn grn" data-a="trialmsg" data-v="' + esc(w.aio) + '">💬 ٹرائل کا پیغام بنائیں</button></div>';
+      btn = '<div class="aRow" style="margin-top:8px"><button class="aBtn grn" data-a="trialmsg" data-v="' + esc(w.aio) + '">💬 ٹرائل کا پیغام بنائیں</button>' + (fuKind(s) === 'soon' ? '<button class="aBtn grn" data-a="fuwa" data-v="' + esc(w.aio) + '">💌 سبسکرائب کی دعوت (واٹس ایپ)</button>' : '') + '</div>';
     } else if (s.extra) {
       cls = 'd'; head = '🗂️ فالتو ID — اس بندے کا پیکج دوسری ID پر چل رہا ہے';
       rows.push('📥 ڈاؤن لوڈ: <b>' + dmy(w.made) + '</b> · ٹرائل ختم ہوا: <b>' + dmy(s.exp) + '</b>');
@@ -460,7 +460,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     } else {
       cls = 'r'; head = '🚫 ٹرائل ختم — پیکج نہیں';
       rows.push('📥 ڈاؤن لوڈ: <b>' + dmy(w.made) + '</b> · ٹرائل ختم ہوا: <b>' + dmy(s.exp) + '</b>');
-      btn = '<div class="aRow" style="margin-top:8px"><button class="aBtn grn" data-a="trialmsg" data-v="' + esc(w.aio) + '">💬 واٹس ایپ پر پیغام</button><button class="aBtn red" data-a="adel" data-v="' + esc(w.aio) + '">🗑️ ہٹائیں</button></div>';
+      btn = '<div class="aRow" style="margin-top:8px"><button class="aBtn grn" data-a="trialmsg" data-v="' + esc(w.aio) + '">💬 واٹس ایپ پر پیغام</button>' + (fuKind(s) === 'gone' ? '<button class="aBtn grn" data-a="fuwa" data-v="' + esc(w.aio) + '">💌 سبسکرائب کی دعوت (واٹس ایپ)</button>' : '') + '<button class="aBtn red" data-a="adel" data-v="' + esc(w.aio) + '">🗑️ ہٹائیں</button></div>';
     }
     return '<div class="aBan ' + cls + '"><b class="big">' + head + '</b>' + rows.join('<br>') + btn + '</div>';
   }
@@ -604,8 +604,8 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   function fuText(a, st, kind) {
     const nm = (a.name || '').trim(), hi = 'السلام علیکم' + (nm ? ' ' + nm + ' صاحب' : '') + '!', app = FU_APP[APP] || APP, id = IDN() + ': ' + a.aio;
     const how = FU_PLAY[APP] ? 'ایپ کے اندر «Google Play» سے سبسکرپشن لے لیں' : 'ایپ میں «📦 پیکج» دبائیں یا اسی نمبر پر جواب دیں';
-    if (kind === 'soon') return hi + '\nآپ کی ' + app + ' (' + id + ') کا مفت ٹرائل ' + (st.left <= 1 ? 'کل' : st.left + ' دن میں') + ' ختم ہو رہا ہے (' + dmy(st.exp) + ')۔\nکام بغیر رکاوٹ جاری رکھنے کے لیے ابھی پیکج لگوا لیں — ' + how + '۔\nشکریہ! 🌸';
-    if (kind === 'gone') return hi + '\nآپ کی ' + app + ' (' + id + ') کا ' + (st.k === 'exp' ? 'پیکج' : 'مفت ٹرائل') + ' ' + dmy(st.exp) + ' کو ختم ہو گیا ہے۔\nآپ کا سارا ڈیٹا محفوظ ہے — پیکج لگتے ہی سب کچھ ویسے ہی چل پڑے گا۔ ' + how + '۔\nشکریہ! 🌸';
+    /* HD#377 (#676): مالک کا حکم — «ٹرائل اتنے دن میں ختم» والا پیغام نہیں؛ نرم دعوت: ایپ پسند آ رہی ہو تو سبسکرائب کریں */
+    if (kind === 'soon' || kind === 'gone') return hi + '\nہم امید کرتے ہیں کہ آپ کو ہماری ' + app + ' (' + id + ') پسند آ رہی ہو گی۔ 🌸\nاگر یہ ایپ آپ کو اچھی لگی ہے تو اسے سبسکرائب کریں تاکہ آپ اس کے سارے فیچرز بہترین طریقے سے، بغیر کسی رکاوٹ کے استعمال کر سکیں — ' + how + '۔' + (kind === 'gone' ? '\nآپ کا سارا ڈیٹا محفوظ ہے۔' : '') + '\nکوئی مشورہ یا مشکل ہو تو ضرور بتائیں۔\nشکریہ! 🙏';
     return hi + '\n' + app + ' میں خوش آمدید! 🎉 آپ کی ' + id + '۔\n' + (st && st.k === 'trial' ? 'آپ کا مفت ٹرائل ' + st.left + ' دن باقی ہے۔ ' : '') + 'کوئی مشکل ہو تو ایپ کے اندر «Help Desk» دبائیں — ہم فوراً رہنمائی کریں گے۔\nشکریہ! 🌸';
   }
   const FU_LBL = { soon: '⏳ ٹرائل ختم ہونے والا', gone: '⌛ ختم ہو گیا', hi: '🎉 خوش آمدید' };
@@ -661,17 +661,19 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       else L2 = ['📥 ڈاؤن لوڈ ' + dmy(a.made), '🎁 ٹرائل ' + (st.k === 'trial' ? 'ختم ہو گا ' : 'ختم ہوا ') + dmy(st.exp)];
       const seen = a.upd && a.upd > (a.made || 0) + 6e4 ? '🔄 ' + dmy(a.upd) : '';
       const ib = (act, ic, tt, cl) => '<button class="aIc ' + (cl || '') + '" data-a="' + act + '" data-v="' + esc(a.aio) + '" title="' + tt + '">' + ic + '</button>';
+      const nw = a.made > 1e12 && Date.now() - a.made < 30 * 36e5, nwH = nw ? Math.max(0, Math.floor((Date.now() - a.made) / 36e5)) : 0;   /* HD#377 (#676): پچھلے 30 گھنٹے کا سائن اپ — لال بارڈر */
       const fk = fuKind(st), fu = ph ? '<span class="aFu"><b>' + (FU_LBL[fk] || FU_LBL.hi) + '</b>' + ib('fuwa', '💬', 'تیار پیغام — واٹس ایپ', 'g') + ib('fusms', '✉️', 'تیار پیغام — SMS', '') + '</span>' : '';   /* HD0412FR308 */
       const tools = (ph ? '<a class="aIc" data-a="tel" href="tel:' + esc(ph) + '" title="کال">📞</a>' + (FIL === 'fu' ? '' : ib('wamsg', '💬', 'واٹس ایپ پیغام', 'g')) : '') + ib('trialmsg', '🖼️', 'پوسٹر', 'g')
         + (!live(st) ? ib('adel', '🗑️', 'ہٹائیں', 'r') : '')
         + (live(st) ? (x => x && x.id ? '<button class="aIc r" data-a="xend" data-id="' + esc(x.id) + '" title="پیکج ختم کریں" ' + (BUSY ? 'disabled' : '') + '>🗑️</button>' : '')(ENTS.find(z => z.active && z.aio === a.aio) || st.ent) : '');
       /* مالک کا حکم: چالو پیکج والا کارڈ دور سے پہچانا جائے — سبز پس منظر + بائیں کونے پر ربن (ACTIVE · پیکج · دن باقی) */
       const on = st.k === 'act' || st.k === 'life' || st.k === 'app', rib = on ? '<div class="aRib">✅ ACTIVE · ' + esc(st.k === 'app' ? 'ایپ کا پیکج' : pkn(a, st)) + ' · ' + (st.k === 'life' || (e && e.life) ? '♾️ لائف ٹائم' : Math.max(0, dayLeft(st.k === 'app' ? st.exp : (e ? e.exp : st.exp))) + ' دن باقی · ' + dmy(st.k === 'app' ? st.exp : (e ? e.exp : st.exp))) + '</div>' : '';
-      return '<div class="aItem aC' + (on ? ' aOn' : '') + '" data-a="pick" data-v="' + esc(a.aio) + '" style="' + (dup > 1 ? 'border-right:5px solid #f59e0b;' : '') + (SEL && SEL.who.aio === a.aio ? 'background:#ecfeff' : '') + '">' + rib
+      return '<div class="aItem aC' + (on ? ' aOn' : '') + '" data-a="pick" data-v="' + esc(a.aio) + '" style="' + (nw ? 'border:2px solid #dc2626;' : '') + (dup > 1 ? 'border-right:5px solid #f59e0b;' : '') + (SEL && SEL.who.aio === a.aio ? 'background:#ecfeff' : '') + '">' + rib
         + '<div class="aRow" style="flex-wrap:nowrap"><span class="aCode" style="color:#0e7490">' + esc(a.aio) + '</span><b class="aNm">' + esc(a.name || '—') + (dup > 1 ? ' <small>⚠️×' + dup + '</small>' : '') + '</b><span class="aTag ' + ch[0] + '">' + esc(ch[1]) + '</span></div>'
+        + (nw ? '<div class="aSub" style="margin:2px 0 0;color:#b91c1c;font-weight:900">🔴 نیا سائن اپ — ' + (nwH ? nwH + ' گھنٹے پہلے' : 'ابھی ابھی') + ' · خوش آمدید پیغام بھیجیں</div>' : '')
         + '<div class="aL2">' + L2.filter(Boolean).map(I).join(' · ') + '</div>'
         + '<div class="aRow" style="flex-wrap:nowrap;justify-content:space-between;margin-top:2px"><span class="aL2" style="flex:1;min-width:0">' + [ph ? I('☎️ ' + esc(ph)) : '', seen ? I(seen) : '', a.district ? I('📍 ' + esc(a.district)) : ''].filter(Boolean).join(' · ') + '</span><span style="display:flex;gap:4px;flex:0 0 auto">' + tools + '</span></div>'
-        + ((FIL === 'fu' && !q) || (FIL === 'su' && !q && fu && (fk || Date.now() - (a.made || 0) < 3 * 864e5)) ? '<div class="aFuR">' + fu + '</div>' : '')
+        + ((FIL === 'fu' && !q) || (FIL === 'su' && !q && fu && (fk || Date.now() - (a.made || 0) < 3 * 864e5)) || (nw && !q && fu) ? '<div class="aFuR">' + fu + '</div>' : '')
         + '<button class="aBtn grn aPkGo" data-a="pickpk" data-v="' + esc(a.aio) + '" style="width:100%;margin-top:5px;padding:6px;font-size:14px;font-weight:900">' + (live(st) ? '➕ پیکج بڑھائیں / بدلیں' : '✅ پیکج لگائیں') + '</button>'
         + ((st.k === 'trial' || st.k === 'tend') && !st.extra ? slTag(a.aio) : '') + (live(st) ? '' : wantTag(a.want))
         + (a.staff || []).map(x => '<div class="aStfL">👷 ' + esc(x.name || '—') + ' · ' + esc(aPh(x.mobile)) + ' · ' + esc(x.aio) + '</div>').join('') + '</div>';
@@ -978,7 +980,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
           AIDS.forEach(a => { const s = idState(a); if (!s || s.extra) return;
             const base = { ap, nm, aio: a.aio, name: a.name || a.aio, mob: a.mobile || '' };
             if ((s.k === 'act' || s.k === 'app') && s.left <= 7) out.pk.push(Object.assign({ left: s.left, pkg: (s.ent && s.ent.pkgName) || (s.k === 'app' ? 'ایپ کا پیکج' : 'پیکج') }, base));
-            else if (s.k === 'trial') out.tr.push(Object.assign({ left: s.left, pkg: 'ٹرائل' }, base));
+            else if (s.k === 'trial' && s.left <= 2) out.tr.push(Object.assign({ left: s.left, pkg: 'ٹرائل' }, base));   /* HD#377 (#676): سبز پٹی میں صرف ٹرائل ختم یا 1–2 دن باقی */
             else if (s.k === 'tend' && s.exp && now - s.exp <= 7 * 864e5) out.tr.push(Object.assign({ left: dayLeft(s.exp), pkg: ap === 'FM' && a.exp0 ? 'پیکج ختم' : 'ٹرائل ختم', end: true }, base));
             if ((a.made || 0) > now - 7 * 864e5) out.su.push(Object.assign({ left: -Math.floor((now - a.made) / 864e5), pkg: 'سائن اپ ' + dmy(a.made), made: a.made }, base));
           });

@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#376';
+const APP_VERSION = 'HD#377';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🛠️ اوپر کی چلتی پٹی اب پاپ اپ کا حذف / ✕ بٹن نہیں ڈھانپتی؛ نئے مسئلے کی سکرین میں اسکرین شاٹ چھوٹا (تھمب نیل) اور سارے بٹن سامنے۔';
+const UPDATE_NOTE = '🛠️ سائن اپ فہرست میں پچھلے 30 گھنٹے کے نئے گاہک لال بارڈر کے ساتھ؛ اوپر کی سبز پٹی میں صرف ٹرائل ختم یا 1–2 دن باقی؛ پیغام اب نرم دعوت — «ایپ پسند آئی تو سبسکرائب کریں»۔';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -3138,7 +3138,7 @@ async function swSheet(id) {
     <div id="swPst" style="font-size:13px;color:#b45309;text-align:center"></div>
     <img id="swImg" alt="" style="display:none;width:100%;max-width:420px;margin:8px auto;border-radius:16px;box-shadow:var(--sh)">
     <label style="font-weight:700;font-size:14px">🔄 ${E ? 'Latest app version' : 'ایپ کا نیا ورژن'}</label>
-    <input class="inp ltr" id="swVer" value="${esc(SW.ver)}" placeholder="HD#376" dir="ltr">
+    <input class="inp ltr" id="swVer" value="${esc(SW.ver)}" placeholder="HD#377" dir="ltr">
     <label style="font-weight:700;font-size:14px;display:block;margin-top:8px">📸 ${E ? 'Screenshot after the fix' : 'حل کے بعد کا اسکرین شاٹ'}</label>
     <div id="swThumbs">${swThumbs()}</div>
     <div class="tools"><button class="tb pri" data-act="swPick">📷 ${E ? 'Add screenshot' : 'اسکرین شاٹ لگائیں'}</button><button class="tb" data-act="swPaste">📋 ${E ? 'Paste' : 'پیسٹ'}</button></div>
