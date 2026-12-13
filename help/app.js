@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#377';
+const APP_VERSION = 'HD#378';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🛠️ سائن اپ فہرست میں پچھلے 30 گھنٹے کے نئے گاہک لال بارڈر کے ساتھ؛ اوپر کی سبز پٹی میں صرف ٹرائل ختم یا 1–2 دن باقی؛ پیغام اب نرم دعوت — «ایپ پسند آئی تو سبسکرائب کریں»۔';
+const UPDATE_NOTE = '📦 فروٹ منڈی / سبزی منڈی کے کلاؤڈ ڈبے 60% سے اوپر جائیں تو پیلی احتیاطی خبر — اوپر چلتی پٹی + «📦 ڈبوں کی خبر» ٹیب؛ گٹھڑی خود تیار';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -2799,7 +2799,8 @@ function tabOk(i, t) {
   const fin = i.status === 'done' || i.status === 'dup' || i.stage === 'done';
   if (t === 'done') return i.status === 'done' || (i.stage === 'done' && i.status !== 'dup');
   if (t === 'wk7') return i.status === 'done' && i.doneAt > Date.now() - 7 * 864e5;   /* HD0412FR308: پرانا «اس ہفتے حل» ڈبہ */
-  if (t === 'crash') return isCrash(i) && !fin;
+  if (t === 'crash') return isCrash(i) && !isBox(i) && !fin;
+  if (t === 'box') return isBox(i) && !fin;
   if (t === 'dup') return i.status === 'dup';
   if (t === 'send') return needsSend(i);
   if (t === 'park') return !fin && (i.hold === 'later' || i.hold === 'info' || i.hold === 'draft');
@@ -2811,6 +2812,23 @@ function tabOk(i, t) {
 }
 const bulkTodo = i => i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done';
 const isCrash = i => /^\[AUTO-CRASH\]/.test(String(i.text || ''));   /* HD0412FR308: widget.js → crash.html سے آیا خودکار کریش */
+/* HD#378 (مالک کا حکم، 13 دسمبر 2026): فروٹ منڈی FM#602 / سبزی منڈی کا «📦 BOX» (کلاؤڈ ڈبہ 60%+) — آٹو کریش ہی کی طرح آتا ہے (گٹھڑی خود)،
+   مگر پیلا احتیاطی انداز: «صدام بھائی کے فروٹ منڈی کے ڈیٹا کی خبر»، اوپر چلتی پٹی، اپنا ٹیب «📦 ڈبوں کی خبر» */
+const isBox = i => /^\[AUTO-CRASH\][^\n]*📦 BOX/.test(String(i.text || ''));
+const BOX_APP = { FM: 'فروٹ منڈی', SM: 'سبزی منڈی' };
+function boxInfo(i) {
+  const m = /📦 BOX (\S+) (\d+(?:\.\d+)?)% \((\d+)KB[^)]*\)(?: — ([^\n]*))?/.exec(String(i.text || '')) || [];
+  const who = (i.name && !/صدام/.test(i.name)) ? i.name : 'صدام بھائی';
+  return { who, app: BOX_APP[i.app] || AN(appOf(i.app)), pct: m[2] || '?', kb: m[3] || '', label: m[4] || m[1] || '' };
+}
+const boxHead = i => { const b = boxInfo(i); return `⚠️ ${b.who} کے ${b.app} کے ڈیٹا کی خبر ⚠️`; };
+const boxLine = i => { const b = boxInfo(i); return `📦 ڈبہ «${b.label}» ${b.pct}% بھر گیا (${b.kb}KB / 1024KB)`; };
+function boxTicker() {
+  const L = ISSUES.filter(i => isBox(i) && !i.arch && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done');
+  if (!L.length) return '';
+  const txt = L.map(i => boxHead(i) + ' — ' + boxLine(i)).join('   •   ');
+  return `<div class="boxTick" data-act="otab" data-id="box"><div class="boxTickIn"><span>${esc(txt)}</span><span>${esc(txt)}</span></div></div>`;
+}
 function ownFiltered() {
   const q = O.q.trim().toLowerCase();
   /* HD2911SU235: ہیلپ آئی ڈی (HD-0477 / hd477 / #477 / 477) — ٹیب اور ایپ کی قید کے بغیر سیدھا وہی ریکارڈ */
@@ -2831,7 +2849,7 @@ function vOwner() {
   /* HD0412FR308 (مالک کا حکم): اوپر کے گنتی والے ڈبے (نئے / کام جاری / منظوری / اس ہفتے حل) اور فلٹر بٹن ایک ہی ٹیب پٹی — دوہرائی ختم */
   if (O.tab === 'seen' || O.tab === 'work') O.tab = 'wip';
   const E8 = LANG === 'en';
-  const tabs = [['new', '🔴 ' + (E8 ? 'New' : 'نئے')], ['wip', '🔵 ' + (E8 ? 'In progress' : 'کام جاری')], ['hold', '⏳ ' + (E8 ? 'Approval' : 'منظوری')], ['wk7', '✅ ' + (E8 ? 'Solved this week' : 'اس ہفتے حل')], ['urg', '⚡ ' + (E8 ? 'Urgent' : 'فوری')], ['open', '🔓 ' + (E8 ? 'Open' : 'کھلے')], ['crash', '🐞 AUTO-CRASH'], ['req', '🔑 ' + (E8 ? 'Account / Ad requests' : 'اکاؤنٹ / اشتہار درخواستیں')], ['park', '⏸️ ' + (E8 ? 'Parked' : 'رکے')], ['send', '📨 ' + (E8 ? 'To send' : 'بھیجنا باقی')], ['done', '✅ ' + T('s_done')], ['dup', '🔗 ' + T('s_dup')], ['all', E8 ? 'All' : 'سب']];
+  const tabs = [['new', '🔴 ' + (E8 ? 'New' : 'نئے')], ['wip', '🔵 ' + (E8 ? 'In progress' : 'کام جاری')], ['hold', '⏳ ' + (E8 ? 'Approval' : 'منظوری')], ['wk7', '✅ ' + (E8 ? 'Solved this week' : 'اس ہفتے حل')], ['urg', '⚡ ' + (E8 ? 'Urgent' : 'فوری')], ['open', '🔓 ' + (E8 ? 'Open' : 'کھلے')], ['crash', '🐞 AUTO-CRASH'], ['box', '📦 ' + (E8 ? 'Box alerts' : 'ڈبوں کی خبر')], ['req', '🔑 ' + (E8 ? 'Account / Ad requests' : 'اکاؤنٹ / اشتہار درخواستیں')], ['park', '⏸️ ' + (E8 ? 'Parked' : 'رکے')], ['send', '📨 ' + (E8 ? 'To send' : 'بھیجنا باقی')], ['done', '✅ ' + T('s_done')], ['dup', '🔗 ' + T('s_dup')], ['all', E8 ? 'All' : 'سب']];
   const list = ownFiltered();
   const opts = `<option value="">${LANG === 'en' ? 'All apps' : 'سب ایپس'}</option>` + APPS.filter(a => O.app === a.id || !isArc(a.id)).map(a => {   /* HD0412FR307: ARCHIVE والی ایپ فہرست میں نہیں */
     const n = ISSUES.filter(i => !i.arch && i.app === a.id && isOpen(i)).length;
@@ -2841,9 +2859,9 @@ function vOwner() {
     const a = appOf(i.app), n = (i.metoo || []).length;
     const own = isOwnIssue(i), co = !own && coDevOf(i);
     const rc = retryCorner(i);
-    return `<div class="is s-${i.status} oi${own ? ' oiOwn' : ''}${co ? ' oiCo' : ''}${SKIP.has(i.id) ? ' oiSkip' : ''}${rc ? ' hasRs' : ''}${isCrash(i) ? ' oiCrash' : ''}" data-act="open" data-id="${i.id}">${rc}${isCrash(i) ? '<div class="crashBar">🔴 AUTO-CRASH · AUTO-CRASH 🔴</div>' : ''}
+    return `<div class="is s-${i.status} oi${own ? ' oiOwn' : ''}${co ? ' oiCo' : ''}${SKIP.has(i.id) ? ' oiSkip' : ''}${rc ? ' hasRs' : ''}${isBox(i) ? ' oiBox' : isCrash(i) ? ' oiCrash' : ''}" data-act="open" data-id="${i.id}">${rc}${isBox(i) ? `<div class="boxBar">${esc(boxHead(i))}</div><div class="boxLn">${esc(boxLine(i))}</div>` : isCrash(i) ? '<div class="crashBar">🔴 AUTO-CRASH · AUTO-CRASH 🔴</div>' : ''}
       ${own ? `<div class="oiTag own">🟢 ${LANG === 'en' ? 'My request' : 'میرا اپنا'}</div>` : co ? `<div class="oiTag co">👨‍💻 ${LANG === 'en' ? 'Co-developer' : 'کو ڈویلپر'}</div>` : ''}
-      <div class="top">${appIcon(a, 'appMini')} <b style="font-size:14px">${esc(AN(a))}</b>${isCrash(i) ? '<span class="chip crash308">🐞 AUTO-CRASH</span>' : tyChip(i.type)}${stChip(i.status)}
+      <div class="top">${appIcon(a, 'appMini')} <b style="font-size:14px">${esc(AN(a))}</b>${isBox(i) ? '<span class="chip box378">📦 ڈبہ</span>' : isCrash(i) ? '<span class="chip crash308">🐞 AUTO-CRASH</span>' : tyChip(i.type)}${stChip(i.status)}
         <span class="chip ${i.pub ? 'globe' : 'lock'}">${i.pub ? '🌐' : '🔒'}</span>${isHeld(i) ? '<span class="chip work">⏳</span>' : ''}${i.urgent ? '<span class="chip work">⚡</span>' : ''}${triChip(i)}${needsSend(i) ? '<span class="chip mine">📨</span>' : ''}${fcMk(i)}<span class="no">HD-${String(i.no || 0).padStart(4, '0')}</span></div>
       <div class="whoTop" dir="auto">👤 <b>${esc(i.name)}</b> · <b class="num">${esc(i.phone)}</b></div>
       <div class="tx clamp" dir="auto">${richOf(i) || esc(i.text || (i.audio ? '🎤' : ''))}</div>
@@ -2859,6 +2877,7 @@ function vOwner() {
     <div class="card" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
       <b style="font-size:19px;flex:1;white-space:nowrap">🛠️ ${LANG === 'en' ? 'Developer panel' : 'ڈویلپر پینل'}</b>
       <button class="tb ${chatUnreadO() ? 'grn' : ''}" data-act="chats">💬 ${LANG === 'en' ? 'Questions' : 'سوالات'}${chatUnreadO() ? ` <b>(${chatUnreadO()})</b>` : ''}</button><button class="tb ${pushOn() ? 'grn' : 'pri'}" data-act="push" title="Notifications">🔔${pushOn() ? ' ✓' : ` ${LANG === 'en' ? 'Turn on alerts' : 'اطلاعات چالو کریں'}`}</button><button class="tb" data-act="settings">⚙️</button><button class="tb" data-act="logout">🚪</button><button class="arcBtn" data-act="arcOpen">${ARC_ICO(22)}<span>ARCHIVE <b>${arcList().length}</b></span></button></div>
+    ${boxTicker()}
     ${triCardHTML()}
     <div class="oTabs oT308">${tabs.map(([k, l]) => `<button class="${O.tab === k ? 'on' : ''} t-${k}" data-act="otab" data-id="${k}">${l}${k !== 'all' ? `<i>${C(k)}</i>` : ''}</button>`).join('')}</div>
     <div class="row"><select class="inp" data-oin="app">${opts}</select>
