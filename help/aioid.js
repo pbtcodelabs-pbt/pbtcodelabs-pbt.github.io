@@ -991,7 +991,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     TK = out; TKAT = Date.now(); tkDraw();
   }
   /* HD0212WE281 (مالک کا حکم): ہر پٹی کی اپنی سمت (⬅️ / ➡️ — اردو والی پہلے سے بائیں سے دائیں) اور رفتار (🐢 / 🐇)؛ پٹی کا نام دبائیں تو چھوٹا مینو */
-  function tkCfg() { let c = {}; try { c = JSON.parse(localStorage.getItem('pbthd_tkcfg') || '{}') || {}; } catch (e) {} TK_ROWS.forEach(r => { c[r[0]] = Object.assign({ dir: 'lr', sp: 1 }, c[r[0]] || {}); }); return c; }
+  function tkCfg() { let c = {}; try { c = JSON.parse(localStorage.getItem('pbthd_tkcfg') || '{}') || {}; } catch (e) {} TK_ROWS.concat([['aw']]).forEach(r => { c[r[0]] = Object.assign({ dir: 'lr', sp: 1 }, c[r[0]] || {}); }); return c; }   /* HD#386: AWACS پٹی کی بھی اپنی سمت / رفتار */
   function tkCfgSet(k, f) { const c = tkCfg(); f(c[k]); c[k].sp = Math.max(0.25, Math.min(4, Math.round(c[k].sp * 100) / 100)); try { localStorage.setItem('pbthd_tkcfg', JSON.stringify(c)); } catch (e) {} const b = document.getElementById('tkBar'); if (b) b.dataset.h = ''; tkDraw(); }
   const TK_HSMAP = { AIO: 'AIO', 'AIO-POS-DIRECT': 'DR', SM: 'SM', FM: 'FM', 'Hifz-progress': 'MD', MA: 'MA', FFPOS: 'FF', DG: 'DG' };
   function tkPick() { try { return localStorage.getItem('pbthd_tkapp') || ''; } catch (e) { return ''; } }
@@ -1012,14 +1012,15 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   function tkHidden() { try { return localStorage.getItem('pbthd_tkhide') === '1'; } catch (e) { return false; } }
   function tkMenu(k, at) {
     const o0 = document.getElementById('tkMenu'); if (o0) { o0.remove(); if (o0.dataset.k === k) return; }
-    const r = TK_ROWS.find(x => x[0] === k); if (!r) return; const c = tkCfg()[k];
+    const r = TK_ROWS.find(x => x[0] === k) || (k === 'aw' ? ['aw', '🛰️ AWACS', '#991b1b'] : null); if (!r) return; const c = tkCfg()[k];
     const m = document.createElement('div'); m.id = 'tkMenu'; m.dataset.k = k; m.dir = 'rtl';
     const rc = at.getBoundingClientRect(); m.style.top = (rc.bottom + 4) + 'px'; m.style.right = '6px';
     m.innerHTML = '<b style="color:' + r[2] + '">' + r[1] + ' — رفتار ' + c.sp + 'x · ' + (c.dir === 'rl' ? 'دائیں ← سے بائیں' : 'بائیں سے → دائیں') + '</b>'
       + '<button data-tkm="lr">➡️ بائیں سے دائیں</button><button data-tkm="rl">⬅️ دائیں سے بائیں</button>'
-      + '<button data-tkm="slow">🐢 آہستہ</button><button data-tkm="fast">🐇 تیز</button><button data-tkm="reset">↺ پہلے جیسی</button><button data-tkm="load">🔄 ابھی تازہ</button>';
+      + '<button data-tkm="slow">🐢 آہستہ</button><button data-tkm="fast">🐇 تیز</button><button data-tkm="reset">↺ پہلے جیسی</button>' + (k === 'aw' ? '<button data-tkm="open">🛰️ AWACS کی سب خبریں</button>' : '<button data-tkm="load">🔄 ابھی تازہ</button>');
     m.addEventListener('click', ev => { const b = ev.target.closest('[data-tkm]'); if (!b) return; ev.stopPropagation(); const a = b.dataset.tkm;
       if (a === 'load') { m.remove(); tkLoad(); return; }
+      if (a === 'open') { m.remove(); try { O.tab = 'awacs'; O.app = ''; go('#/owner'); } catch (e) {} return; }
       tkCfgSet(k, x => { if (a === 'lr' || a === 'rl') x.dir = a; else if (a === 'slow') x.sp = x.sp / 1.4; else if (a === 'fast') x.sp = x.sp * 1.4; else if (a === 'reset') { x.dir = 'lr'; x.sp = 1; } });
       m.remove(); tkMenu(k, document.querySelector('#tkBar .tkL[data-k="' + k + '"]') || at); });
     document.body.appendChild(m);
@@ -1029,7 +1030,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     let b = document.getElementById('tkBar');
     if (!window.Store || !Store.isOwner || !Store.isOwner()) { if (b) { b.remove(); document.body.style.paddingTop = ''; } document.documentElement.style.setProperty('--tkH', '0px'); return; }
     if (!b) {
-      const st = document.createElement('style'); st.textContent = '#tkBar{position:fixed;top:0;left:0;right:0;z-index:2147483000;box-shadow:0 2px 5px rgba(0,0,0,.25);font:700 12.5px/1 Arial,sans-serif}#tkBar .tkR{height:' + TKH + 'px;display:flex;align-items:center;overflow:hidden;color:#fff}#tkBar .tkL{flex:0 0 auto;height:100%;display:flex;align-items:center;padding:0 6px;font-weight:900;background:rgba(0,0,0,.22);white-space:nowrap}#tkBar .tkW{flex:1;overflow:hidden;white-space:nowrap;direction:ltr}#tkBar .tkT{display:inline-block;padding-left:100%;animation:tkM linear infinite}#tkBar .tkR:active .tkT,#tkBar .tkT:hover{animation-play-state:paused}#tkBar .tkI{display:inline-block;margin:0 12px;cursor:pointer;direction:rtl}#tkBar .tkI b{font-family:Arial,sans-serif}#tkBar .tkA{flex:0 0 auto;height:100%;display:flex;align-items:center;padding:0 7px;background:#0f172a;color:#fde68a;cursor:pointer;white-space:nowrap;font-weight:900}#tkBar .tkE{flex:0 0 auto;height:100%;display:flex;align-items:center;padding:0 7px;background:#0f172a;color:#fff;cursor:pointer;font-size:12px}#tkBar.min .tkR{display:none}#tkBar.min{background:#0f172a;height:' + TKH + 'px;width:34px;left:auto;border-radius:0 0 0 10px}#tkBar.min .tkE{display:flex}body:has(#aiOv) #tkBar,body:has(#licOv) #tkBar{display:none}@keyframes tkM{from{transform:translateX(0)}to{transform:translateX(-100%)}}@keyframes tkMr{from{transform:translateX(-100%)}to{transform:translateX(0)}}#tkMenu{position:fixed;z-index:2147483001;background:#fff;color:#0f172a;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3);padding:6px;display:flex;gap:5px;flex-wrap:wrap;max-width:300px;font:700 13px/1.2 Arial,sans-serif}#tkMenu button{border:1px solid #cbd5e1;background:#f8fafc;border-radius:9px;padding:6px 9px;font:inherit;cursor:pointer}#tkMenu b{width:100%;text-align:center;padding:2px 0}';
+      const st = document.createElement('style'); st.textContent = '#tkBar{position:fixed;top:0;left:0;right:0;z-index:2147483000;box-shadow:0 2px 5px rgba(0,0,0,.25);font:700 12.5px/1 Arial,sans-serif}#tkBar .tkR{height:' + TKH + 'px;display:flex;align-items:center;overflow:hidden;color:#fff}#tkBar .tkL,#tkBar .tkA,#tkBar .tkE{position:relative;z-index:3}#tkBar .tkW{position:relative;z-index:1}#tkBar .tkL{flex:0 0 auto;height:100%;display:flex;align-items:center;padding:0 6px;font-weight:900;background:rgba(0,0,0,.22);white-space:nowrap}#tkBar .tkW{flex:1;overflow:hidden;white-space:nowrap;direction:ltr}#tkBar .tkT{display:inline-block;padding-left:100%;animation:tkM linear infinite}#tkBar .tkR:active .tkT,#tkBar .tkT:hover{animation-play-state:paused}#tkBar .tkI{display:inline-block;margin:0 12px;cursor:pointer;direction:rtl}#tkBar .tkI b{font-family:Arial,sans-serif}#tkBar .tkA{flex:0 0 auto;height:100%;display:flex;align-items:center;padding:0 7px;background:#0f172a;color:#fde68a;cursor:pointer;white-space:nowrap;font-weight:900}#tkBar .tkE{flex:0 0 auto;height:100%;display:flex;align-items:center;padding:0 7px;background:#0f172a;color:#fff;cursor:pointer;font-size:12px}#tkBar.min .tkR{display:none}#tkBar.min{background:#0f172a;height:' + TKH + 'px;width:34px;left:auto;border-radius:0 0 0 10px}#tkBar.min .tkE{display:flex}body:has(#aiOv) #tkBar,body:has(#licOv) #tkBar{display:none}@keyframes tkM{from{transform:translateX(0)}to{transform:translateX(-100%)}}@keyframes tkMr{from{transform:translateX(-100%)}to{transform:translateX(0)}}#tkMenu{position:fixed;z-index:2147483001;background:#fff;color:#0f172a;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3);padding:6px;display:flex;gap:5px;flex-wrap:wrap;max-width:300px;font:700 13px/1.2 Arial,sans-serif}#tkMenu button{border:1px solid #cbd5e1;background:#f8fafc;border-radius:9px;padding:6px 9px;font:inherit;cursor:pointer}#tkMenu b{width:100%;text-align:center;padding:2px 0}';
       document.head.appendChild(st);
       b = document.createElement('div'); b.id = 'tkBar'; b.dir = 'rtl';
       b.addEventListener('click', ev => {
@@ -1065,10 +1066,10 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   function tkAw() {
     try {
       if (typeof awOpen !== 'function') return null;
-      const L = awOpen().sort((p, q) => (q.created || 0) - (p.created || 0)).slice(0, 15);
-      if (!L.length) return { n: 0, row: ['<div class="tkR" style="background:#166534">', '<span class="tkL" data-aw="1">🛰️ AWACS 0</span><div class="tkW" data-aw="1" style="direction:rtl;padding:0 8px;color:#dcfce7;cursor:pointer">🟢 سب صاف — کسی ایپ میں کوئی خطرہ نہیں</div>'] };
+      const L = awOpen().sort((p, q) => (q.created || 0) - (p.created || 0)).slice(0, 15), ac = tkCfg().aw;
+      if (!L.length) return { n: 0, row: ['<div class="tkR" style="background:#166534">', '<span class="tkL" data-k="aw">🛰️ AWACS 0 ⚙️</span><div class="tkW" data-aw="1" style="direction:rtl;padding:0 8px;color:#dcfce7;cursor:pointer">🟢 سب صاف — کسی ایپ میں کوئی خطرہ نہیں</div>'] };
       const one = i => { const k = awKind(i); return '<span class="tkI" data-awi="' + esc(i.id) + '">' + k[0] + ' <b style="background:rgba(255,255,255,.22);border-radius:6px;padding:1px 5px">' + esc(AN(appOf(i.app))) + '</b> #' + esc(String(i.no || '')) + ' ' + esc(k[1]) + ': ' + esc(String(awShort(i)).slice(0, 140)) + '</span>'; };
-      return { n: L.length, row: ['<div class="tkR" style="background:#991b1b">', '<span class="tkL" data-aw="1" style="background:#450a0a">🛰️ AWACS ' + L.length + '</span><div class="tkW"><span class="tkT" style="color:#fff;animation-name:tkMr;animation-duration:' + Math.max(20, L.length * 14) + 's">' + L.map(one).join(' ◆ ') + '</span></div>'] };
+      return { n: L.length, row: ['<div class="tkR" style="background:#991b1b">', '<span class="tkL" data-k="aw" style="background:#450a0a">🛰️ AWACS ' + L.length + ' ⚙️</span><div class="tkW"><span class="tkT" style="color:#fff;animation-name:' + (ac.dir === 'rl' ? 'tkM' : 'tkMr') + ';animation-duration:' + Math.round(Math.max(20, L.length * 14) / ac.sp) + 's">' + L.map(one).join(' ◆ ') + '</span></div>'] };
     } catch (e) { return null; }
   }
   window.__tkDraw = () => { try { tkDraw(); } catch (e) {} };
