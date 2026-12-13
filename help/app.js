@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#386';
+const APP_VERSION = 'HD#387';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🛰️ AWACS پٹی کی اپنی ⚙️ سیٹنگ — سمت (دائیں / بائیں) اور رفتار (🐢 / 🐇)، باقی پٹیوں جیسی؛ نام اور ⚙️ ہمیشہ اوپر، چلتی خبر کے نیچے نہیں جاتے۔ AWACS اب ہیلپ ڈیسک کھلتے ہی سب سے اوپر باریک چلتی پٹی میں (پیکج / ٹرائل / نئے والی پٹیوں کے ساتھ) — سب ایپس کی خبریں اکٹھی، خبر دبائیں تو وہی مسئلہ کھلے؛ سب صاف ہو تو سبز پٹی۔ AWACS: ہر خبر کے اوپر صاف اردو جملہ (📝 کس نے، کس گاہک کا، کیا ہوا) + کریش / خرابی کے پیغام / رکے بل کے ساتھ اسی لمحے کی اسکرین کی تصویر (گٹھڑی میں بھی) — AUTOMATIC WARNING AND COUNTERMEASURES SYSTEM: فروٹ منڈی، سبزی منڈی، AIO، AIO Direct اور MCS کی ہر خودکار خبر (کریش، خرابی کا پیغام، اندر کی غلطی، رکا بل، ڈیٹا جانچ، ڈبہ) الگ ٹیب «🛰️ AWACS» میں، اوپر چلتی پٹی — عام مسائل سے الگ؛ گٹھڑی خود';
+const UPDATE_NOTE = '🔔 AWACS کی خبر اب ہیلپ ڈیسک کھولے بغیر سیدھا فون کی اسکرین پر (ایپ کا نام، کیا ہوا، اردو جملہ) — ایک بار 🔔 «اطلاعات چالو کریں» دبائیں۔ AWACS پٹی کی اپنی ⚙️ سیٹنگ — سمت (دائیں / بائیں) اور رفتار (🐢 / 🐇)، باقی پٹیوں جیسی؛ نام اور ⚙️ ہمیشہ اوپر، چلتی خبر کے نیچے نہیں جاتے۔ AWACS اب ہیلپ ڈیسک کھلتے ہی سب سے اوپر باریک چلتی پٹی میں (پیکج / ٹرائل / نئے والی پٹیوں کے ساتھ) — سب ایپس کی خبریں اکٹھی، خبر دبائیں تو وہی مسئلہ کھلے؛ سب صاف ہو تو سبز پٹی۔ AWACS: ہر خبر کے اوپر صاف اردو جملہ (📝 کس نے، کس گاہک کا، کیا ہوا) + کریش / خرابی کے پیغام / رکے بل کے ساتھ اسی لمحے کی اسکرین کی تصویر (گٹھڑی میں بھی) — AUTOMATIC WARNING AND COUNTERMEASURES SYSTEM: فروٹ منڈی، سبزی منڈی، AIO، AIO Direct اور MCS کی ہر خودکار خبر (کریش، خرابی کا پیغام، اندر کی غلطی، رکا بل، ڈیٹا جانچ، ڈبہ) الگ ٹیب «🛰️ AWACS» میں، اوپر چلتی پٹی — عام مسائل سے الگ؛ گٹھڑی خود';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -2649,6 +2649,29 @@ function ownerBadge() {
     navigator.serviceWorker.ready.then(r => r.showNotification('❓ PBT Help Desk', { body: pushBody(c), tag: 'pbthd', renotify: true, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: './#/owner' } })).catch(() => {});
   }
   lastBadge = { maxNo };
+  awSync(false);
+}
+/* HD#387 (مالک کا حکم — «ہیلپ ڈیسک کھولے بغیر AWACS کی خبر فون پر»): مالک کے فون کی اطلاع والی رکنیت سرور (Cloudflare) کو بھی —
+   کسی ایپ میں AWACS خبر بنے تو سرور فوراً اسی فون پر اطلاع بھیجتا ہے۔ 🔔 چالو کرتے وقت، اور پھر روز ایک بار خود تازہ */
+const AW_API = 'https://aio-pos-verify.pbtcodelabs.workers.dev/hdaw';
+let awSyncing = false, awLast = 0, awQ = Promise.resolve();
+function awSync(hello) { awQ = awQ.then(() => awSync1(hello)); return awQ; }
+async function awSync1(hello) {
+  try {
+    if (!Store.isOwner() || Store.mode !== 'cloud' || !window.Notification || Notification.permission !== 'granted') return false;
+    const day = new Date().toISOString().slice(0, 10);
+    if (!hello && localStorage.getItem('pbthd_awsub') === day) return false;
+    if (!hello && Date.now() - awLast < 600000) return false;
+    awLast = Date.now(); awSyncing = true;
+    const P = await Store.pushGet(); let subs = []; try { subs = JSON.parse(P.subs || '[]'); } catch (e) {}
+    if (!P.vpub || !P.vd || !subs.length) return false;
+    const tok = await Store.idToken(); if (!tok) return false;
+    const r = await fetch(AW_API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+      body: JSON.stringify({ act: 'sub', hello: !!hello, vpub: P.vpub, vd: P.vd, subs: subs.map(s => ({ endpoint: s.endpoint, p256dh: s.p256dh, auth: s.auth })) }) });
+    const j = await r.json().catch(() => ({}));
+    if (j && j.ok) localStorage.setItem('pbthd_awsub', day);
+    return !!(j && j.ok);
+  } catch (e) { return false; } finally { awSyncing = false; }
 }
 function pushBody(c) { return `🔴 ${c.nw} نئے · 🔵 ${c.wk} پر کام جاری · ⏳ ${c.appr} منظوری کے منتظر`; }
 // 🔔 اطلاعات چالو: اجازت، VAPID چابی (پہلی بار براؤزر میں بنتی ہے، فائربیس push/owner میں صرف مالک کے لیے)، فون کی رکنیت محفوظ
@@ -2691,6 +2714,7 @@ async function enablePush() {
     reg.showNotification('❓ PBT Help Desk', { body: '✅ ' + (E ? 'Notifications on — ' : 'اطلاعات چالو — ') + pushBody(hdCounts()), tag: 'pbthd', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: './#/owner' } });
     ownerBadge(); render();
     toast(E ? '✅ Notifications on' : '✅ اطلاعات چالو ہو گئیں', 4000);
+    awSync(true).then(ok => toast(ok ? '🛰️ AWACS: ' + (E ? 'warnings will come to this phone even when Help Desk is closed' : 'اب ہیلپ ڈیسک بند ہو تب بھی ہر خطرے کی خبر اسی فون پر آئے گی') : '⚠️ AWACS ' + (E ? 'server link failed — tap 🔔 again later' : 'سرور سے رابطہ نہیں ہوا — تھوڑی دیر بعد 🔔 دوبارہ دبائیں'), 7000));
   } catch (e) {
     console.warn(e);
     toast(/permission/i.test(String(e && (e.code || e.message))) ? (E ? '❌ Publish the new Firestore rules first' : '❌ پہلے فائربیس میں نئے اصول Publish کریں') : '❌ ' + (e && e.message || e), 7000);
