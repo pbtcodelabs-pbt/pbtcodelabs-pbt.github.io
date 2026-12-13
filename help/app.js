@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#384';
+const APP_VERSION = 'HD#385';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🛰️ AWACS: ہر خبر کے اوپر صاف اردو جملہ (📝 کس نے، کس گاہک کا، کیا ہوا) + کریش / خرابی کے پیغام / رکے بل کے ساتھ اسی لمحے کی اسکرین کی تصویر (گٹھڑی میں بھی) — AUTOMATIC WARNING AND COUNTERMEASURES SYSTEM: فروٹ منڈی، سبزی منڈی، AIO، AIO Direct اور MCS کی ہر خودکار خبر (کریش، خرابی کا پیغام، اندر کی غلطی، رکا بل، ڈیٹا جانچ، ڈبہ) الگ ٹیب «🛰️ AWACS» میں، اوپر چلتی پٹی — عام مسائل سے الگ؛ گٹھڑی خود';
+const UPDATE_NOTE = '🛰️ AWACS اب ہیلپ ڈیسک کھلتے ہی سب سے اوپر باریک چلتی پٹی میں (پیکج / ٹرائل / نئے والی پٹیوں کے ساتھ) — سب ایپس کی خبریں اکٹھی، خبر دبائیں تو وہی مسئلہ کھلے؛ سب صاف ہو تو سبز پٹی۔ AWACS: ہر خبر کے اوپر صاف اردو جملہ (📝 کس نے، کس گاہک کا، کیا ہوا) + کریش / خرابی کے پیغام / رکے بل کے ساتھ اسی لمحے کی اسکرین کی تصویر (گٹھڑی میں بھی) — AUTOMATIC WARNING AND COUNTERMEASURES SYSTEM: فروٹ منڈی، سبزی منڈی، AIO، AIO Direct اور MCS کی ہر خودکار خبر (کریش، خرابی کا پیغام، اندر کی غلطی، رکا بل، ڈیٹا جانچ، ڈبہ) الگ ٹیب «🛰️ AWACS» میں، اوپر چلتی پٹی — عام مسائل سے الگ؛ گٹھڑی خود';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -2936,7 +2936,6 @@ function vOwner() {
     <div class="card" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
       <b style="font-size:19px;flex:1;white-space:nowrap">🛠️ ${LANG === 'en' ? 'Developer panel' : 'ڈویلپر پینل'}</b>
       <button class="tb ${chatUnreadO() ? 'grn' : ''}" data-act="chats">💬 ${LANG === 'en' ? 'Questions' : 'سوالات'}${chatUnreadO() ? ` <b>(${chatUnreadO()})</b>` : ''}</button><button class="tb ${pushOn() ? 'grn' : 'pri'}" data-act="push" title="Notifications">🔔${pushOn() ? ' ✓' : ` ${LANG === 'en' ? 'Turn on alerts' : 'اطلاعات چالو کریں'}`}</button><button class="tb" data-act="settings">⚙️</button><button class="tb" data-act="logout">🚪</button><button class="arcBtn" data-act="arcOpen">${ARC_ICO(22)}<span>ARCHIVE <b>${arcList().length}</b></span></button></div>
-    ${awTicker()}
     ${O.tab === 'awacs' ? awPanel() : ''}
     ${triCardHTML()}
     <div class="oTabs oT308">${tabs.map(([k, l]) => `<button class="${O.tab === k ? 'on' : ''} t-${k}" data-act="otab" data-id="${k}">${l}${k !== 'all' ? `<i>${C(k)}</i>` : ''}</button>`).join('')}</div>
@@ -3389,6 +3388,7 @@ function render() {
   if (R.v === 'new' && F && F.acct) { setTimeout(acctSend, 300); }
   else if (R.v === 'new') { bindForm(); const ft = $('#fText'); if (ft && ft.value) { ft.style.height = 'auto'; ft.style.height = Math.min(ft.scrollHeight + 4, Math.round(innerHeight * 0.6)) + 'px'; } }
   if (DET && $('#ov').classList.contains('on')) sheet(detailHTML(), true);
+  if (window.__tkDraw) window.__tkDraw();   /* HD#385: اوپر والی 🛰️ AWACS پٹی فوراً تازہ */
 }
 let rT = 0;
 function softRender() {
