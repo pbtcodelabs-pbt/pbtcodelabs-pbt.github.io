@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#378';
+const APP_VERSION = 'HD#379';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '📦 فروٹ منڈی / سبزی منڈی کے کلاؤڈ ڈبے 60% سے اوپر جائیں تو پیلی احتیاطی خبر — اوپر چلتی پٹی + «📦 ڈبوں کی خبر» ٹیب؛ گٹھڑی خود تیار';
+const UPDATE_NOTE = '👥 فروٹ منڈی / سبزی منڈی: اس ایپ کے سب مسئلے اس کے سب فونوں پر «بھیجے گئے مسائل» میں — مالک کو ہر ایپ کے اندر سب مسئلے؛ باقی ایپس میں ہر صارف کو صرف اپنے';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -380,8 +380,32 @@ function archSync() {
   keys.slice(1000).forEach(k => delete A[k]);   /* HD2911SU224: گاہک کے فون میں 30 گھنٹے / کوئی وقت کا فلٹر نہیں — صرف گاہک خود حذف کرے؛ حد 120 سے 1000 */
   ls.set('mineArch', A);
 }
+/* HD#379 (مالک کا حکم، 13 دسمبر 2026): ایک دکان والی ایپس (ابھی فروٹ منڈی، سبزی منڈی — صرف صدام بھائی) میں «بھیجے گئے مسائل» میں
+   اس ایپ کے سب مسئلے — مالک کے فون کے اور دکان کے ہر فون کے (نام / نمبر چھپے)؛ AIO وغیرہ میں ہر گاہک کو صرف اپنے۔
+   فائربیس کے اصول نہیں بدلے: مالک کا ہیلپ ڈیسک کھلا ہو تو ان ایپس کے مسئلے خود 🌐 (pub) ہو جاتے ہیں (کریش / ڈبے / درخواستیں نہیں)۔
+   مالک لاگ اِن ہو تو ایپ کے اندر سے کھولنے پر اس ایپ کے سارے مسئلے۔ ترتیب: CFG.shareApps (ڈویلپر پینل میں ایپ چن کر «👥» بٹن) */
+const shareApps = () => (CFG && CFG.shareApps && Array.isArray(CFG.shareApps.ids)) ? CFG.shareApps.ids : ['FM', 'SM'];
+const isShared = a => shareApps().includes(a);
+const embApp = () => { try { const q = new URLSearchParams(location.search).get('app'); return q ? appOf(q).id : ''; } catch (e) { return ''; } };
+const shareOk = i => !isCrash(i) && !isReq(i) && !i.arch;
+const SHARE_DONE = new Set();
+function shareSweep() {
+  try {
+    if (!Store.isOwner()) return;
+    ISSUES.filter(i => isShared(i.app) && !i.pub && shareOk(i) && i.status !== 'dup' && !SHARE_DONE.has(i.id)).slice(0, 40).forEach(i => { SHARE_DONE.add(i.id); Store.update(i.id, { pub: true }).catch(() => {}); });
+  } catch (e) {}
+}
+function shareToggle(a) {
+  const ids = shareApps().slice(), on = ids.includes(a);
+  const nx = on ? ids.filter(x => x !== a) : ids.concat(a);
+  CFG.shareApps = { ids: nx, at: Date.now() };
+  try { Store.setCfg({ shareApps: CFG.shareApps }).catch(() => {}); } catch (e) {}
+  if (!on) shareSweep();
+  render();
+}
 const myList = () => {
-  const own = ISSUES.filter(i => i.dev === DEV), have = new Set(ISSUES.map(i => i.id));
+  const cur = embApp();
+  const own = ISSUES.filter(i => i.dev === DEV || (cur && i.app === cur && (Store.isOwner() ? !isReq(i) : (isShared(cur) && i.pub && shareOk(i))))), have = new Set(ISSUES.map(i => i.id));
   /* HD0212WE263 (#522 — «حل شدہ مسئلے پینڈنگ شو ہوتے ہیں»): فون کی محفوظ نقل صرف اسی وقت بدلتی ہے جب مسئلہ سرور کی فہرست میں ہو۔ حل ہونے کے بعد مالک اسے مین ہیلپ ڈیسک سے
      حذف کر دے (30 گھنٹے بعد صفائی) تو نقل میں آخری حالت «نیا / Pending» ہی اٹکی رہ جاتی تھی۔ اب: سرور کی فہرست آ چکی ہو اور مسئلہ اس میں نہ ہو (حل ہو کر صاف ہو چکا) تو نقل «✅ حل» دکھے۔ */
   const loc = Object.values(archGet()).filter(o => o && o.id && !have.has(o.id)).map(o => {
@@ -2112,7 +2136,7 @@ function vMine() {
   const l = myList();
   setTimeout(markMineSeen, 2500);
   return `<div class="secT top">📋 ${T('mine')}</div>` +
-    (l.length ? l.map(i => issueCard(i, { mine: true, showApp: true, full: true, resend: true })).join('') : `<div class="card empty"><span class="e">📭</span>${T('noMine')}</div>`) + foot();
+    (l.length ? l.map(i => { const me = i.dev === DEV || !!i._loc; return (me ? '' : `<div class="shTag379">👥 ${LANG === 'en' ? 'From another phone of this app' : 'اسی ایپ کے دوسرے فون سے'}</div>`) + issueCard(i, { mine: true, showApp: true, full: me || Store.isOwner(), resend: me }); }).join('') : `<div class="card empty"><span class="e">📭</span>${T('noMine')}</div>`) + foot();
 }
 function vOne() {
   const i = ISSUES.find(x => x.id === R.a);
@@ -2883,7 +2907,7 @@ function vOwner() {
     <div class="row"><select class="inp" data-oin="app">${opts}</select>
       <select class="inp" data-oin="sort"><option value="old" ${O.sort === 'old' ? 'selected' : ''}>⏳ ${LANG === 'en' ? 'Oldest first' : 'پرانے پہلے'}</option><option value="new" ${O.sort === 'new' ? 'selected' : ''}>🕒 ${LANG === 'en' ? 'Newest' : 'نئے پہلے'}</option><option value="votes" ${O.sort === 'votes' ? 'selected' : ''}>👋 ${LANG === 'en' ? 'Most voted' : 'زیادہ لوگ پہلے'}</option></select>
       <input class="inp" data-oin="q" value="${esc(O.q)}" placeholder="🔍 ${LANG === 'en' ? 'HD no, name, phone, text' : 'HD نمبر، نام، موبائل، متن'}"></div>
-    ${O.app && O.app !== 'HD' ? `<div class="arcBar">${isArc(O.app) ? `<button class="tb" data-act="arcOut" data-id="${esc(O.app)}">${ARC_ICO(22)} ↩️ ${LANG === 'en' ? 'Back to list' : 'فہرست میں واپس'}</button>` : `<button class="tb" data-act="arcIn" data-id="${esc(O.app)}">${ARC_ICO(22)} ${LANG === 'en' ? 'Move to ARCHIVE' : 'ARCHIVE میں رکھیں'}</button>`}</div>` : ''}
+    ${O.app && O.app !== 'HD' ? `<div class="arcBar"><button class="tb ${isShared(O.app) ? 'grn' : ''}" data-act="shareTog" data-id="${esc(O.app)}">👥 ${isShared(O.app) ? (LANG === 'en' ? 'Everyone in this app sees all its issues: ON' : 'اس ایپ کے سب مسئلے سب کو: آن') : (LANG === 'en' ? 'Each user sees only own: tap to share' : 'ہر صارف کو صرف اپنے — سب کو دکھانے کے لیے دبائیں')}</button>${isArc(O.app) ? `<button class="tb" data-act="arcOut" data-id="${esc(O.app)}">${ARC_ICO(22)} ↩️ ${LANG === 'en' ? 'Back to list' : 'فہرست میں واپس'}</button>` : `<button class="tb" data-act="arcIn" data-id="${esc(O.app)}">${ARC_ICO(22)} ${LANG === 'en' ? 'Move to ARCHIVE' : 'ARCHIVE میں رکھیں'}</button>`}</div>` : ''}
     <div class="ownGrid">${cards || `<div class="card empty"><span class="e">🎉</span>${LANG === 'en' ? 'Nothing here' : 'یہاں کچھ نہیں'}</div>`}</div>
   </div>${foot()}`;
 }
@@ -4430,6 +4454,7 @@ document.addEventListener('click', async e => {
     case 'ctlSave': ctlSave(); break;
     case 'ctlUse': { const r = t.closest('[data-ctl]'), x = r && r.querySelector('[data-k="minVer"]'); if (x) x.value = LATEST[id] || ''; } break;
     case 'crashInfo': crashInfoSheet(); break;
+    case 'shareTog': shareToggle(id); break;   /* HD#379 */
     case 'crashCopy': zipCopy(window.__crashSnip || ''); break;
     case 'pwEye': ['#pwOld', '#pwNew', '#pwNew2'].forEach(k => { const x = $(k); if (x) x.type = x.type === 'password' ? 'text' : 'password'; }); break;
     case 'chPw': {
@@ -4656,7 +4681,7 @@ $('#vclose').addEventListener('click', () => $('#viewer').classList.remove('on')
   busy(false);
   let first = true;
   Store.watch((list, cfg) => {
-    ISSUES = list; CFG = cfg || {}; if (list && list.length && !LIVE_T) LIVE_T = setTimeout(() => { LIVE_OK = true; try { softRender(); } catch (e) {} }, 5000); ordAdopt(); try { archSync(); } catch (e) {}
+    ISSUES = list; CFG = cfg || {}; try { shareSweep(); } catch (e) {} if (list && list.length && !LIVE_T) LIVE_T = setTimeout(() => { LIVE_OK = true; try { softRender(); } catch (e) {} }, 5000); ordAdopt(); try { archSync(); } catch (e) {}
     if (first) { first = false; render(); const u = unseenMine(); if (u && R.v !== 'mine') setTimeout(() => toast(T('updatedMine'), 4000), 600); try { if (Store.isOwner()) { fcAutoSoon(); setTimeout(triWatch, 1200); } } catch (e) {} return; }
     softRender();
     try { if (Store.isOwner()) setTimeout(triWatch, 500); } catch (e) {}
