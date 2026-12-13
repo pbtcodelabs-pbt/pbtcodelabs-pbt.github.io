@@ -223,7 +223,34 @@
   }
   function crFlush() { while (crQ.length) { try { crFrame.contentWindow.postMessage({ pbthdCrash: crQ.shift() }, '*'); } catch (e) { break; } } }
   window.addEventListener('message', function (e) { if (e.data && e.data.pbthdCrashReady && crFrame && e.source === crFrame.contentWindow) { crReady = true; crFlush(); } });
-  function crash(msg, file, line, col, stack) {
+  /* 🛰️ HD#384 (مالک کا حکم، 13 دسمبر 2026): AWACS کی ہر خبر کے اوپر صاف اردو جملہ (📝) + اسکرین کی خبروں (کریش، خرابی کا پیغام، رکا بل) کے ساتھ
+     اسی لمحے کی اسکرین کی تصویر — help/h2c.min.js (html2canvas 1.4.1، MIT)، صرف دکھتا حصہ، چھوٹا JPEG، ایک فون سے دن میں زیادہ سے زیادہ 4؛ تصویر صرف مالک دیکھتا ہے (blobs اصول)۔ */
+  var AWN = { FM: 'فروٹ منڈی', SM: 'سبزی منڈی', AIO: 'AIO POS', 'AIO-POS-DIRECT': 'AIO Direct', MCS: 'My City Shines' };
+  var SHOT_K = 'pbthd_awshot', h2cP = null;
+  function shotOk() { try { var d = JSON.parse(localStorage.getItem(SHOT_K) || '{}') || {}, day = new Date().toDateString(); if (d.day !== day) d = { day: day, n: 0 }; if (d.n >= 4) return false; d.n++; localStorage.setItem(SHOT_K, JSON.stringify(d)); return true; } catch (e) { return false; } }
+  function h2c() { if (window.html2canvas) return Promise.resolve(window.html2canvas); if (!h2cP) h2cP = new Promise(function (res, rej) { var s = document.createElement('script'); s.src = BASE + 'h2c.min.js'; s.onload = function () { window.html2canvas ? res(window.html2canvas) : rej(); }; s.onerror = rej; document.head.appendChild(s); }); return h2cP; }
+  function snap() {
+    return new Promise(function (res) {
+      var done = false, fin = function (v) { if (!done) { done = true; res(v || ''); } };
+      setTimeout(fin, 9000);
+      setTimeout(function () {
+        h2c().then(function (H) {
+          var sc = Math.min(1, 540 / Math.max(1, innerWidth));
+          return H(document.body, { x: scrollX, y: scrollY, width: innerWidth, height: innerHeight, windowWidth: innerWidth, windowHeight: innerHeight, scale: sc, logging: false, useCORS: true, backgroundColor: '#ffffff',
+            ignoreElements: function (el) { return el.tagName === 'IFRAME' || el.tagName === 'VIDEO'; } });
+        }).then(function (c) { var u = ''; try { u = c.toDataURL('image/jpeg', 0.6); } catch (e) {} fin(u.length > 100 && u.length < 900000 ? u : ''); }).catch(function () { fin(''); });
+      }, 350);   /* پاپ اپ پوری طرح نظر آ جائے */
+    });
+  }
+  function urLine(app, msg, w, ur) {
+    if (ur) return String(ur).slice(0, 400);
+    var a = AWN[app] || app, who2 = w.name ? '«' + w.name + '»' : 'ایک صارف', m = String(msg || '');
+    if (/^⚠️ APP-ALERT: /.test(m)) return a + ' میں ' + who2 + ' کے فون پر ایپ نے یہ خرابی کا پیغام دکھایا: «' + m.replace(/^⚠️ APP-ALERT: /, '').slice(0, 160) + '»';
+    if (/^🐞 CONSOLE-ERROR: /.test(m)) return a + ' میں ' + who2 + ' کے فون پر ایپ کے اندر ایک غلطی ہوئی (گاہک کو نظر نہیں آئی): ' + m.replace(/^🐞 CONSOLE-ERROR: /, '').slice(0, 140);
+    if (/^Unhandled promise/.test(m)) return a + ' میں ' + who2 + ' کے فون پر کوئی کام ادھورا رہ گیا (پیچھے کی غلطی): ' + m.replace(/^Unhandled promise: /, '').slice(0, 140);
+    return a + ' میں ' + who2 + ' کے فون پر ایپ میں کوڈ کی غلطی (کریش) آئی — ہو سکتا ہے کوئی بٹن / صفحہ کام نہ کرے: ' + m.slice(0, 140);
+  }
+  function crash(msg, file, line, col, stack, opt) {
     try {
       if (!/^https:/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname) || /[?&]nocrash=1/.test(location.search)) return;
       msg = String(msg || '').slice(0, 600); file = String(file || ''); stack = String(stack || '').slice(0, 3500);
@@ -238,8 +265,12 @@
       if (d.s[sig] || d.n >= (W ? 15 : 5)) return;
       d.s[sig] = now; d.n++; crSess++; try { localStorage.setItem(CR_K, JSON.stringify(d)); } catch (e) {}
       var w = who(), fl = file.replace(/^https?:\/\/[^/]+/, '').replace(/\?.*$/, '') || '(inline)';
-      crSend({ app: app, ver: ver, name: w.name || '', phone: w.phone || '', id: w.id || '', dev: devModel(), msg: msg, file: fl + (line ? ':' + line + (col ? ':' + col : '') : ''),
-        stack: stack, url: location.href.replace(/[?#].*$/, '').slice(0, 200), sig: sig, lang: EN_APPS[app] ? 'en' : 'ur' });
+      opt = opt || {};
+      var p = { app: app, ver: ver, name: w.name || '', phone: w.phone || '', id: w.id || '', dev: devModel(), msg: msg, file: fl + (line ? ':' + line + (col ? ':' + col : '') : ''),
+        stack: stack, url: location.href.replace(/[?#].*$/, '').slice(0, 200), sig: sig, lang: EN_APPS[app] ? 'en' : 'ur' };
+      if (W) p.ur = urLine(app, msg, w, opt.ur);
+      var wantShot = W && opt.shot !== false && (opt.shot === true || !/^(🐞 CONSOLE-ERROR|🩺 DATA-CHECK|📦 BOX)/.test(msg));
+      if (wantShot && shotOk()) snap().then(function (u) { if (u) p.shot = u; crSend(p); }); else crSend(p);
     } catch (e) {}
   }
   window.addEventListener('error', function (e) {
@@ -322,7 +353,7 @@
   window.PBTHelp = {
     open: open, close: close, button: button,
     config: function (o) { Object.assign(CFG, o || {}); },
-    crash: function (err, extra) { crash((err && err.message) || String(err), extra && extra.file, 0, 0, err && err.stack); },   /* ایپ خود بھی بھیج سکے */
+    crash: function (err, extra) { crash((err && err.message) || String(err), extra && extra.file, 0, 0, err && err.stack, { ur: extra && extra.ur, shot: extra && extra.shot }); },   /* ایپ خود بھی بھیج سکے؛ HD#384: extra.ur = اردو جملہ، extra.shot = تصویر ہاں / نہیں */
     ctl: ctlCheck
   };
   css();

@@ -24,6 +24,7 @@ async function add(p) {
   await ready;
   const text = [
     '[AUTO-CRASH] ' + clip(p.msg, 500),
+  ].concat(p.ur ? ['📝 ' + clip(p.ur, 400)] : []).concat([
     '📱 App: ' + clip(p.app, 40) + (p.ver ? ' · ' + clip(p.ver, 40) : ''),
     '👤 ' + (clip(p.name, 60) || '—') + '  📞 ' + (clip(p.phone, 30) || '—') + '  🆔 ' + (clip(p.id, 40) || '—'),
     '💻 Device: ' + clip(p.dev, 120),
@@ -32,14 +33,16 @@ async function add(p) {
     '🧵 Stack:',
     clip(p.stack, 3500) || '(no stack)',
     '#sig:' + clip(p.sig, 20)
-  ].join('\n').slice(0, 5900);
+  ]).join('\n').slice(0, 5900);
+  const shot = (typeof p.shot === 'string' && /^data:image\/jpeg;base64,/.test(p.shot) && p.shot.length < 950000) ? p.shot : '';   /* HD#384: AWACS اسکرین شاٹ */
   const cref = F.doc(db, 'meta', 'counter');
   const no = await F.runTransaction(db, async t => { const s = await t.get(cref); const n = (s.exists() ? s.data().v : 0) + 1; t.set(cref, { v: n }); return n; });
   const ref = F.doc(F.collection(db, 'issues')), now = Date.now();
   const b = F.writeBatch(db);
-  b.set(ref, { no, app: clip(p.app, 40) || 'other', type: 'bug', text, ptext: '', ver: clip(p.ver, 40), dev: clip(p.dev, 120), shots: 0, audio: false,
+  b.set(ref, { no, app: clip(p.app, 40) || 'other', type: 'bug', text, ptext: '', ver: clip(p.ver, 40), dev: clip(p.dev, 120), shots: shot ? 1 : 0, audio: false,
     lang: p.lang === 'en' ? 'en' : 'ur', hold: '', uid: user.uid, created: now, upd: now, status: 'new', pub: false, metoo: [], reply: '', replyAt: 0, doneAt: 0, dupOf: 0 });
   b.set(F.doc(db, 'issues', ref.id, 'priv', 'c'), { name: clip(p.name, 60), phone: clip(p.phone, 30), uid: user.uid });
+  if (shot) b.set(F.doc(F.collection(db, 'blobs')), { issue: ref.id, kind: 'shot', data: shot, uid: user.uid, created: now });
   await b.commit();
 }
 let chain = Promise.resolve();
