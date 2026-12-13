@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#387';
+const APP_VERSION = 'HD#388';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🔔 AWACS کی خبر اب ہیلپ ڈیسک کھولے بغیر سیدھا فون کی اسکرین پر (ایپ کا نام، کیا ہوا، اردو جملہ) — ایک بار 🔔 «اطلاعات چالو کریں» دبائیں۔ AWACS پٹی کی اپنی ⚙️ سیٹنگ — سمت (دائیں / بائیں) اور رفتار (🐢 / 🐇)، باقی پٹیوں جیسی؛ نام اور ⚙️ ہمیشہ اوپر، چلتی خبر کے نیچے نہیں جاتے۔ AWACS اب ہیلپ ڈیسک کھلتے ہی سب سے اوپر باریک چلتی پٹی میں (پیکج / ٹرائل / نئے والی پٹیوں کے ساتھ) — سب ایپس کی خبریں اکٹھی، خبر دبائیں تو وہی مسئلہ کھلے؛ سب صاف ہو تو سبز پٹی۔ AWACS: ہر خبر کے اوپر صاف اردو جملہ (📝 کس نے، کس گاہک کا، کیا ہوا) + کریش / خرابی کے پیغام / رکے بل کے ساتھ اسی لمحے کی اسکرین کی تصویر (گٹھڑی میں بھی) — AUTOMATIC WARNING AND COUNTERMEASURES SYSTEM: فروٹ منڈی، سبزی منڈی، AIO، AIO Direct اور MCS کی ہر خودکار خبر (کریش، خرابی کا پیغام، اندر کی غلطی، رکا بل، ڈیٹا جانچ، ڈبہ) الگ ٹیب «🛰️ AWACS» میں، اوپر چلتی پٹی — عام مسائل سے الگ؛ گٹھڑی خود';
+const UPDATE_NOTE = '🔔 گھنٹی اب خود بند نہیں ہوتی — ایک بار اجازت دے دی تو ہیلپ ڈیسک ہر بار کھلتے ہی اطلاع کا رابطہ خود جانچ کر دوبارہ جوڑ دیتا ہے۔ 🔔 AWACS کی خبر اب ہیلپ ڈیسک کھولے بغیر سیدھا فون کی اسکرین پر (ایپ کا نام، کیا ہوا، اردو جملہ) — ایک بار 🔔 «اطلاعات چالو کریں» دبائیں۔ AWACS پٹی کی اپنی ⚙️ سیٹنگ — سمت (دائیں / بائیں) اور رفتار (🐢 / 🐇)، باقی پٹیوں جیسی؛ نام اور ⚙️ ہمیشہ اوپر، چلتی خبر کے نیچے نہیں جاتے۔ AWACS اب ہیلپ ڈیسک کھلتے ہی سب سے اوپر باریک چلتی پٹی میں (پیکج / ٹرائل / نئے والی پٹیوں کے ساتھ) — سب ایپس کی خبریں اکٹھی، خبر دبائیں تو وہی مسئلہ کھلے؛ سب صاف ہو تو سبز پٹی۔ AWACS: ہر خبر کے اوپر صاف اردو جملہ (📝 کس نے، کس گاہک کا، کیا ہوا) + کریش / خرابی کے پیغام / رکے بل کے ساتھ اسی لمحے کی اسکرین کی تصویر (گٹھڑی میں بھی) — AUTOMATIC WARNING AND COUNTERMEASURES SYSTEM: فروٹ منڈی، سبزی منڈی، AIO، AIO Direct اور MCS کی ہر خودکار خبر (کریش، خرابی کا پیغام، اندر کی غلطی، رکا بل، ڈیٹا جانچ، ڈبہ) الگ ٹیب «🛰️ AWACS» میں، اوپر چلتی پٹی — عام مسائل سے الگ؛ گٹھڑی خود';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -2649,6 +2649,7 @@ function ownerBadge() {
     navigator.serviceWorker.ready.then(r => r.showNotification('❓ PBT Help Desk', { body: pushBody(c), tag: 'pbthd', renotify: true, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: './#/owner' } })).catch(() => {});
   }
   lastBadge = { maxNo };
+  pushArm();
   awSync(false);
 }
 /* HD#387 (مالک کا حکم — «ہیلپ ڈیسک کھولے بغیر AWACS کی خبر فون پر»): مالک کے فون کی اطلاع والی رکنیت سرور (Cloudflare) کو بھی —
@@ -2677,8 +2678,34 @@ function pushBody(c) { return `🔴 ${c.nw} نئے · 🔵 ${c.wk} پر کام �
 // 🔔 اطلاعات چالو: اجازت، VAPID چابی (پہلی بار براؤزر میں بنتی ہے، فائربیس push/owner میں صرف مالک کے لیے)، فون کی رکنیت محفوظ
 const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+/* HD#388 (مالک کا حکم — «گھنٹی چالو کرتا ہوں، ہیلپ ڈیسک / فون بند کرنے کے بعد خود بند ہو جاتی ہے»): گھنٹی کی حالت اب فون کی اصل
+   اجازت سے — یاد رکھا ہوا نشان نہیں۔ اجازت ایک بار مل گئی تو ہر بار ہیلپ ڈیسک کھلتے ہی خاموشی سے رکنیت جانچ کر خود دوبارہ جوڑ دیتا ہے
+   (گم ہو گئی ہو تو نئی، فائربیس + سرور دونوں میں)؛ ایپ کے اندر والے پاپ اپ (EMBED) میں فون اطلاع کی اجازت نہیں دیتا — وہاں 🔔 الگ صفحہ کھولتا ہے */
+let pushArmed = false;
+async function pushArm() {
+  try {
+    if (pushArmed || EMBED || !Store.isOwner() || Store.mode !== 'cloud' || !window.Notification || Notification.permission !== 'granted' || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+    pushArmed = true;
+    const P = await Store.pushGet(); if (!P.vpub || !P.vd) { pushArmed = false; return; }
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && b64u(sub.options.applicationServerKey || new ArrayBuffer(0)) !== P.vpub) { await sub.unsubscribe(); sub = null; }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(P.vpub) });
+    const j = sub.toJSON();
+    let subs = []; try { subs = JSON.parse(P.subs || '[]'); } catch (e) {}
+    try { localStorage.setItem('pbthd_push', '1'); } catch (e) {}
+    if (!subs.some(x => x.endpoint === j.endpoint)) {
+      subs.push({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, ua: navigator.userAgent.slice(0, 120), at: Date.now() });
+      await Store.pushSave({ subs: JSON.stringify(subs.slice(-6)), sig: '' });
+      try { localStorage.removeItem('pbthd_awsub'); } catch (e) {}
+    }
+    awSync(false);
+    try { render(); } catch (e) {}
+  } catch (e) { setTimeout(() => { pushArmed = false; }, 600000); }
+}
 async function enablePush() {
   const E = LANG === 'en';
+  if (EMBED) { try { window.open('https://pbtcodelabs-pbt.github.io/help/#/owner', '_blank'); } catch (e) {} toast(E ? '🔔 Notifications work only in the full Help Desk page — opened it; tap 🔔 there' : '🔔 اطلاعات صرف پورے ہیلپ ڈیسک صفحے میں چلتی ہیں — وہ کھول دیا ہے، وہاں 🔔 دبائیں', 7000); return; }
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !window.Notification) { toast(E ? '❌ This browser cannot show notifications — open in Chrome' : '❌ یہ براؤزر اطلاع نہیں دکھاتا — کروم میں کھولیں', 5000); return; }
   if (Store.mode !== 'cloud') { toast('demo'); return; }
   const before = Notification.permission;
@@ -2837,7 +2864,7 @@ function urgSheet(i) {
     <button class="bigBtn" style="background:linear-gradient(135deg,#f97316,#ea580c)" data-act="urgTell" data-id="${i.id}">📋 ${E ? 'Copy & open Claude chat' : 'کاپی کر کے Claude کی چیٹ کھولیں'}</button>
     <p style="font-size:13px;color:var(--mut);margin:8px 0 0">${E ? 'Not sent now? It will still be done first in the next round (7 AM / 7 PM).' : 'ابھی نہ بھیجیں تو بھی اگلی باری (صبح 7 / شام 7 بجے) میں سب سے پہلے یہی ہوگا۔'}</p>`);
 }
-const pushOn = () => { try { return window.Notification && Notification.permission === 'granted' && localStorage.getItem('pbthd_push') === '1'; } catch (e) { return false; } };
+const pushOn = () => { try { return !EMBED && window.Notification && Notification.permission === 'granted'; } catch (e) { return false; } };   /* HD#388: فون کی اصل اجازت = گھنٹی آن (pushArm رکنیت خود جوڑتا ہے) */
 const isUrg = i => !!i.urgent && !i.arch && i.status !== 'dup' && i.status !== 'done' && i.stage !== 'done'; // HD0511TH045 (مالک کا حکم): مکمل ہوتے ہی ⚡ فہرست سے غائب — دیکھنا ہو تو «✅ حل» ٹیب
 function tabOk(i, t) {
   if (t === 'req') return isReq(i);
