@@ -210,6 +210,7 @@
     return ((m ? m[1].trim() : (/iPhone|iPad/.test(u) ? 'iPhone/iPad' : /Windows/.test(u) ? 'Windows PC' : /CrOS/.test(u) ? 'Chromebook' : /Mac/.test(u) ? 'Mac' : 'Device')) + ' · ' + (b ? b[1] + ' ' + b[2] : 'Browser') + w).slice(0, 120);
   }
   function hsh(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+  var WATCH = { FM: 1, SM: 1 };   /* 🛰️ HD#380: نگرانی والی ایپس — نیچے دیکھیں */
   var CR_K = 'pbthd_crash', crSess = 0, crQ = [], crFrame = null, crReady = false;
   var NOISE = /^Script error\.?$|ResizeObserver loop|Non-Error promise rejection|chrome-extension:|moz-extension:|safari-extension:|AbortError|The user aborted|NotAllowedError|Load failed|Failed to fetch|NetworkError|cancelled|Network request failed|play\.google\.com\/billing|PaymentRequest|webkit-masked-url/i;
   function crSend(p) {
@@ -228,13 +229,13 @@
       msg = String(msg || '').slice(0, 600); file = String(file || ''); stack = String(stack || '').slice(0, 3500);
       if (!msg || NOISE.test(msg) || NOISE.test(file) || NOISE.test(stack.slice(0, 200))) return;
       if (/\/help\/(crash\.html|widget\.js)/.test(file)) return;
-      if (crSess >= 3) return;
-      var app = CFG.app || 'other', ver = verNow();
+      var app = CFG.app || 'other', ver = verNow(), W = !!WATCH[app];
+      if (crSess >= (W ? 6 : 3)) return;
       var sig = hsh(app + '|' + msg.replace(/\d+/g, '#') + '|' + file.replace(/\?.*$/, '') + '|' + (line || ''));
       var now = Date.now(), d = {}; try { d = JSON.parse(localStorage.getItem(CR_K) || '{}') || {}; } catch (e) {}
       var day = new Date().toDateString(); if (d.day !== day) d = { day: day, n: 0, s: {} };
       Object.keys(d.s || {}).forEach(function (k) { if (now - d.s[k] > 864e5) delete d.s[k]; });
-      if (d.s[sig] || d.n >= 5) return;
+      if (d.s[sig] || d.n >= (W ? 15 : 5)) return;
       d.s[sig] = now; d.n++; crSess++; try { localStorage.setItem(CR_K, JSON.stringify(d)); } catch (e) {}
       var w = who(), fl = file.replace(/^https?:\/\/[^/]+/, '').replace(/\?.*$/, '') || '(inline)';
       crSend({ app: app, ver: ver, name: w.name || '', phone: w.phone || '', id: w.id || '', dev: devModel(), msg: msg, file: fl + (line ? ':' + line + (col ? ':' + col : '') : ''),
@@ -249,6 +250,28 @@
     var r = e && e.reason; if (!r) return;
     crash('Unhandled promise: ' + (r.message || String(r)), (r.fileName || ''), r.lineNumber || 0, 0, r.stack || '');
   });
+  /* 🛰️ HD#380 (مالک کا حکم، 13 دسمبر 2026 — «کوئی بھی خرابی ہو، گاہک کے بتانے سے پہلے ہمیں ہیلپ ڈیسک میں پتہ چلے»):
+     نگرانی والی ایپس (WATCH — ابھی فروٹ منڈی، سبزی منڈی؛ کامیاب ہو تو باقی ایپس بھی یہاں جوڑیں) میں کریش کے علاوہ:
+     (1) ایپ کا ہر «خرابی» والا پیغام (alert میں مسئلہ / Error / نہیں ہو سکا / ناکام…) — خالی خانہ / ایڈمن کی اجازت / انٹرنیٹ والے عام پیغام نہیں؛
+     (2) ہر console.error (ایپ کے اندر پکڑی گئی غلطیاں جو پہلے چپ چاپ دب جاتی تھیں)۔ گاہک کو کچھ نظر نہیں آتا؛ ایک ہی خرابی فون سے دن میں ایک بار۔ */
+  if (WATCH[CFG.app]) {
+    var BAD = /مسئلہ ہوا|مسئلہ آ|خرابی|غلطی|ناکام|نہیں ہو سک|نہیں ہوسک|نہیں مل سک|محفوظ نہیں|error|failed|failure|problem|could not|couldn't|unable|exception/i;
+    var OKMSG = /لکھیں|چنیں|منتخب کریں|صرف ایڈمن|اجازت|انٹرنیٹ|internet|offline|PIN|please (enter|select)|براہ کرم|پہلے سے موجود|deactivated|Sharing isn|شیئرنگ سپورٹ|permission was not granted|PDF library|Google services/i;
+    var _al = window.alert;
+    window.alert = function (m) {
+      try { var s = String(m == null ? '' : m); if (BAD.test(s) && !OKMSG.test(s)) { var st = ''; try { st = (new Error()).stack || ''; } catch (e) {} crash('⚠️ APP-ALERT: ' + s.replace(/\s+/g, ' ').slice(0, 400), '', 0, 0, st); } } catch (e) {}
+      return _al.apply(this, arguments);
+    };
+    var _ce = console.error;
+    console.error = function () {
+      try {
+        var a = [].slice.call(arguments), err = null, txt = a.map(function (x) { if (x && x.stack && x.message) { err = err || x; return x.message; } try { return typeof x === 'string' ? x : JSON.stringify(x); } catch (e) { return String(x); } }).join(' ').replace(/\s+/g, ' ').slice(0, 400);
+        var st = (err && err.stack) || ''; if (!st) { try { st = (new Error()).stack || ''; } catch (e) {} }
+        if (txt && !/widget\.js|crash\.html/.test(st.split('\n').slice(0, 3).join(' '))) crash('🐞 CONSOLE-ERROR: ' + txt, '', 0, 0, st);
+      } catch (e) {}
+      return _ce.apply(this, arguments);
+    };
+  }
 
   /* 🎛️ ریموٹ کنٹرول: ہیلپ ڈیسک «⚙️ ← 🎛️ ریموٹ کنٹرول» → meta/cfg.ctl[ایپ] = { maint, mmsg, force, minVer } (سب کے لیے صرف پڑھنا) */
   var CTL_URL = 'https://firestore.googleapis.com/v1/projects/pbt-help-desk/databases/(default)/documents/meta/cfg?mask.fieldPaths=ctl';
