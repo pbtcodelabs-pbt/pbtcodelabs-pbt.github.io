@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#380';
+const APP_VERSION = 'HD#381';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🛰️ فروٹ منڈی / سبزی منڈی کی مکمل نگرانی: کریش کے علاوہ ایپ کا ہر خرابی والا پیغام، اندر دبی غلطی، رکا ہوا بل اور روز کی ڈیٹا جانچ — سب خود AUTO-CRASH میں';
+const UPDATE_NOTE = '🛰️ AWACS — پہلے سے خبر کا نظام: فروٹ منڈی، سبزی منڈی، AIO، AIO Direct اور MCS کی ہر خودکار خبر (کریش، خرابی کا پیغام، اندر کی غلطی، رکا بل، ڈیٹا جانچ، ڈبہ) الگ ٹیب «🛰️ AWACS» میں، اوپر چلتی پٹی — عام مسائل سے الگ؛ گٹھڑی خود';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -2823,10 +2823,12 @@ function tabOk(i, t) {
   const fin = i.status === 'done' || i.status === 'dup' || i.stage === 'done';
   if (t === 'done') return i.status === 'done' || (i.stage === 'done' && i.status !== 'dup');
   if (t === 'wk7') return i.status === 'done' && i.doneAt > Date.now() - 7 * 864e5;   /* HD0412FR308: پرانا «اس ہفتے حل» ڈبہ */
+  if (t === 'awacs') return isCrash(i) && !fin;   /* 🛰️ HD#381: AWACS — سب خودکار خبریں (کریش، ڈبہ، رکا بل، ڈیٹا جانچ…) */
   if (t === 'crash') return isCrash(i) && !isBox(i) && !fin;
   if (t === 'box') return isBox(i) && !fin;
   if (t === 'dup') return i.status === 'dup';
   if (t === 'send') return needsSend(i);
+  if (isCrash(i)) return t === 'all';   /* HD#381 (مالک کا حکم): AWACS کی خبریں عام مسائل (نئے / کام جاری / فوری…) میں نہیں — صرف 🛰️ AWACS میں */
   if (t === 'park') return !fin && (i.hold === 'later' || i.hold === 'info' || i.hold === 'draft');
   if (fin) return false;
   if (i.hold === 'later' || i.hold === 'info' || i.hold === 'draft') return false;   // HD0511TH046: ایک طرف رکھے / تفصیل کے منتظر صرف «⏸️ رکے» ٹیب میں
@@ -2847,6 +2849,36 @@ function boxInfo(i) {
 }
 const boxHead = i => { const b = boxInfo(i); return `⚠️ ${b.who} کے ${b.app} کے ڈیٹا کی خبر ⚠️`; };
 const boxLine = i => { const b = boxInfo(i); return `📦 ڈبہ «${b.label}» ${b.pct}% بھر گیا (${b.kb}KB / 1024KB)`; };
+/* 🛰️ HD#381 (مالک کا حکم، 13 دسمبر 2026 — AWACS: Airborne Warning And Control System، «پہلے سے خبر»): نگرانی والی ایپس (widget.js کا WATCH +
+   ایپ کے اپنے BILL-BLOCK / DATA-CHECK / BOX) کی ہر خودکار خبر الگ ٹیب «🛰️ AWACS» میں — عام مسائل میں نہیں؛ اوپر چلتی پٹی؛ گٹھڑی پہلے کی طرح خود۔ */
+const AW_APPS = ['FM', 'SM', 'AIO', 'AIO-POS-DIRECT', 'MCS'];
+function awKind(i) {
+  const t = String(i.text || '');
+  if (isBox(i)) return ['📦', E_() ? 'Box filling' : 'ڈبہ بھر رہا'];
+  if (/🧾 BILL-BLOCK/.test(t)) return ['🧾', E_() ? 'Bill blocked' : 'بل رکا'];
+  if (/🩺 DATA-CHECK/.test(t)) return ['🩺', E_() ? 'Data check' : 'ڈیٹا کی خرابی'];
+  if (/⚠️ APP-ALERT/.test(t)) return ['⚠️', E_() ? 'Error message' : 'خرابی کا پیغام'];
+  if (/🐞 CONSOLE-ERROR/.test(t)) return ['🐞', E_() ? 'Hidden error' : 'اندر کی غلطی'];
+  return ['🔴', E_() ? 'Crash' : 'کریش'];
+}
+function E_() { return LANG === 'en'; }
+function awShort(i) {
+  if (isBox(i)) return boxLine(i);
+  return String(i.text || '').split('\n')[0].replace(/^\[AUTO-CRASH\]\s*/, '').replace(/^(🧾 BILL-BLOCK|🩺 DATA-CHECK|⚠️ APP-ALERT:|🐞 CONSOLE-ERROR:)\s*/, '').slice(0, 110);
+}
+const awOpen = () => ISSUES.filter(i => isCrash(i) && !i.arch && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done');
+function awTicker() {
+  const L = awOpen().sort((a, b) => (b.created || 0) - (a.created || 0)).slice(0, 12);
+  if (!L.length) return `<div class="awTick awOk" data-act="otab" data-id="awacs"><b>🛰️ AWACS</b><span>🟢 ${E_() ? 'All clear — no warnings' : 'سب صاف — کوئی خطرہ نہیں'}</span></div>`;
+  const txt = L.map(i => { const k = awKind(i); return `${k[0]} ${AN(appOf(i.app))} — ${k[1]}: ${awShort(i)}`; }).join('    ◆    ');
+  return `<div class="awTick" data-act="otab" data-id="awacs"><b>🛰️ AWACS <i>${L.length}</i></b><div class="awTickW"><div class="awTickIn"><span>${esc(txt)}</span><span>${esc(txt)}</span></div></div></div>`;
+}
+function awPanel() {
+  const O2 = awOpen();
+  return `<div class="awPanel"><div class="awHd">🛰️ AWACS — ${E_() ? 'Early Warning & Control' : 'پہلے سے خبر کا نظام'}</div>
+    <div class="awSub">${E_() ? 'Problems reach us before the customer tells us. Each warning makes its free-Claude bundle automatically.' : 'گاہک کے بتانے سے پہلے خرابی ہم تک — ہر خبر کی گٹھڑی خود تیار ہوتی ہے، فوراً حل کی طرف جائیں۔'}</div>
+    <div class="awApps">${AW_APPS.map(id => { const n = O2.filter(i => i.app === id).length; return `<button class="awApp ${n ? 'bad' : 'ok'}" data-act="awApp" data-id="${esc(id)}">${n ? '🔴' : '🟢'} ${esc(AN(appOf(id)))}${n ? ` <b>${n}</b>` : ''}</button>`; }).join('')}</div></div>`;
+}
 function boxTicker() {
   const L = ISSUES.filter(i => isBox(i) && !i.arch && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done');
   if (!L.length) return '';
@@ -2872,8 +2904,9 @@ function vOwner() {
   const C = s => ISSUES.filter(i => tabOk(i, s) && (!O.app || i.app === O.app)).length;
   /* HD0412FR308 (مالک کا حکم): اوپر کے گنتی والے ڈبے (نئے / کام جاری / منظوری / اس ہفتے حل) اور فلٹر بٹن ایک ہی ٹیب پٹی — دوہرائی ختم */
   if (O.tab === 'seen' || O.tab === 'work') O.tab = 'wip';
+  if (O.tab === 'crash' || O.tab === 'box') O.tab = 'awacs';   /* HD#381 */
   const E8 = LANG === 'en';
-  const tabs = [['new', '🔴 ' + (E8 ? 'New' : 'نئے')], ['wip', '🔵 ' + (E8 ? 'In progress' : 'کام جاری')], ['hold', '⏳ ' + (E8 ? 'Approval' : 'منظوری')], ['wk7', '✅ ' + (E8 ? 'Solved this week' : 'اس ہفتے حل')], ['urg', '⚡ ' + (E8 ? 'Urgent' : 'فوری')], ['open', '🔓 ' + (E8 ? 'Open' : 'کھلے')], ['crash', '🐞 AUTO-CRASH'], ['box', '📦 ' + (E8 ? 'Box alerts' : 'ڈبوں کی خبر')], ['req', '🔑 ' + (E8 ? 'Account / Ad requests' : 'اکاؤنٹ / اشتہار درخواستیں')], ['park', '⏸️ ' + (E8 ? 'Parked' : 'رکے')], ['send', '📨 ' + (E8 ? 'To send' : 'بھیجنا باقی')], ['done', '✅ ' + T('s_done')], ['dup', '🔗 ' + T('s_dup')], ['all', E8 ? 'All' : 'سب']];
+  const tabs = [['awacs', '🛰️ AWACS'], ['new', '🔴 ' + (E8 ? 'New' : 'نئے')], ['wip', '🔵 ' + (E8 ? 'In progress' : 'کام جاری')], ['hold', '⏳ ' + (E8 ? 'Approval' : 'منظوری')], ['wk7', '✅ ' + (E8 ? 'Solved this week' : 'اس ہفتے حل')], ['urg', '⚡ ' + (E8 ? 'Urgent' : 'فوری')], ['open', '🔓 ' + (E8 ? 'Open' : 'کھلے')], ['req', '🔑 ' + (E8 ? 'Account / Ad requests' : 'اکاؤنٹ / اشتہار درخواستیں')], ['park', '⏸️ ' + (E8 ? 'Parked' : 'رکے')], ['send', '📨 ' + (E8 ? 'To send' : 'بھیجنا باقی')], ['done', '✅ ' + T('s_done')], ['dup', '🔗 ' + T('s_dup')], ['all', E8 ? 'All' : 'سب']];
   const list = ownFiltered();
   const opts = `<option value="">${LANG === 'en' ? 'All apps' : 'سب ایپس'}</option>` + APPS.filter(a => O.app === a.id || !isArc(a.id)).map(a => {   /* HD0412FR307: ARCHIVE والی ایپ فہرست میں نہیں */
     const n = ISSUES.filter(i => !i.arch && i.app === a.id && isOpen(i)).length;
@@ -2883,7 +2916,7 @@ function vOwner() {
     const a = appOf(i.app), n = (i.metoo || []).length;
     const own = isOwnIssue(i), co = !own && coDevOf(i);
     const rc = retryCorner(i);
-    return `<div class="is s-${i.status} oi${own ? ' oiOwn' : ''}${co ? ' oiCo' : ''}${SKIP.has(i.id) ? ' oiSkip' : ''}${rc ? ' hasRs' : ''}${isBox(i) ? ' oiBox' : isCrash(i) ? ' oiCrash' : ''}" data-act="open" data-id="${i.id}">${rc}${isBox(i) ? `<div class="boxBar">${esc(boxHead(i))}</div><div class="boxLn">${esc(boxLine(i))}</div>` : isCrash(i) ? '<div class="crashBar">🔴 AUTO-CRASH · AUTO-CRASH 🔴</div>' : ''}
+    return `<div class="is s-${i.status} oi${own ? ' oiOwn' : ''}${co ? ' oiCo' : ''}${SKIP.has(i.id) ? ' oiSkip' : ''}${rc ? ' hasRs' : ''}${isBox(i) ? ' oiBox' : isCrash(i) ? ' oiCrash' : ''}" data-act="open" data-id="${i.id}">${rc}${isBox(i) ? `<div class="boxBar">${esc(boxHead(i))}</div><div class="boxLn">${esc(boxLine(i))}</div>` : isCrash(i) ? `<div class="crashBar">🛰️ AWACS · ${awKind(i).join(' ')}</div>` : ''}
       ${own ? `<div class="oiTag own">🟢 ${LANG === 'en' ? 'My request' : 'میرا اپنا'}</div>` : co ? `<div class="oiTag co">👨‍💻 ${LANG === 'en' ? 'Co-developer' : 'کو ڈویلپر'}</div>` : ''}
       <div class="top">${appIcon(a, 'appMini')} <b style="font-size:14px">${esc(AN(a))}</b>${isBox(i) ? '<span class="chip box378">📦 ڈبہ</span>' : isCrash(i) ? '<span class="chip crash308">🐞 AUTO-CRASH</span>' : tyChip(i.type)}${stChip(i.status)}
         <span class="chip ${i.pub ? 'globe' : 'lock'}">${i.pub ? '🌐' : '🔒'}</span>${isHeld(i) ? '<span class="chip work">⏳</span>' : ''}${i.urgent ? '<span class="chip work">⚡</span>' : ''}${triChip(i)}${needsSend(i) ? '<span class="chip mine">📨</span>' : ''}${fcMk(i)}<span class="no">HD-${String(i.no || 0).padStart(4, '0')}</span></div>
@@ -2901,7 +2934,8 @@ function vOwner() {
     <div class="card" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
       <b style="font-size:19px;flex:1;white-space:nowrap">🛠️ ${LANG === 'en' ? 'Developer panel' : 'ڈویلپر پینل'}</b>
       <button class="tb ${chatUnreadO() ? 'grn' : ''}" data-act="chats">💬 ${LANG === 'en' ? 'Questions' : 'سوالات'}${chatUnreadO() ? ` <b>(${chatUnreadO()})</b>` : ''}</button><button class="tb ${pushOn() ? 'grn' : 'pri'}" data-act="push" title="Notifications">🔔${pushOn() ? ' ✓' : ` ${LANG === 'en' ? 'Turn on alerts' : 'اطلاعات چالو کریں'}`}</button><button class="tb" data-act="settings">⚙️</button><button class="tb" data-act="logout">🚪</button><button class="arcBtn" data-act="arcOpen">${ARC_ICO(22)}<span>ARCHIVE <b>${arcList().length}</b></span></button></div>
-    ${boxTicker()}
+    ${awTicker()}
+    ${O.tab === 'awacs' ? awPanel() : ''}
     ${triCardHTML()}
     <div class="oTabs oT308">${tabs.map(([k, l]) => `<button class="${O.tab === k ? 'on' : ''} t-${k}" data-act="otab" data-id="${k}">${l}${k !== 'all' ? `<i>${C(k)}</i>` : ''}</button>`).join('')}</div>
     <div class="row"><select class="inp" data-oin="app">${opts}</select>
@@ -4472,6 +4506,7 @@ document.addEventListener('click', async e => {
     case 'shareLink': window.open('https://wa.me/?text=' + encodeURIComponent('السلام علیکم! PBT Code Labs کی کسی بھی ایپ میں مسئلہ ہو یا کوئی مشورہ دینا ہو تو یہاں لکھیں — جواب یہیں آئے گا:\n' + location.origin + location.pathname), '_blank'); break;
     case 'wipe': if (confirm('Demo data?')) { await Store.wipeDemo(); localStorage.removeItem('pbthd_demo_seeded'); closeSheet(); } break;
     case 'otab': O.tab = id; render(); break;
+    case 'awApp': O.tab = 'awacs'; O.app = (O.app === id ? '' : id); render(); break;   /* HD#381 */
     case 'skip': if (SKIP.has(id)) SKIP.delete(id); else SKIP.add(id); render(); break;
     case 'limEdit': limSheet(id); break;
     case 'limSave': { const v = parseInt(digits($('#limPct').value).replace(/[^0-9]/g, ''), 10); if (isNaN(v) || v < 0 || v > 100) { toast('0 – 100'); break; }

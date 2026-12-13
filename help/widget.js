@@ -210,7 +210,7 @@
     return ((m ? m[1].trim() : (/iPhone|iPad/.test(u) ? 'iPhone/iPad' : /Windows/.test(u) ? 'Windows PC' : /CrOS/.test(u) ? 'Chromebook' : /Mac/.test(u) ? 'Mac' : 'Device')) + ' · ' + (b ? b[1] + ' ' + b[2] : 'Browser') + w).slice(0, 120);
   }
   function hsh(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
-  var WATCH = { FM: 1, SM: 1 };   /* 🛰️ HD#380: نگرانی والی ایپس — نیچے دیکھیں */
+  var WATCH = { FM: 1, SM: 1, AIO: 1, 'AIO-POS-DIRECT': 1, MCS: 1 };   /* 🛰️ HD#380 / HD#381 AWACS: نگرانی والی ایپس — نیچے دیکھیں (نئی ایپ یہاں + app.js کے AW_APPS میں) */
   var CR_K = 'pbthd_crash', crSess = 0, crQ = [], crFrame = null, crReady = false;
   var NOISE = /^Script error\.?$|ResizeObserver loop|Non-Error promise rejection|chrome-extension:|moz-extension:|safari-extension:|AbortError|The user aborted|NotAllowedError|Load failed|Failed to fetch|NetworkError|cancelled|Network request failed|play\.google\.com\/billing|PaymentRequest|webkit-masked-url/i;
   function crSend(p) {
