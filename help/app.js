@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#381';
+const APP_VERSION = 'HD#382';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🛰️ AWACS — پہلے سے خبر کا نظام: فروٹ منڈی، سبزی منڈی، AIO، AIO Direct اور MCS کی ہر خودکار خبر (کریش، خرابی کا پیغام، اندر کی غلطی، رکا بل، ڈیٹا جانچ، ڈبہ) الگ ٹیب «🛰️ AWACS» میں، اوپر چلتی پٹی — عام مسائل سے الگ؛ گٹھڑی خود';
+const UPDATE_NOTE = '🛰️ AWACS — EARLY WARNING AND COUNTERMEASURES SYSTEM: فروٹ منڈی، سبزی منڈی، AIO، AIO Direct اور MCS کی ہر خودکار خبر (کریش، خرابی کا پیغام، اندر کی غلطی، رکا بل، ڈیٹا جانچ، ڈبہ) الگ ٹیب «🛰️ AWACS» میں، اوپر چلتی پٹی — عام مسائل سے الگ؛ گٹھڑی خود';
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -2849,7 +2849,7 @@ function boxInfo(i) {
 }
 const boxHead = i => { const b = boxInfo(i); return `⚠️ ${b.who} کے ${b.app} کے ڈیٹا کی خبر ⚠️`; };
 const boxLine = i => { const b = boxInfo(i); return `📦 ڈبہ «${b.label}» ${b.pct}% بھر گیا (${b.kb}KB / 1024KB)`; };
-/* 🛰️ HD#381 (مالک کا حکم، 13 دسمبر 2026 — AWACS: Airborne Warning And Control System، «پہلے سے خبر»): نگرانی والی ایپس (widget.js کا WATCH +
+/* 🛰️ HD#381 (مالک کا حکم، 13 دسمبر 2026 — AWACS = EARLY WARNING AND COUNTERMEASURES SYSTEM (مالک کا دیا پورا نام، HD#382)، «پہلے سے خبر»): نگرانی والی ایپس (widget.js کا WATCH +
    ایپ کے اپنے BILL-BLOCK / DATA-CHECK / BOX) کی ہر خودکار خبر الگ ٹیب «🛰️ AWACS» میں — عام مسائل میں نہیں؛ اوپر چلتی پٹی؛ گٹھڑی پہلے کی طرح خود۔ */
 const AW_APPS = ['FM', 'SM', 'AIO', 'AIO-POS-DIRECT', 'MCS'];
 function awKind(i) {
@@ -2875,7 +2875,7 @@ function awTicker() {
 }
 function awPanel() {
   const O2 = awOpen();
-  return `<div class="awPanel"><div class="awHd">🛰️ AWACS — ${E_() ? 'Early Warning & Control' : 'پہلے سے خبر کا نظام'}</div>
+  return `<div class="awPanel"><div class="awHd">🛰️ AWACS</div><div class="awFull">EARLY WARNING AND COUNTERMEASURES SYSTEM</div>
     <div class="awSub">${E_() ? 'Problems reach us before the customer tells us. Each warning makes its free-Claude bundle automatically.' : 'گاہک کے بتانے سے پہلے خرابی ہم تک — ہر خبر کی گٹھڑی خود تیار ہوتی ہے، فوراً حل کی طرف جائیں۔'}</div>
     <div class="awApps">${AW_APPS.map(id => { const n = O2.filter(i => i.app === id).length; return `<button class="awApp ${n ? 'bad' : 'ok'}" data-act="awApp" data-id="${esc(id)}">${n ? '🔴' : '🟢'} ${esc(AN(appOf(id)))}${n ? ` <b>${n}</b>` : ''}</button>`; }).join('')}</div></div>`;
 }
