@@ -27,11 +27,11 @@ const ICON = {
 };
 const ic = (k, s, c) => `<svg viewBox="0 0 24 24" width="${s||22}" height="${s||22}" fill="${c||'currentColor'}" aria-hidden="true">${ICON[k]||''}</svg>`;
 const ROLEK = () => ROLE === 'admin' ? 'dev' : ROLE === 'codev' ? 'codev' : 'agent';
-const PILL = {agent: 'Agent Portal', codev: 'Admin 2 Portal', dev: 'Admin 1 Portal'};
-const LPILL = {agent: 'Agent App', codev: 'Admin 2 App', dev: 'Admin 1 App'};
-const LTITLE = {agent: ['Agent Login','ایجنٹ لاگ اِن'], codev: ['Admin 2 Login','ایڈمن 2 لاگ اِن'], dev: ['Admin 1 Login','ایڈمن 1 لاگ اِن']};
-const FIELD = {agent: 'Agent Code', codev: 'Admin 2 Code', dev: 'Admin 1 Code'};
-const AUTH = {agent: 'Authorized Agents Only', codev: 'Authorized Admin 2 Only', dev: 'Admin 1 Only'};
+const PILL = {agent: 'Agent Portal', codev: 'Admin Portal', dev: 'Super Admin Portal'};
+const LPILL = {agent: 'Agent App', codev: 'Admin App', dev: 'Super Admin App'};
+const LTITLE = {agent: ['Agent Login','ایجنٹ لاگ اِن'], codev: ['Admin Login','ایڈمن لاگ اِن'], dev: ['Super Admin Login','سپر ایڈمن لاگ اِن']};
+const FIELD = {agent: 'Agent Code', codev: 'Admin Code', dev: 'Super Admin Code'};
+const AUTH = {agent: 'Authorized Agents Only', codev: 'Authorized Admin Only', dev: 'Super Admin Only'};
 let TAB = 'home', FM = null, FME = null, PEOPLE = null, CDME = null, RULEH = null;
 const Rs = n => 'Rs. ' + N(n);
 const dmy = t => { if(!t) return '—'; const d = new Date(t); return String(d.getDate()).padStart(2,'0') + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + d.getFullYear(); };
@@ -100,7 +100,7 @@ function wdFull(f){
   return `${earnHtml(f)}${sec('wallet', 'Withdrawal History', table(['S.No','Date','Request ID','Amount','Payment Method','Status'], wdRows(f).map((p, i) => `<tr><td>${i+1}</td><td class="n">${dmy(p.ts)}</td><td class="n">${p.id}</td><td class="n">${N(p.amount)}</td><td>${E(p.method)}</td><td><span class="v2st ${p.st === 'Paid' ? 'ok' : 'tr'}">${p.st}</span></td></tr>`), 'No withdrawals yet'))}${stmtBtn()}`;
 }
 window.v2WdReq = () => { const f = (ROLEK() === 'agent' ? (S && S.fin) : CDME) || {};
-  if(f.req) return alert('Your withdrawal request of ' + Rs(f.req.amount) + ' is already pending. Admin 1 will pay it soon.');
+  if(f.req) return alert('Your withdrawal request of ' + Rs(f.req.amount) + ' is already pending. Super Admin will pay it soon.');
   if(!f.acct) { alert('Please add your payment account (Easypaisa / JazzCash / Bank) in Profile first.'); return v2Go('prof'); }
   if(!f.canReq) return alert('Withdrawal opens when your ready balance is ' + Rs(f.min || 1000) + ' or more. Ready now: ' + Rs(f.avail));
   v2Req(); };
@@ -114,7 +114,7 @@ function txTable(f, lim){
 }
 function earnHtml(f, who){
   const pol = `<div class="v2note en">📅 Payouts are made between the <b>20th and 25th</b> of every month — minimum <b class="num">${Rs(f.min || 1000)}</b>; smaller amounts carry forward to next month. Google Play membership commission becomes «✅ Ready» after Google pays us.</div>`;
-  const req = f.req ? `<div class="v2ok en">⏳ Your withdrawal request (<b class="num">${Rs(f.req.amount)}</b>) was sent on ${dmy(f.req.ts)} — the Admin 1 will pay it soon</div>`
+  const req = f.req ? `<div class="v2ok en">⏳ Your withdrawal request (<b class="num">${Rs(f.req.amount)}</b>) was sent on ${dmy(f.req.ts)} — the Super Admin will pay it soon</div>`
     : f.canReq ? `<button class="v2btn g en" onclick="v2Req()">📤 Send Request for Withdrawal — ${Rs(f.avail)}</button>`
     : `<div class="v2mut en">📤 Withdrawal opens when your ready balance is ${Rs(f.min || 1000)} or more (now ${Rs(f.avail)})</div>`;
   return `${tiles([{c:'tp', i:'coins', t:'Total Earnings', v:'<small>Rs.</small> ' + N(f.due)}, {c:'tg', i:'check', t:'✅ Ready<br>Balance', v:'<small>Rs.</small> ' + N(f.ready)}, {c:'tb', i:'cal', t:'⏳ Pending<br>from Google', v:'<small>Rs.</small> ' + N(f.pending)}, {c:'to', i:'wallet', t:'Received Amount', v:'<small>Rs.</small> ' + N(f.paid), sub:`Available: <em>${Rs(f.avail)}</em>`}])}
@@ -125,7 +125,7 @@ async function v2Req(){ if(!confirm('Send withdrawal request?')) return; const r
 function acctForm(a){
   a = a || {};
   const M = ['Easypaisa','JazzCash','Bank Transfer'];
-  return `<div class="v2card"><h2 class="en">🏦 Payment Account</h2><div class="v2mut en">Admin 1 sends your withdrawals to this account</div>
+  return `<div class="v2card"><h2 class="en">🏦 Payment Account</h2><div class="v2mut en">Super Admin sends your withdrawals to this account</div>
     <label>Payment Method</label><select id="acM">${M.map(m => `<option ${a.method === m ? 'selected' : ''}>${m}</option>`).join('')}</select>
     <label>Account Holder Name</label><input id="acT" value="${E(a.title||'')}">
     <label>Account / Wallet Number</label><input id="acN" dir="ltr" inputmode="numeric" value="${E(a.number||'')}">
@@ -176,13 +176,13 @@ function monthHtml(m, ro){ SALE_RO = !!ro;
   return `<div class="v2card"><div class="v2mon"><button onclick="v2Mon(-1)">‹</button><b>${monName(FMON)}</b><button onclick="v2Mon(1)">›</button></div>
       <details class="v2spd" style="margin:8px 0"><summary>👁️ View split rules — how the money is divided</summary><div class="v2split en">⚖️ ${SPLIT_TXT}</div></details>
       ${tiles([{c:'tb', i:'coins', t:'Total Sales<br>(Gross)', v:'<small>Rs.</small> ' + N(m.gross)}, {c:'tg', i:'check', t:'▶️ Google Play', v:'<small>Rs.</small> ' + N(m.play)}, {c:'tp', i:'wallet', t:'🏦 Direct<br>(Manual / Ads)', v:'<small>Rs.</small> ' + N(m.direct)}, {c:'to', i:'cal', t:'🛠️ Maintenance', v:'<small>Rs.</small> ' + N(T.maint)}])}${g}</div>
-    ${sec('bars', 'Revenue Split — ' + monName(FMON), table(['Head','Amount'], [['🟦 Google', T.google], ['🛠️ Maintenance', T.maint], ['🤝 Agents', T.agent], ['👨‍💻 Admin 1', T.dev], ['👥 Admin 2', T.codev]].map(([a, b]) => `<tr><td>${a}</td><td class="n">${Rs(b)}</td></tr>`).concat([`<tr class="tot"><td>Total</td><td class="n">${Rs(m.gross)}</td></tr>`])))}
+    ${sec('bars', 'Revenue Split — ' + monName(FMON), table(['Head','Amount'], [['🟦 Google', T.google], ['🛠️ Maintenance', T.maint], ['🤝 Agents', T.agent], ['👨‍💻 Super Admin', T.dev], ['👥 Admin', T.codev]].map(([a, b]) => `<tr><td>${a}</td><td class="n">${Rs(b)}</td></tr>`).concat([`<tr class="tot"><td>Total</td><td class="n">${Rs(m.gross)}</td></tr>`])))}
     ${ro ? '' : `<div class="v2card"><h2>➕ Add Receipt (Ad or Manual Membership)</h2><div class="v2mut">Memberships given via Account Access are recorded automatically — add only what is not recorded elsewhere (e.g. Rs 800 for an ad)</div>
       <div class="btns"><select id="xK" style="max-width:170px"><option value="ad">📢 Ad</option><option value="mem">⭐ Membership</option></select><input id="xA" class="num" inputmode="numeric" placeholder="Amount" style="max-width:120px"></div>
       <label>Brought by — choose by name and code</label>${bringerSel('xR')}
       <label>Business Name / Note</label><input id="xB"><input type="hidden" id="xRk"><div class="btns"><button onclick="v2Xadd()">💾 Save — split automatically</button></div></div>
       <div class="v2card" id="mcsAds"><h2>📢 My City Shines Ads</h2><div class="v2mut">⏳ …</div></div>`}
-    ${sec('coins', 'Sales / Receipts (' + m.lines.length + ')', table(['Date','Business','Type','Amount','Brought by','Agent','Admin 1','Admin 2'].concat(ro ? [] : ['']), m.lines.slice().reverse().map(l => `<tr class="tap" onclick="if(event.target.closest('button'))return;v2SaleDet('${l.id}')" title="Tap for full details"><td class="n">${dmy(l.ts)}</td><td><u>${E(l.biz || l.subid || String(l.rk || '').split('_').pop().toUpperCase() || '—')}</u>${l.subid ? `<br><small class="n">${E(l.subid)}</small>` : ''}</td><td>${l.kind === 'ad' ? '📢' : '⭐'} ${l.src === 'play' ? '▶️' : '🏦'}${l.units > 1 ? ' ×' + l.units : ''}</td><td class="n">${N(l.amount)}</td><td>${who(l)}</td><td class="n">${N(l.sh.agent)}</td><td class="n">${N(l.sh.dev)}</td><td class="n">${N(l.sh.codev)}</td>${ro ? '' : `<td><button class="sm v2del" onclick="v2Void('${l.id}')" title="Remove wrong entry">🗑️</button></td>`}</tr>`), 'Nothing this month'))}${ro ? '' : `<div class="btns"><button class="sec" onclick="v2Voided()">🗃️ Removed entries — restore</button></div>`}
+    ${sec('coins', 'Sales / Receipts (' + m.lines.length + ')', table(['Date','Business','Type','Amount','Brought by','Agent','Super Admin','Admin'].concat(ro ? [] : ['']), m.lines.slice().reverse().map(l => `<tr class="tap" onclick="if(event.target.closest('button'))return;v2SaleDet('${l.id}')" title="Tap for full details"><td class="n">${dmy(l.ts)}</td><td><u>${E(l.biz || l.subid || String(l.rk || '').split('_').pop().toUpperCase() || '—')}</u>${l.subid ? `<br><small class="n">${E(l.subid)}</small>` : ''}</td><td>${l.kind === 'ad' ? '📢' : '⭐'} ${l.src === 'play' ? '▶️' : '🏦'}${l.units > 1 ? ' ×' + l.units : ''}</td><td class="n">${N(l.amount)}</td><td>${who(l)}</td><td class="n">${N(l.sh.agent)}</td><td class="n">${N(l.sh.dev)}</td><td class="n">${N(l.sh.codev)}</td>${ro ? '' : `<td><button class="sm v2del" onclick="v2Void('${l.id}')" title="Remove wrong entry">🗑️</button></td>`}</tr>`), 'Nothing this month'))}${ro ? '' : `<div class="btns"><button class="sec" onclick="v2Voided()">🗃️ Removed entries — restore</button></div>`}
     ${(m.agents || []).length ? sec('users', 'Agents Commission', table(['Agent','Sales','Commission'], m.agents.map(a => `<tr><td>${E(a.name || a.code)} <span class="num">${E(a.code)}</span></td><td class="n">${a.n}</td><td class="n">${Rs(a.amt)}</td></tr>`))) : ''}`;
 }
 let FMON = '';
@@ -210,8 +210,8 @@ async function v2BizLookup(mob){
 window.v2SaleDet = async (id, lx) => {
   const l = lx || ((FM && FM.lines) || []).find(x => x.id === id); if(!l) return;
   const ro = SALE_RO, row = (a, b) => `<tr><td>${a}</td><td class="n">${b}</td></tr>`;
-  const by = l.by === 'dev' ? '👨‍💻 Admin 1 (ADMIN1)' : l.by === 'codev' ? '👥 Admin 2 (ADMIN2)' : (!l.code || l.code === 'PBT') ? '🏢 Company (PBT — came by self)' : '🤝 Agent ' + E(l.code) + (l.agent ? ' — ' + E(l.agent) : '');
-  const pay = l.kind === 'ad' ? '📢 Ad — recorded by hand' : l.src === 'play' ? '▶️ Google Play purchase' : '🏦 Direct / manual (given by Admin 1)';
+  const by = l.by === 'dev' ? '👨‍💻 Super Admin (ADMIN1)' : l.by === 'codev' ? '👥 Admin (ADMIN2)' : (!l.code || l.code === 'PBT') ? '🏢 Company (PBT — came by self)' : '🤝 Agent ' + E(l.code) + (l.agent ? ' — ' + E(l.agent) : '');
+  const pay = l.kind === 'ad' ? '📢 Ad — recorded by hand' : l.src === 'play' ? '▶️ Google Play purchase' : '🏦 Direct / manual (given by Super Admin)';
   const b = document.createElement('div'); b.className = 'v2modal'; b.onclick = e => { if(e.target === b) b.remove(); };
   const body = () => `<div class="v2card"><h2>${l.kind === 'ad' ? '📢' : '⭐'} <span id="sdName">${E(l.biz || 'Loading business…')}</span></h2>
     ${l.kind === 'mem' && !l.exists ? '<div class="v2mut" style="color:#b91c1c;font-weight:700">⚠️ This business is no longer on the server (deleted)</div>' : ''}
@@ -219,7 +219,7 @@ window.v2SaleDet = async (id, lx) => {
     ${table(['', ''], [row('Date', dmy(l.ts)), row('Amount', 'Rs ' + N(l.amount) + (l.units > 1 ? ' (' + l.units + ' years)' : '')), row('Payment', pay),
       row('Account ID', E(l.sid || '—')), row('Subscription ID', E(l.subid || '—')), row('Business ID', E(l.rk || '—')), row('Mobile', E(l.mob ? '0' + String(l.mob).slice(2) : '—')),
       row('Brought by (referral)', by), row('Membership until', l.until ? dmy(l.until) : '—'), row('Note', E(l.note || '—')),
-      row('Agent share', 'Rs ' + N(l.sh.agent)), row('Admin 1 share', 'Rs ' + N(l.sh.dev)), row('Admin 2 share', 'Rs ' + N(l.sh.codev)), row('Google / Maintenance', 'Rs ' + N(l.sh.google) + ' / ' + N(l.sh.maint))])}
+      row('Agent share', 'Rs ' + N(l.sh.agent)), row('Super Admin share', 'Rs ' + N(l.sh.dev)), row('Admin share', 'Rs ' + N(l.sh.codev)), row('Google / Maintenance', 'Rs ' + N(l.sh.google) + ' / ' + N(l.sh.maint))])}
     <div class="btns">${!ro && l.id[0] === 's' ? `<button onclick="v2SetWho('${l.id}')">✏️ Change «Brought by»</button>` : ''}${!ro ? `<button class="sec" onclick="this.closest('.v2modal').remove();v2Void('${l.id}')">🗑️ Remove this entry</button>` : ''}<button class="sec" onclick="this.closest('.v2modal').remove()">Close</button></div></div>`;
   b.innerHTML = body(); document.body.appendChild(b);
   if(l.kind === 'mem' && l.mob){ const L = await v2BizLookup(l.mob); const box = b.querySelector('#sdBiz'), nm = b.querySelector('#sdName'); if(!box) return;
@@ -241,7 +241,7 @@ window.v2SetWhoGo = async id => {
 window.v2Void = async id => {
   const l = ((FM && FM.lines) || []).find(x => x.id === id); if(!l) return;
   const what = (l.kind === 'ad' ? 'Ad' : 'Membership') + ' — ' + (l.biz || l.rk || '') + ' — Rs ' + N(l.amount) + ' — ' + dmy(l.ts) + ' — brought by ' + (l.code || 'PBT');
-  if(!confirm('🗑️ Remove this WRONG entry from the accounts?\n\n' + what + '\n\nIt is not deleted — you can restore it from «Removed entries». Agent / Admin 1 / Admin 2 shares will be recalculated.')) return;
+  if(!confirm('🗑️ Remove this WRONG entry from the accounts?\n\n' + what + '\n\nIt is not deleted — you can restore it from «Removed entries». Agent / Super Admin / Admin shares will be recalculated.')) return;
   const why = prompt('Reason (e.g. test entry):', 'test entry'); if(why === null) return;
   if(!confirm('Sure? Remove: ' + what)) return;
   const r = await finCall({op:'void', id, why, mon: FMON}); if(!r || r.ok === false) return alert('Could not remove: ' + ((r && r.reason) || 'network'));
@@ -280,11 +280,11 @@ window.v2Img = src => { const b = document.createElement('div'); b.className = '
 /* ---------- رینڈر ---------- */
 /* ===== AGP1011TU024 (مالک کا حکم، ہیلپ ڈیسک #214 — ایڈمن 2 کی دوسری تصویر): ایڈمن 2 / ایڈمن 1 ہوم ایجنٹ جیسے انداز میں، مکمل انگلش —
    Company Overview (اس مہینے)، Your Personal Share + Request Withdrawal، All Subscriptions History، My Transactions؛ تقسیم سرور (AGP1011TU023) سے */
-let SPLIT_TXT = '<b>⭐ Membership (Rs 1,000)</b>: Google 15% (only Google Play; direct / cash → this 15% goes to Maintenance) · Maintenance 15% · <b>15% of the full amount to whoever brought it</b> (Agent AG-… / ADMIN1 / ADMIN2; PBT = half & half) · the remainder Admin 1 / Admin 2 50 / 50'
-  + '<br><small>Google Play 1,000 by an agent: Google 150 + Maintenance 150 + Agent 150 → 550 = Admin 1 275 + Admin 2 275</small>'
-  + '<br><small>Direct 1,000 brought by ADMIN1: Maintenance 300 + ADMIN1 150 → 550 = 275 + 275 → Admin 1 425, Admin 2 275</small>'
-  + '<br><b>📢 Ad</b>: Maintenance 15% (no Google) · 15% of the full amount to whoever brought it · the remainder Admin 1 / Admin 2 50 / 50'
-  + '<br><small>Ad 800 brought by ADMIN1: Maintenance 120 + ADMIN1 120 → 560 = 280 + 280 → Admin 1 400, Admin 2 280</small>';
+let SPLIT_TXT = '<b>⭐ Membership (Rs 1,000)</b>: Google 15% (only Google Play; direct / cash → this 15% goes to Maintenance) · Maintenance 15% · <b>15% of the full amount to whoever brought it</b> (Agent AG-… / ADMIN1 / ADMIN2; PBT = half & half) · the remainder Super Admin / Admin 50 / 50'
+  + '<br><small>Google Play 1,000 by an agent: Google 150 + Maintenance 150 + Agent 150 → 550 = Super Admin 275 + Admin 275</small>'
+  + '<br><small>Direct 1,000 brought by ADMIN1: Maintenance 300 + ADMIN1 150 → 550 = 275 + 275 → Super Admin 425, Admin 275</small>'
+  + '<br><b>📢 Ad</b>: Maintenance 15% (no Google) · 15% of the full amount to whoever brought it · the remainder Super Admin / Admin 50 / 50'
+  + '<br><small>Ad 800 brought by ADMIN1: Maintenance 120 + ADMIN1 120 → 560 = 280 + 280 → Super Admin 400, Admin 280</small>';
 const P15 = {t: 'p', v: 15}, RP = (x, d) => (x && (x.t === 'p' || x.t === 'f')) ? x : d;
 const rVal = (x, amt, k) => x.t === 'f' ? Math.round(Math.max(0, +x.v || 0) * k) : Math.round(amt * Math.min(100, Math.max(0, +x.v || 0)) / 100);
 const rFmt = x => x.t === 'f' ? 'Rs ' + N(x.v) : (+x.v || 0) + '%';
@@ -300,21 +300,22 @@ function splitCalc(R, kind, src, amount, price, by){   /* سرور finSplit جی
 }
 function buildSplit(r){
   const R = r.cur, price = r.price || 1000, A = R.adm || [];
-  const names = A.map(a => E(a.name) + ' ' + (a.t === 'f' ? 'Rs ' + N(a.v) : rFmt(a) + ' of the remainder')).join(' · ') || 'no Admin 2';
+  const AN = n => String(n || '') === 'Admin 2' ? 'Admin' : n;   /* AGP#050: پرانا نام «Admin 2» → «Admin» (صرف دکھانے میں) */
+  const names = A.map(a => E(AN(a.name)) + ' ' + (a.t === 'f' ? 'Rs ' + N(a.v) : rFmt(a) + ' of the remainder')).join(' · ') || 'no Admin';
   const e1 = splitCalc(R, 'mem', 'play', price, price, 'agent'), e2 = splitCalc(R, 'mem', 'direct', price, price, 'dev'), e3 = splitCalc(R, 'ad', 'direct', 800, price, 'dev');
-  const adm = e => e.adm.map((v, i) => E(A[i].name) + ' ' + N(v)).join(' + ');
-  return `<b>⭐ Membership (Rs ${N(price)})</b>: Google ${rFmt(RP(R.google, P15))} (only Google Play; direct / cash → this goes to Maintenance) · Maintenance ${rFmt(RP(R.maint, P15))} · <b>Bringer ${rFmt(RP(R.bring, P15))}${RP(R.bring, P15).t === 'p' ? ' of the full amount' : ''}</b> (Agent AG-… / ADMIN1 / ADMIN2; PBT = stays in the remainder) · from the remainder: ${names} · the rest Admin 1`
-  + `<br><small>Google Play ${N(price)} by an agent: Google ${N(e1.google)} + Maintenance ${N(e1.maint)} + Agent ${N(e1.bring)} → ${N(e1.rest)} = ${adm(e1)}${A.length ? ' + ' : ''}Admin 1 ${N(e1.admin1)}</small>`
-  + `<br><small>Direct ${N(price)} brought by ADMIN1: Maintenance ${N(e2.maint)} + ADMIN1 ${N(e2.bring)} → ${N(e2.rest)} = ${adm(e2)}${A.length ? ' + ' : ''}Admin 1 ${N(e2.admin1)} (Admin 1 total ${N(e2.bring + e2.admin1)})</small>`
+  const adm = e => e.adm.map((v, i) => E(AN(A[i].name)) + ' ' + N(v)).join(' + ');
+  return `<b>⭐ Membership (Rs ${N(price)})</b>: Google ${rFmt(RP(R.google, P15))} (only Google Play; direct / cash → this goes to Maintenance) · Maintenance ${rFmt(RP(R.maint, P15))} · <b>Bringer ${rFmt(RP(R.bring, P15))}${RP(R.bring, P15).t === 'p' ? ' of the full amount' : ''}</b> (Agent AG-… / ADMIN1 / ADMIN2; PBT = stays in the remainder) · from the remainder: ${names} · the rest Super Admin`
+  + `<br><small>Google Play ${N(price)} by an agent: Google ${N(e1.google)} + Maintenance ${N(e1.maint)} + Agent ${N(e1.bring)} → ${N(e1.rest)} = ${adm(e1)}${A.length ? ' + ' : ''}Super Admin ${N(e1.admin1)}</small>`
+  + `<br><small>Direct ${N(price)} brought by ADMIN1: Maintenance ${N(e2.maint)} + ADMIN1 ${N(e2.bring)} → ${N(e2.rest)} = ${adm(e2)}${A.length ? ' + ' : ''}Super Admin ${N(e2.admin1)} (Super Admin total ${N(e2.bring + e2.admin1)})</small>`
   + `<br><b>📢 Ad</b>: Maintenance ${rFmt(RP(R.maint, P15))} (no Google) · Bringer ${rFmt(RP(R.bring, P15))} · the remainder split the same way`
-  + `<br><small>Ad 800 brought by ADMIN1: Maintenance ${N(e3.maint)} + ADMIN1 ${N(e3.bring)} → ${N(e3.rest)} = ${adm(e3)}${A.length ? ' + ' : ''}Admin 1 ${N(e3.admin1)}</small>`
+  + `<br><small>Ad 800 brought by ADMIN1: Maintenance ${N(e3.maint)} + ADMIN1 ${N(e3.bring)} → ${N(e3.rest)} = ${adm(e3)}${A.length ? ' + ' : ''}Super Admin ${N(e3.admin1)}</small>`
   + '<br><small>Rates change only for sales made after the change. Old sales keep the rates they had.</small>';
 }
 async function splitLoad(){ if(RULEH) return; try{ const r = await finCall({op: 'cur'}); if(r && r.ok){ RULEH = r; SPLIT_TXT = buildSplit(r); } }catch(e){} }
 function t2(list){ return `<div class="v2tiles v2t2">${list.map(x => x.btn ? `<button class="v2tile tq" onclick="${x.btn}">${ic(x.i, 36, '#fff')}<div><span class="tl">${x.t}</span>${x.v != null ? `<b>${x.v}</b>` : ''}</div></button>`
   : `<div class="v2tile ${x.c}" ${x.go ? `onclick="${x.go}" style="cursor:pointer"` : ''}>${ic(x.i, 36, x.c === 'tw' ? '#0b2a6b' : '#fff')}<div><span class="tl">${x.t}</span><b>${x.v}</b>${x.sub ? `<div class="tsub2">${x.sub}</div>` : ''}</div></div>`).join('')}</div>`; }
 const R0 = n => '<small>Rs.</small> ' + N(n);
-function whoTxt(l){ return l.by === 'agent' ? E(l.code) + (l.agent ? ' — ' + E(l.agent) : '') : l.by === 'dev' ? 'DEV (Admin 1)' : l.by === 'codev' ? 'CODEV (Admin 2)' : 'PBT (Company)'; }
+function whoTxt(l){ return l.by === 'agent' ? E(l.code) + (l.agent ? ' — ' + E(l.agent) : '') : l.by === 'dev' ? 'DEV (Super Admin)' : l.by === 'codev' ? 'CODEV (Admin)' : 'PBT (Company)'; }
 function allSubsTable(m, lim, col){
   const L = ((m && m.lines) || []).slice().reverse();
   return table(['S.No','Date','Account / Business','Type','Amount (Rs.)','Brought by','Agent','Dev. Share','Co-Dev. Share','Status'], (lim ? L.slice(0, lim) : L).map((l, i) => `<tr><td>${i+1}</td><td class="n">${dmy(l.ts)}</td><td>${E(l.biz || String(l.rk || '').split('_').pop().toUpperCase() || '—')}</td><td>${l.kind === 'ad' ? 'Ad' : (l.src === 'play' ? 'Google Play' : 'Manual')}</td><td class="n">${N(l.amount)}</td><td>${whoTxt(l)}</td><td class="n">${N(l.sh.agent)}</td><td class="n">${N(l.sh.dev)}</td><td class="n">${N(l.sh.codev)}</td><td>${l.ready ? '<span class="v2st ok">Ready</span>' : '<span class="v2st tr">Google</span>'}</td></tr>`), 'No subscriptions this month');
@@ -427,8 +428,8 @@ function overview(m){
     <div class="v2tiles v2t4">${[
       {c:'tc', i:'wallet', t:'Google +<br>Maintenance', v:R0((T.google || 0) + (T.maint || 0)), d:'gm', s:`Google ${Rs(T.google || 0)} • Maint. ${Rs(T.maint || 0)}`},
       {c:'tp', i:'users', t:'Agents<br>Commission', v:R0(T.agent || 0), d:'agent', s:nAg ? `${nAg} agent(s) • ${nAgS} sale(s)` : 'No agent sale this month'},
-      {c:'tg', i:'user', t:'Admin 2<br>Share', v:R0(T.codev || 0), d:'codev', s:`${L.filter(l => sh('codev')(l) > 0).length} sale(s) • tap for how`},
-      {c:'tb', i:'user', t:'Admin 1<br>Share', v:R0(T.dev || 0), d:'dev', s:`${L.filter(l => sh('dev')(l) > 0).length} sale(s) • tap for how`}].map(tile).join('')}</div></div></div>`;
+      {c:'tg', i:'user', t:'Admin<br>Share', v:R0(T.codev || 0), d:'codev', s:`${L.filter(l => sh('codev')(l) > 0).length} sale(s) • tap for how`},
+      {c:'tb', i:'user', t:'Super Admin<br>Share', v:R0(T.dev || 0), d:'dev', s:`${L.filter(l => sh('dev')(l) > 0).length} sale(s) • tap for how`}].map(tile).join('')}</div></div></div>`;
 }
 function profCard(name, type, idLbl, id, ref){
   const pr = photo();
@@ -438,25 +439,25 @@ function profCard(name, type, idLbl, id, ref){
 }
 function cdHome(f, m, c){
   const cur = (f.months || []).find(x => x.mon === FMON) || {amt: 0};
-  return `${profCard((CDV && CDV.name) || 'Admin 2', 'Admin 2', 'Admin 2 ID', ph0(c.phone), 'CODEV')}
+  return `${profCard((CDV && CDV.name) || 'Admin', 'Admin', 'Admin ID', ph0(c.phone), 'CODEV')}
     <div class="v2sec"><div class="v2sh">${ic('user', 28)}<b>Your Personal Share <small>(${E((CDV && CDV.name) || '')})</small></b></div><div class="v2sb">
-    ${t2([{c:'tp', i:'coins', t:'Admin 2 Share<br>(This Month)', v:R0(cur.amt), go:"v2Det('codev')"}, {c:'tb', i:'bars', t:'Total<br>Earnings', v:R0(f.due), sub:'Ready: ' + Rs(f.ready), go:"v2Det('cdearn')"}, {c:'to', i:'wallet', t:'Total<br>Withdrawals', v:R0(f.paid), go:"v2Det('cdpaid')"}, {c:'tw', i:'wallet', t:'Your Balance', v:R0(f.balance), go:"v2Det('cdbal')"}, {btn:'v2WdReq()', i:'send', t:'Request<br>Withdrawal'}])}
+    ${t2([{c:'tp', i:'coins', t:'Admin Share<br>(This Month)', v:R0(cur.amt), go:"v2Det('codev')"}, {c:'tb', i:'bars', t:'Total<br>Earnings', v:R0(f.due), sub:'Ready: ' + Rs(f.ready), go:"v2Det('cdearn')"}, {c:'to', i:'wallet', t:'Total<br>Withdrawals', v:R0(f.paid), go:"v2Det('cdpaid')"}, {c:'tw', i:'wallet', t:'Your Balance', v:R0(f.balance), go:"v2Det('cdbal')"}, {btn:'v2WdReq()', i:'send', t:'Request<br>Withdrawal'}])}
     ${f.req ? `<div class="v2ok en">⏳ Withdrawal request of <b class="num">${Rs(f.req.amount)}</b> sent on ${dmy(f.req.ts)} — Pending</div>` : ''}</div></div>
-    <div class="v2card"><div class="v2list"><button onclick="v2Propose()">📝 Propose a change (Admin 1 approves)</button><button onclick="v2MyPend()">📋 My requests</button></div></div>
-    ${sec('cal', 'My Businesses <small>(brought by Admin 2)</small>', allSubsTable(Object.assign({}, m, {lines: ((m && m.lines) || []).filter(l => l.by === 'codev' || /ADMIN2|CODEV|AG002/i.test(String(l.code || '')))}), 10))}
+    <div class="v2card"><div class="v2list"><button onclick="v2Propose()">📝 Propose a change (Super Admin approves)</button><button onclick="v2MyPend()">📋 My requests</button></div></div>
+    ${sec('cal', 'My Businesses <small>(brought by Admin)</small>', allSubsTable(Object.assign({}, m, {lines: ((m && m.lines) || []).filter(l => l.by === 'codev' || /ADMIN2|CODEV|AG002/i.test(String(l.code || '')))}), 10))}
     ${sec('wallet', 'My Personal Transactions <small>(Withdrawals)</small>', wdTable(f, 3), 'wd')}`;
 }
 function devHome(m, P, reqs, owe){
   const T = (m && m.totals) || {}, L = (P && P.list) || [], paid = L.reduce((a, p) => a + (p.paid || 0), 0);
-  return `${profCard('PBT Code Labs', 'Admin 1', 'Admin 1 ID', 'DEV', 'DEV')}
+  return `${profCard('PBT Code Labs', 'Super Admin', 'Super Admin ID', 'DEV', 'DEV')}
     ${quotaMeter()}
     ${backupCard()}
     ${companyOverview()}
     ${overview(m)}
-    <div class="v2sec"><div class="v2sh">${ic('user', 28)}<b>Your Personal Share <small>(Admin 1)</small></b></div><div class="v2sb">
-    ${t2([{c:'tp', i:'coins', t:'Admin 1 Share<br>(This Month)', v:R0(T.dev || 0), go:"v2Det('dev')"}, {c:'tb', i:'bars', t:'Admin 2 Share<br>(This Month)', v:R0(T.codev || 0), go:"v2Det('codev')"}, {c:'tg', i:'check', t:m && m.recv ? '✅ Received<br>from Google' : '⏳ Pending<br>from Google', v:R0(m ? (m.recv ? m.recv.amount : m.play - m.gEst) : 0), go:"v2Det('google')"}, {c:'to', i:'wallet', t:'Total Paid<br>to Team', v:R0(paid), go:"v2Det('paid')"}, {c:'tw', i:'wallet', t:'Ready — To Pay', v:R0(owe), go:"v2Det('ready')"}, {btn:"v2Go('pay')", i:'send', t:'Withdrawal<br>Requests', v: String(reqs)}])}</div></div>
+    <div class="v2sec"><div class="v2sh">${ic('user', 28)}<b>Your Personal Share <small>(Super Admin)</small></b></div><div class="v2sb">
+    ${t2([{c:'tp', i:'coins', t:'Super Admin Share<br>(This Month)', v:R0(T.dev || 0), go:"v2Det('dev')"}, {c:'tb', i:'bars', t:'Admin Share<br>(This Month)', v:R0(T.codev || 0), go:"v2Det('codev')"}, {c:'tg', i:'check', t:m && m.recv ? '✅ Received<br>from Google' : '⏳ Pending<br>from Google', v:R0(m ? (m.recv ? m.recv.amount : m.play - m.gEst) : 0), go:"v2Det('google')"}, {c:'to', i:'wallet', t:'Total Paid<br>to Team', v:R0(paid), go:"v2Det('paid')"}, {c:'tw', i:'wallet', t:'Ready — To Pay', v:R0(owe), go:"v2Det('ready')"}, {btn:"v2Go('pay')", i:'send', t:'Withdrawal<br>Requests', v: String(reqs)}])}</div></div>
     ${sec('cal', 'All Subscriptions History <small>(Company Record)</small>', allSubsTable(m, 5), 'acc')}
-    <div class="v2card"><div class="v2list"><button onclick="v2Go('acc')">💰 This month's accounts / Google receipt / Ads</button><button onclick="v2Go('pay')">✅ Payouts — accounts and QR</button><button onclick="admInbox()">💬 All Chats</button><button onclick="v2Go('agents')">🤝 Agents</button><button onclick="v2Pend()">🛡️ Approvals — Admin 2 requests</button><button onclick="v2Reports()">📊 Reports</button><button onclick="v2Admins()">👥 Admins & Permissions</button><button onclick="v2Rates()">⚖️ Share Rates — % or fixed</button></div></div>`;
+    <div class="v2card"><div class="v2list"><button onclick="v2Go('acc')">💰 This month's accounts / Google receipt / Ads</button><button onclick="v2Go('pay')">✅ Payouts — accounts and QR</button><button onclick="admInbox()">💬 All Chats</button><button onclick="v2Go('agents')">🤝 Agents</button><button onclick="v2Pend()">🛡️ Approvals — Admin requests</button><button onclick="v2Reports()">📊 Reports</button><button onclick="v2Admins()">👥 Admins & Permissions</button><button onclick="v2Rates()">⚖️ Share Rates — % or fixed</button></div></div>`;
 }
 async function v2Render(){
   const rk = ROLEK();
@@ -482,8 +483,8 @@ async function v2Render(){
         : TAB === 'wd' ? wdFull(f)
         : TAB === 'tx' ? txFull(f)
         : TAB === 'earn' ? earnHtml(f) + stmtBtn()
-        : TAB === 'prof' ? profHtml((CDV && CDV.name) || 'Admin 2', `<div class="v2mut">📱 <span class="num">${E(ph0(c.phone))}</span></div>`, f.acct)
-        : f.noPerm ? '<div class="v2card en">🔒 Admin 1 has not given you permission to see accounts. Ask Admin 1 if you need it.</div>' : cdHome(f, FM, c);
+        : TAB === 'prof' ? profHtml((CDV && CDV.name) || 'Admin', `<div class="v2mut">📱 <span class="num">${E(ph0(c.phone))}</span></div>`, f.acct)
+        : f.noPerm ? '<div class="v2card en">🔒 Super Admin has not given you permission to see accounts. Ask Super Admin if you need it.</div>' : cdHome(f, FM, c);
       page('codev', body); badge(f.unread); return;
     }
     FMON = FMON || monNow();
@@ -494,7 +495,7 @@ async function v2Render(){
     const body = TAB === 'acc' ? monthHtml(FM, false)
       : TAB === 'pay' ? payoutsHtml(PEOPLE)
       : TAB === 'agents' ? '<div id="v2ag"><div class="v2card">⏳ …</div></div>'
-      : TAB === 'prof' ? profHtml('Admin 1 — PBT Code Labs', '<div class="v2mut">👨‍💻 All agents, accounts and payouts</div><button class="sec" style="margin-top:6px" onclick="v2Pend()">🛡️ Approvals</button><button class="sec" style="margin-top:6px" onclick="v2Reports()">📊 Reports</button><button class="sec" style="margin-top:6px" onclick="v2Admins()">👥 Admins & Permissions</button><button class="sec" style="margin-top:6px" onclick="v2Rates()">⚖️ Share Rates</button><button class="sec" style="margin-top:6px" onclick="v2Log()">📜 Accounts Audit Log</button>', false)
+      : TAB === 'prof' ? profHtml('Super Admin — PBT Code Labs', '<div class="v2mut">👨‍💻 All agents, accounts and payouts</div><button class="sec" style="margin-top:6px" onclick="v2Pend()">🛡️ Approvals</button><button class="sec" style="margin-top:6px" onclick="v2Reports()">📊 Reports</button><button class="sec" style="margin-top:6px" onclick="v2Admins()">👥 Admins & Permissions</button><button class="sec" style="margin-top:6px" onclick="v2Rates()">⚖️ Share Rates</button><button class="sec" style="margin-top:6px" onclick="v2Log()">📜 Accounts Audit Log</button>', false)
       : devHome(FM, PEOPLE, reqs, owe);
     page('dev', body); if(TAB === 'acc') mcsAdsLoad();
     if(TAB === 'agents'){ const sv = app.innerHTML; await admHome(); const inner = app.innerHTML; app.innerHTML = sv; const el = $('#v2ag'); if(el) el.innerHTML = inner; }
@@ -508,7 +509,7 @@ window.v2Bell = async () => { const rk = ROLEK(); if(rk === 'dev') return admInb
   const r = await finCall({op:'notes'}); const L = (r && r.list) || [];
   const b = document.createElement('div'); b.className = 'v2modal'; b.onclick = e => { if(e.target === b) b.remove(); };
   b.innerHTML = `<div class="v2card"><h2>🔔 Notifications</h2>${L.map(n => `<div class="v2nt ${n.rd ? '' : 'nw'}"><div>${E(n.text)}</div><small class="num">${new Date(n.ts).toLocaleString('en-GB')}</small></div>`).join('') || '<div class="v2mut">No notifications yet</div>'}
-    <div class="btns"><button onclick="this.closest('.v2modal').remove();v2Chat()">💬 Chat with Admin 1</button><button class="sec" onclick="this.closest('.v2modal').remove()">✖ Close</button></div></div>`;
+    <div class="btns"><button onclick="this.closest('.v2modal').remove();v2Chat()">💬 Chat with Super Admin</button><button class="sec" onclick="this.closest('.v2modal').remove()">✖ Close</button></div></div>`;
   document.body.appendChild(b); badge(0); if(S) S.unread = 0; if(CDME) CDME.unread = 0; };
 window.v2Chat = () => { const rk = ROLEK(); if(rk === 'dev') return admInbox(); if(rk === 'codev'){ const c = ls.get('cd') || {}; CDV = CDV || {phone: c.phone, pin: c.pin}; return cdChatView(); } agRender(); setTimeout(() => { const c = $('#chat'); if(c) c.scrollIntoView({block:'center'}); }, 60); };
 window.v2Proof = () => { agRender(); setTimeout(() => { const el = $('#pfRk'); if(el) el.scrollIntoView({block:'center'}); }, 60); };
@@ -548,7 +549,7 @@ window.rolePick = function(){
   const b = (r, ic2, t) => `<button class="v2role" onclick="roleGo('${r}')"><span>${ic2}</span>${t}</button>`;
   app.innerHTML = `<div class="v2wrap v2login"><div class="v2lhero"><img src="img/head-login.jpg" alt="My City Shines"><div class="lpill"><span>🤝</span>MCS Agent</div></div>
     <div class="v2lcard"><div class="lt" style="text-align:center;margin-bottom:6px">👋 Welcome — choose your login</div>
-      ${b('agent','🤝','MCS Agent')}${b('admin','👨‍💻','Admin 1 (Owner)')}${b('codev','👥','Admin 2')}
+      ${b('agent','🤝','MCS Agent')}${b('admin','👨‍💻','Super Admin (Owner)')}${b('codev','👥','Admin')}
       <div class="lauth"><i></i>${ic('users', 26)} <span>Authorized Members Only</span><i></i></div></div><img class="v2wave" src="img/wave.jpg" alt=""></div>`;
 };
 /* پرانی اسکرینیں (چیٹ، ایجنٹ کی تفصیل، سال، PIN بنانا…) کے اوپر «‹ Home» */
@@ -564,7 +565,7 @@ function _detBiz(l){ return E(l.biz || String(l.rk || '').split('_').pop().toUpp
 function _detType(l){ return l.kind === 'ad' ? '📢 Ad' : (l.src === 'play' ? '▶️ Google Play' : '💵 Direct'); }
 function _detHow(l){ const sh = l.sh || {}, R = ruleAt(l.ts || 0), price = (RULEH && RULEH.price) || 1000, A = R.adm || [];
   const base = (l.amount || 0) - (sh.google || 0) - (sh.maint || 0), br = l.by === 'pbt' ? 0 : Math.min(base, rVal(RP(R.bring, P15), l.amount || 0, (l.kind === 'ad' ? 1 : (l.amount || 0) / price)));
-  return `<small class="dhow">${N(l.amount)}${sh.google ? ' − Google ' + N(sh.google) : ''} − Maint. ${N(sh.maint || 0)} − ${rFmt(RP(R.bring, P15))} to ${whoTxt(l)} ${N(br)} = ${N(base - br)} → ${A.map(a => E(a.name) + ' ' + rFmt(a)).join(' / ') || 'Admin 1'}${A.length ? ' / rest Admin 1' : ''}</small>`; }
+  return `<small class="dhow">${N(l.amount)}${sh.google ? ' − Google ' + N(sh.google) : ''} − Maint. ${N(sh.maint || 0)} − ${rFmt(RP(R.bring, P15))} to ${whoTxt(l)} ${N(br)} = ${N(base - br)} → ${A.map(a => E(a.name) + ' ' + rFmt(a)).join(' / ') || 'Super Admin'}${A.length ? ' / rest Super Admin' : ''}</small>`; }
 function _detSum(rows, col){ return rows.reduce((a, l) => a + (typeof col === 'function' ? col(l) : ((l.sh || {})[col] || 0)), 0); }
 function _detOpen(title, sub, html){
   const box = document.createElement('div'); box.className = 'v2modal'; box.onclick = e => { if(e.target === box) box.remove(); };
@@ -583,7 +584,7 @@ async function v2Det(k){
   if(k === 'subamt'){ const R = L.filter(l => l.kind === 'mem'), pl = R.filter(l => l.src === 'play');
     return _detOpen('⭐ Total Subscription Amount — ' + mon, `${R.length} membership(s) = <b>${Rs(_detSum(R, l => l.amount))}</b> • ▶️ Google Play ${pl.length} = ${Rs(_detSum(pl, l => l.amount))} • 💵 Direct ${R.length - pl.length} = ${Rs(_detSum(R.filter(l => l.src !== 'play'), l => l.amount))}. Tap a row for full details.`, _detTable(R, [cDate, cBiz, cType, cAmt, cWho])); }
   if(k === 'ads'){ const R = L.filter(l => l.kind === 'ad');
-    return _detOpen('📢 Ads — ' + mon, `${R.length} ad(s) = <b>${Rs(_detSum(R, l => l.amount))}</b>. On ads there is no Google cut: Maintenance 15% + bringer 15%, the rest half & half Admin 1 / Admin 2. Tap a row for full details.`, _detTable(R, [cDate, cBiz, cAmt, cWho, {h:'Maint.', f:l => N((l.sh || {}).maint || 0), n:1, sum:'maint'}, {h:'Dev.', f:l => N((l.sh || {}).dev || 0), n:1, sum:'dev'}, {h:'Co-Dev.', f:l => N((l.sh || {}).codev || 0), n:1, sum:'codev'}])); }
+    return _detOpen('📢 Ads — ' + mon, `${R.length} ad(s) = <b>${Rs(_detSum(R, l => l.amount))}</b>. On ads there is no Google cut: Maintenance 15% + bringer 15%, the rest half & half Super Admin / Admin. Tap a row for full details.`, _detTable(R, [cDate, cBiz, cAmt, cWho, {h:'Maint.', f:l => N((l.sh || {}).maint || 0), n:1, sum:'maint'}, {h:'Dev.', f:l => N((l.sh || {}).dev || 0), n:1, sum:'dev'}, {h:'Co-Dev.', f:l => N((l.sh || {}).codev || 0), n:1, sum:'codev'}])); }
   if(k === 'gross'){ const mem = L.filter(l => l.kind === 'mem'), ad = L.filter(l => l.kind === 'ad');
     return _detOpen('💰 Total Amount — ' + mon, `⭐ Memberships ${mem.length} = <b>${Rs(_detSum(mem, l => l.amount))}</b> • 📢 Ads ${ad.length} = <b>${Rs(_detSum(ad, l => l.amount))}</b> • ▶️ Google Play ${Rs(_detSum(L.filter(l => l.src === 'play'), l => l.amount))} • 💵 Direct / cash ${Rs(_detSum(L.filter(l => l.src !== 'play'), l => l.amount))}`, _detTable(L, [cDate, cBiz, cType, cAmt, cWho])); }
   if(k === 'gm'){ return _detOpen('🏦 Google + Maintenance — ' + mon, `Google 15% only on Google Play sales${FM && FM.recv ? ` (Google actually paid ${Rs(FM.recv.amount)} on ${dmy(FM.recv.ts)})` : ' (Google has not paid yet — estimate)'}. Maintenance 15% on every sale (on direct sales the Google 15% also goes to Maintenance).`,
@@ -592,7 +593,7 @@ async function v2Det(k){
     return _detOpen('🤝 Agents Commission — ' + mon, Object.keys(by).length ? Object.entries(by).map(([c, x]) => `<b>${E(c)}</b> ${E(x.n)}: ${x.c} sale(s) = <b>${Rs(x.a)}</b>`).join(' • ') : 'No agent brought a business this month (ADMIN1 / ADMIN2 / PBT shares are not agent commission).',
       _detTable(R, [cDate, cBiz, cWho, cAmt, {h:'Commission', f:l => N(l.sh.agent), n:1, sum:'agent'}])); }
   if(k === 'dev' || k === 'codev'){ const key = k, R = L.filter(l => (l.sh || {})[key] > 0), own = R.filter(l => l.by === key), half = R.filter(l => l.by === 'pbt');
-    return _detOpen((k === 'dev' ? '👨‍💻 Admin 1' : '👥 Admin 2') + ' Share — ' + mon,
+    return _detOpen((k === 'dev' ? '👨‍💻 Super Admin' : '👥 Admin') + ' Share — ' + mon,
       `Total <b>${Rs(_detSum(R, key))}</b> from ${R.length} sale(s). Every sale: the remainder after Google, Maintenance and the bringer's 15% is split 50 / 50. ${own.length ? `Brought by ${k === 'dev' ? 'ADMIN1' : 'ADMIN2'} himself: ${own.length} (gets the 15% bringer share too). ` : ''}${half.length ? `Brought by PBT: ${half.length} (bringer share half & half). ` : ''}Tap a row for full details.`,
       _detTable(R, [cDate, cBiz, cType, cAmt, cWho, {h:k === 'dev' ? 'Dev. Share' : 'Co-Dev. Share', f:l => N(l.sh[key]) + '<br>' + _detHow(l), n:1, sum:key}])); }
   if(k === 'google'){ const R = L.filter(l => l.src === 'play');
@@ -659,7 +660,7 @@ function txFull(f){
 window.TF = TF;
 /* My Earnings — پرنٹ / PDF اسٹیٹمنٹ */
 function stmtBtn(){ return `<div class="btns"><button onclick="v2Stmt()">🖨️ Commission Statement — Print / PDF</button></div>`; }
-window.v2Stmt = () => { const rk = ROLEK(), f = rk === 'agent' ? (S.fin || {}) : CDME, nm = rk === 'agent' ? S.agent.name + ' (' + S.agent.code + ')' : (CDV && CDV.name) || 'Admin 2';
+window.v2Stmt = () => { const rk = ROLEK(), f = rk === 'agent' ? (S.fin || {}) : CDME, nm = rk === 'agent' ? S.agent.name + ' (' + S.agent.code + ')' : (CDV && CDV.name) || 'Admin';
   const w = window.open('', '_blank'); if(!w) return alert('Please allow pop-ups');
   const tr = (a, b) => `<tr><td>${a}</td><td style="text-align:right">${b}</td></tr>`;
   w.document.write(`<!doctype html><meta charset="utf-8"><title>Commission Statement</title><style>body{font-family:Segoe UI,Arial;padding:24px;color:#0b1f4d}h1{margin:0;font-size:22px}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{border-bottom:1px solid #ccd;padding:6px}th{background:#dbe7fb;text-align:left}</style>
@@ -697,7 +698,7 @@ function bringerSel(id){   /* AGP1111WE029: صاف فہرست — پہلے ADMIN
   const L = (PEOPLE && PEOPLE.list) || [], ag = L.filter(p => p.kind === 'agent').sort((a, b) => String(a.code).localeCompare(String(b.code), 'en', {numeric: true})), cd = L.find(p => p.kind === 'codev');
   const pad = c => (String(c) + '\u00A0'.repeat(8)).slice(0, 8);
   return `<select id="${id}" class="bsel" dir="ltr"><option value="">— Choose who brought it —</option>
-    <optgroup label="Admin 1 / Admin 2 / Company"><option value="DEV">${pad('ADMIN1')} · Admin 1 (me)</option><option value="CODEV">${pad('ADMIN2')} · Admin 2${cd ? ' — ' + E(cd.name) : ''}</option><option value="PBT">${pad('PBT')} · Company (came by self, 50 / 50)</option></optgroup>
+    <optgroup label="Super Admin / Admin / Company"><option value="DEV">${pad('ADMIN1')} · Super Admin (me)</option><option value="CODEV">${pad('ADMIN2')} · Admin${cd ? ' — ' + E(cd.name) : ''}</option><option value="PBT">${pad('PBT')} · Company (came by self, 50 / 50)</option></optgroup>
     <optgroup label="Agents">${ag.map(a => `<option value="${E(a.code)}">${pad(E(a.code))} · ${E(a.name)}</option>`).join('') || '<option disabled>No agents yet</option>'}</optgroup></select>`;
 }
 const FSV = v => v == null ? null : 'stringValue' in v ? v.stringValue : 'integerValue' in v ? +v.integerValue : 'doubleValue' in v ? +v.doubleValue : 'booleanValue' in v ? v.booleanValue : 'nullValue' in v ? null : v.mapValue ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, FSV(x)])) : v.arrayValue ? (v.arrayValue.values || []).map(FSV) : null;
@@ -739,7 +740,7 @@ window.v2AdPick = id => { const a = (MCSADS || []).find(x => +x.id === id); if(!
   }
   function draw(){ const el = document.querySelector('#adm38L'); if(el) el.innerHTML = AL.length ? AL.map(admRow).join('') : '<div class="v2mut">No admins yet</div>'; }
   window.v2Admins = async () => {
-    modal(`<h2>👥 Admins & Permissions</h2><div class="v2mut" style="font-size:12px">Make any businessman or agent an admin. Tick only the work you allow. Admin 1 (you) always has everything. Their money share is set in <b>⚖️ Share Rates</b>.</div>
+    modal(`<h2>👥 Admins & Permissions</h2><div class="v2mut" style="font-size:12px">Make any businessman or agent an admin. Tick only the work you allow. Super Admin (you) always has everything. Their money share is set in <b>⚖️ Share Rates</b>.</div>
       <div id="adm38L"><div class="v2mut">⏳ …</div></div>
       <div style="border-top:1px dashed #cbd5e1;margin-top:10px;padding-top:8px"><b>➕ Make a new admin</b>
         <input id="a38Ph" inputmode="tel" placeholder="Mobile 03XX-XXXXXXX" style="width:100%;margin:5px 0"><input id="a38Nm" placeholder="Name" style="width:100%;margin:5px 0">
@@ -758,7 +759,7 @@ window.v2AdPick = id => { const a = (MCSADS || []).find(x => +x.id === id); if(!
     if(ph.length < 10) return (er.textContent = '⚠️ Enter a correct mobile number'); if(!nm) return (er.textContent = '⚠️ Enter the name');
     const perms = {}; document.querySelectorAll('.a38n').forEach(c => perms[c.dataset.k] = c.checked ? 1 : 0);
     if(!confirm(`Make ${nm} (${ph}) an admin?\nHis money share stays 0 until you set it in ⚖️ Share Rates.`)) return;
-    const r = await cd({op: 'add', phone: ph, name: nm, perms}); if(!r || !r.ok) return (er.textContent = r && r.reason === 'self' ? '⚠️ This is Admin 1 (you)' : '❌ Failed');
+    const r = await cd({op: 'add', phone: ph, name: nm, perms}); if(!r || !r.ok) return (er.textContent = r && r.reason === 'self' ? '⚠️ This is Super Admin (you)' : '❌ Failed');
     AL = r.list; draw(); $('#a38Ph').value = $('#a38Nm').value = ''; er.textContent = ''; toast('✅ New admin made — send the PIN'); };
 
   /* ---------- ⚖️ شرحیں ---------- */
@@ -777,7 +778,7 @@ window.v2AdPick = id => { const a = (MCSADS || []).find(x => +x.id === id); if(!
     o.dev = left; return o; }
   window.rt38Prev = () => { const r = read(), nm = ph => (RU.admins.find(a => a.phone === ph) || {}).name || ph;
     const one = (lbl, src, by) => { const s = sim(r, src, by, RU.price || 1000);
-      return `<div style="background:#f8fafc;border-radius:10px;padding:8px;margin:5px 0;font-size:12.5px"><b>${lbl}</b><br>${src === 'play' ? `Google ${R(s.google)} · ` : ''}Maintenance ${R(s.maint)} · ${by === 'agent' ? `Agent ${R(s.bring)} · ` : ''}${Object.keys(s.adm).map(ph => `<span data-noen="1">${E(nm(ph))}</span> ${R(s.adm[ph])}`).join(' · ')}${Object.keys(s.adm).length ? ' · ' : ''}<b>Admin 1 ${R(s.dev)}</b></div>`; };
+      return `<div style="background:#f8fafc;border-radius:10px;padding:8px;margin:5px 0;font-size:12.5px"><b>${lbl}</b><br>${src === 'play' ? `Google ${R(s.google)} · ` : ''}Maintenance ${R(s.maint)} · ${by === 'agent' ? `Agent ${R(s.bring)} · ` : ''}${Object.keys(s.adm).map(ph => `<span data-noen="1">${E(nm(ph))}</span> ${R(s.adm[ph])}`).join(' · ')}${Object.keys(s.adm).length ? ' · ' : ''}<b>Super Admin ${R(s.dev)}</b></div>`; };
     const pT = ['google', 'maint', 'bring'].map(k => r[k]).filter(x => x.t === 'p').reduce((a, x) => a + x.v, 0), pA = Object.values(r.adm).filter(x => x.t === 'p').reduce((a, x) => a + x.v, 0);
     $('#rt38P').innerHTML = `<b>👁️ Example — one membership ${R(RU.price || 1000)}</b>${one('Google Play, brought by an agent', 'play', 'agent')}${one('Google Play, no agent (PBT)', 'play', 'pbt')}${one('Direct payment, brought by an agent', 'direct', 'agent')}
       ${pT > 100 || pA > 100 ? '<div style="color:#b91c1c;font-weight:700">⚠️ Percent is more than 100 — fix it</div>' : ''}`; };
@@ -786,7 +787,7 @@ window.v2AdPick = id => { const a = (MCSADS || []).find(x => +x.id === id); if(!
       ${row('g', 'Google', 'Only on Google Play sales — % of full amount', c.google || {t:'p', v:15})}
       ${row('m', 'Maintenance', 'Server & running cost — % of full amount', c.maint || {t:'p', v:15})}
       ${row('b', 'Bringer (Agent)', 'Who brought the business — % of full amount', c.bring || {t:'p', v:15})}
-      <div style="border-top:1px dashed #cbd5e1;margin:8px 0 2px;padding-top:6px"><b>Admins</b> <span class="v2mut" style="font-size:11px">% = of the amount left after Google, Maintenance and Bringer. Whatever is left goes to Admin 1.</span></div>
+      <div style="border-top:1px dashed #cbd5e1;margin:8px 0 2px;padding-top:6px"><b>Admins</b> <span class="v2mut" style="font-size:11px">% = of the amount left after Google, Maintenance and Bringer. Whatever is left goes to Super Admin.</span></div>
       ${live.map(a => row('a' + a.phone, `<span data-noen="1">${E(a.name)}</span>`, ph0(a.phone), (c.adm || {})[a.phone] || {t:'p', v:0})).join('') || '<div class="v2mut">No admins — 👥 Admins & Permissions</div>'}
       <div id="rt38P"></div>
       <div class="btns"><button onclick="rt38Save()">💾 Save new rates</button><button class="sec" onclick="v2Admins()">👥 Admins</button><button class="sec" onclick="this.closest('.v2modal').remove()">✖ Close</button></div>
@@ -814,7 +815,7 @@ const pdRow = (r, adm) => `<div style="border-bottom:1px solid #e2e8f0;padding:8
   <div class="v2mut" style="font-size:11.5px">${adm ? '👥 ' + E((r.data || {}).byName || r.by) + ' · ' : ''}${new Date(r.ts).toLocaleString('en-GB')} · ${PDS[r.st] || r.st}${r.dnote ? ' (' + E(r.dnote) + ')' : ''}${r.hasImg ? ' · 🖼 proof attached' : ''}</div>
   ${adm && r.st === 'p' ? `<div class="btns"><button onclick="pdDo(${r.id}, 1)">✅ Approve</button><button class="sec" onclick="pdDo(${r.id}, 0)">❌ Reject</button></div>` : ''}</div>`;
 window.v2Pend = async () => { const r = await finCall({op: 'pend'}); if(!r || !r.ok) return toast('❌ Could not load');
-  pdOpen(`<h2>🛡️ Approvals${r.n ? ' (' + r.n + ')' : ''}</h2><div class="v2mut" style="font-size:12px">Admin 2 only proposes. The work happens when you approve. Your name and Admin 2's name are both kept in the Audit Log.</div>
+  pdOpen(`<h2>🛡️ Approvals${r.n ? ' (' + r.n + ')' : ''}</h2><div class="v2mut" style="font-size:12px">Admin only proposes. The work happens when you approve. Your name and Admin's name are both kept in the Audit Log.</div>
     ${(r.list || []).map(x => pdRow(x, true)).join('') || '<div class="v2mut" style="padding:10px 0">Nothing waiting ✅</div>'}
     <div class="btns"><button class="sec" onclick="this.closest('.v2modal').remove()">✖ Close</button></div>`); };
 window.pdDo = async (id, ok) => { if(ok ? !confirm('Approve and do this work now?') : !confirm('Reject this request?')) return;
@@ -823,21 +824,21 @@ window.pdDo = async (id, ok) => { if(ok ? !confirm('Approve and do this work now
 window.v2MyPend = async () => { const r = await finCall({op: 'mypend'}); if(!r || !r.ok) return toast('❌ Could not load');
   pdOpen(`<h2>📋 My requests</h2>${(r.list || []).map(x => pdRow(x, false)).join('') || '<div class="v2mut" style="padding:10px 0">No requests yet</div>'}<div class="btns"><button onclick="v2Propose()">📝 New request</button><button class="sec" onclick="this.closest('.v2modal').remove()">✖ Close</button></div>`); };
 window.v2Propose = () => {
-  pdOpen(`<h2>📝 Propose a change</h2><div class="v2mut" style="font-size:12px">The work does not happen now. Admin 1 will approve or reject it.</div>
+  pdOpen(`<h2>📝 Propose a change</h2><div class="v2mut" style="font-size:12px">The work does not happen now. Super Admin will approve or reject it.</div>
     <select id="pp9Op" onchange="pp9Sh()" style="width:100%;margin:8px 0">${Object.keys(PDN).map(k => `<option value="${k}">${PDN[k]}</option>`).join('')}</select>
     <div data-f="void unvoid setwho"><input id="pp9Id" placeholder="Sale ID (s123 = sale, x45 = manual receipt)" style="width:100%;margin:3px 0"></div>
     <div data-f="void unvoid"><input id="pp9Why" placeholder="Reason" style="width:100%;margin:3px 0"></div>
     <div data-f="setwho"><input id="pp9Code" placeholder="New Brought-by code (PBT / ADMIN1 / ADMIN2 / agent code)" style="width:100%;margin:3px 0"></div>
     <div data-f="payout"><input id="pp9Who" placeholder="Who (A:agentcode / C:phone / D:dev)" style="width:100%;margin:3px 0"><input id="pp9Amt" type="number" placeholder="Amount (Rs)" style="width:100%;margin:3px 0"><input id="pp9Me" placeholder="Method (Easypaisa / JazzCash / Bank)" style="width:100%;margin:3px 0"><input id="pp9Ac" placeholder="Account number" style="width:100%;margin:3px 0"><input id="pp9No" placeholder="Note" style="width:100%;margin:3px 0"></div>
     <div data-f="gift"><input id="pp9Rec" placeholder="Business record ID" style="width:100%;margin:3px 0"><input id="pp9Un" type="date" style="width:100%;margin:3px 0"></div>
-    <div class="btns"><button onclick="pp9Send()">📤 Send to Admin 1</button><button class="sec" onclick="v2MyPend()">📋 My requests</button><button class="sec" onclick="this.closest('.v2modal').remove()">✖ Close</button></div>`);
+    <div class="btns"><button onclick="pp9Send()">📤 Send to Super Admin</button><button class="sec" onclick="v2MyPend()">📋 My requests</button><button class="sec" onclick="this.closest('.v2modal').remove()">✖ Close</button></div>`);
   pp9Sh(); };
 window.pp9Sh = () => { const op = document.getElementById('pp9Op').value; document.querySelectorAll('.pd459 [data-f]').forEach(d => { d.style.display = d.getAttribute('data-f').split(' ').includes(op) ? '' : 'none'; }); };
 window.pp9Send = async () => { const g = i => (document.getElementById(i) || {}).value || '', op = g('pp9Op');
   const x = {op, id: g('pp9Id').trim(), why: g('pp9Why').trim(), code: g('pp9Code').trim(), who: g('pp9Who').trim(), amount: g('pp9Amt'), method: g('pp9Me').trim(), acctNo: g('pp9Ac').trim(), note: g('pp9No').trim(), rec: g('pp9Rec').trim(), until: g('pp9Un') ? new Date(g('pp9Un') + 'T23:59:59').getTime() : 0};
   const r = await finCall(x);
-  if(!r || !r.ok) return toast(r && r.reason === 'already' ? '⚠️ Already sent — waiting for Admin 1' : r && r.reason === 'bad' ? '⚠️ Please fill the fields correctly' : r && r.reason === 'no_perm' ? '🔒 Admin 1 has not allowed this' : '❌ Not sent');
-  toast('✅ Sent to Admin 1'); v2MyPend(); };
+  if(!r || !r.ok) return toast(r && r.reason === 'already' ? '⚠️ Already sent — waiting for Super Admin' : r && r.reason === 'bad' ? '⚠️ Please fill the fields correctly' : r && r.reason === 'no_perm' ? '🔒 Super Admin has not allowed this' : '❌ Not sent');
+  toast('✅ Sent to Super Admin'); v2MyPend(); };
 })();
 /* MCS1511SU459 (مالک کا حکم): رپورٹیں — ایجنٹ وار گنتی، ٹرائل / ختم ہونے والی ممبرشپ، حساب کی جانچ */
 (function(){
@@ -852,8 +853,8 @@ function rBody(){ const r = RPT, t = RTAB;
   const c = r.check, good = c.nbad === 0;
   return `<div class="${good ? 'v2ok' : 'v2warn'} en">${good ? '✅ All good — every line adds up to its amount' : '⚠️ ' + c.nbad + ' line(s) do not add up'}</div>
     <div class="v2mut" style="margin:6px 0">Lines checked: <b class="num">${N(c.lines)}</b> · Total amount <b class="num">${Rs(c.sumAmount)}</b> · Total of all shares <b class="num">${Rs(c.sumParts)}</b></div>
-    ${c.bad.length ? table(['Line', 'Month', 'Amount', 'Shares sum', 'Admin 2 parts'], c.bad.map(b => `<tr><td class="n">${E(b.id)}</td><td>${E(b.mon)}</td><td>${N(b.amount)}</td><td>${N(b.parts)}</td><td>${N(b.cdSum)} / ${N(b.codev)}</td></tr>`), '') : ''}
-    <div class="v2mut" style="font-size:11.5px;margin-top:6px">Rule: Google + Maintenance + Agent + Admin 1 + Admin 2 = the line amount. This check only reads — it never changes anything.</div>`; }
+    ${c.bad.length ? table(['Line', 'Month', 'Amount', 'Shares sum', 'Admin parts'], c.bad.map(b => `<tr><td class="n">${E(b.id)}</td><td>${E(b.mon)}</td><td>${N(b.amount)}</td><td>${N(b.parts)}</td><td>${N(b.cdSum)} / ${N(b.codev)}</td></tr>`), '') : ''}
+    <div class="v2mut" style="font-size:11.5px;margin-top:6px">Rule: Google + Maintenance + Agent + Super Admin + Admin = the line amount. This check only reads — it never changes anything.</div>`; }
 function rDraw(){ const r = RPT, tab = (k, t) => `<button class="v2chip ${RTAB === k ? 'on' : ''}" onclick="v2RptTab('${k}')">${t}</button>`;
   rBox(`<div class="v2dh"><b>📊 Reports</b><button onclick="this.closest('.v2modal').remove()">✖</button></div>
     <div class="v2chips">${tab('agents', '🤝 By agent')}${tab('trial', '🎁 Trial <b>' + r.counts.trial + '</b>')}${tab('soon', '⏳ Ending soon <b>' + r.soon.length + '</b>')}${tab('check', '🧮 Accounts check' + (r.check.nbad ? ' ⚠️' : ' ✅'))}</div>
