@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#400';
+const APP_VERSION = 'HD#401';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🛰️ AWC اب سب ایپس میں — کھاتہ، دودھ ڈائری، مدرسہ، حفظ پرو، مکتبہ، میڈیسن ریکارڈ، سامان لسٹ، میٹر ٹریکر، ایجنٹ پورٹل وغیرہ۔';   /* HD#400۔ HD#399: تبدیلی نامہ رد ہو تو «NOT ACCEPTED — TRY 2» والی نئی گٹھڑی خود ڈاؤن لوڈ — تازہ فائلیں + رد شدہ EDITS + سبب؛ سیدھی فری Claude کو دیں۔';   /* HD#399 (مالک کا حکم): edRetryBundle۔ HD#398: تبدیلی نامہ */   /* HD#398 (مالک کا حکم): editUpGo / edParse / EDFMT — تفصیل zipUpGo کے اوپر۔ HD#397 (مالک کا حکم، 15 دسمبر 2026): zipTrack — زپ ریپو سے غائب ہو کر 3 منٹ میں main پر ورژن نہ آئے (یا 10 منٹ) تو zipFailAwc → [AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL (workflow لاگ کی ❌ لائنیں)، ہر ورژن ایک بار (pbthd_zipfail)۔ HD#394 (مالک، 15 دسمبر 2026): ریپو کا نام مالک نے MR کیا — APPS repo + APKS web /MR/۔ HD#393 (مالک کا حکم، 15 دسمبر 2026): Medicine Record کا مخفف MR (zips.js pre)، پرانا /MS/ → /MR/ (MS/index.html)؛ ایپ id MS ویسی۔ HD#392 (مالک کا حکم، 15 دسمبر 2026): MS ایپ کا نام Medicine Record (id / ریپو MS ویسے)۔ HD#391 (PBT-PLAN قدم 3، 15 دسمبر 2026): widget.js میں «ایپ کا تالا» (TWA referrer → اپنا فولڈر)۔ HD#390 (مالک کا حکم، 15 دسمبر 2026): نظر آنے والا نام AWC؛ HD#395 (مالک کا حکم): کوڈ کے اندر بھی ہر جگہ AWC (ٹیب id 'awc'، پرانا 'awc' خود 'awc' بنتا ہے)؛ چھوٹے نام aw، awOpen… ویسے */
+const UPDATE_NOTE = '👤 AWC کی ہر خبر پر گاہک کا نام اور 📞 نمبر نمایاں (نمبر دبا کر کال) + اوپر چلتی پٹی میں بھی۔';   /* HD#401 (مالک کا حکم)۔ HD#400: AWC اب سب ایپس میں۔ HD#399: تبدیلی نامہ رد ہو تو «NOT ACCEPTED — TRY 2» والی نئی گٹھڑی خود ڈاؤن لوڈ — تازہ فائلیں + رد شدہ EDITS + سبب؛ سیدھی فری Claude کو دیں۔';   /* HD#399 (مالک کا حکم): edRetryBundle۔ HD#398: تبدیلی نامہ */   /* HD#398 (مالک کا حکم): editUpGo / edParse / EDFMT — تفصیل zipUpGo کے اوپر۔ HD#397 (مالک کا حکم، 15 دسمبر 2026): zipTrack — زپ ریپو سے غائب ہو کر 3 منٹ میں main پر ورژن نہ آئے (یا 10 منٹ) تو zipFailAwc → [AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL (workflow لاگ کی ❌ لائنیں)، ہر ورژن ایک بار (pbthd_zipfail)۔ HD#394 (مالک، 15 دسمبر 2026): ریپو کا نام مالک نے MR کیا — APPS repo + APKS web /MR/۔ HD#393 (مالک کا حکم، 15 دسمبر 2026): Medicine Record کا مخفف MR (zips.js pre)، پرانا /MS/ → /MR/ (MS/index.html)؛ ایپ id MS ویسی۔ HD#392 (مالک کا حکم، 15 دسمبر 2026): MS ایپ کا نام Medicine Record (id / ریپو MS ویسے)۔ HD#391 (PBT-PLAN قدم 3، 15 دسمبر 2026): widget.js میں «ایپ کا تالا» (TWA referrer → اپنا فولڈر)۔ HD#390 (مالک کا حکم، 15 دسمبر 2026): نظر آنے والا نام AWC؛ HD#395 (مالک کا حکم): کوڈ کے اندر بھی ہر جگہ AWC (ٹیب id 'awc'، پرانا 'awc' خود 'awc' بنتا ہے)؛ چھوٹے نام aw، awOpen… ویسے */
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -3071,7 +3071,7 @@ const awOpen = () => ISSUES.filter(i => isCrash(i) && !i.arch && i.status !== 'd
 function awTicker() {
   const L = awOpen().sort((a, b) => (b.created || 0) - (a.created || 0)).slice(0, 12);
   if (!L.length) return `<div class="awTick awOk" data-act="otab" data-id="awc"><b>🛰️ AWC</b><span>🟢 ${E_() ? 'All clear — no warnings' : 'سب صاف — کوئی خطرہ نہیں'}</span></div>`;
-  const txt = L.map(i => { const k = awKind(i); return `${k[0]} ${AN(appOf(i.app))} — ${k[1]}: ${awShort(i)}`; }).join('    ◆    ');
+  const txt = L.map(i => { const k = awKind(i); return `${k[0]} ${AN(appOf(i.app))}${i.name || i.phone ? ' (👤 ' + [i.name, i.phone].filter(Boolean).join(' · ') + ')' : ''} — ${k[1]}: ${awShort(i)}`; }).join('    ◆    ');
   return `<div class="awTick" data-act="otab" data-id="awc"><b>🛰️ AWC <i>${L.length}</i></b><div class="awTickW"><div class="awTickIn"><span>${esc(txt)}</span><span>${esc(txt)}</span></div></div></div>`;
 }
 function awPanel() {
@@ -3121,7 +3121,7 @@ function vOwner() {
       ${own ? `<div class="oiTag own">🟢 ${LANG === 'en' ? 'My request' : 'میرا اپنا'}</div>` : co ? `<div class="oiTag co">👨‍💻 ${LANG === 'en' ? 'Co-developer' : 'کو ڈویلپر'}</div>` : ''}
       <div class="top">${appIcon(a, 'appMini')} <b style="font-size:14px">${esc(AN(a))}</b>${isBox(i) ? '<span class="chip box378">📦 ڈبہ</span>' : isCrash(i) ? '<span class="chip crash308">🐞 AUTO-CRASH</span>' : tyChip(i.type)}${stChip(i.status)}
         <span class="chip ${i.pub ? 'globe' : 'lock'}">${i.pub ? '🌐' : '🔒'}</span>${isHeld(i) ? '<span class="chip work">⏳</span>' : ''}${i.urgent ? '<span class="chip work">⚡</span>' : ''}${triChip(i)}${needsSend(i) ? '<span class="chip mine">📨</span>' : ''}${fcMk(i)}<span class="no">HD-${String(i.no || 0).padStart(4, '0')}</span></div>
-      <div class="whoTop" dir="auto">👤 <b>${esc(i.name)}</b> · <b class="num">${esc(i.phone)}</b></div>
+      ${isCrash(i) && !isBox(i) ? `<div class="whoTop" dir="rtl" style="background:#fff3f3;border:1px solid #f3b4b4;border-radius:8px;padding:4px 8px">👤 ${E_() ? 'Customer' : 'گاہک'}: <b>${esc(i.name || (E_() ? 'unknown' : 'نامعلوم'))}</b> · 📞 <b class="num">${i.phone ? `<a href="tel:${esc(i.phone)}" onclick="event.stopPropagation()">${esc(i.phone)}</a>` : (E_() ? 'no number' : 'نمبر نہیں')}</b></div>` : `<div class="whoTop" dir="auto">👤 <b>${esc(i.name)}</b> · <b class="num">${esc(i.phone)}</b></div>`}
       <div class="tx clamp" dir="auto">${richOf(i) || esc(i.text || (i.audio ? '🎤' : ''))}</div>
       ${i.urgent || inWork(i) ? urgProgress(i, true) : ''}
       ${i.status === 'done' && i.type !== 'ask' && !isReq(i) ? swBig(i) : ''}
