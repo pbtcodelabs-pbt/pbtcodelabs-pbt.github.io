@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#389';
+const APP_VERSION = 'HD#390';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🔐 پاس ورڈ بدلنے کے بعد ہیلپ ڈیسک خاموشی سے خالی نہیں ہوتا — سیدھا نیا پاس ورڈ مانگتا ہے؛ لاگ اِن ہوتے ہی سب پٹیاں اور مسائل واپس۔ 🔔 گھنٹی اب خود بند نہیں ہوتی — ایک بار اجازت دے دی تو ہیلپ ڈیسک ہر بار کھلتے ہی اطلاع کا رابطہ خود جانچ کر دوبارہ جوڑ دیتا ہے۔ 🔔 AWACS کی خبر اب ہیلپ ڈیسک کھولے بغیر سیدھا فون کی اسکرین پر (ایپ کا نام، کیا ہوا، اردو جملہ) — ایک بار 🔔 «اطلاعات چالو کریں» دبائیں۔ AWACS پٹی کی اپنی ⚙️ سیٹنگ — سمت (دائیں / بائیں) اور رفتار (🐢 / 🐇)، باقی پٹیوں جیسی؛ نام اور ⚙️ ہمیشہ اوپر، چلتی خبر کے نیچے نہیں جاتے۔ AWACS اب ہیلپ ڈیسک کھلتے ہی سب سے اوپر باریک چلتی پٹی میں (پیکج / ٹرائل / نئے والی پٹیوں کے ساتھ) — سب ایپس کی خبریں اکٹھی، خبر دبائیں تو وہی مسئلہ کھلے؛ سب صاف ہو تو سبز پٹی۔ AWACS: ہر خبر کے اوپر صاف اردو جملہ (📝 کس نے، کس گاہک کا، کیا ہوا) + کریش / خرابی کے پیغام / رکے بل کے ساتھ اسی لمحے کی اسکرین کی تصویر (گٹھڑی میں بھی) — AUTOMATIC WARNING AND COUNTERMEASURES SYSTEM: فروٹ منڈی، سبزی منڈی، AIO، AIO Direct اور MCS کی ہر خودکار خبر (کریش، خرابی کا پیغام، اندر کی غلطی، رکا بل، ڈیٹا جانچ، ڈبہ) الگ ٹیب «🛰️ AWACS» میں، اوپر چلتی پٹی — عام مسائل سے الگ؛ گٹھڑی خود';
+const UPDATE_NOTE = '🛰️ نیا نام «AWC» — ٹیب، اوپر والی چلتی پٹی، خبروں کے اوپر کی پٹی اور فون کی اطلاع میں ہر جگہ صرف AWC (پرانا لمبا انگلش نام ہٹا دیا)۔ 🔐 پاس ورڈ بدلنے کے بعد ہیلپ ڈیسک سیدھا نیا پاس ورڈ مانگتا ہے۔';   /* HD#390 (مالک کا حکم، 15 دسمبر 2026): نظر آنے والا نام AWACS → AWC؛ اندر کے نام (awacs ٹیب id، aw، awOpen…) ویسے */
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -2741,7 +2741,7 @@ async function enablePush() {
     reg.showNotification('❓ PBT Help Desk', { body: '✅ ' + (E ? 'Notifications on — ' : 'اطلاعات چالو — ') + pushBody(hdCounts()), tag: 'pbthd', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: './#/owner' } });
     ownerBadge(); render();
     toast(E ? '✅ Notifications on' : '✅ اطلاعات چالو ہو گئیں', 4000);
-    awSync(true).then(ok => toast(ok ? '🛰️ AWACS: ' + (E ? 'warnings will come to this phone even when Help Desk is closed' : 'اب ہیلپ ڈیسک بند ہو تب بھی ہر خطرے کی خبر اسی فون پر آئے گی') : '⚠️ AWACS ' + (E ? 'server link failed — tap 🔔 again later' : 'سرور سے رابطہ نہیں ہوا — تھوڑی دیر بعد 🔔 دوبارہ دبائیں'), 7000));
+    awSync(true).then(ok => toast(ok ? '🛰️ AWC: ' + (E ? 'warnings will come to this phone even when Help Desk is closed' : 'اب ہیلپ ڈیسک بند ہو تب بھی ہر خطرے کی خبر اسی فون پر آئے گی') : '⚠️ AWC ' + (E ? 'server link failed — tap 🔔 again later' : 'سرور سے رابطہ نہیں ہوا — تھوڑی دیر بعد 🔔 دوبارہ دبائیں'), 7000));
   } catch (e) {
     console.warn(e);
     toast(/permission/i.test(String(e && (e.code || e.message))) ? (E ? '❌ Publish the new Firestore rules first' : '❌ پہلے فائربیس میں نئے اصول Publish کریں') : '❌ ' + (e && e.message || e), 7000);
@@ -2922,13 +2922,13 @@ function awShort(i) {
 const awOpen = () => ISSUES.filter(i => isCrash(i) && !i.arch && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done');
 function awTicker() {
   const L = awOpen().sort((a, b) => (b.created || 0) - (a.created || 0)).slice(0, 12);
-  if (!L.length) return `<div class="awTick awOk" data-act="otab" data-id="awacs"><b>🛰️ AWACS</b><span>🟢 ${E_() ? 'All clear — no warnings' : 'سب صاف — کوئی خطرہ نہیں'}</span></div>`;
+  if (!L.length) return `<div class="awTick awOk" data-act="otab" data-id="awacs"><b>🛰️ AWC</b><span>🟢 ${E_() ? 'All clear — no warnings' : 'سب صاف — کوئی خطرہ نہیں'}</span></div>`;
   const txt = L.map(i => { const k = awKind(i); return `${k[0]} ${AN(appOf(i.app))} — ${k[1]}: ${awShort(i)}`; }).join('    ◆    ');
-  return `<div class="awTick" data-act="otab" data-id="awacs"><b>🛰️ AWACS <i>${L.length}</i></b><div class="awTickW"><div class="awTickIn"><span>${esc(txt)}</span><span>${esc(txt)}</span></div></div></div>`;
+  return `<div class="awTick" data-act="otab" data-id="awacs"><b>🛰️ AWC <i>${L.length}</i></b><div class="awTickW"><div class="awTickIn"><span>${esc(txt)}</span><span>${esc(txt)}</span></div></div></div>`;
 }
 function awPanel() {
   const O2 = awOpen();
-  return `<div class="awPanel"><div class="awHd">🛰️ AWACS</div><div class="awFull">AUTOMATIC WARNING AND COUNTERMEASURES SYSTEM</div>
+  return `<div class="awPanel"><div class="awHd">🛰️ AWC</div>
     <div class="awSub">${E_() ? 'Problems reach us before the customer tells us. Each warning makes its free-Claude bundle automatically.' : 'گاہک کے بتانے سے پہلے خرابی ہم تک — ہر خبر کی گٹھڑی خود تیار ہوتی ہے، فوراً حل کی طرف جائیں۔'}</div>
     <div class="awApps">${AW_APPS.map(id => { const n = O2.filter(i => i.app === id).length; return `<button class="awApp ${n ? 'bad' : 'ok'}" data-act="awApp" data-id="${esc(id)}">${n ? '🔴' : '🟢'} ${esc(AN(appOf(id)))}${n ? ` <b>${n}</b>` : ''}</button>`; }).join('')}</div></div>`;
 }
@@ -2959,7 +2959,7 @@ function vOwner() {
   if (O.tab === 'seen' || O.tab === 'work') O.tab = 'wip';
   if (O.tab === 'crash' || O.tab === 'box') O.tab = 'awacs';   /* HD#381 */
   const E8 = LANG === 'en';
-  const tabs = [['awacs', '🛰️ AWACS'], ['new', '🔴 ' + (E8 ? 'New' : 'نئے')], ['wip', '🔵 ' + (E8 ? 'In progress' : 'کام جاری')], ['hold', '⏳ ' + (E8 ? 'Approval' : 'منظوری')], ['wk7', '✅ ' + (E8 ? 'Solved this week' : 'اس ہفتے حل')], ['urg', '⚡ ' + (E8 ? 'Urgent' : 'فوری')], ['open', '🔓 ' + (E8 ? 'Open' : 'کھلے')], ['req', '🔑 ' + (E8 ? 'Account / Ad requests' : 'اکاؤنٹ / اشتہار درخواستیں')], ['park', '⏸️ ' + (E8 ? 'Parked' : 'رکے')], ['send', '📨 ' + (E8 ? 'To send' : 'بھیجنا باقی')], ['done', '✅ ' + T('s_done')], ['dup', '🔗 ' + T('s_dup')], ['all', E8 ? 'All' : 'سب']];
+  const tabs = [['awacs', '🛰️ AWC'], ['new', '🔴 ' + (E8 ? 'New' : 'نئے')], ['wip', '🔵 ' + (E8 ? 'In progress' : 'کام جاری')], ['hold', '⏳ ' + (E8 ? 'Approval' : 'منظوری')], ['wk7', '✅ ' + (E8 ? 'Solved this week' : 'اس ہفتے حل')], ['urg', '⚡ ' + (E8 ? 'Urgent' : 'فوری')], ['open', '🔓 ' + (E8 ? 'Open' : 'کھلے')], ['req', '🔑 ' + (E8 ? 'Account / Ad requests' : 'اکاؤنٹ / اشتہار درخواستیں')], ['park', '⏸️ ' + (E8 ? 'Parked' : 'رکے')], ['send', '📨 ' + (E8 ? 'To send' : 'بھیجنا باقی')], ['done', '✅ ' + T('s_done')], ['dup', '🔗 ' + T('s_dup')], ['all', E8 ? 'All' : 'سب']];
   const list = ownFiltered();
   const opts = `<option value="">${LANG === 'en' ? 'All apps' : 'سب ایپس'}</option>` + APPS.filter(a => O.app === a.id || !isArc(a.id)).map(a => {   /* HD0412FR307: ARCHIVE والی ایپ فہرست میں نہیں */
     const n = ISSUES.filter(i => !i.arch && i.app === a.id && isOpen(i)).length;
@@ -2969,7 +2969,7 @@ function vOwner() {
     const a = appOf(i.app), n = (i.metoo || []).length;
     const own = isOwnIssue(i), co = !own && coDevOf(i);
     const rc = retryCorner(i);
-    return `<div class="is s-${i.status} oi${own ? ' oiOwn' : ''}${co ? ' oiCo' : ''}${SKIP.has(i.id) ? ' oiSkip' : ''}${rc ? ' hasRs' : ''}${isBox(i) ? ' oiBox' : isCrash(i) ? ' oiCrash' : ''}" data-act="open" data-id="${i.id}">${rc}${isBox(i) ? `<div class="boxBar">${esc(boxHead(i))}</div><div class="boxLn">${esc(boxLine(i))}</div>` : isCrash(i) ? `<div class="crashBar">🛰️ AWACS · ${awKind(i).join(' ')}</div>${/\n📝 /.test(String(i.text || '')) ? `<div class="awUr" dir="rtl">📝 ${esc(awShort(i))}</div>` : ''}` : ''}
+    return `<div class="is s-${i.status} oi${own ? ' oiOwn' : ''}${co ? ' oiCo' : ''}${SKIP.has(i.id) ? ' oiSkip' : ''}${rc ? ' hasRs' : ''}${isBox(i) ? ' oiBox' : isCrash(i) ? ' oiCrash' : ''}" data-act="open" data-id="${i.id}">${rc}${isBox(i) ? `<div class="boxBar">${esc(boxHead(i))}</div><div class="boxLn">${esc(boxLine(i))}</div>` : isCrash(i) ? `<div class="crashBar">🛰️ AWC ·${awKind(i).join(' ')}</div>${/\n📝 /.test(String(i.text || '')) ? `<div class="awUr" dir="rtl">📝 ${esc(awShort(i))}</div>` : ''}` : ''}
       ${own ? `<div class="oiTag own">🟢 ${LANG === 'en' ? 'My request' : 'میرا اپنا'}</div>` : co ? `<div class="oiTag co">👨‍💻 ${LANG === 'en' ? 'Co-developer' : 'کو ڈویلپر'}</div>` : ''}
       <div class="top">${appIcon(a, 'appMini')} <b style="font-size:14px">${esc(AN(a))}</b>${isBox(i) ? '<span class="chip box378">📦 ڈبہ</span>' : isCrash(i) ? '<span class="chip crash308">🐞 AUTO-CRASH</span>' : tyChip(i.type)}${stChip(i.status)}
         <span class="chip ${i.pub ? 'globe' : 'lock'}">${i.pub ? '🌐' : '🔒'}</span>${isHeld(i) ? '<span class="chip work">⏳</span>' : ''}${i.urgent ? '<span class="chip work">⚡</span>' : ''}${triChip(i)}${needsSend(i) ? '<span class="chip mine">📨</span>' : ''}${fcMk(i)}<span class="no">HD-${String(i.no || 0).padStart(4, '0')}</span></div>
