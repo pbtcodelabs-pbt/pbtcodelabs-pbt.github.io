@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#397';
+const APP_VERSION = 'HD#398';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '⬆️ زپ نہ لگے تو اب 🛰️ AWC میں لال خبر آئے گی — ساتھ ریپو کا لکھا ہوا اصل سبب بھی۔';   /* HD#397 (مالک کا حکم، 15 دسمبر 2026): zipTrack — زپ ریپو سے غائب ہو کر 3 منٹ میں main پر ورژن نہ آئے (یا 10 منٹ) تو zipFailAwc → [AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL (workflow لاگ کی ❌ لائنیں)، ہر ورژن ایک بار (pbthd_zipfail)۔ HD#394 (مالک، 15 دسمبر 2026): ریپو کا نام مالک نے MR کیا — APPS repo + APKS web /MR/۔ HD#393 (مالک کا حکم، 15 دسمبر 2026): Medicine Record کا مخفف MR (zips.js pre)، پرانا /MS/ → /MR/ (MS/index.html)؛ ایپ id MS ویسی۔ HD#392 (مالک کا حکم، 15 دسمبر 2026): MS ایپ کا نام Medicine Record (id / ریپو MS ویسے)۔ HD#391 (PBT-PLAN قدم 3، 15 دسمبر 2026): widget.js میں «ایپ کا تالا» (TWA referrer → اپنا فولڈر)۔ HD#390 (مالک کا حکم، 15 دسمبر 2026): نظر آنے والا نام AWC؛ HD#395 (مالک کا حکم): کوڈ کے اندر بھی ہر جگہ AWC (ٹیب id 'awc'، پرانا 'awc' خود 'awc' بنتا ہے)؛ چھوٹے نام aw، awOpen… ویسے */
+const UPDATE_NOTE = '🔧 تبدیلی نامہ — فری Claude اب پوری فائلیں نہیں، صرف بدلی لائنیں (EDITS.txt) دے گا؛ وہی «⬆️ Upload zip» بٹن خود ریپو میں لگائے گا، غلط ہو تو کچھ نہیں بدلے گا اور 🛰️ AWC میں خبر۔';   /* HD#398 (مالک کا حکم): editUpGo / edParse / EDFMT — تفصیل zipUpGo کے اوپر۔ HD#397 (مالک کا حکم، 15 دسمبر 2026): zipTrack — زپ ریپو سے غائب ہو کر 3 منٹ میں main پر ورژن نہ آئے (یا 10 منٹ) تو zipFailAwc → [AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL (workflow لاگ کی ❌ لائنیں)، ہر ورژن ایک بار (pbthd_zipfail)۔ HD#394 (مالک، 15 دسمبر 2026): ریپو کا نام مالک نے MR کیا — APPS repo + APKS web /MR/۔ HD#393 (مالک کا حکم، 15 دسمبر 2026): Medicine Record کا مخفف MR (zips.js pre)، پرانا /MS/ → /MR/ (MS/index.html)؛ ایپ id MS ویسی۔ HD#392 (مالک کا حکم، 15 دسمبر 2026): MS ایپ کا نام Medicine Record (id / ریپو MS ویسے)۔ HD#391 (PBT-PLAN قدم 3، 15 دسمبر 2026): widget.js میں «ایپ کا تالا» (TWA referrer → اپنا فولڈر)۔ HD#390 (مالک کا حکم، 15 دسمبر 2026): نظر آنے والا نام AWC؛ HD#395 (مالک کا حکم): کوڈ کے اندر بھی ہر جگہ AWC (ٹیب id 'awc'، پرانا 'awc' خود 'awc' بنتا ہے)؛ چھوٹے نام aw، awOpen… ویسے */
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1960,7 +1960,7 @@ async function zipUp(id) {
   const pre = HDZips.prefix(id);
   if (!(await zipUpAsk(ZN(a), old))) return;   /* HD1511SU098: لمبی تقریر کی جگہ چھوٹا ڈبہ — لائیو زپ کا نمبر بڑا سرخ */
   if (!ghTok()) { ghTokSheet(); return; }
-  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.zip,application/zip,application/x-zip-compressed';
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.zip,application/zip,application/x-zip-compressed,.txt,text/plain';
   inp.onchange = () => { const f = inp.files && inp.files[0]; if (f) zipUpGo(id, f); };
   inp.click();
 }
@@ -2009,7 +2009,106 @@ async function zipTakeSolved(id, f) {
   const blob = HDZips.zip(keep);
   return new File([blob], f.name, { type: 'application/zip' });
 }
+/* 🔧 HD#398 (مالک کا حکم، 15 دسمبر 2026 — «تبدیلی نامہ»): فری Claude کو گٹھڑی پوری (پہلے کی طرح)، مگر واپسی میں پوری فائلیں نہیں —
+   صرف EDITS.txt (ڈھونڈو ← بدل دو)۔ وہی «⬆️ Upload zip» بٹن: زپ میں EDITS.txt ہو (یا .txt فائل) تو ہیلپ ڈیسک خود ریپو کی اصل فائل میں لگاتا ہے
+   (Git Data API، ایک commit)۔ سب یا کچھ نہیں: ہر FIND فائل میں ٹھیک ایک بار، ورژن sw.js میں آگے، JS / inline script میں نئی غلطی نہیں — ورنہ کچھ نہیں بدلتا + 🛰️ AWC لال خبر۔
+   پرانا ✂️ ٹکڑا / 🩹 پیوند (patch.js) نہیں — وہاں گٹھڑی ادھوری تھی، یہاں گٹھڑی پوری ہے، صرف واپسی چھوٹی۔ */
+const EDFMT = 'RETURN FORMAT (owner\'s firm order — saves time and limit): do NOT return whole files. Return ONE zip named with the NEW version (e.g. MCS800.zip, no #) containing ONLY:\n' +
+  '  • EDITS.txt — every change as a block:\n' +
+  '=== FILE: index.html\n<<<<<<< FIND\n(old lines copied EXACTLY from that file — spaces, quotes, everything — and enough lines that they appear EXACTLY ONCE in the file)\n=======\n(the new lines; leave empty to delete)\n>>>>>>> END\n' +
+  '    Any number of blocks; several blocks may follow one "=== FILE:" line. FILE path exactly as in this zip (e.g. sw.js, js/app.js). A brand-new file: "=== NEW FILE: path", then its full content, then ">>>>>>> END".\n' +
+  '    The version bump is ALSO edit blocks (sw.js CACHE_NAME, APP_VERSION, update note …) — sw.js MUST get the new version.\n' +
+  '  • SOLVED.txt (if asked).\n' +
+  '  The Help Desk applies ALL blocks or NOTHING: a FIND that is missing or appears twice, no new version in sw.js, or a new JS syntax error rejects the whole thing. So copy FIND text exactly and syntax-check the final files yourself before writing EDITS.txt.\n' +
+  '  Only if one file changes almost completely may you return that file whole instead (old way).';
+function edParse(t) {
+  const L = String(t).replace(/^﻿/, '').replace(/\r\n/g, '\n').split('\n'), out = [], END = /^>>>>>>> END\s*$/; let i = 0;
+  const need = (ok, m) => { if (!ok) throw new Error(m); };
+  while (i < L.length) {
+    const m = /^=== (NEW )?FILE:\s*(.+?)\s*$/.exec(L[i]); i++;
+    if (!m) continue;
+    const path = m[2].replace(/^\.?\//, '');
+    if (m[1]) { const b = []; while (i < L.length && !END.test(L[i])) b.push(L[i++]); need(i < L.length, `NEW FILE ${path}: no ">>>>>>> END"`); i++; out.push({ path, add: b.join('\n') + '\n' }); continue; }
+    while (i < L.length && !/^=== (NEW )?FILE:/.test(L[i])) {
+      if (!/^<<<<<<< FIND\s*$/.test(L[i])) { i++; continue; }
+      i++; const a = [], b = [];
+      while (i < L.length && !/^=======\s*$/.test(L[i])) a.push(L[i++]); need(i < L.length, `${path}: FIND block without "======="`); i++;
+      while (i < L.length && !END.test(L[i])) b.push(L[i++]); need(i < L.length, `${path}: block without ">>>>>>> END"`); i++;
+      out.push({ path, find: a.join('\n'), rep: b.join('\n') });
+    }
+  }
+  return out;
+}
+function edSyntax(path, src) {   /* صرف parse، چلاتا نہیں (new Function) */
+  const chk = [];
+  if (/\.m?js$/i.test(path)) { if (!/^\s*(import|export)\s/m.test(src)) chk.push(src); }
+  else if (/\.html?$/i.test(path)) { const rx = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi; let m; while ((m = rx.exec(src))) { const at = m[1]; if (/\bsrc\s*=/i.test(at) || (/\btype\s*=/i.test(at) && !/\btype\s*=\s*["']?(text|application)\/javascript/i.test(at))) continue; chk.push(m[2]); } }
+  const out = []; chk.forEach((c, k) => { try { new Function(c); } catch (e) { if (e instanceof SyntaxError) out.push(`${chk.length > 1 ? 'script ' + (k + 1) + ': ' : ''}${e.message}`); } });
+  return out;
+}
+async function edFailAwc(id, ver, why) {
+  const K = 'pbthd_zipfail', key = ver + '|' + why, m = (() => { try { return JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) { return {}; } })();
+  if (m[key]) return; m[key] = Date.now(); try { localStorage.setItem(K, JSON.stringify(m)); } catch (e) {}
+  const text = `[AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL: ${ver} (${id}) 🔧 EDITS rejected — nothing was changed in the repo.\n📝 تبدیلی نامہ ${ver} نہیں لگا (ریپو میں کچھ نہیں بدلا) — یہی سبب فری Claude کو بتا کر دوبارہ بنوائیں۔\n${why}`;
+  try { await Store.add({ app: id, type: 'bug', text, name: '', phone: '', ver: String(ver), dev: DEV, shots: 0, audio: false, lang: LANG }, []); } catch (e) {}
+}
+async function editUpGo(id, f) {
+  const z = HDZips.ZA[id] || {}, a = id === 'HD' ? { repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io' } : appOf(id), repo = z.repo || a.repo, pre = HDZips.prefix(id);
+  const dir = z.dir ? String(z.dir).replace(/\/$/, '') + '/' : '', vf = z.vf || 'sw.js', old = LATEST[id] || '', enc = new TextEncoder();
+  const set = m => { ZUP[id] = m; zipSheet(); };
+  let ver = '', solved = null;
+  const fail = (m, awc = true) => { delete ZPG[id]; delete PEND[id]; set('❌ 🔧 ' + m); toast('❌ ' + m, 9000); if (awc) edFailAwc(id, ver || f.name, m); };
+  try {
+    let txt = '';
+    if (/\.txt$/i.test(f.name)) txt = await f.text();
+    else {
+      const all = await zipRead(new Uint8Array(await f.arrayBuffer())), dec = new TextDecoder(), e = all.find(x => /(^|\/)EDITS\.txt$/i.test(x.name)), s = all.find(x => /(^|\/)SOLVED\.txt$/i.test(x.name));
+      txt = dec.decode(e.data); if (s) solved = [...new Set((dec.decode(s.data).match(/\d{1,6}/g) || []).map(Number))];
+    }
+    let eds; try { eds = edParse(txt); } catch (e) { return fail('EDITS.txt: ' + e.message); }
+    if (!eds.length) return fail(`“${f.name}”: EDITS.txt has no change blocks.`);
+    const bp = eds.find(e => /(^|\/)\.\.(\/|$)|^\/|^\.github\//.test(e.path)); if (bp) return fail('not allowed path: ' + bp.path);
+    const H = { Authorization: 'token ' + ghTok() }, HJ = Object.assign({ 'Content-Type': 'application/json' }, H), api = `https://api.github.com/repos/${repo}`;
+    const j = async (u, o) => { const r = await fetch(api + u, Object.assign({ headers: HJ, cache: 'no-store' }, o || {})); if (!r.ok) throw new Error(`GitHub ${r.status} (${u.split('?')[0]})${r.status === 422 ? ' — the repo changed meanwhile, upload again' : ''}`); return r.json(); };
+    ZPG[id] = { pct: 0 }; set(`⏳ 🔧 ${eds.length} change(s) — reading the repo files…`);
+    const head = (await j('/git/ref/heads/main')).object.sha, base = (await j('/git/commits/' + head)).tree.sha;
+    const paths = [...new Set(eds.map(e => e.path).concat(vf))], files = {};
+    for (const p of paths) {
+      const r = await fetch(`${api}/contents/${encodeURI(dir + p)}?ref=${head}`, { headers: Object.assign({ Accept: 'application/vnd.github.raw' }, H), cache: 'no-store' });
+      if (r.status === 404) { files[p] = null; continue; }
+      if (!r.ok) throw new Error(`GitHub ${r.status} reading ${p}`);
+      files[p] = new TextDecoder('utf-8', { ignoreBOM: true }).decode(await r.arrayBuffer());
+    }
+    const orig = Object.assign({}, files);
+    for (let k = 0; k < eds.length; k++) {
+      const e = eds[k], n = `block ${k + 1} (${e.path})`;
+      if ('add' in e) { if (files[e.path] != null) return fail(`${n}: NEW FILE but it already exists`); files[e.path] = e.add; continue; }
+      const s = files[e.path]; if (s == null) return fail(`${n}: file not found in the repo`);
+      const crlf = s.includes('\r\n'), fd = crlf ? e.find.replace(/\n/g, '\r\n') : e.find, rp = crlf ? e.rep.replace(/\n/g, '\r\n') : e.rep;
+      if (!fd.trim()) return fail(`${n}: FIND is empty`);
+      const at = s.indexOf(fd), c = at < 0 ? 0 : (s.indexOf(fd, at + 1) < 0 ? 1 : 2);
+      if (c !== 1) return fail(`${n}: FIND text ${c ? 'appears more than once' : 'not found'} — «${(e.find.split('\n').find(x => x.trim()) || '').trim().slice(0, 90)}»`);
+      files[e.path] = s.slice(0, at) + rp + s.slice(at + fd.length);
+    }
+    const ch = paths.filter(p => files[p] !== orig[p]);
+    ver = zipInnerVer(id, ch.map(p => ({ name: p, data: enc.encode(files[p]) })));
+    if (!ver || !ver.startsWith(pre)) return fail(`no new ${pre}… version in the changed sw.js / app.js / index.html`);
+    if (!files[vf] || !files[vf].includes(ver) || (orig[vf] || '').includes(ver)) return fail(`${ver}: ${vf} must get the NEW version (no version raised — add an edit block for its CACHE_NAME / APP_VERSION)`);
+    if (old && (ver === old || (HDZips.serial(ver) >= 0 && HDZips.serial(ver) <= HDZips.serial(old)))) return fail(`${ver} is not newer than the live ${old}`);
+    for (const p of ch) { const eo = orig[p] == null ? [] : edSyntax(p, orig[p]), en = edSyntax(p, files[p]); if (en.length > eo.length) return fail(`${p}: code error after the change — ${en.find(x => !eo.includes(x)) || en[0]}`); }
+    set(`⏳ 🔧 ${ver}: ${eds.length} change(s) fit ✓ — saving to GitHub…`); zpUpd(id, 25);
+    const tree = [];
+    for (const p of ch) { const b = await j('/git/blobs', { method: 'POST', body: JSON.stringify({ content: files[p], encoding: 'utf-8' }) }); tree.push({ path: dir + p, mode: '100644', type: 'blob', sha: b.sha }); }
+    const nt = await j('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: base, tree }) });
+    const cm = await j('/git/commits', { method: 'POST', body: JSON.stringify({ message: `${ver}: 🔧 تبدیلی نامہ (ہیلپ ڈیسک) — ${eds.length} تبدیلیاں، ${ch.length} فائلیں`, tree: nt.sha, parents: [head] }) });
+    await j('/git/refs/heads/main', { method: 'PATCH', body: JSON.stringify({ sha: cm.sha, force: false }) });
+    if (solved) zlsSet(FCSOLVED, id, { ver, nos: solved, t: Date.now() });
+    const g = ZGEN[id] || 0; PEND[id] = ver; zipRefresh(); ZPG[id] = { pct: 50 }; zpUpd(id, 50, '⏳ ' + ZSTG[50]);
+    zlsSet(ZPK, id, { ver, t0: Date.now() }); zipTrack(id, ver, g);
+  } catch (e) { fail(e && e.message || String(e), false); }
+}
 async function zipUpGo(id, f) {
+  try { if (/\.txt$/i.test(f.name) || zipNames(new Uint8Array(await f.arrayBuffer())).some(n => /(^|\/)EDITS\.txt$/i.test(n))) return editUpGo(id, f); } catch (e) {}   /* HD#398 */
   try { f = await zipTakeSolved(id, f); } catch (e) { console.warn('SOLVED.txt', e); }
   const E = true, z = HDZips.ZA[id] || {}, a = id === 'HD' ? { repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io', ur: 'ہیلپ ڈیسک', en: 'PBT Help Desk' } : appOf(id);
   const repo = z.repo || a.repo, pre = HDZips.prefix(id);
@@ -4138,13 +4237,13 @@ function promptTxt(a, arr, ver, url, withSrv) {
     L.push('');
   });
   L.push('==================== STRICT RULES ====================',
-    '1. Give back COMPLETE updated files only — every changed file in full, ready to upload. NEVER use placeholders such as "// ... rest of the code", "...", "unchanged", or partial snippets.',
-    '2. Return only files you actually changed; never return an unchanged file.',
+    '1. ' + EDFMT + '\n   NEVER use placeholders such as "// ... rest of the code" or "unchanged" — every REPLACE text is the real final code.',
+    '2. Change only what the issues need; never touch unrelated code.',
     '3. Keep the existing Urdu / English UI exactly as it is — same wording, fonts (Noori Nastaleeq / Kasheeda), right-to-left layout, colours and mobile-first design. Do not translate, remove or rename existing text, buttons or screens.',
     '4. Never delete or rename stored data keys (localStorage / IndexedDB / Firebase). Never call localStorage.clear(). No customer data may be lost.',
     '5. Do not change prices, payments, subscriptions, licences or the developer panel.',
     `6. Bump the app version (same pattern${ver ? ' as ' + ver : ''}, serial +1) everywhere it appears (index.html + sw.js cache name) and update UPDATE_NOTE with one short line.`,
-    '7. Put SOLVED.txt at the root of your zip with the issue numbers you really fixed, one per line.',
+    '7. Put SOLVED.txt at the root of your zip (next to EDITS.txt) with the issue numbers you really fixed, one per line.',
     ...(withSrv ? ['8. If the server (server/worker.js) must change, return worker.js separately (not inside the app zip).'] : []),
     NOASK + 'LANGUAGE: Talk to the owner ONLY in Urdu (اردو) in the chat — every reply, explanation and question, from the first message to the last. Never write the chat in English (code, file names and version numbers may stay in English). Write everyday, natural spoken Urdu, the way people really talk: keep the common English words Urdu speakers use daily (check, test, update, file, app, version, zip, button, screen, problem, setting, login, backup) exactly as they are, and do NOT swap them for stiff, bookish or machine-translated Urdu words (say «چیک کریں» not «جانچیں»). At the end, explain to the owner in simple Urdu, issue by issue: solved or not, and what changed.');
   return L.join('\n') + '\n';
@@ -4195,7 +4294,7 @@ async function fcBundles() {
         const readme = `${title}\n${'='.repeat(70)}\n\nApp: ${a.en}${ver ? '   |   Current version: ' + ver : ''}\n${url ? 'Repo: ' + url + '\n' : ''}\n` +
           `=== FILES IN THIS ZIP ===\n- Root files (index.html, sw.js …) = the ${a.en} app, exactly as live now.\n${withSrv ? '- server/worker.js = the Cloudflare server (repo ' + sv.repo + ', ' + sv.path + ').\n' : ''}- issues.txt = every issue, one by one, exactly as the customers wrote it.\n- screenshots/, voice/ = named by issue number.\n\n` +
           `=== RULES FOR CLAUDE (must follow) ===\n1. Solve EVERY issue in issues.txt, one by one, carefully (not by guesswork). Do not change prices, payments, subscriptions, or delete data.\n2. Give back ONLY the files you actually changed. NEVER return an unchanged file.\n` +
-          `3. App changed: return ONE zip named with the NEW app version${ver ? ' (same pattern as ' + ver + ', serial +1)' : ''}. Inside: only changed app files at the root (always index.html + sw.js — the version changes in both — plus the update note). No server folder, no worker.js, no screenshots, no READ-ME.\n` +
+          `3. App changed: return ONE zip named with the NEW app version${ver ? ' (same pattern as ' + ver + ', serial +1)' : ''}. No server folder, no worker.js, no screenshots, no READ-ME.\n${EDFMT}\n` +
           (withSrv ? `4. Server changed: return worker.js ALONE (not zipped, not inside the app zip).\n` : '') +
           `${withSrv ? '5' : '4'}. ${NOASK}LANGUAGE: Talk to the owner ONLY in Urdu (اردو) in the chat — every reply, explanation and question, from the first message to the last. Never write the chat in English (code, file names and version numbers may stay in English). Write everyday, natural spoken Urdu, the way people really talk: keep the common English words Urdu speakers use daily (check, test, update, file, app, version, zip, button, screen, problem, setting, login, backup) exactly as they are, and do NOT swap them for stiff, bookish or machine-translated Urdu words (say «چیک کریں» not «جانچیں»). At the end, tell the owner in Urdu, for EACH issue number: solved or not, what you changed, and exactly which file to upload where.\n` +
           `${withSrv ? '6' : '5'}. ALSO put a small file SOLVED.txt at the ROOT of the app zip: only the numbers of the issues you really solved, one per line (e.g. ${arr.map(i => i.no).slice(0, 2).join(' / ')}). The Help Desk reads it, removes it before upload, and closes those issues by itself.\n\n` +
