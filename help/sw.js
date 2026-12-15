@@ -1,5 +1,5 @@
 // PBT Help Desk — صرف اپنا کیش (pbt-helpdesk-) چھیڑتا ہے، اسی ویب سائٹ کی دوسری ایپس کا نہیں
-const CACHE_NAME = 'pbt-helpdesk-HD#394';
+const CACHE_NAME = 'pbt-helpdesk-HD#395';
 const FILES = ['./', './index.html', './fonts.css', './app.js', './hdapp.js', './shotedit.js', './faq.js', './zips.js', './store.js', './cloud-config.js', './upd.js', './widget.js', './lic.js', './aioid.js', './remind.js', './remindfix.js', './manifest.json', './icons/icon-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(FILES)).catch(() => {}));
@@ -23,7 +23,7 @@ self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data && e.data.text() }; }
   const jobs = [self.registration.showNotification(d.title || '❓ PBT Help Desk', {
     body: d.body || '', tag: d.tag || 'pbthd', renotify: true, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: d.url || './#/owner' },
-    requireInteraction: !!d.sticky, vibrate: d.vib || undefined   /* HD#387: 🛰️ AWACS کی اطلاع ہر ایپ کی الگ، دبانے تک اسکرین پر */
+    requireInteraction: !!d.sticky, vibrate: d.vib || undefined   /* HD#387: 🛰️ AWC کی اطلاع ہر ایپ کی الگ، دبانے تک اسکرین پر */
   })];
   if (self.navigator && self.navigator.setAppBadge && d.count != null) jobs.push((d.count ? self.navigator.setAppBadge(d.count) : self.navigator.clearAppBadge()).catch(() => {}));
   e.waitUntil(Promise.all(jobs));

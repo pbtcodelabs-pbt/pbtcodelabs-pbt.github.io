@@ -991,7 +991,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     TK = out; TKAT = Date.now(); tkDraw();
   }
   /* HD0212WE281 (مالک کا حکم): ہر پٹی کی اپنی سمت (⬅️ / ➡️ — اردو والی پہلے سے بائیں سے دائیں) اور رفتار (🐢 / 🐇)؛ پٹی کا نام دبائیں تو چھوٹا مینو */
-  function tkCfg() { let c = {}; try { c = JSON.parse(localStorage.getItem('pbthd_tkcfg') || '{}') || {}; } catch (e) {} TK_ROWS.concat([['aw']]).forEach(r => { c[r[0]] = Object.assign({ dir: 'lr', sp: 1 }, c[r[0]] || {}); }); return c; }   /* HD#386: AWACS پٹی کی بھی اپنی سمت / رفتار */
+  function tkCfg() { let c = {}; try { c = JSON.parse(localStorage.getItem('pbthd_tkcfg') || '{}') || {}; } catch (e) {} TK_ROWS.concat([['aw']]).forEach(r => { c[r[0]] = Object.assign({ dir: 'lr', sp: 1 }, c[r[0]] || {}); }); return c; }   /* HD#386: AWC پٹی کی بھی اپنی سمت / رفتار */
   function tkCfgSet(k, f) { const c = tkCfg(); f(c[k]); c[k].sp = Math.max(0.25, Math.min(4, Math.round(c[k].sp * 100) / 100)); try { localStorage.setItem('pbthd_tkcfg', JSON.stringify(c)); } catch (e) {} const b = document.getElementById('tkBar'); if (b) b.dataset.h = ''; tkDraw(); }
   const TK_HSMAP = { AIO: 'AIO', 'AIO-POS-DIRECT': 'DR', SM: 'SM', FM: 'FM', 'Hifz-progress': 'MD', MA: 'MA', FFPOS: 'FF', DG: 'DG' };
   function tkPick() { try { return localStorage.getItem('pbthd_tkapp') || ''; } catch (e) { return ''; } }
@@ -1020,7 +1020,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       + '<button data-tkm="slow">🐢 آہستہ</button><button data-tkm="fast">🐇 تیز</button><button data-tkm="reset">↺ پہلے جیسی</button>' + (k === 'aw' ? '<button data-tkm="open">🛰️ AWC کی سب خبریں</button>' : '<button data-tkm="load">🔄 ابھی تازہ</button>');
     m.addEventListener('click', ev => { const b = ev.target.closest('[data-tkm]'); if (!b) return; ev.stopPropagation(); const a = b.dataset.tkm;
       if (a === 'load') { m.remove(); tkLoad(); return; }
-      if (a === 'open') { m.remove(); try { O.tab = 'awacs'; O.app = ''; go('#/owner'); } catch (e) {} return; }
+      if (a === 'open') { m.remove(); try { O.tab = 'awc'; O.app = ''; go('#/owner'); } catch (e) {} return; }
       tkCfgSet(k, x => { if (a === 'lr' || a === 'rl') x.dir = a; else if (a === 'slow') x.sp = x.sp / 1.4; else if (a === 'fast') x.sp = x.sp * 1.4; else if (a === 'reset') { x.dir = 'lr'; x.sp = 1; } });
       m.remove(); tkMenu(k, document.querySelector('#tkBar .tkL[data-k="' + k + '"]') || at); });
     document.body.appendChild(m);
@@ -1035,7 +1035,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       b = document.createElement('div'); b.id = 'tkBar'; b.dir = 'rtl';
       b.addEventListener('click', ev => {
         const awi = ev.target.closest('[data-awi]'); if (awi) { try { openDetail(awi.dataset.awi); } catch (e) {} return; }   /* HD#385 */
-        if (ev.target.closest('[data-aw]')) { try { O.tab = 'awacs'; O.app = ''; go('#/owner'); } catch (e) {} return; }
+        if (ev.target.closest('[data-aw]')) { try { O.tab = 'awc'; O.app = ''; go('#/owner'); } catch (e) {} return; }
         if (ev.target.closest('.tkE')) { try { localStorage.setItem('pbthd_tkhide', tkHidden() ? '0' : '1'); } catch (e) {} b.dataset.h = ''; tkDraw(); return; }
         const ab = ev.target.closest('.tkA'); if (ab) { tkAppMenu(ab); return; }
         const lb = ev.target.closest('.tkL'); if (lb) { tkMenu(lb.dataset.k, lb); return; } const t = ev.target.closest('[data-tk]'); if (!t) return;
@@ -1049,7 +1049,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     b.classList.toggle('min', hide);
     const apNm = selAp ? (TK_APPS.find(x => x[0] === selAp) || [0, selAp])[1] : 'سب ایپس', chip = '<span class="tkA">📱 ' + esc(apNm) + ' ▾</span>';
     const it = x => '<span class="tkI" data-tk="' + esc(x.ap + '|' + x.aio) + '">' + (selAp ? '' : '<b style="background:rgba(255,255,255,.22);border-radius:6px;padding:1px 5px">' + esc(x.nm) + '</b> ') + esc(x.name) + (x.mob ? ' · <b>' + esc(aPh(x.mob)) + '</b>' : '') + ' · ' + esc(x.pkg || '') + (x.made ? '' : ' — ' + (x.end ? (x.left === 0 ? 'آج ختم' : Math.abs(x.left) + ' دن پہلے ختم') : x.left <= 0 ? 'آج ختم' : x.left + ' دن')) + '</span>';
-    /* HD#385 (مالک کا حکم): 🛰️ AWACS کی پٹی بھی انہی باریک پٹیوں کے ساتھ — ہیلپ ڈیسک کھلتے ہی سامنے؛ سب ایپس کی خبریں اکٹھی (ایپ چننے سے نہیں بدلتی)؛ خبر دبائیں تو وہی مسئلہ، نام دبائیں تو AWACS ٹیب */
+    /* HD#385 (مالک کا حکم): 🛰️ AWC کی پٹی بھی انہی باریک پٹیوں کے ساتھ — ہیلپ ڈیسک کھلتے ہی سامنے؛ سب ایپس کی خبریں اکٹھی (ایپ چننے سے نہیں بدلتی)؛ خبر دبائیں تو وہی مسئلہ، نام دبائیں تو AWC ٹیب */
     const AW = tkAw(), cf = tkCfg(); let R2 = [];
     if (!hide) {
       R2 = rows.map(r => { const L = TKF[r[0]], c = cf[r[0]]; return ['<div class="tkR" style="background:' + r[2] + '">', '<span class="tkL" data-k="' + r[0] + '">' + r[1] + ' ' + L.length + ' ⚙️</span><div class="tkW"><span class="tkT" style="color:' + r[3] + ';animation-name:' + (c.dir === 'rl' ? 'tkM' : 'tkMr') + ';animation-duration:' + Math.round(Math.max(16, L.length * 6) / c.sp) + 's">' + L.map(it).join('·') + '</span></div>']; });
