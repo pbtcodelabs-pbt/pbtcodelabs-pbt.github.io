@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#396';
+const APP_VERSION = 'HD#397';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '📚 مکتبہ کا نیا گھر مکمل — ہیلپ ڈیسک کا ویب لنک اور ویڈیو شیئر لنک اب pbt-maktaba.pages.dev۔';   /* HD#394 (مالک، 15 دسمبر 2026): ریپو کا نام مالک نے MR کیا — APPS repo + APKS web /MR/۔ HD#393 (مالک کا حکم، 15 دسمبر 2026): Medicine Record کا مخفف MR (zips.js pre)، پرانا /MS/ → /MR/ (MS/index.html)؛ ایپ id MS ویسی۔ HD#392 (مالک کا حکم، 15 دسمبر 2026): MS ایپ کا نام Medicine Record (id / ریپو MS ویسے)۔ HD#391 (PBT-PLAN قدم 3، 15 دسمبر 2026): widget.js میں «ایپ کا تالا» (TWA referrer → اپنا فولڈر)۔ HD#390 (مالک کا حکم، 15 دسمبر 2026): نظر آنے والا نام AWC؛ HD#395 (مالک کا حکم): کوڈ کے اندر بھی ہر جگہ AWC (ٹیب id 'awc'، پرانا 'awc' خود 'awc' بنتا ہے)؛ چھوٹے نام aw، awOpen… ویسے */
+const UPDATE_NOTE = '⬆️ زپ نہ لگے تو اب 🛰️ AWC میں لال خبر آئے گی — ساتھ ریپو کا لکھا ہوا اصل سبب بھی۔';   /* HD#397 (مالک کا حکم، 15 دسمبر 2026): zipTrack — زپ ریپو سے غائب ہو کر 3 منٹ میں main پر ورژن نہ آئے (یا 10 منٹ) تو zipFailAwc → [AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL (workflow لاگ کی ❌ لائنیں)، ہر ورژن ایک بار (pbthd_zipfail)۔ HD#394 (مالک، 15 دسمبر 2026): ریپو کا نام مالک نے MR کیا — APPS repo + APKS web /MR/۔ HD#393 (مالک کا حکم، 15 دسمبر 2026): Medicine Record کا مخفف MR (zips.js pre)، پرانا /MS/ → /MR/ (MS/index.html)؛ ایپ id MS ویسی۔ HD#392 (مالک کا حکم، 15 دسمبر 2026): MS ایپ کا نام Medicine Record (id / ریپو MS ویسے)۔ HD#391 (PBT-PLAN قدم 3، 15 دسمبر 2026): widget.js میں «ایپ کا تالا» (TWA referrer → اپنا فولڈر)۔ HD#390 (مالک کا حکم، 15 دسمبر 2026): نظر آنے والا نام AWC؛ HD#395 (مالک کا حکم): کوڈ کے اندر بھی ہر جگہ AWC (ٹیب id 'awc'، پرانا 'awc' خود 'awc' بنتا ہے)؛ چھوٹے نام aw، awOpen… ویسے */
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -2060,7 +2060,7 @@ async function zipTrack(id, ver, g) {
   if (ZTRK[id]) return; ZTRK[id] = 1;
   const z = HDZips.ZA[id] || {}, a = id === 'HD' ? { repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io' } : appOf(id), repo = z.repo || a.repo, name = String(ver).replace(/#/g, '') + '.zip', H = { Authorization: 'token ' + ghTok() };
   const live = () => (ZGEN[id] || 0) === g, rec = zlsGet(ZPK)[id], t0 = rec && rec.ver === ver ? rec.t0 : Date.now();
-  let cur = (ZPG[id] && ZPG[id].pct) || 25, first = true;
+  let cur = (ZPG[id] && ZPG[id].pct) || 25, first = true, tGone = 0;
   try {
     const vf = (z.dir ? z.dir + '/' : '') + (z.vf || 'sw.js'), iso = () => '?t=' + Date.now();
     const get = async u => { try { const x = await fetch(u + iso(), { cache: 'no-store' }); return x.ok ? await x.text() : null; } catch (e) { return null; } };
@@ -2074,6 +2074,8 @@ async function zipTrack(id, ver, g) {
     const advance = async to => { while (cur < to) { cur += 25; if (cur >= 100) break; zpUpd(id, cur, '⏳ ' + ZSTG[cur]); await sleep(250); } };
     while (cur < 100) {
       if (!live()) return;
+      if (cur >= 50 && cur < 75 && !tGone) tGone = Date.now();
+      if (cur < 75 && (Date.now() - t0 > 10 * 60e3 || (tGone && Date.now() - tGone > 3 * 60e3))) { zpUpd(id, null, `❌ ${cur}% — ${ver} did not go live. Reason sent to 🛰️ AWC.`); zipFailAwc(id, ver, repo, H, cur); return; }
       if (Date.now() - t0 > 10 * 60e3) { zpUpd(id, null, `⏳ ${cur}% — not live yet after 10 minutes. Press 🔄 to keep checking.`); return; }
       await zWait(id, first ? 800 : (Date.now() - t0 < 90e3 ? 2000 : 4000)); first = false; if (!live()) return;
       let reach = cur; try { reach = Math.max(cur, await probe()); } catch (e) {}
@@ -2087,6 +2089,25 @@ async function zipTrack(id, ver, g) {
     try { fcAutoDone(id, ver); } catch (e) {}   /* HD2211SU159: گٹھڑی والے مسئلے خود حل + گاہک کو جواب */
   } catch (e) { if (live()) zpUpd(id, null, '⚠️ ' + (e && e.message || e)); }
   finally { delete ZTRK[id]; }
+}
+/* HD#397 (مالک کا حکم): زپ نہ لگے تو ریپو کے workflow سے سبب نکال کر 🛰️ AWC میں لال خبر — ہر ورژن پر صرف ایک بار */
+async function zipFailAwc(id, ver, repo, H, pct) {
+  const K = 'pbthd_zipfail', m = (() => { try { return JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) { return {}; } })();
+  if (m[ver]) return; m[ver] = Date.now(); try { localStorage.setItem(K, JSON.stringify(m)); } catch (e) {}
+  let why = '', url = '';
+  try {
+    const r = await (await fetch(`https://api.github.com/repos/${repo}/actions/runs?per_page=8`, { headers: H, cache: 'no-store' })).json();
+    const v0 = String(ver).replace(/#/g, ''), run = (r.workflow_runs || []).find(w => { const s = ((w.head_commit && w.head_commit.message) || '') + ' ' + (w.display_title || ''); return s.includes(v0) || s.includes(ver); }) || null;
+    if (run) {
+      url = run.html_url; why = `workflow «${run.name}» = ${run.conclusion || run.status}`;
+      try {
+        const j = await (await fetch(run.jobs_url, { headers: H, cache: 'no-store' })).json(), job = (j.jobs || [])[0];
+        if (job) { const lg = await fetch(`https://api.github.com/repos/${repo}/actions/jobs/${job.id}/logs`, { headers: H }); if (lg.ok) { const L = (await lg.text()).split('\n').map(x => x.replace(/^\S+Z\s/, '').trim()).filter(x => /❌|REJECT|Error|error:|not match|skip/i.test(x) && !/^##\[group\]/.test(x)); if (L.length) why += '\n' + L.slice(0, 4).join('\n').slice(0, 500); } }
+      } catch (e) {}
+    } else why = 'no workflow run found for this zip';
+  } catch (e) { why = 'could not read GitHub Actions'; }
+  const text = `[AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL: ${ver} (${id}) stopped at ${pct}% — zip removed from repo but version never reached main.\n📝 زپ ${ver} اپلوڈ ہوئی مگر ایپ میں نہیں لگی — ریپو کے نظام نے روک دی۔\n${why}${url ? '\n' + url : ''}`;
+  try { await Store.add({ app: id, type: 'bug', text, name: '', phone: '', ver, dev: DEV, shots: 0, audio: false, lang: LANG }, []); } catch (e) {}
 }
 function zipResume() {
   if (!window.HDZips || !ghTok()) return;
@@ -2910,6 +2931,7 @@ function awKind(i) {
   if (/🩺 DATA-CHECK/.test(t)) return ['🩺', E_() ? 'Data check' : 'ڈیٹا کی خرابی'];
   if (/⚠️ APP-ALERT/.test(t)) return ['⚠️', E_() ? 'Error message' : 'خرابی کا پیغام'];
   if (/🐞 CONSOLE-ERROR/.test(t)) return ['🐞', E_() ? 'Hidden error' : 'اندر کی غلطی'];
+  if (/⬆️ ZIP-UPLOAD-FAIL/.test(t)) return ['⬆️', E_() ? 'Zip not applied' : 'زپ نہیں لگی'];
   return ['🔴', E_() ? 'Crash' : 'کریش'];
 }
 function E_() { return LANG === 'en'; }
@@ -2917,7 +2939,7 @@ function awShort(i) {
   if (isBox(i)) return boxLine(i);
   const ur = /\n📝 ([^\n]+)/.exec(String(i.text || ''));   /* HD#384: صاف اردو جملہ ہو تو وہی */
   if (ur) return ur[1].slice(0, 300);
-  return String(i.text || '').split('\n')[0].replace(/^\[AUTO-CRASH\]\s*/, '').replace(/^(🧾 BILL-BLOCK|🩺 DATA-CHECK|⚠️ APP-ALERT:|🐞 CONSOLE-ERROR:)\s*/, '').slice(0, 110);
+  return String(i.text || '').split('\n')[0].replace(/^\[AUTO-CRASH\]\s*/, '').replace(/^(🧾 BILL-BLOCK|🩺 DATA-CHECK|⚠️ APP-ALERT:|🐞 CONSOLE-ERROR:|⬆️ ZIP-UPLOAD-FAIL:)\s*/, '').slice(0, 110);
 }
 const awOpen = () => ISSUES.filter(i => isCrash(i) && !i.arch && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done');
 function awTicker() {
