@@ -285,3 +285,4 @@
 - HD#400 (مالک کا حکم، 15 دسمبر 2026): AWC باقی سب ایپس میں — widget.js WATCH / AWN، crash.html AW_APPS، ہیلپ ڈیسک AW_APPS، AIO ورکر HDAW_APPS میں DG، DDL، Hifz-progress، hafiz-musab-app، MA، MS، Stylish-listing-، MT، PBT-Portal، PalmEarn، urdu-fonts-studio (الماری والی AB / FFPOS نہیں)۔
 - HD#401 (مالک کا حکم، 15 دسمبر 2026): AWC کارڈ پر گاہک کا نام + 📞 نمبر نمایاں (tel: لنک، نہ ہو تو «نامعلوم / نمبر نہیں»)، awTicker میں بھی (👤 نام · نمبر)۔ نام / نمبر widget.js `who()` سے (WHO_K، ایپ کا IdMe، AppState، PBT_CRASH_INFO)۔
 - HD#402 (مالک کا پکا حکم، 15 دسمبر 2026): ہر لنک / کمانڈ الگ code block میں ایک لائن — CLAUDE.md پکا قانون 3️⃣ + فری Claude کی گٹھڑی PERMA P1b۔
+- HD#403 (16 دسمبر 2026): APKS.SM ویب لنک → pbt-sabzi-mandi.pages.dev؛ سبزی منڈی کی نئی APK گاہکوں کی ریلیز میں (مالک کا «پاس»)۔ SM#364 / GG#056 / MA#178: ڈرائیو کا گول نشان۔
