@@ -363,4 +363,39 @@
   };
   css();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+  /* ☁️ HD#404 (مالک کا حکم، 16 دسمبر 2026 — «سادہ گاہک کو گوگل ڈرائیو کا پتہ ہی نہیں»): ہر ایپ کا گول گوگل ڈرائیو نشان پہلی بار دبانے پر
+     چھوٹا اردو ڈبہ — بیک اپ کیا ہے، Gmail چاہیے، «📲 Google Drive انسٹال کریں» (پلے اسٹور) + «☁️ بیک اپ شروع کریں»۔
+     «شروع کریں» کے بعد اس فون پر دوبارہ نہیں (pbthd_drvTip)؛ پھر نشان سیدھا بیک اپ۔ ایپس کا اپنا کوڈ نہیں بدلا — یہیں سے سب ایپس میں۔ */
+  (function () {
+    var SEL = '#smDriveDot,#dgDriveDot,#maDriveDot,#md222h,button#fmBk588,#homeBackupChip,#driveChip', K = 'pbthd_drvTip', pass = false;
+    var PLAY = 'https://play.google.com/store/apps/details?id=com.google.android.apps.docs';
+    function seen() { try { return localStorage.getItem(K) === '1'; } catch (e) { return true; } }
+    function ext(u) { try { if (window.PBTApp && PBTApp.openExternal) { PBTApp.openExternal(u); return; } } catch (e) {} try { window.open(u, '_blank') || (location.href = u); } catch (e) { location.href = u; } }
+    function sheet(btn) {
+      var o = document.createElement('div');
+      o.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:rgba(15,23,42,.6);display:flex;align-items:flex-end;justify-content:center';
+      o.innerHTML = '<div dir="rtl" style="width:calc(100% - 20px);max-width:420px;background:#fff;border-radius:18px;margin-bottom:12px;padding:12px 14px 14px;box-sizing:border-box;font-family:\'Jameel Noori Nastaleeq\',\'Noto Nastaliq Urdu\',serif;color:#1f2937;line-height:1.9;box-shadow:0 10px 30px rgba(0,0,0,.35)">'
+        + '<div style="text-align:center;font-size:21px;font-weight:700;color:#1a73e8">☁️ گوگل ڈرائیو بیک اپ</div>'
+        + '<div style="font-size:16px">✅ آپ کا سارا ریکارڈ آپ کے <b>اپنے</b> گوگل ڈرائیو میں محفوظ ہوگا — فون گم، خراب یا تبدیل ہو جائے تب بھی سب واپس۔</div>'
+        + '<div style="font-size:16px">📧 ضرورت صرف ایک: فون میں <b>Gmail (گوگل اکاؤنٹ)</b>۔</div>'
+        + '<div style="font-size:16px">📲 اپنی بیک اپ فائلیں دیکھنے کے لیے <b>Google Drive</b> ایپ مفت انسٹال کر لیں (پہلے سے ہو تو ٹھیک ہے)۔</div>'
+        + '<div style="display:grid;gap:8px;margin-top:8px">'
+        + '<button type="button" data-d="play" style="border:0;border-radius:14px;padding:9px;background:#e8f0fe;color:#1967d2;font:inherit;font-size:17px;cursor:pointer">📲 Google Drive انسٹال کریں (پلے اسٹور)</button>'
+        + '<button type="button" data-d="go" style="border:0;border-radius:14px;padding:9px;background:#1a73e8;color:#fff;font:inherit;font-size:18px;cursor:pointer">☁️ بیک اپ شروع کریں</button>'
+        + '<button type="button" data-d="x" style="border:0;background:none;color:#6b7280;font:inherit;font-size:15px;cursor:pointer">بعد میں</button></div></div>';
+      o.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-d]'); if (e.target === o) { o.remove(); return; } if (!b) return;
+        var a = b.getAttribute('data-d');
+        if (a === 'play') { ext(PLAY); return; }
+        o.remove();
+        if (a === 'go') { try { localStorage.setItem(K, '1'); } catch (x) {} pass = true; try { btn.click(); } finally { pass = false; } }
+      });
+      document.body.appendChild(o);
+    }
+    document.addEventListener('click', function (e) {
+      if (pass || seen()) return;
+      var b = e.target && e.target.closest && e.target.closest(SEL); if (!b) return;
+      e.preventDefault(); e.stopImmediatePropagation(); sheet(b);
+    }, true);
+  })();
 })();

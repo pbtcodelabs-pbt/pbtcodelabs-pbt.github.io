@@ -286,3 +286,4 @@
 - HD#401 (مالک کا حکم، 15 دسمبر 2026): AWC کارڈ پر گاہک کا نام + 📞 نمبر نمایاں (tel: لنک، نہ ہو تو «نامعلوم / نمبر نہیں»)، awTicker میں بھی (👤 نام · نمبر)۔ نام / نمبر widget.js `who()` سے (WHO_K، ایپ کا IdMe، AppState، PBT_CRASH_INFO)۔
 - HD#402 (مالک کا پکا حکم، 15 دسمبر 2026): ہر لنک / کمانڈ الگ code block میں ایک لائن — CLAUDE.md پکا قانون 3️⃣ + فری Claude کی گٹھڑی PERMA P1b۔
 - HD#403 (16 دسمبر 2026): APKS.SM ویب لنک → pbt-sabzi-mandi.pages.dev؛ سبزی منڈی کی نئی APK گاہکوں کی ریلیز میں (مالک کا «پاس»)۔ SM#364 / GG#056 / MA#178: ڈرائیو کا گول نشان۔
+- HD#404 (مالک کا حکم، 16 دسمبر 2026): widget.js — ہر ایپ کا گوگل ڈرائیو نشان (#smDriveDot، #dgDriveDot، #maDriveDot، #md222h، #fmBk588، #homeBackupChip، #driveChip) پہلی بار دبانے پر اردو ڈبہ: «📲 Google Drive انسٹال کریں» (پلے اسٹور) + «☁️ بیک اپ شروع کریں»؛ ایک بار (pbthd_drvTip)۔
