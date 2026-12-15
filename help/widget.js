@@ -8,6 +8,11 @@
    ہیلپ ڈیسک ایپ کے اندر ہی کھلتا ہے (iframe)؛ فون کا «پیچھے» بٹن پاپ اپ بند کرتا ہے۔ */
 (function () {
   'use strict';
+  /* 🧭 ایپ کا تالا (HD#391، PBT-PLAN قدم 3 — «ایپس ایک دوسرے کے اندر کھلتی ہیں»): سب ایپس ایک ہی پتے pbtcodelabs-pbt.github.io پر ہیں؛
+     پرانی پلے اسٹور / TWA ایپ (جس کا لنک پکڑنا پوری ویب سائٹ کا تھا) کسی دوسری ایپ کا لنک اپنے اندر کھول لیتی تھی۔ اب TWA کے اندر (referrer = android-app://پیکج)
+     کسی اور ایپ کا صفحہ کھلے تو فوراً اسی ایپ کے اپنے فولڈر پر واپس۔ ہیلپ ڈیسک (/help/) ہر ایپ میں کھلتا ہے۔ یہی فہرست جڑ کی index.html کے «گھر کا تالا» میں بھی۔ */
+  try { if (location.hostname === 'pbtcodelabs-pbt.github.io') { var tw = (document.referrer || '').match(/^android-app:\/\/([\w.]+)/), TH = {'com.pbtcodelabs.aiopos':'/AIO/','com.pbtcodelabs.mycityshines':'/MCS/','com.pbtcodelabs.pbtportal':'/agent/','com.pbtcodelabs.aioposdirect':'/AIO-POS-DIRECT/','com.pbtcodelabs.ggkhatabook':'/DG/','com.pbtcodelabs.ggdirect':'/DG/','com.pbtcodelabs.dgkhata':'/DG/','com.pbtcodelabs.sm':'/SM/','com.pbtcodelabs.ma':'/MA/','com.pbtcodelabs.ddl':'/DDL/','io.github.pbtcodelabs_pbt.twa':'/hafiz-musab-app/'};
+    if (tw && TH[tw[1]]) { var tp = location.pathname.toLowerCase(), th = TH[tw[1]].toLowerCase(); if (tp.indexOf(th) !== 0 && tp.indexOf('/help/') !== 0) { location.replace(TH[tw[1]] + 'index.html'); return; } } } } catch (e) {}
   if (window.PBTHelp) return;
   var S = document.currentScript;
   var BASE = (S && S.src) ? S.src.replace(/widget\.js(\?.*)?$/, '') : 'https://pbtcodelabs-pbt.github.io/help/';
