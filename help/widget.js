@@ -215,7 +215,7 @@
     return ((m ? m[1].trim() : (/iPhone|iPad/.test(u) ? 'iPhone/iPad' : /Windows/.test(u) ? 'Windows PC' : /CrOS/.test(u) ? 'Chromebook' : /Mac/.test(u) ? 'Mac' : 'Device')) + ' · ' + (b ? b[1] + ' ' + b[2] : 'Browser') + w).slice(0, 120);
   }
   function hsh(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
-  var WATCH = { FM: 1, SM: 1, AIO: 1, 'AIO-POS-DIRECT': 1, MCS: 1 };   /* 🛰️ HD#380 / HD#381 AWACS: نگرانی والی ایپس — نیچے دیکھیں (نئی ایپ یہاں + app.js کے AW_APPS میں) */
+  var WATCH = { FM: 1, SM: 1, AIO: 1, 'AIO-POS-DIRECT': 1, MCS: 1 };   /* 🛰️ HD#380 / HD#381 AWC: نگرانی والی ایپس — نیچے دیکھیں (نئی ایپ یہاں + app.js کے AW_APPS میں) */
   var CR_K = 'pbthd_crash', crSess = 0, crQ = [], crFrame = null, crReady = false;
   var NOISE = /^Script error\.?$|ResizeObserver loop|Non-Error promise rejection|chrome-extension:|moz-extension:|safari-extension:|AbortError|The user aborted|NotAllowedError|Load failed|Failed to fetch|NetworkError|cancelled|Network request failed|play\.google\.com\/billing|PaymentRequest|webkit-masked-url/i;
   function crSend(p) {
@@ -228,7 +228,7 @@
   }
   function crFlush() { while (crQ.length) { try { crFrame.contentWindow.postMessage({ pbthdCrash: crQ.shift() }, '*'); } catch (e) { break; } } }
   window.addEventListener('message', function (e) { if (e.data && e.data.pbthdCrashReady && crFrame && e.source === crFrame.contentWindow) { crReady = true; crFlush(); } });
-  /* 🛰️ HD#384 (مالک کا حکم، 13 دسمبر 2026): AWACS کی ہر خبر کے اوپر صاف اردو جملہ (📝) + اسکرین کی خبروں (کریش، خرابی کا پیغام، رکا بل) کے ساتھ
+  /* 🛰️ HD#384 (مالک کا حکم، 13 دسمبر 2026): AWC کی ہر خبر کے اوپر صاف اردو جملہ (📝) + اسکرین کی خبروں (کریش، خرابی کا پیغام، رکا بل) کے ساتھ
      اسی لمحے کی اسکرین کی تصویر — help/h2c.min.js (html2canvas 1.4.1، MIT)، صرف دکھتا حصہ، چھوٹا JPEG، ایک فون سے دن میں زیادہ سے زیادہ 4؛ تصویر صرف مالک دیکھتا ہے (blobs اصول)۔ */
   var AWN = { FM: 'فروٹ منڈی', SM: 'سبزی منڈی', AIO: 'AIO POS', 'AIO-POS-DIRECT': 'AIO Direct', MCS: 'My City Shines' };
   var SHOT_K = 'pbthd_awshot', h2cP = null;
