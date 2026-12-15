@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#398';
+const APP_VERSION = 'HD#399';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -13,7 +13,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🔧 تبدیلی نامہ — فری Claude اب پوری فائلیں نہیں، صرف بدلی لائنیں (EDITS.txt) دے گا؛ وہی «⬆️ Upload zip» بٹن خود ریپو میں لگائے گا، غلط ہو تو کچھ نہیں بدلے گا اور 🛰️ AWC میں خبر۔';   /* HD#398 (مالک کا حکم): editUpGo / edParse / EDFMT — تفصیل zipUpGo کے اوپر۔ HD#397 (مالک کا حکم، 15 دسمبر 2026): zipTrack — زپ ریپو سے غائب ہو کر 3 منٹ میں main پر ورژن نہ آئے (یا 10 منٹ) تو zipFailAwc → [AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL (workflow لاگ کی ❌ لائنیں)، ہر ورژن ایک بار (pbthd_zipfail)۔ HD#394 (مالک، 15 دسمبر 2026): ریپو کا نام مالک نے MR کیا — APPS repo + APKS web /MR/۔ HD#393 (مالک کا حکم، 15 دسمبر 2026): Medicine Record کا مخفف MR (zips.js pre)، پرانا /MS/ → /MR/ (MS/index.html)؛ ایپ id MS ویسی۔ HD#392 (مالک کا حکم، 15 دسمبر 2026): MS ایپ کا نام Medicine Record (id / ریپو MS ویسے)۔ HD#391 (PBT-PLAN قدم 3، 15 دسمبر 2026): widget.js میں «ایپ کا تالا» (TWA referrer → اپنا فولڈر)۔ HD#390 (مالک کا حکم، 15 دسمبر 2026): نظر آنے والا نام AWC؛ HD#395 (مالک کا حکم): کوڈ کے اندر بھی ہر جگہ AWC (ٹیب id 'awc'، پرانا 'awc' خود 'awc' بنتا ہے)؛ چھوٹے نام aw، awOpen… ویسے */
+const UPDATE_NOTE = '🔁 تبدیلی نامہ رد ہو تو «NOT ACCEPTED — TRY 2» والی نئی گٹھڑی خود ڈاؤن لوڈ — تازہ فائلیں + رد شدہ EDITS + سبب؛ سیدھی فری Claude کو دیں۔';   /* HD#399 (مالک کا حکم): edRetryBundle۔ HD#398: تبدیلی نامہ */   /* HD#398 (مالک کا حکم): editUpGo / edParse / EDFMT — تفصیل zipUpGo کے اوپر۔ HD#397 (مالک کا حکم، 15 دسمبر 2026): zipTrack — زپ ریپو سے غائب ہو کر 3 منٹ میں main پر ورژن نہ آئے (یا 10 منٹ) تو zipFailAwc → [AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL (workflow لاگ کی ❌ لائنیں)، ہر ورژن ایک بار (pbthd_zipfail)۔ HD#394 (مالک، 15 دسمبر 2026): ریپو کا نام مالک نے MR کیا — APPS repo + APKS web /MR/۔ HD#393 (مالک کا حکم، 15 دسمبر 2026): Medicine Record کا مخفف MR (zips.js pre)، پرانا /MS/ → /MR/ (MS/index.html)؛ ایپ id MS ویسی۔ HD#392 (مالک کا حکم، 15 دسمبر 2026): MS ایپ کا نام Medicine Record (id / ریپو MS ویسے)۔ HD#391 (PBT-PLAN قدم 3، 15 دسمبر 2026): widget.js میں «ایپ کا تالا» (TWA referrer → اپنا فولڈر)۔ HD#390 (مالک کا حکم، 15 دسمبر 2026): نظر آنے والا نام AWC؛ HD#395 (مالک کا حکم): کوڈ کے اندر بھی ہر جگہ AWC (ٹیب id 'awc'، پرانا 'awc' خود 'awc' بنتا ہے)؛ چھوٹے نام aw، awOpen… ویسے */
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -2046,20 +2046,46 @@ function edSyntax(path, src) {   /* صرف parse، چلاتا نہیں (new Func
   const out = []; chk.forEach((c, k) => { try { new Function(c); } catch (e) { if (e instanceof SyntaxError) out.push(`${chk.length > 1 ? 'script ' + (k + 1) + ': ' : ''}${e.message}`); } });
   return out;
 }
-async function edFailAwc(id, ver, why) {
+/* 🔁 HD#399 (مالک کا حکم، 15 دسمبر 2026): تبدیلی نامہ رد ہوتے ہی «دوبارہ کام» والی گٹھڑی خود بنے اور ڈاؤن لوڈ ہو —
+   ریپو کی تازہ پوری فائلیں + رد شدہ EDITS.txt + سبب + اسی ایپ کے کھلے گٹھڑی والے مسئلے؛ نام اور اندر «NOT ACCEPTED — TRY n»۔ گنتی ایپ وار (pbthd_edtry)، کامیاب ہونے پر صفر */
+const EDTRY = 'pbthd_edtry';
+async function edRetryBundle(id, ver, why, edits, solved) {
+  const n = ((zlsGet(EDTRY)[id] || {}).n || 1) + 1; zlsSet(EDTRY, id, { n, t: Date.now() });
+  const a = id === 'HD' ? { id: 'HD', en: 'PBT Help Desk', ur: 'ہیلپ ڈیسک', repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io' } : appOf(id), nm = ZN(a), enc = new TextEncoder();
+  const fn = `NOT-ACCEPTED-TRY${n}-${String(nm).replace(/[^\w-]+/g, '')}-${String(ver).replace(/[^\w-]+/g, '')}.zip`;
+  try {
+    toast(`🔁 ${nm}: building the TRY ${n} bundle…`, 4000);
+    const r = await HDZips.build(id, a.repo), files = r.files.map(f => ({ name: f.name, data: f.data }));
+    const iss = ISSUES.filter(i => i.fcApp === id && i.fcAt && i.status !== 'done' && i.status !== 'dup' && !isCrash(i)), sol = new Set(solved || []);
+    const pick = sol.size ? ISSUES.filter(i => sol.has(i.no)).concat(iss.filter(i => !sol.has(i.no))) : iss;
+    const nos = pick.map(i => i.no);
+    files.unshift({ name: 'REJECTED-EDITS.txt', data: enc.encode(edits || '') });
+    if (pick.length) files.unshift({ name: 'issues.txt', data: enc.encode(pick.map(i => `──────── ISSUE #${i.no} — ${i.type || ''} ────────\n${(claudeText(i) || i.text || '').trim()}`).join('\n\n')) });
+    files.unshift({ name: '00-NOT-ACCEPTED-TRY-' + n + '.txt', data: enc.encode(
+      `❌ NOT ACCEPTED — TRY ${n} — ${a.en} — your last EDITS.txt (${ver}) was REJECTED. NOTHING was changed in the repo.\n${'='.repeat(70)}\n\n` +
+      `REASON (from the Help Desk):\n${why}\n\n` +
+      `=== FILES IN THIS ZIP ===\n- Root files = the ${a.en} app EXACTLY as it is in the repo right now (current version ${r.ver}). Copy every FIND text from THESE files, not from memory or an older copy.\n- REJECTED-EDITS.txt = your previous answer that failed — fix it; do not repeat the same mistake.\n${pick.length ? '- issues.txt = the issues to solve' + (nos.length ? ' (' + nos.map(x => '#' + x).join(', ') + ')' : '') + '.\n' : ''}\n` +
+      `=== WHAT TO DO ===\n1. Find why it failed (FIND not matching exactly / appearing twice / version not raised in ${(HDZips.ZA[id] || {}).vf || 'sw.js'} / syntax error) and redo the work correctly.\n2. Version: use ${ver} again (it was NOT applied) — it must be newer than ${r.ver}.\n3. ${EDFMT}\n4. SOLVED.txt: ${nos.length ? nos.join(' / ') : 'the issue numbers you really solved'} (only those really solved).\n5. ${PERMA}\n${NOASK}\n\n` +
+      `=== مالک کے لیے ===\n❌ پچھلی زپ رد ہوئی — یہ کوشش نمبر ${n} ہے۔ یہ گٹھڑی فری Claude کو دیں: «پچھلا تبدیلی نامہ رد ہوا، دوبارہ درست بناؤ»۔ واپسی والی زپ: ہیلپ ڈیسک «📦 تازہ زپ» ← ${nm} ← «⬆️ Upload zip»۔\n`) });
+    download(HDZips.zip(files), fn);
+    toast(`🔁 ${fn} downloaded — give it to free Claude`, 8000);
+    return fn;
+  } catch (e) { toast('⚠️ retry bundle: ' + (e.message || e), 6000); return ''; }
+}
+async function edFailAwc(id, ver, why, edits, solved) {
   const K = 'pbthd_zipfail', key = ver + '|' + why, m = (() => { try { return JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) { return {}; } })();
   if (m[key]) return; m[key] = Date.now(); try { localStorage.setItem(K, JSON.stringify(m)); } catch (e) {}
-  const text = `[AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL: ${ver} (${id}) 🔧 EDITS rejected — nothing was changed in the repo.\n📝 تبدیلی نامہ ${ver} نہیں لگا (ریپو میں کچھ نہیں بدلا) — یہی سبب فری Claude کو بتا کر دوبارہ بنوائیں۔\n${why}`;
+  const fn = await edRetryBundle(id, ver, why, edits, solved), n = (zlsGet(EDTRY)[id] || {}).n || 2;
+  const text = `[AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL: ${ver} (${id}) 🔧 EDITS rejected (TRY ${n - 1}) — nothing was changed in the repo.\n📝 ❌ تبدیلی نامہ ${ver} رد ہوا (ریپو میں کچھ نہیں بدلا) — 🔁 کوشش نمبر ${n} کی گٹھڑی ${fn ? 'خود ڈاؤن لوڈ ہو گئی: ' + fn + ' — فری Claude کو دیں' : 'نہیں بن سکی — «🎒 فری کلاڈ گٹھڑی» سے بنائیں'}۔\n${why}`;
   try { await Store.add({ app: id, type: 'bug', text, name: '', phone: '', ver: String(ver), dev: DEV, shots: 0, audio: false, lang: LANG }, []); } catch (e) {}
 }
 async function editUpGo(id, f) {
   const z = HDZips.ZA[id] || {}, a = id === 'HD' ? { repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io' } : appOf(id), repo = z.repo || a.repo, pre = HDZips.prefix(id);
   const dir = z.dir ? String(z.dir).replace(/\/$/, '') + '/' : '', vf = z.vf || 'sw.js', old = LATEST[id] || '', enc = new TextEncoder();
   const set = m => { ZUP[id] = m; zipSheet(); };
-  let ver = '', solved = null;
-  const fail = (m, awc = true) => { delete ZPG[id]; delete PEND[id]; set('❌ 🔧 ' + m); toast('❌ ' + m, 9000); if (awc) edFailAwc(id, ver || f.name, m); };
+  let ver = '', solved = null, txt = '';
+  const fail = (m, awc = true) => { delete ZPG[id]; delete PEND[id]; set('❌ 🔧 ' + m + (awc ? ' — 🔁 retry bundle downloading' : '')); toast('❌ ' + m, 9000); if (awc) edFailAwc(id, ver || f.name, m, txt, solved); };
   try {
-    let txt = '';
     if (/\.txt$/i.test(f.name)) txt = await f.text();
     else {
       const all = await zipRead(new Uint8Array(await f.arrayBuffer())), dec = new TextDecoder(), e = all.find(x => /(^|\/)EDITS\.txt$/i.test(x.name)), s = all.find(x => /(^|\/)SOLVED\.txt$/i.test(x.name));
@@ -2103,6 +2129,7 @@ async function editUpGo(id, f) {
     const cm = await j('/git/commits', { method: 'POST', body: JSON.stringify({ message: `${ver}: 🔧 تبدیلی نامہ (ہیلپ ڈیسک) — ${eds.length} تبدیلیاں، ${ch.length} فائلیں`, tree: nt.sha, parents: [head] }) });
     await j('/git/refs/heads/main', { method: 'PATCH', body: JSON.stringify({ sha: cm.sha, force: false }) });
     if (solved) zlsSet(FCSOLVED, id, { ver, nos: solved, t: Date.now() });
+    zlsSet(EDTRY, id, null);   /* HD#399: کامیاب — کوشش کی گنتی صفر */
     const g = ZGEN[id] || 0; PEND[id] = ver; zipRefresh(); ZPG[id] = { pct: 50 }; zpUpd(id, 50, '⏳ ' + ZSTG[50]);
     zlsSet(ZPK, id, { ver, t0: Date.now() }); zipTrack(id, ver, g);
   } catch (e) { fail(e && e.message || String(e), false); }
