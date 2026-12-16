@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#407';
+const APP_VERSION = 'HD#408';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '📥 Play رپورٹ میں «پرانے سب ریویو لائیں» — شروع سے آج تک کے ریویو (صرف ستارے والے اور پرانے جواب بھی)، جواب یہیں سے۔';   /* HD#407 (مالک کا حکم): playRepOld۔ HD#406 (مالک کا حکم): prLine۔ HD#405 (مالک کا حکم): playHubOpen + playRepOpen۔ HD#404 (مالک کا حکم): widget.js drvTip۔ HD#403: سبزی منڈی کا نیا گھر۔ HD#402 (مالک کا حکم): PERMA P1b۔ HD#401: AWC کی ہر خبر پر گاہک کا نام اور 📞 نمبر نمایاں (نمبر دبا کر کال) + اوپر چلتی پٹی میں بھی۔';   /* HD#401 (مالک کا حکم)۔ HD#400: AWC اب سب ایپس میں۔ HD#399: تبدیلی نامہ رد ہو تو «NOT ACCEPTED — TRY 2» والی نئی گٹھڑی خود ڈاؤن لوڈ — تازہ فائلیں + رد شدہ EDITS + سبب؛ سیدھی فری Claude کو دیں۔';   /* HD#399 (مالک کا حکم): edRetryBundle۔ HD#398: تبدیلی نامہ */   /* HD#398 (مالک کا حکم): editUpGo / edParse / EDFMT — تفصیل zipUpGo کے اوپر۔ HD#397 (مالک کا حکم، 15 دسمبر 2026): zipTrack — زپ ریپو سے غائب ہو کر 3 منٹ میں main پر ورژن نہ آئے (یا 10 منٹ) تو zipFailAwc → [AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL (workflow لاگ کی ❌ لائنیں)، ہر ورژن ایک بار (pbthd_zipfail)۔ HD#394 (مالک، 15 دسمبر 2026): ریپو کا نام مالک نے MR کیا — APPS repo + APKS web /MR/۔ HD#393 (مالک کا حکم، 15 دسمبر 2026): Medicine Record کا مخفف MR (zips.js pre)، پرانا /MS/ → /MR/ (MS/index.html)؛ ایپ id MS ویسی۔ HD#392 (مالک کا حکم، 15 دسمبر 2026): MS ایپ کا نام Medicine Record (id / ریپو MS ویسے)۔ HD#391 (PBT-PLAN قدم 3، 15 دسمبر 2026): widget.js میں «ایپ کا تالا» (TWA referrer → اپنا فولڈر)۔ HD#390 (مالک کا حکم، 15 دسمبر 2026): نظر آنے والا نام AWC؛ HD#395 (مالک کا حکم): کوڈ کے اندر بھی ہر جگہ AWC (ٹیب id 'awc'، پرانا 'awc' خود 'awc' بنتا ہے)؛ چھوٹے نام aw، awOpen… ویسے */
+const UPDATE_NOTE = '▶️ «📦 تازہ زپ» میں پلے اسٹور کی تینوں ایپس (AIO، My City Shines، حفظ پرو) سب سے اوپر الگ ڈبے میں — حفظ پرو کا بھی Play بٹن؛ ترتیب کے بٹن باقی ایپس کے ساتھ نیچے۔';   /* HD#408 (مالک کا حکم): zPlayBox / zOrdBar / PLAY_TOP۔ HD#407 (مالک کا حکم): playRepOld۔ HD#406 (مالک کا حکم): prLine۔ HD#405 (مالک کا حکم): playHubOpen + playRepOpen۔ HD#404 (مالک کا حکم): widget.js drvTip۔ HD#403: سبزی منڈی کا نیا گھر۔ HD#402 (مالک کا حکم): PERMA P1b۔ HD#401: AWC کی ہر خبر پر گاہک کا نام اور 📞 نمبر نمایاں (نمبر دبا کر کال) + اوپر چلتی پٹی میں بھی۔';   /* HD#401 (مالک کا حکم)۔ HD#400: AWC اب سب ایپس میں۔ HD#399: تبدیلی نامہ رد ہو تو «NOT ACCEPTED — TRY 2» والی نئی گٹھڑی خود ڈاؤن لوڈ — تازہ فائلیں + رد شدہ EDITS + سبب؛ سیدھی فری Claude کو دیں۔';   /* HD#399 (مالک کا حکم): edRetryBundle۔ HD#398: تبدیلی نامہ */   /* HD#398 (مالک کا حکم): editUpGo / edParse / EDFMT — تفصیل zipUpGo کے اوپر۔ HD#397 (مالک کا حکم، 15 دسمبر 2026): zipTrack — زپ ریپو سے غائب ہو کر 3 منٹ میں main پر ورژن نہ آئے (یا 10 منٹ) تو zipFailAwc → [AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL (workflow لاگ کی ❌ لائنیں)، ہر ورژن ایک بار (pbthd_zipfail)۔ HD#394 (مالک، 15 دسمبر 2026): ریپو کا نام مالک نے MR کیا — APPS repo + APKS web /MR/۔ HD#393 (مالک کا حکم، 15 دسمبر 2026): Medicine Record کا مخفف MR (zips.js pre)، پرانا /MS/ → /MR/ (MS/index.html)؛ ایپ id MS ویسی۔ HD#392 (مالک کا حکم، 15 دسمبر 2026): MS ایپ کا نام Medicine Record (id / ریپو MS ویسے)۔ HD#391 (PBT-PLAN قدم 3، 15 دسمبر 2026): widget.js میں «ایپ کا تالا» (TWA referrer → اپنا فولڈر)۔ HD#390 (مالک کا حکم، 15 دسمبر 2026): نظر آنے والا نام AWC؛ HD#395 (مالک کا حکم): کوڈ کے اندر بھی ہر جگہ AWC (ٹیب id 'awc'، پرانا 'awc' خود 'awc' بنتا ہے)؛ چھوٹے نام aw، awOpen… ویسے */
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1340,13 +1340,24 @@ function zipOrdered(L) {
 }
 /* HD0112TU258 (مالک کا حکم #506): ترتیب — پورے ڈبے ہلانے والے ▲▼ ختم؛ «↕ ترتیب» چھوٹا ڈراپ ڈاؤن: نمبر چنیں یا ☰ پکڑ کر گھسیٹیں، چھوڑتے ہی خود محفوظ (Save دبانا نہیں) */
 let ZORDOPEN = false;
-const zOrdIds = () => zipOrdered(zipAll()).map(a => a.id);
+const zOrdIds = () => zipOrdered(zipAll()).filter(a => !zIsPlay(a.id)).map(a => a.id);   /* HD#408: پلے اسٹور والی تین ایپس ترتیب سے باہر — اپنی جگہ پکی */
+/* HD#408 (مالک کا حکم، 16 دسمبر 2026): «📦 تازہ زپ» میں پلے اسٹور کی تین ایپس (PLAY_TOP) سب سے اوپر الگ ڈبے میں — اپنا پس منظر، اوپر نیچے ہلانے سے باہر؛
+   باقی ایپس کی ترتیب (A→Z، Z→A، ↕) کے بٹن اس ڈبے کے نیچے، باقی ایپس سے پہلے (zOrdBar) */
+const PLAY_TOP = ['AIO', 'MCS', 'hafiz-musab-app'];
+const zIsPlay = id => PLAY_TOP.indexOf(id) >= 0;
+function zPlayBox(PL, RW) {
+  if (!PL.length) return '';
+  return `<div class="zpPlay"><div class="zpPlayH">${PLAY_ICO}<b>Google Play Store apps</b><small>${PL.length}</small></div><div class="zpL zpPlayL">${PL.map((a, i) => RW(a, i)).join('')}</div></div>`;
+}
+function zOrdBar(L) {
+  return `<div class="zpBar zpOrdBar"><span class="zpOrdT">↕ Other apps — order</span><button class="tb" data-act="zAZ">A → Z</button><button class="tb" data-act="zZA">Z → A</button><button class="tb zSv${ZORDOPEN ? ' dirty' : ''}" data-act="zOrd">↕ ${ZORDOPEN ? '▲' : '▼'}</button></div>${ZORDOPEN ? zOrdPanel(L) : ''}`;
+}
 function zOrdSet(ids) {
   try { localStorage.setItem(ZORD_KEY, JSON.stringify(ids)); ZDRAFT = null; ZSAVED = true; toast('✅ Order saved'); }
   catch (e) { toast('⚠️ Could not save'); }
 }
 function zipSort(dir) {
-  zOrdSet(zipAll().sort((a, b) => dir * String(ZN(a)).localeCompare(String(ZN(b)), 'en', { sensitivity: 'base' })).map(a => a.id)); zipSheet();
+  zOrdSet(zipAll().filter(a => !zIsPlay(a.id)).sort((a, b) => dir * String(ZN(a)).localeCompare(String(ZN(b)), 'en', { sensitivity: 'base' })).map(a => a.id)); zipSheet();
 }
 function zOrdMoveTo(id, pos) {
   const ids = zOrdIds(), i = ids.indexOf(id); if (i < 0) return;
@@ -1388,11 +1399,11 @@ function zBusySync() {
 setInterval(zBusySync, 700);
 function zipSheet() {
   if (!window.HDZips) { toast('⚠️'); return; }
-  const zPk = zlsGet(ZPK) || {}, L = zipOrdered(zipAll()), oso = document.querySelector('#sheet .zOrd'), osT = oso ? oso.scrollTop : 0;
+  const zPk = zlsGet(ZPK) || {}, AL = zipOrdered(zipAll()), L = AL.filter(a => !zIsPlay(a.id)), PL = PLAY_TOP.map(id => AL.find(a => a.id === id)).filter(Boolean), oso = document.querySelector('#sheet .zOrd'), osT = oso ? oso.scrollTop : 0;
   sheet(`<div class="zipEn" dir="ltr"><h2>📦 Latest zip<button class="x" data-act="close">✕</button></h2>
     ${ghTok() ? '' : `<div class="zpTok"><button class="tb" data-act="ghTok">🔑 Add GitHub permission (once) — for Upload</button></div>`}
-    <div class="zpBar"><button class="tb" data-act="zAZ">A → Z</button><button class="tb" data-act="zZA">Z → A</button><button class="tb zSv${ZORDOPEN ? ' dirty' : ''}" data-act="zOrd">↕ ${ZORDOPEN ? '▲' : '▼'}</button><button class="tb zSecB${ZSECOPEN ? ' dirty' : ''}" data-act="zSecTog">⚙️ Buttons</button><button class="arcBtn" data-act="arcOpen">${ARC_ICO(24)}<span>ARCHIVE <b>${arcList().length}</b></span></button></div>${ZORDOPEN ? zOrdPanel(L) : ''}${ZSECOPEN ? zSecPanel() : ''}
-    <div class="zpL">${L.map((a, ix) => { const c = ZIPC[a.id]; return `<div class="zpR${ZMOVED === a.id ? ' mvd' : ''}${ZRFB[a.id] ? ' rfing' : ''}${zBusy(a.id, zPk) ? ' zbusy' : ''}" data-zi="${esc(a.id)}" style="--zh:${(ix * 7 % 18) * 20 + 8}">
+    <div class="zpBar"><button class="tb zSecB${ZSECOPEN ? ' dirty' : ''}" data-act="zSecTog">⚙️ Buttons</button><button class="arcBtn" data-act="arcOpen">${ARC_ICO(24)}<span>ARCHIVE <b>${arcList().length}</b></span></button></div>${ZSECOPEN ? zSecPanel() : ''}
+    ${(() => { const RW = (a, ix) => { const c = ZIPC[a.id]; return `<div class="zpR${ZMOVED === a.id ? ' mvd' : ''}${ZRFB[a.id] ? ' rfing' : ''}${zBusy(a.id, zPk) ? ' zbusy' : ''}" data-zi="${esc(a.id)}" style="--zh:${(ix * 7 % 18) * 20 + 8}">
       <div class="zpTop">
         <span class="zpNo">${ix + 1}</span>
         <div class="zpIc">${appIcon(a, 'appMini')}</div>
@@ -1403,7 +1414,7 @@ function zipSheet() {
       ${zRow308(a, c)}
       ${'' && zSecOrder().map(k => k === 'dl' ? `<div class="zq zqD zq2" title="DOWNLOAD"><span class="zqL"><s>DOWNLOAD</s></span><button class="tb sq" data-act="zipGo" data-id="${esc(a.id)}"><i>${ZSV(ZIC.box)}</i><s>Zip</s></button><button class="tb sq zW zZW" data-act="zipSrv" data-id="${esc(a.id)}" title="Zip + worker.js"><em>📦<b>+</b>🖥️</em><s>Zip + worker</s></button>${c && c.blob ? `<button class="tb sq zpRdy" data-act="zipDl" data-id="${esc(a.id)}"><i>${ZSV(ZIC.ok)}</i><s>Save</s></button>` : ''}</div>` : k === 'ul' ? `<div class="zq zqU zq2" title="UPLOAD"><span class="zqL"><s>UPLOAD</s></span><button class="tb sq" data-act="zipUp" data-id="${esc(a.id)}"><i>${ZSV(ZIC.box)}</i><s>Zip</s></button><button class="tb sq zW" data-act="zipSrvUp" data-id="${esc(a.id)}"><i>${ZSV(ZIC.srv)}</i><s>worker</s></button><button class="tb sq zpCx${(PEND[a.id] || ZTRK[a.id] || ZXHR[a.id] || zlsGet(ZPK)[a.id] || ZPG[a.id]) ? '' : ' idle'}" data-act="zipCx" data-id="${esc(a.id)}" title="Cancel"><i>${ZSV('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>')}</i><s>Cancel</s></button></div>` : apkRow(a)).join('')}
       <div class="zpFt"><div class="zpFtL">${zpgHtml(a.id)}</div></div>
-    </div>`; }).join('')}</div></div>`, true);   /* HD#351 (#628): حالت کی سطر اب کیپسول کے اندر (نام کے نیچے) */
+    </div>`; }; return zPlayBox(PL, RW) + zOrdBar(L) + `<div class="zpL">${L.map((a, ix) => RW(a, ix + PL.length)).join('')}</div>`; })()}</div>`, true);   /* HD#408: پلے اسٹور ڈبہ اوپر، پھر ترتیب کے بٹن، پھر باقی ایپس۔ HD#351 (#628): حالت کی سطر اب کیپسول کے اندر (نام کے نیچے) */
   { const o2 = document.querySelector('#sheet .zOrd'); if (o2 && osT) o2.scrollTop = osT; zFxApply(); }
   if (ZMOVED) { const r = document.querySelector(`#sheet [data-zi="${(window.CSS && CSS.escape) ? CSS.escape(ZMOVED) : ZMOVED}"]`); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' }); ZMOVED = ''; }
 }
@@ -1427,7 +1438,7 @@ const APKS = {
   MCS: { play: APK_P('com.pbtcodelabs.mycityshines') },
   'PBT-Portal': { apk: APK_GH('apk-mcsagent', 'MCSAgent'), web: APK_W('agent') },   /* HD2711FR201: MCS Agent کی بھی باقی ایپس جیسی APK / Share / Copy / Web قطار */
   PalmEarn: { apk: APK_GH('apk-palmearn', 'PalmEarn'), web: APK_W('palmearn') },   /* HD2711FR201: PalmEarn کی بھی باقی ایپس جیسی APK / Share / Copy / Web قطار */
-  DG: { web: APK_W('DG') }, 'hafiz-musab-app': { web: APK_W('hafiz-musab-app') }, 'Stylish-listing-': { web: APK_W('Stylish-listing-') },
+  DG: { web: APK_W('DG') }, 'hafiz-musab-app': { play: APK_P('io.github.pbtcodelabs_pbt.twa'), web: APK_W('hafiz-musab-app') },   /* HD#408 (مالک کا حکم): حفظ پرو پلے اسٹور پر — Play بٹن (playHub) */ 'Stylish-listing-': { web: APK_W('Stylish-listing-') },
   MT: { web: APK_W('MT') }, 'urdu-fonts-studio': { web: APK_W('urdu-fonts-studio') }, HD: { web: 'https://pbtcodelabs-pbt.github.io/help/' }
 };
 /* HD0412FR303 (مالک کا حکم): ڈاؤن لوڈ / اپلوڈ کے بٹن بھی جدید SVG آئیکن — ایموجی نہیں */
