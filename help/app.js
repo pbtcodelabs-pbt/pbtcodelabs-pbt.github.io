@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#410';
+const APP_VERSION = 'HD#411';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '▶️ پلے اسٹور والے کیپسول اب باقی ایپس جتنے بالکل برابر (چوڑائی، اونچائی، بٹن)، نمبر والا گول اپنی جگہ؛ کنارے کے ننھے تکون ساکن۔';   /* HD#410 (مالک کا حکم): .zpPlay منفی حاشیہ، حرکت ختم۔ HD#409 (مالک کا حکم): .zpPlay::before (index.html)۔ HD#408 (مالک کا حکم): zPlayBox / zOrdBar / PLAY_TOP۔ HD#407 (مالک کا حکم): playRepOld۔ HD#406 (مالک کا حکم): prLine۔ HD#405 (مالک کا حکم): playHubOpen + playRepOpen۔ HD#404 (مالک کا حکم): widget.js drvTip۔ HD#403: سبزی منڈی کا نیا گھر۔ HD#402 (مالک کا حکم): PERMA P1b۔ HD#401: AWC کی ہر خبر پر گاہک کا نام اور 📞 نمبر نمایاں (نمبر دبا کر کال) + اوپر چلتی پٹی میں بھی۔';   /* HD#401 (مالک کا حکم)۔ HD#400: AWC اب سب ایپس میں۔ HD#399: تبدیلی نامہ رد ہو تو «NOT ACCEPTED — TRY 2» والی نئی گٹھڑی خود ڈاؤن لوڈ — تازہ فائلیں + رد شدہ EDITS + سبب؛ سیدھی فری Claude کو دیں۔';   /* HD#399 (مالک کا حکم): edRetryBundle۔ HD#398: تبدیلی نامہ */   /* HD#398 (مالک کا حکم): editUpGo / edParse / EDFMT — تفصیل zipUpGo کے اوپر۔ HD#397 (مالک کا حکم، 15 دسمبر 2026): zipTrack — زپ ریپو سے غائب ہو کر 3 منٹ میں main پر ورژن نہ آئے (یا 10 منٹ) تو zipFailAwc → [AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL (workflow لاگ کی ❌ لائنیں)، ہر ورژن ایک بار (pbthd_zipfail)۔ HD#394 (مالک، 15 دسمبر 2026): ریپو کا نام مالک نے MR کیا — APPS repo + APKS web /MR/۔ HD#393 (مالک کا حکم، 15 دسمبر 2026): Medicine Record کا مخفف MR (zips.js pre)، پرانا /MS/ → /MR/ (MS/index.html)؛ ایپ id MS ویسی۔ HD#392 (مالک کا حکم، 15 دسمبر 2026): MS ایپ کا نام Medicine Record (id / ریپو MS ویسے)۔ HD#391 (PBT-PLAN قدم 3، 15 دسمبر 2026): widget.js میں «ایپ کا تالا» (TWA referrer → اپنا فولڈر)۔ HD#390 (مالک کا حکم، 15 دسمبر 2026): نظر آنے والا نام AWC؛ HD#395 (مالک کا حکم): کوڈ کے اندر بھی ہر جگہ AWC (ٹیب id 'awc'، پرانا 'awc' خود 'awc' بنتا ہے)؛ چھوٹے نام aw، awOpen… ویسے */
+const UPDATE_NOTE = '🏦 Play رپورٹ میں ہر آرڈر کی تفصیل، «آپ کا حصہ» (گوگل فیس / ٹیکس کے بعد) + متوقع ادائیگی کی تاریخ، اور «ادائیگی دیکھیں» بٹن۔';   /* HD#411 (مالک کا حکم): prOrders / prEarn۔ HD#410 (مالک کا حکم): .zpPlay منفی حاشیہ، حرکت ختم۔ HD#409 (مالک کا حکم): .zpPlay::before (index.html)۔ HD#408 (مالک کا حکم): zPlayBox / zOrdBar / PLAY_TOP۔ HD#407 (مالک کا حکم): playRepOld۔ HD#406 (مالک کا حکم): prLine۔ HD#405 (مالک کا حکم): playHubOpen + playRepOpen۔ HD#404 (مالک کا حکم): widget.js drvTip۔ HD#403: سبزی منڈی کا نیا گھر۔ HD#402 (مالک کا حکم): PERMA P1b۔ HD#401: AWC کی ہر خبر پر گاہک کا نام اور 📞 نمبر نمایاں (نمبر دبا کر کال) + اوپر چلتی پٹی میں بھی۔';   /* HD#401 (مالک کا حکم)۔ HD#400: AWC اب سب ایپس میں۔ HD#399: تبدیلی نامہ رد ہو تو «NOT ACCEPTED — TRY 2» والی نئی گٹھڑی خود ڈاؤن لوڈ — تازہ فائلیں + رد شدہ EDITS + سبب؛ سیدھی فری Claude کو دیں۔';   /* HD#399 (مالک کا حکم): edRetryBundle۔ HD#398: تبدیلی نامہ */   /* HD#398 (مالک کا حکم): editUpGo / edParse / EDFMT — تفصیل zipUpGo کے اوپر۔ HD#397 (مالک کا حکم، 15 دسمبر 2026): zipTrack — زپ ریپو سے غائب ہو کر 3 منٹ میں main پر ورژن نہ آئے (یا 10 منٹ) تو zipFailAwc → [AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL (workflow لاگ کی ❌ لائنیں)، ہر ورژن ایک بار (pbthd_zipfail)۔ HD#394 (مالک، 15 دسمبر 2026): ریپو کا نام مالک نے MR کیا — APPS repo + APKS web /MR/۔ HD#393 (مالک کا حکم، 15 دسمبر 2026): Medicine Record کا مخفف MR (zips.js pre)، پرانا /MS/ → /MR/ (MS/index.html)؛ ایپ id MS ویسی۔ HD#392 (مالک کا حکم، 15 دسمبر 2026): MS ایپ کا نام Medicine Record (id / ریپو MS ویسے)۔ HD#391 (PBT-PLAN قدم 3، 15 دسمبر 2026): widget.js میں «ایپ کا تالا» (TWA referrer → اپنا فولڈر)۔ HD#390 (مالک کا حکم، 15 دسمبر 2026): نظر آنے والا نام AWC؛ HD#395 (مالک کا حکم): کوڈ کے اندر بھی ہر جگہ AWC (ٹیب id 'awc'، پرانا 'awc' خود 'awc' بنتا ہے)؛ چھوٹے نام aw، awOpen… ویسے */
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1548,7 +1548,7 @@ async function playRepLoad() {
   (j.reviews || []).forEach(r => { const o = M.get(r.id) || {}; M.set(r.id, Object.assign(o, r, { reply: r.reply || o.reply || '', seen: o.seen || Date.now() })); });
   PRP.revs = [...M.values()].sort((x, y) => (y.at || 0) - (x.at || 0)).slice(0, 4000);
   prSet(prRevK(PRP.pkg), PRP.revs);
-  PRP.rep = { at: Date.now(), installs: j.installs || null, rating: j.rating || null, sales: j.sales || null, months: j.months || [], errs: j.errs || {} };
+  PRP.rep = { at: Date.now(), installs: j.installs || null, rating: j.rating || null, sales: j.sales || null, months: j.months || [], orders: j.orders || [], earn: j.earn || null, earnMonths: j.earnMonths || [], errs: j.errs || {} };   /* HD#411: orders + earn */
   prSet(prRepK(PRP.pkg), PRP.rep);
   playRepDraw();
 }
@@ -1556,7 +1556,8 @@ const PR_WHY = {
   reviews: 'ریویو: سروس اکاؤنٹ کو «Reply to reviews» کی اجازت دیں (Play Console ← Users and permissions)۔',
   installs: 'ڈاؤن لوڈ: سروس اکاؤنٹ کو «View app information and download bulk reports» کی اجازت دیں۔',
   rating: 'ریٹنگ: سروس اکاؤنٹ کو «View app information and download bulk reports» کی اجازت دیں۔',
-  sales: 'کمائی: سروس اکاؤنٹ کو «View financial data, orders, and cancellation survey responses» کی اجازت دیں۔'
+  sales: 'کمائی: سروس اکاؤنٹ کو «View financial data, orders, and cancellation survey responses» کی اجازت دیں۔',
+  earn: 'آپ کا حصہ: سروس اکاؤنٹ کو «View financial data, orders, and cancellation survey responses» کی اجازت دیں (لگنے میں 24 گھنٹے تک)۔'
 };
 function prErr(k, e) {
   if (!e) return '';
@@ -1574,7 +1575,7 @@ function playRepDraw() {
   const R = PRP.rep || {}, E = R.errs || {}, I = R.installs, rv = PRP.revs || [];
   const card = 'background:#fff;border:1px solid #dadce0;border-radius:14px;padding:12px;margin:8px 0';
   const tile = (v, t) => `<div style="flex:1;min-width:90px;background:#f8fafd;border-radius:12px;padding:8px;text-align:center"><b dir="ltr" style="display:block;font:800 20px Arial,sans-serif;color:#1f1f1f">${v}</b><small style="color:#5f6368">${t}</small></div>`;
-  const errs = ['reviews', 'installs', 'rating', 'sales'].map(k => E[k] ? `<div style="background:#fef2f2;border-radius:10px;padding:6px 10px;margin:4px 0;color:#7f1d1d;font-size:13.5px">⚠️ ${esc(prErr(k, E[k]))}${E[k + 'Msg'] ? ' <small dir="ltr">(' + esc(E[k + 'Msg']) + ')</small>' : ''}</div>` : '').join('');
+  const errs = ['reviews', 'installs', 'rating', 'sales', 'earn'].map(k => E[k] ? `<div style="background:#fef2f2;border-radius:10px;padding:6px 10px;margin:4px 0;color:#7f1d1d;font-size:13.5px">⚠️ ${esc(prErr(k, E[k]))}${E[k + 'Msg'] ? ' <small dir="ltr">(' + esc(E[k + 'Msg']) + ')</small>' : ''}</div>` : '').join('');
   /* ستاروں کی تقسیم — جمع شدہ ریویو سے */
   const cnt = [0, 0, 0, 0, 0, 0]; rv.forEach(r => cnt[r.star] = (cnt[r.star] || 0) + 1);
   const avgL = rv.length ? rv.reduce((s, r) => s + (r.star || 0), 0) / rv.length : 0, avg = (R.rating && R.rating.avg) || avgL;
@@ -1610,7 +1611,8 @@ function playRepDraw() {
     ${PRP.msg ? `<div style="background:#fef2f2;border-radius:10px;padding:8px;color:#7f1d1d">${esc(PRP.msg)}</div>` : ''}${errs}
     <div style="${card}"><div style="display:flex;gap:12px;align-items:center"><div style="text-align:center;min-width:90px"><b dir="ltr" style="font:800 40px Arial,sans-serif;color:#1f1f1f">${avg ? avg.toFixed(2) : '—'}</b><div>${prStars(avg, 16)}</div><small style="color:#5f6368">${R.rating && R.rating.avg ? 'گوگل کی کل ریٹنگ' : 'جمع شدہ ریویو سے'}</small></div><div style="flex:1">${bars}</div></div></div>
     <div style="${card}"><b>📥 ڈاؤن لوڈ</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${I ? tile(prN(I.total), 'کل انسٹال') + tile(prN(I.active), 'ابھی فونوں میں') + tile(prN(I.month), 'اس مہینے') + tile(prN(I.week), 'پچھلے 7 دن') + tile(prN(I.uninstWeek), '7 دن میں ہٹائی') : '<small style="color:#5f6368">—</small>'}</div>${chart}</div>
-    <div style="${card}"><b>💰 کمائی (گوگل پلے کی فروخت)</b>${mons.length ? mons.map(m => `<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #eee;padding:6px 0;margin-top:4px"><span dir="ltr">${esc(mName(m))}</span><span>${money(S[m].amt)} <small style="color:#5f6368">(${S[m].orders} آرڈر${S[m].refunds ? '، ' + S[m].refunds + ' واپسی' : ''})</small></span></div>`).join('') : '<div><small style="color:#5f6368">اس مہینے اور پچھلے مہینے کوئی فروخت نہیں / رپورٹ ابھی نہیں۔</small></div>'}<small style="color:#5f6368">گوگل کی فیس کٹنے سے پہلے کی رقم — پوری تفصیل Play Console ← Financial reports میں۔</small></div>
+    <div style="${card}"><b>💰 کمائی (گوگل پلے کی فروخت)</b>${mons.length ? mons.map(m => `<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #eee;padding:6px 0;margin-top:4px"><span dir="ltr">${esc(mName(m))}</span><span>${money(S[m].amt)} <small style="color:#5f6368">(${S[m].orders} آرڈر${S[m].refunds ? '، ' + S[m].refunds + ' واپسی' : ''})</small></span></div>`).join('') : '<div><small style="color:#5f6368">اس مہینے اور پچھلے مہینے کوئی فروخت نہیں / رپورٹ ابھی نہیں۔</small></div>'}<small style="color:#5f6368">گاہک نے جو ادا کیا (گوگل کی فیس کٹنے سے پہلے)۔</small>${prOrders(R.orders || [])}</div>
+    ${prEarn(R)}
     <div style="${card}"><b>💬 ریویو (${rv.length})</b> ${noRep ? `<small style="color:#b3261e">— ${noRep} کا جواب باقی</small>` : ''}
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${fb('all', 'سب')}${fb('noreply', 'جواب باقی')}${fb('5', '5★')}${fb('4', '4★')}${fb('3', '3★')}${fb('2', '2★')}${fb('1', '1★')}</div>
       <button class="tb" data-act="prOld" style="width:100%;min-height:44px;border-radius:12px;background:#e8f0fe;color:#0b57d0;border-color:#c2d7fb;font-weight:700;margin-bottom:6px" ${PRP.obusy ? 'disabled' : ''}>${PRP.obusy ? '⏳ پرانے ریویو لا رہا ہوں…' : '📥 پرانے سب ریویو لائیں (شروع سے آج تک)'}</button>
@@ -1623,6 +1625,31 @@ function playRepDraw() {
       <button class="tb" data-act="prBk" style="background:#0b57d0;color:#fff;border-color:#0b57d0;font-weight:700">💾 محفوظ کریں</button></details>
   </div>`;
   prLineTip();
+}
+/* HD#411 (مالک کا حکم، 16 دسمبر 2026): کمائی کی پوری تصویر — ① ہر آرڈر (تاریخ، پلان، رقم، حالت، شہر) ② آپ کا حصہ (Earnings: فروخت − گوگل فیس − ٹیکس − واپسی)
+   + متوقع ادائیگی (اگلے مہینے کی ~15 تاریخ) ③ «🏦 ادائیگی دیکھیں» — payments.google.com (بینک میں پہنچی یا نہیں، یہ گوگل صرف وہیں دکھاتا ہے، API میں نہیں)۔ */
+const PR_TT = { 'Charge': 'فروخت', 'Google fee': 'گوگل کی فیس', 'Tax': 'ٹیکس', 'Charge refund': 'واپسی (ریفنڈ)', 'Google fee refund': 'فیس کی واپسی', 'Tax refund': 'ٹیکس کی واپسی' };
+const prMN = m => new Date(Date.UTC(+m.slice(0, 4), +m.slice(4) - 1, 1)).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+function prOrders(L) {
+  if (!L.length) return '';
+  const st = s => /refund/i.test(s) ? '<b style="color:#b3261e">↩️ واپس</b>' : /cancel/i.test(s) ? '<b style="color:#b3261e">✖ منسوخ</b>' : /charged/i.test(s) ? '<b style="color:#188038">✅ وصول</b>' : esc(s);
+  return `<details style="margin-top:8px"><summary style="font-weight:700;color:#0b57d0">🧾 ہر آرڈر کی تفصیل (${L.length})</summary>${L.slice().sort((a, b) => (b.at || 0) - (a.at || 0)).map(o => `<div style="border-top:1px solid #eee;padding:6px 0;font-size:13.5px">
+      <div style="display:flex;justify-content:space-between;gap:8px"><span dir="auto">${esc(o.title || o.sku || '—')}</span><b dir="ltr" style="white-space:nowrap">${esc(o.cur)} ${prN(o.amt)}</b></div>
+      <div style="display:flex;justify-content:space-between;gap:8px;color:#5f6368;font-size:12.5px"><span dir="ltr">${esc(o.at ? prD(o.at) : o.day)}${o.city || o.country ? ' · 📍 ' + esc([o.city, o.country].filter(Boolean).join(', ')) : ''}${o.sku ? ' · ' + esc(o.sku) : ''}</span>${st(o.status)}</div></div>`).join('')}
+    <small style="color:#5f6368">گاہک کا نام / فون گوگل نہیں دیتا — صرف شہر اور ملک۔</small></details>`;
+}
+function prEarn(R) {
+  const E = R.earn || {}, ms = (R.earnMonths || []).filter(m => E[m] && E[m].rows);
+  const card = 'background:#fff;border:1px solid #dadce0;border-radius:14px;padding:12px;margin:8px 0';
+  const pay = m => { const d = new Date(Date.UTC(+m.slice(0, 4), +m.slice(4), 15)); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+  const body = ms.length ? ms.map(m => { const e = E[m]; return `<div style="border-top:1px solid #eee;padding:8px 0;margin-top:4px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span dir="ltr">${esc(prMN(m))}</span><b dir="ltr" style="font:800 20px Arial,sans-serif;color:${e.net < 0 ? '#b3261e' : '#188038'}">${esc(e.cur)} ${prN(e.net)}</b></div>
+      ${Object.keys(e.types).map(t => `<div style="display:flex;justify-content:space-between;font-size:13px;color:#3c4043"><span>${esc(PR_TT[t] || t)}</span><span dir="ltr">${prN(e.types[t])}</span></div>`).join('')}
+      <small style="color:#5f6368">📅 گوگل یہ رقم عموماً <b dir="ltr">${esc(pay(m))}</b> کے آس پاس بھیجتا ہے (اکاؤنٹ کی کل رقم کم از کم حد سے زیادہ ہو تو)، بینک میں 2 سے 5 کاروباری دن۔</small></div>`; }).join('')
+    : `<div><small style="color:#5f6368">${R.at ? 'پچھلے 3 مہینوں کی «آپ کا حصہ» رپورٹ ابھی نہیں / اس ایپ کی کمائی نہیں (گوگل یہ رپورٹ مہینہ ختم ہونے کے چند دن بعد بناتا ہے)۔' : '—'}</small></div>`;
+  return `<div style="${card}"><b>🏦 آپ کا حصہ (گوگل کی فیس اور ٹیکس کٹنے کے بعد)</b>${body}
+    <a class="bigBtn" href="https://payments.google.com/gp/w/home/activity" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:#188038;color:#fff;margin-top:8px">🏦 ادائیگی دیکھیں — میزان بینک میں گئی یا نہیں</a>
+    <small style="color:#5f6368">پیسے بینک میں بھیجے گئے یا نہیں، یہ گوگل صرف Payments profile ← Activity میں دکھاتا ہے (یہ بٹن وہی کھولتا ہے)؛ وہاں «Payment sent» والی لائن۔ رقم پوری ڈویلپر اکاؤنٹ کی سب ایپس کی اکٹھی جاتی ہے۔</small></div>`;
 }
 /* HD#407 (مالک کا حکم، 16 دسمبر 2026): «📥 پرانے سب ریویو» — worker act:'reviews_old' (بالٹی کی ماہانہ reviews CSV، شروع سے)؛
    جمع شدہ میں ملائیں: پہلے سے موجود (API والا، نام کے ساتھ) ویسا، صرف خالی جواب CSV سے بھریں؛ نیا ہو تو جوڑیں۔ صرف بٹن دبانے پر۔ */
