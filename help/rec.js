@@ -48,9 +48,9 @@
   function css() {
     if ($('#recCss')) return;
     var s = document.createElement('style'); s.id = 'recCss';
-    s.textContent = '#recSh{position:fixed;inset:0;z-index:9000;background:#f8fafc;display:flex;flex-direction:column;direction:rtl;font-family:inherit}'
+    s.textContent = '#recSh{position:fixed;left:0;right:0;bottom:0;top:var(--tkH,0px);z-index:9000;background:#f8fafc;display:flex;flex-direction:column;direction:rtl;font-family:inherit}'
       + '#recSh .rchd{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(135deg,#166534,#14532d);color:#fff}'
-      + '#recSh .rchd b{flex:1;font-size:19px}#recSh button{width:auto;min-width:0;min-height:0;margin:0;box-shadow:none;flex:0 0 auto}#recSh .rchd button{border:0;border-radius:10px;padding:6px 12px;font-size:16px!important;background:rgba(255,255,255,.18);color:#fff;font:inherit;cursor:pointer}'
+      + '#recSh .rchd b{flex:1;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#recSh button{width:auto;min-width:0;min-height:0;margin:0;box-shadow:none;flex:0 0 auto}#recSh .rchd button{border:0;border-radius:10px;padding:6px 12px;font-size:16px!important;background:rgba(255,255,255,.18);color:#fff;font:inherit;cursor:pointer}'
       + '#recSh .rcap{display:flex;gap:6px;padding:8px 10px 0;flex-wrap:wrap}#recSh .rcap button{border:1px solid #cbd5e1;background:#fff;color:#14532d;border-radius:999px;padding:4px 14px;font:inherit;font-size:14px!important;cursor:pointer}'
       + '#recSh .rcap button.on{background:#166534;color:#fff;border-color:#166534}'
       + '#recSh .rcfl{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;padding:8px 10px;border-bottom:1px solid #e2e8f0}'
@@ -70,7 +70,7 @@
     css();
     var o = $('#recSh'); if (o) return o;
     o = document.createElement('div'); o.id = 'recSh';
-    o.innerHTML = '<div class="rchd"><span style="font-size:22px">📼</span><b>ریکارڈر — ہر حرکت لائیو</b><button data-r="out" title="لاگ آؤٹ">🔓</button><button data-r="x">✕</button></div>'
+    o.innerHTML = '<div class="rchd"><button data-r="bk" title="واپس">→ واپس</button><span style="font-size:22px">📼</span><b>ریکارڈر</b><button data-r="out" title="لاگ آؤٹ">🔓</button><button data-r="hm" title="ہیلپ ڈیسک ہوم">🏠 ہوم</button></div>'
       + '<div class="rcap">' + Object.keys(RA).map(function (a) { return '<button data-r="app" data-a="' + a + '">' + E(RA[a].name) + (RA[a].soon ? ' (جلد)' : '') + '</button>'; }).join('') + '</div>'
       + '<div class="rcfl"><select data-f="day"><option value="0">آج</option><option value="1">کل</option><option value="2">پرسوں</option><option value="3">3 دن پہلے</option><option value="4">4 دن پہلے</option><option value="5">5 دن پہلے</option><option value="6">6 دن پہلے</option></select>'
       + '<input data-f="from" type="time" title="سے"><input data-f="to" type="time" title="تک">'
@@ -80,7 +80,8 @@
     o.addEventListener('click', function (e) {
       var b = e.target.closest('[data-r]'); if (!b) return;
       var r = b.dataset.r;
-      if (r === 'x') close();
+      if (r === 'x' || r === 'bk') close();
+      else if (r === 'hm') { pushed = false; close(true); try { location.replace('#/'); } catch (y) {} }
       else if (r === 'app') { F.app = b.dataset.a; F.o = ''; refresh(true); }
       else if (r === 'out') { tkSet(F.app, null); refresh(true); }
       else if (r === 'ob') { F.o = ''; draw(); }
@@ -145,6 +146,9 @@
         + (e.s ? '<div class="rcm" dir="ltr" style="text-align:right">⚙️ ' + E(e.s) + '</div>' : '') + '</div>';
     }).join('') : '<div class="rcem">' + (DATA.length ? 'اس چھانٹی میں کوئی لائن نہیں' : 'اس دن کا کوئی ریکارڈ نہیں (ریکارڈر FM#621 / SM#367 سے شروع)') + '</div>';
   }
-  function close() { clearInterval(timer); var o = $('#recSh'); if (o) o.remove(); }
-  window.recOpen = function (app) { F.app = app && RA[app] ? app : F.app; shell(); refresh(true); clearInterval(timer); timer = setInterval(function () { if ($('#recSh') && !document.hidden && F.day === 0) refresh(false); }, 20000); };
+  /* HD#416 (مالک کا حکم): فون کا «پیچھے» بٹن بھی ریکارڈر بند کر کے ہیلپ ڈیسک پر لائے */
+  var pushed = false;
+  function close(fromPop) { clearInterval(timer); var o = $('#recSh'); if (o) o.remove(); if (pushed && fromPop !== true) { pushed = false; try { history.back(); } catch (e) {} } pushed = false; }
+  window.addEventListener('popstate', function () { if ($('#recSh')) close(true); });
+  window.recOpen = function (app) { F.app = app && RA[app] ? app : F.app; if (!$('#recSh') && !pushed) { try { history.pushState({ pbtrec: 1 }, ''); pushed = true; } catch (e) {} } shell(); refresh(true); clearInterval(timer); timer = setInterval(function () { if ($('#recSh') && !document.hidden && F.day === 0) refresh(false); }, 20000); };
 })();
