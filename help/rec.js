@@ -91,17 +91,24 @@
     o.addEventListener('change', function (e) { var f = e.target.dataset.f; if (f === 'day') { F.day = +e.target.value; refresh(true); } else if (f === 'k') { F.k = e.target.value; draw(); } });
     document.body.appendChild(o); return o;
   }
+  /* HD#414 (مالک: «کوئی پاس ورڈ نہیں مانتا»): ای میل کا خانہ ختم — دونوں ایپس کا فائربیس ڈویلپر اکاؤنٹ وہی ہے جو ایپ کے اپنے کوڈ میں FB_DEV_EMAIL
+     (ایپ کا ڈویلپر پینل اسی پاس ورڈ سے fbDevSignIn کرتا ہے)؛ مالک صرف «ڈویلپر پینل والا پاس ورڈ» ڈالے — ایک بار میں FM اور SM دونوں */
+  var DEV_ID = ['piarybhai', 'gmail.com'].join('@');
   async function doLogin() {
-    var o = shell(), em = $('[data-l="em"]', o), pw = $('[data-l="pw"]', o), er = $('[data-l="er"]', o), b = $('[data-r="go"]', o);
+    var o = shell(), pw = $('[data-l="pw"]', o), er = $('[data-l="er"]', o), b = $('[data-r="go"]', o);
     b.disabled = true; b.textContent = '⏳'; er.textContent = '';
-    try { await login(F.app, em.value, pw.value); refresh(true); }
-    catch (e) { er.textContent = '❌ ' + (/INVALID|EMAIL_NOT_FOUND|PASSWORD/.test(e.message) ? 'ای میل یا پاس ورڈ غلط' : e.message); b.disabled = false; b.textContent = 'لاگ اِن'; }
+    try {
+      await login(F.app, DEV_ID, pw.value);
+      Object.keys(RA).forEach(function (a) { if (a !== F.app && !RA[a].soon && !tk(a)) login(a, DEV_ID, pw.value).catch(function () {}); });
+      pw.value = ''; refresh(true);
+    }
+    catch (e) { er.textContent = '❌ ' + (/INVALID|PASSWORD|CREDENTIAL/.test(e.message) ? 'پاس ورڈ غلط — وہی ڈالیں جو ایپ کے ڈویلپر پینل (ورژن پر 7 ٹیپ) میں ڈالتے ہیں' : /EMAIL_NOT_FOUND|USER_NOT_FOUND/.test(e.message) ? 'اس فائربیس میں ڈویلپر اکاؤنٹ نہیں ملا' : /TOO_MANY/.test(e.message) ? 'بہت کوششیں ہو گئیں — چند منٹ بعد' : e.message); b.disabled = false; b.textContent = 'کھولیں'; }
   }
   function loginBox() {
     var c = RA[F.app];
-    return '<div class="rclg"><b>🔐 ' + E(c.name) + ' کی فائربیس (' + E(c.project) + ')</b><div style="font-size:13px;color:#64748b;line-height:1.8">ریکارڈ اسی ایپ کی اپنی فائربیس میں ہے — اس کے ڈویلپر اکاؤنٹ (وہی جو ایپ کے ڈویلپر پینل میں) سے ایک بار لاگ اِن کریں۔ پاس ورڈ کہیں محفوظ نہیں ہوتا۔</div>'
-      + '<input data-l="em" type="email" dir="ltr" placeholder="Email" autocomplete="username"><input data-l="pw" type="password" dir="ltr" placeholder="Password" autocomplete="current-password">'
-      + '<div data-l="er" style="color:#b91c1c;min-height:20px;font-size:14px"></div><button data-r="go">لاگ اِن</button></div>';
+    return '<div class="rclg"><b>🔐 ' + E(c.name) + ' کا ریکارڈ کھولیں</b><div style="font-size:14px;color:#475569;line-height:1.9">صرف وہی <b>ڈویلپر پینل والا پاس ورڈ</b> ڈالیں جو ایپ میں ورژن پر 7 ٹیپ کر کے ڈالتے ہیں — ای میل نہیں چاہیے۔ ایک بار میں فروٹ منڈی اور سبزی منڈی دونوں کھل جائیں گی؛ پاس ورڈ کہیں محفوظ نہیں ہوتا۔</div>'
+      + '<input data-l="pw" type="password" dir="ltr" placeholder="ڈویلپر پینل والا پاس ورڈ" autocomplete="current-password" onkeydown="if(event.key===\'Enter\'){var b=this.parentNode.querySelector(\'[data-r=go]\');b&&b.click();}">'
+      + '<div data-l="er" style="color:#b91c1c;min-height:20px;font-size:14px;line-height:1.8"></div><button data-r="go">کھولیں</button></div>';
   }
   async function refresh(full) {
     var o = shell(), ls = $('[data-r="ls"]', o);
