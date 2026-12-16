@@ -1,0 +1,143 @@
+/* 📼 HD#412 (مالک کا حکم، 16 دسمبر 2026 — ہیلپ ڈیسک #704): «ریکارڈر» — فروٹ منڈی (اور بعد میں سبزی منڈی) کی ہر حرکت لائیو۔
+   ریکارڈ ایپ کے اپنے مالک کی فائربیس میں ہے (FM: fm-saddam-mandi → shopData/rec_<YYYYMMDD>_<HH>، خانہ L = JSON لائنیں) — ہمارے سرور پر نہیں۔
+   یہاں صرف پڑھنا: اسی فائربیس کے ڈویلپر اکاؤنٹ سے ایک بار لاگ اِن (ای میل / پاس ورڈ کہیں محفوظ نہیں — صرف refresh token اسی فون میں `pbthd_rec_<ایپ>`)۔
+   چھانٹی: دن، وقت (سے / تک)، چیز / گاہک / بل، بندہ، قسم، صرف مشکوک؛ ہر 20 سیکنڈ تازہ۔ لائن کے خانے: FM کی CLAUDE.md «📼 ریکارڈر»۔ */
+(function () {
+  'use strict';
+  var RA = {
+    FM: { name: 'فروٹ منڈی', project: 'fm-saddam-mandi', key: 'AIzaSyAMmL3RfVrS6ff95rz18WKxRU265lKv3gE' },
+    SM: { name: 'سبزی منڈی', soon: true }
+  };
+  var KN = { st: '📦 سٹاک', ch: '📥 چالان', bk: '📋 بکنگ', bl: '🧾 بل', py: '💵 وصولی / ادائیگی', cu: '👥 بقایا', al: '⚠️ گڑبڑ', dy: '🌙 دن کا ملاپ' };
+  var RL = { admin: 'ایڈمن', salesman: 'سیلزمین', munshi: 'منشی' };
+  var SK = { sync: '☁️ دوسرا فون', heal: '🛠️ ایپ کی درستی', auto: '⚙️ پس منظر' };
+  var F = { app: 'FM', day: 0, q: '', who: '', k: '', from: '', to: '', o: '', on: '' }, DATA = [], timer = 0, busy = false;
+  function $(s, r) { return (r || document).querySelector(s); }
+  function E(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function dayKey(t) { var d = new Date(t); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); }
+  function hm(t) { var d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
+  function tk(a) { try { return JSON.parse(localStorage.getItem('pbthd_rec_' + a) || 'null'); } catch (e) { return null; } }
+  function tkSet(a, v) { try { if (v) localStorage.setItem('pbthd_rec_' + a, JSON.stringify(v)); else localStorage.removeItem('pbthd_rec_' + a); } catch (e) {} }
+  async function token(a) {
+    var c = RA[a], t = tk(a); if (!t || !t.r) return null;
+    if (t.i && t.x > Date.now() + 60000) return t.i;
+    var r = await fetch('https://securetoken.googleapis.com/v1/token?key=' + c.key, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(t.r) });
+    if (!r.ok) { if (r.status === 400) tkSet(a, null); return null; }
+    var j = await r.json(); t = { r: j.refresh_token, i: j.id_token, x: Date.now() + (+j.expires_in || 3600) * 1000 }; tkSet(a, t); return t.i;
+  }
+  async function login(a, em, pw) {
+    var c = RA[a];
+    var r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + c.key, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: String(em || '').trim(), password: String(pw || ''), returnSecureToken: true }) });
+    var j = {}; try { j = await r.json(); } catch (e) {}
+    if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
+    tkSet(a, { r: j.refreshToken, i: j.idToken, x: Date.now() + (+j.expiresIn || 3600) * 1000 });
+  }
+  async function load(a, dk) {
+    var c = RA[a], tok = await token(a); if (!tok) return null;
+    var base = 'projects/' + c.project + '/databases/(default)/documents/shopData/rec_' + dk;
+    var r = await fetch('https://firestore.googleapis.com/v1/projects/' + c.project + '/databases/(default)/documents:runQuery?key=' + c.key, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+      body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'shopData' }], where: { compositeFilter: { op: 'AND', filters: [
+        { fieldFilter: { field: { fieldPath: '__name__' }, op: 'GREATER_THAN_OR_EQUAL', value: { referenceValue: base + '_00' } } },
+        { fieldFilter: { field: { fieldPath: '__name__' }, op: 'LESS_THAN_OR_EQUAL', value: { referenceValue: base + '_99' } } }] } } } }) });
+    if (!r.ok) throw new Error('HTTP ' + r.status + (r.status === 403 ? ' — اس اکاؤنٹ کو اجازت نہیں' : ''));
+    var j = await r.json(), out = [], seen = {};
+    (j || []).forEach(function (x) { var L = x && x.document && x.document.fields && x.document.fields.L; ((L && L.arrayValue && L.arrayValue.values) || []).forEach(function (v) { try { var e = JSON.parse(v.stringValue); if (e && e.i && !seen[e.i]) { seen[e.i] = 1; out.push(e); } } catch (y) {} }); });
+    return out.sort(function (a, b) { return b.t - a.t; });
+  }
+  function css() {
+    if ($('#recCss')) return;
+    var s = document.createElement('style'); s.id = 'recCss';
+    s.textContent = '#recSh{position:fixed;inset:0;z-index:9000;background:#f8fafc;display:flex;flex-direction:column;direction:rtl;font-family:inherit}'
+      + '#recSh .rchd{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(135deg,#166534,#14532d);color:#fff}'
+      + '#recSh .rchd b{flex:1;font-size:19px}#recSh button{width:auto;min-width:0;min-height:0;margin:0;box-shadow:none;flex:0 0 auto}#recSh .rchd button{border:0;border-radius:10px;padding:6px 12px;font-size:16px!important;background:rgba(255,255,255,.18);color:#fff;font:inherit;cursor:pointer}'
+      + '#recSh .rcap{display:flex;gap:6px;padding:8px 10px 0;flex-wrap:wrap}#recSh .rcap button{border:1px solid #cbd5e1;background:#fff;color:#14532d;border-radius:999px;padding:4px 14px;font:inherit;font-size:14px!important;cursor:pointer}'
+      + '#recSh .rcap button.on{background:#166534;color:#fff;border-color:#166534}'
+      + '#recSh .rcfl{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;padding:8px 10px;border-bottom:1px solid #e2e8f0}'
+      + '#recSh .rcfl input,#recSh .rcfl select{font:inherit;font-size:14px;border:1px solid #cbd5e1;border-radius:10px;padding:7px 8px;min-width:0;width:100%;box-sizing:border-box;background:#fff}'
+      + '#recSh .rcst{padding:6px 12px;font-size:13px;color:#475569;display:flex;gap:10px;flex-wrap:wrap;align-items:center}#recSh .rcst .rclv{color:#16a34a;font-weight:700}'
+      + '#recSh .rcob{margin:0 10px;padding:6px 10px;background:#fefce8;color:#854d0e;border-radius:10px;font-size:14px;cursor:pointer}'
+      + '#recSh .rcls{flex:1;overflow-y:auto;padding:6px 10px 30px}'
+      + '#recSh .rcln{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:8px 10px;margin:6px 0;font-size:14px;line-height:1.9;word-break:break-word}'
+      + '#recSh .rcln.rcw{background:#fef2f2;border-color:#fecaca;color:#7f1d1d}#recSh .rcln .rcm{font-size:12px;color:#64748b}'
+      + '#recSh .rcln .rco{display:inline-block;border:1px solid #bbf7d0;background:#f0fdf4;color:#166534;border-radius:8px;padding:0 6px;margin-inline-start:4px;cursor:pointer;font-size:12px}'
+      + '#recSh .rcem{text-align:center;color:#64748b;padding:30px 10px}#recSh .rclg{max-width:360px;margin:20px auto;background:#fff;border-radius:16px;padding:16px;border:1px solid #e2e8f0}'
+      + '#recSh .rclg input{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}'
+      + '#recSh .rclg button{width:100%;padding:11px;border:0;border-radius:10px;background:#166534;color:#fff;font:inherit;font-weight:700;cursor:pointer}';
+    document.head.appendChild(s);
+  }
+  function shell() {
+    css();
+    var o = $('#recSh'); if (o) return o;
+    o = document.createElement('div'); o.id = 'recSh';
+    o.innerHTML = '<div class="rchd"><span style="font-size:22px">📼</span><b>ریکارڈر — ہر حرکت لائیو</b><button data-r="out" title="لاگ آؤٹ">🔓</button><button data-r="x">✕</button></div>'
+      + '<div class="rcap">' + Object.keys(RA).map(function (a) { return '<button data-r="app" data-a="' + a + '">' + E(RA[a].name) + (RA[a].soon ? ' (جلد)' : '') + '</button>'; }).join('') + '</div>'
+      + '<div class="rcfl"><select data-f="day"><option value="0">آج</option><option value="1">کل</option><option value="2">پرسوں</option><option value="3">3 دن پہلے</option><option value="4">4 دن پہلے</option><option value="5">5 دن پہلے</option><option value="6">6 دن پہلے</option></select>'
+      + '<input data-f="from" type="time" title="سے"><input data-f="to" type="time" title="تک">'
+      + '<input data-f="q" type="search" placeholder="🔍 چیز / گاہک / بل نمبر"><input data-f="who" type="search" placeholder="👤 بندہ / فون">'
+      + '<select data-f="k"><option value="">سب قسمیں</option>' + Object.keys(KN).map(function (k) { return '<option value="' + k + '">' + KN[k] + '</option>'; }).join('') + '<option value="!">⚠️ صرف مشکوک</option><option value="~">☁️ / ⚙️ ایپ خود</option></select></div>'
+      + '<div class="rcst" data-r="st"></div><div class="rcob" data-r="ob" style="display:none"></div><div class="rcls" data-r="ls"></div>';
+    o.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-r]'); if (!b) return;
+      var r = b.dataset.r;
+      if (r === 'x') close();
+      else if (r === 'app') { F.app = b.dataset.a; F.o = ''; refresh(true); }
+      else if (r === 'out') { tkSet(F.app, null); refresh(true); }
+      else if (r === 'ob') { F.o = ''; draw(); }
+      else if (r === 'obj') { F.o = b.dataset.o; F.on = b.dataset.n; draw(); $('[data-r="ls"]', o).scrollTop = 0; }
+      else if (r === 'go') doLogin();
+    });
+    o.addEventListener('input', function (e) { var f = e.target.dataset.f; if (!f || f === 'day') return; F[f] = e.target.value; draw(); });
+    o.addEventListener('change', function (e) { var f = e.target.dataset.f; if (f === 'day') { F.day = +e.target.value; refresh(true); } else if (f === 'k') { F.k = e.target.value; draw(); } });
+    document.body.appendChild(o); return o;
+  }
+  async function doLogin() {
+    var o = shell(), em = $('[data-l="em"]', o), pw = $('[data-l="pw"]', o), er = $('[data-l="er"]', o), b = $('[data-r="go"]', o);
+    b.disabled = true; b.textContent = '⏳'; er.textContent = '';
+    try { await login(F.app, em.value, pw.value); refresh(true); }
+    catch (e) { er.textContent = '❌ ' + (/INVALID|EMAIL_NOT_FOUND|PASSWORD/.test(e.message) ? 'ای میل یا پاس ورڈ غلط' : e.message); b.disabled = false; b.textContent = 'لاگ اِن'; }
+  }
+  function loginBox() {
+    var c = RA[F.app];
+    return '<div class="rclg"><b>🔐 ' + E(c.name) + ' کی فائربیس (' + E(c.project) + ')</b><div style="font-size:13px;color:#64748b;line-height:1.8">ریکارڈ اسی ایپ کی اپنی فائربیس میں ہے — اس کے ڈویلپر اکاؤنٹ (وہی جو ایپ کے ڈویلپر پینل میں) سے ایک بار لاگ اِن کریں۔ پاس ورڈ کہیں محفوظ نہیں ہوتا۔</div>'
+      + '<input data-l="em" type="email" dir="ltr" placeholder="Email" autocomplete="username"><input data-l="pw" type="password" dir="ltr" placeholder="Password" autocomplete="current-password">'
+      + '<div data-l="er" style="color:#b91c1c;min-height:20px;font-size:14px"></div><button data-r="go">لاگ اِن</button></div>';
+  }
+  async function refresh(full) {
+    var o = shell(), ls = $('[data-r="ls"]', o);
+    o.querySelectorAll('[data-r="app"]').forEach(function (b) { b.classList.toggle('on', b.dataset.a === F.app); });
+    var c = RA[F.app];
+    if (c.soon) { DATA = []; ls.innerHTML = '<div class="rcem">🛠️ ' + E(c.name) + ' کا ریکارڈر جلد — فروٹ منڈی کے بعد اسی طرح لگے گا۔</div>'; $('[data-r="st"]', o).textContent = ''; return; }
+    if (!tk(F.app)) { DATA = []; ls.innerHTML = loginBox(); $('[data-r="st"]', o).textContent = ''; return; }
+    if (busy) return; busy = true;
+    if (full) ls.innerHTML = '<div class="rcem">⏳ ریکارڈ آ رہا ہے…</div>';
+    try { var d = await load(F.app, dayKey(Date.now() - F.day * 864e5)); if (d === null) { ls.innerHTML = loginBox(); busy = false; return; } DATA = d; F.at = Date.now(); F.err = ''; }
+    catch (e) { F.err = e.message; }
+    busy = false; draw();
+  }
+  function mins(t) { var d = new Date(t); return d.getHours() * 60 + d.getMinutes(); }
+  function tm(s) { if (!s) return -1; var p = s.split(':'); return (+p[0]) * 60 + (+p[1]); }
+  function draw() {
+    var o = $('#recSh'); if (!o || $('.rclg', o)) return;
+    var q = F.q.trim().toLowerCase(), w = F.who.trim().toLowerCase(), a = tm(F.from), b = tm(F.to);
+    var L = DATA.filter(function (e) {
+      if (F.o && e.o !== F.o) return false;
+      if (F.k === '!' ? !e.w : F.k === '~' ? !(e.sk && e.sk !== 'user') : (F.k && e.k !== F.k)) return false;
+      var m = mins(e.t); if (a >= 0 && m < a) return false; if (b >= 0 && m > b) return false;
+      if (q && ((e.n || '') + ' ' + (e.x || '') + ' ' + (e.o || '')).toLowerCase().indexOf(q) < 0) return false;
+      if (w && ((e.u || '') + ' ' + (e.p || '') + ' ' + (e.r || '') + ' ' + (RL[e.r] || '') + ' ' + (e.d || '')).toLowerCase().indexOf(w) < 0) return false;
+      return true;
+    });
+    var nw = DATA.filter(function (e) { return e.w; }).length;
+    $('[data-r="st"]', o).innerHTML = '<span class="rclv">● لائیو</span><span>کل ' + DATA.length + ' لائنیں · دکھ رہیں ' + L.length + '</span>' + (nw ? '<span style="color:#b91c1c;font-weight:700">⚠️ مشکوک ' + nw + '</span>' : '')
+      + (F.at ? '<span>تازہ: ' + hm(F.at) + '</span>' : '') + (F.err ? '<span style="color:#b91c1c">❌ ' + E(F.err) + '</span>' : '');
+    var ob = $('[data-r="ob"]', o); ob.style.display = F.o ? 'block' : 'none'; ob.textContent = F.o ? '📜 صرف «' + (F.on || F.o) + '» کی کہانی — یہاں دبائیں تو سب' : '';
+    $('[data-r="ls"]', o).innerHTML = L.length ? L.slice(0, 1000).map(function (e) {
+      return '<div class="rcln' + (e.w ? ' rcw' : '') + '"><div class="rcm">' + hm(e.t) + ' · 👤 ' + E(e.u || '—') + (e.r ? ' (' + E(RL[e.r] || e.r) + ')' : '') + (e.p ? ' 📞' + E(e.p) : '') + ' · 📱' + E(e.d) + (e.sk && SK[e.sk] ? ' · ' + SK[e.sk] : '') + '</div>'
+        + '<b>' + (KN[e.k] || E(e.k)) + '</b>' + (e.n ? ' <span class="rco" data-r="obj" data-o="' + E(e.o) + '" data-n="' + E(e.n) + '">📜 ' + E(e.n) + '</span>' : '') + '<br>' + E(e.x)
+        + (e.s ? '<div class="rcm" dir="ltr" style="text-align:right">⚙️ ' + E(e.s) + '</div>' : '') + '</div>';
+    }).join('') : '<div class="rcem">' + (DATA.length ? 'اس چھانٹی میں کوئی لائن نہیں' : 'اس دن کا کوئی ریکارڈ نہیں (ریکارڈر FM#621 سے شروع)') + '</div>';
+  }
+  function close() { clearInterval(timer); var o = $('#recSh'); if (o) o.remove(); }
+  window.recOpen = function (app) { F.app = app && RA[app] ? app : F.app; shell(); refresh(true); clearInterval(timer); timer = setInterval(function () { if ($('#recSh') && !document.hidden && F.day === 0) refresh(false); }, 20000); };
+})();

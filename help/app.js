@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#411';
+const APP_VERSION = 'HD#412';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🏦 Play رپورٹ میں ہر آرڈر کی تفصیل، «آپ کا حصہ» (گوگل فیس / ٹیکس کے بعد) + متوقع ادائیگی کی تاریخ، اور «ادائیگی دیکھیں» بٹن۔';   /* HD#411 (مالک کا حکم): prOrders / prEarn۔ HD#410 (مالک کا حکم): .zpPlay منفی حاشیہ، حرکت ختم۔ HD#409 (مالک کا حکم): .zpPlay::before (index.html)۔ HD#408 (مالک کا حکم): zPlayBox / zOrdBar / PLAY_TOP۔ HD#407 (مالک کا حکم): playRepOld۔ HD#406 (مالک کا حکم): prLine۔ HD#405 (مالک کا حکم): playHubOpen + playRepOpen۔ HD#404 (مالک کا حکم): widget.js drvTip۔ HD#403: سبزی منڈی کا نیا گھر۔ HD#402 (مالک کا حکم): PERMA P1b۔ HD#401: AWC کی ہر خبر پر گاہک کا نام اور 📞 نمبر نمایاں (نمبر دبا کر کال) + اوپر چلتی پٹی میں بھی۔';   /* HD#401 (مالک کا حکم)۔ HD#400: AWC اب سب ایپس میں۔ HD#399: تبدیلی نامہ رد ہو تو «NOT ACCEPTED — TRY 2» والی نئی گٹھڑی خود ڈاؤن لوڈ — تازہ فائلیں + رد شدہ EDITS + سبب؛ سیدھی فری Claude کو دیں۔';   /* HD#399 (مالک کا حکم): edRetryBundle۔ HD#398: تبدیلی نامہ */   /* HD#398 (مالک کا حکم): editUpGo / edParse / EDFMT — تفصیل zipUpGo کے اوپر۔ HD#397 (مالک کا حکم، 15 دسمبر 2026): zipTrack — زپ ریپو سے غائب ہو کر 3 منٹ میں main پر ورژن نہ آئے (یا 10 منٹ) تو zipFailAwc → [AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL (workflow لاگ کی ❌ لائنیں)، ہر ورژن ایک بار (pbthd_zipfail)۔ HD#394 (مالک، 15 دسمبر 2026): ریپو کا نام مالک نے MR کیا — APPS repo + APKS web /MR/۔ HD#393 (مالک کا حکم، 15 دسمبر 2026): Medicine Record کا مخفف MR (zips.js pre)، پرانا /MS/ → /MR/ (MS/index.html)؛ ایپ id MS ویسی۔ HD#392 (مالک کا حکم، 15 دسمبر 2026): MS ایپ کا نام Medicine Record (id / ریپو MS ویسے)۔ HD#391 (PBT-PLAN قدم 3، 15 دسمبر 2026): widget.js میں «ایپ کا تالا» (TWA referrer → اپنا فولڈر)۔ HD#390 (مالک کا حکم، 15 دسمبر 2026): نظر آنے والا نام AWC؛ HD#395 (مالک کا حکم): کوڈ کے اندر بھی ہر جگہ AWC (ٹیب id 'awc'، پرانا 'awc' خود 'awc' بنتا ہے)؛ چھوٹے نام aw، awOpen… ویسے */
+const UPDATE_NOTE = '📼 نیا «ریکارڈر» — فروٹ منڈی کی ہر حرکت (سٹاک، چالان، بکنگ، بل، وصولی، ادائیگی) لائیو: وقت، بندہ، پہلے → بعد؛ دن / وقت / چیز / بندہ / قسم سے چھانٹی؛ ہر گڑبڑ کا ٹکٹ AWC میں خود۔';   /* HD#412 (مالک کا حکم، ہیلپ ڈیسک #704): rec.js + ہوم بٹن rec + awKind 📼 REC-ALERT۔ HD#411 (مالک کا حکم): prOrders / prEarn۔ HD#410 (مالک کا حکم): .zpPlay منفی حاشیہ، حرکت ختم۔ HD#409 (مالک کا حکم): .zpPlay::before (index.html)۔ HD#408 (مالک کا حکم): zPlayBox / zOrdBar / PLAY_TOP۔ HD#407 (مالک کا حکم): playRepOld۔ HD#406 (مالک کا حکم): prLine۔ HD#405 (مالک کا حکم): playHubOpen + playRepOpen۔ HD#404 (مالک کا حکم): widget.js drvTip۔ HD#403: سبزی منڈی کا نیا گھر۔ HD#402 (مالک کا حکم): PERMA P1b۔ HD#401: AWC کی ہر خبر پر گاہک کا نام اور 📞 نمبر نمایاں (نمبر دبا کر کال) + اوپر چلتی پٹی میں بھی۔';   /* HD#401 (مالک کا حکم)۔ HD#400: AWC اب سب ایپس میں۔ HD#399: تبدیلی نامہ رد ہو تو «NOT ACCEPTED — TRY 2» والی نئی گٹھڑی خود ڈاؤن لوڈ — تازہ فائلیں + رد شدہ EDITS + سبب؛ سیدھی فری Claude کو دیں۔';   /* HD#399 (مالک کا حکم): edRetryBundle۔ HD#398: تبدیلی نامہ */   /* HD#398 (مالک کا حکم): editUpGo / edParse / EDFMT — تفصیل zipUpGo کے اوپر۔ HD#397 (مالک کا حکم، 15 دسمبر 2026): zipTrack — زپ ریپو سے غائب ہو کر 3 منٹ میں main پر ورژن نہ آئے (یا 10 منٹ) تو zipFailAwc → [AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL (workflow لاگ کی ❌ لائنیں)، ہر ورژن ایک بار (pbthd_zipfail)۔ HD#394 (مالک، 15 دسمبر 2026): ریپو کا نام مالک نے MR کیا — APPS repo + APKS web /MR/۔ HD#393 (مالک کا حکم، 15 دسمبر 2026): Medicine Record کا مخفف MR (zips.js pre)، پرانا /MS/ → /MR/ (MS/index.html)؛ ایپ id MS ویسی۔ HD#392 (مالک کا حکم، 15 دسمبر 2026): MS ایپ کا نام Medicine Record (id / ریپو MS ویسے)۔ HD#391 (PBT-PLAN قدم 3، 15 دسمبر 2026): widget.js میں «ایپ کا تالا» (TWA referrer → اپنا فولڈر)۔ HD#390 (مالک کا حکم، 15 دسمبر 2026): نظر آنے والا نام AWC؛ HD#395 (مالک کا حکم): کوڈ کے اندر بھی ہر جگہ AWC (ٹیب id 'awc'، پرانا 'awc' خود 'awc' بنتا ہے)؛ چھوٹے نام aw، awOpen… ویسے */
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -50,7 +50,7 @@ let ordT = 0;
 const ordCloudSoon = () => { clearTimeout(ordT); ordT = setTimeout(ordCloud, 800); };
 async function ordCloud() { clearTimeout(ordT); try { if (Store.isOwner() && Store.setCfg) { await Store.setCfg({ appOrder: { mode: APPORD.mode, ids: APPORD.ids, at: APPORD.at } }); return true; } } catch (e) { console.warn('[appOrder]', e && e.message); } return false; }
 /* HD0512SA317 (مالک کا حکم): ہوم کے بٹن (فری کلاڈ گٹھڑی، خود گٹھڑی، تازہ زپ، پیکج و سبسکرپشن، ڈویلپر پینل، حذف) — دبائے رکھ کر کھینچیں تو آگے پیچھے؛ ترتیب فون + فائربیس (meta/cfg.homeBtnOrder) میں محفوظ */
-const HB_KEY = 'pbthd_homeBtnOrder', HB_DEF = ['fc', 'auto', 'zip', 'pkg', 'dev', 'purge'];
+const HB_KEY = 'pbthd_homeBtnOrder', HB_DEF = ['fc', 'auto', 'zip', 'rec', 'pkg', 'dev', 'purge'];   /* HD#412: rec = 📼 ریکارڈر (rec.js) */
 let HBORD = (() => { try { const o = JSON.parse(localStorage.getItem(HB_KEY) || 'null'); return o && Array.isArray(o.ids) ? { ids: o.ids, at: +o.at || 0 } : { ids: [], at: 0 }; } catch (e) { return { ids: [], at: 0 }; } })();
 let hbT = 0;
 function hbList() { const k = HBORD.ids.filter(x => HB_DEF.includes(x)); return k.concat(HB_DEF.filter(x => !k.includes(x))); }
@@ -569,6 +569,7 @@ function issHomeBtns() {
     fc: `<button data-bk="fc" class="issB b" data-act="expIss">🎒 ${E ? 'Free Claude bundle' : 'فری کلاڈ گٹھڑی'}${n ? ` <i>${n}</i>` : ''}${w ? ` <i class="w">⏳${w}</i>` : ''}</button>`,
     auto: `<button data-bk="auto" class="issB c" data-act="fcAutoTog" style="${fcAutoOn() ? 'background:linear-gradient(135deg,#16a34a,#166534)' : 'background:linear-gradient(135deg,#94a3b8,#64748b)'}">🤖 ${E ? 'Auto bundle' : 'خود گٹھڑی'}: ${fcAutoOn() ? (E ? 'ON' : 'چالو') : (E ? 'OFF' : 'بند')}</button>`,
     zip: `<button data-bk="zip" class="issB c" data-act="zips">📦 ${E ? 'Latest zip' : 'تازہ زپ'}</button>`,
+    rec: `<button data-bk="rec" class="issB c" data-act="recOpen" style="background:linear-gradient(135deg,#166534,#14532d)">📼 ${E ? 'Recorder' : 'ریکارڈر'}</button>`,
     pkg: `<button data-bk="pkg" class="issB c" data-act="pkgs" style="background:linear-gradient(135deg,#dc2626,#991b1b)">💳 ${E ? 'Packages & subscriptions' : 'پیکج و سبسکرپشن'}</button>`,
     dev: `<button data-bk="dev" class="issB c" data-act="devhub" style="background:linear-gradient(135deg,#7c3aed,#4c1d95)">🔐 ${E ? 'Developer panels' : 'ڈویلپر پینل'}</button>`,
     purge: `<button data-bk="purge" class="issB" data-act="purgeOld" style="background:linear-gradient(135deg,#dc2626,#991b1b)">🧹 ${E ? 'Delete solved > ' + Math.round(KEEP_MS / 36e5) + 'h' : 'حذف — ' + Math.round(KEEP_MS / 36e5) + ' گھنٹے پرانے'}${oldSolved().length ? ` <i>${oldSolved().length}</i>` : ''}</button>`
@@ -3286,6 +3287,7 @@ function awKind(i) {
   if (isBox(i)) return ['📦', E_() ? 'Box filling' : 'ڈبہ بھر رہا'];
   if (/🧾 BILL-BLOCK/.test(t)) return ['🧾', E_() ? 'Bill blocked' : 'بل رکا'];
   if (/🩺 DATA-CHECK/.test(t)) return ['🩺', E_() ? 'Data check' : 'ڈیٹا کی خرابی'];
+  if (/📼 REC-ALERT/.test(t)) return ['📼', E_() ? 'Recorder alert' : 'ریکارڈر کی گڑبڑ'];   /* HD#412: FM#621 ریکارڈر */
   if (/⚠️ APP-ALERT/.test(t)) return ['⚠️', E_() ? 'Error message' : 'خرابی کا پیغام'];
   if (/🐞 CONSOLE-ERROR/.test(t)) return ['🐞', E_() ? 'Hidden error' : 'اندر کی غلطی'];
   if (/⬆️ ZIP-UPLOAD-FAIL/.test(t)) return ['⬆️', E_() ? 'Zip not applied' : 'زپ نہیں لگی'];
@@ -3296,7 +3298,7 @@ function awShort(i) {
   if (isBox(i)) return boxLine(i);
   const ur = /\n📝 ([^\n]+)/.exec(String(i.text || ''));   /* HD#384: صاف اردو جملہ ہو تو وہی */
   if (ur) return ur[1].slice(0, 300);
-  return String(i.text || '').split('\n')[0].replace(/^\[AUTO-CRASH\]\s*/, '').replace(/^(🧾 BILL-BLOCK|🩺 DATA-CHECK|⚠️ APP-ALERT:|🐞 CONSOLE-ERROR:|⬆️ ZIP-UPLOAD-FAIL:)\s*/, '').slice(0, 110);
+  return String(i.text || '').split('\n')[0].replace(/^\[AUTO-CRASH\]\s*/, '').replace(/^(🧾 BILL-BLOCK|🩺 DATA-CHECK|📼 REC-ALERT|⚠️ APP-ALERT:|🐞 CONSOLE-ERROR:|⬆️ ZIP-UPLOAD-FAIL:)\s*/, '').slice(0, 110);
 }
 const awOpen = () => ISSUES.filter(i => isCrash(i) && !i.arch && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done');
 function awTicker() {
@@ -4770,6 +4772,7 @@ document.addEventListener('click', async e => {
     case 'ownMine': go('#/mine/' + id); break;
     case 'parties': go('#/party'); break;
     case 'zips': try { zipResume(); } catch (e) {} zipSheet(); zipLatestAll(); zipPoll(); break;
+    case 'recOpen': try { window.recOpen && recOpen('FM'); } catch (e) {} break;   // 📼 HD#412: ریکارڈر (rec.js)
     case 'devhub': location.href = 'devhub.html'; break;   // 🔐 HD1611MO102: سب ڈویلپر پینل ایک جگہ
     case 'zAZ': zipSort(1); break;
     case 'zZA': zipSort(-1); break;
