@@ -8,7 +8,7 @@
     FM: { name: 'فروٹ منڈی', project: 'fm-saddam-mandi', key: 'AIzaSyAMmL3RfVrS6ff95rz18WKxRU265lKv3gE' },
     SM: { name: 'سبزی منڈی', project: 'sabzi-mandi-143e6', key: 'AIzaSyAfvu0JOHGgNzp9HEcRpCnE40jSN2X2n7w' }   /* HD#413: SM#367 سے */
   };
-  var KN = { st: '📦 سٹاک', ch: '📥 چالان', bk: '📋 بکنگ', bl: '🧾 بل', py: '💵 وصولی / ادائیگی', cu: '👥 بقایا', al: '⚠️ گڑبڑ', dy: '🌙 دن کا ملاپ' };
+  var KN = { st: '📦 سٹاک', ch: '📥 چالان', bk: '📋 بکنگ', bl: '🧾 بل', py: '💵 وصولی / ادائیگی', cu: '👥 گاہک', sp: '🚚 بیوپاری', cp: '🛒 نقد خریداری', ex: '💸 خرچہ', pb: '📝 منظوری والا بل', rc: '📒 ریکوری', pr: '🥬 سبزی / ریٹ', us: '🔑 ملازم / لاگ اِن', bb: '⛔ بل رکا', al: '⚠️ گڑبڑ', dy: '🌙 دن کا ملاپ' };   /* HD#415: FM#622 / SM#368 کی نئی قسمیں */
   var RL = { admin: 'ایڈمن', salesman: 'سیلزمین', munshi: 'منشی' };
   var SK = { sync: '☁️ دوسرا فون', heal: '🛠️ ایپ کی درستی', auto: '⚙️ پس منظر' };
   var F = { app: 'FM', day: 0, q: '', who: '', k: '', from: '', to: '', o: '', on: '' }, DATA = [], timer = 0, busy = false;
