@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#404';
+const APP_VERSION = 'HD#405';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '☁️ ہر ایپ کا گوگل ڈرائیو نشان پہلی بار دبانے پر اردو رہنمائی — «📲 Google Drive انسٹال کریں» (پلے اسٹور) + «☁️ بیک اپ شروع کریں»۔';   /* HD#404 (مالک کا حکم): widget.js drvTip۔ HD#403: سبزی منڈی کا نیا گھر۔ HD#402 (مالک کا حکم): PERMA P1b۔ HD#401: AWC کی ہر خبر پر گاہک کا نام اور 📞 نمبر نمایاں (نمبر دبا کر کال) + اوپر چلتی پٹی میں بھی۔';   /* HD#401 (مالک کا حکم)۔ HD#400: AWC اب سب ایپس میں۔ HD#399: تبدیلی نامہ رد ہو تو «NOT ACCEPTED — TRY 2» والی نئی گٹھڑی خود ڈاؤن لوڈ — تازہ فائلیں + رد شدہ EDITS + سبب؛ سیدھی فری Claude کو دیں۔';   /* HD#399 (مالک کا حکم): edRetryBundle۔ HD#398: تبدیلی نامہ */   /* HD#398 (مالک کا حکم): editUpGo / edParse / EDFMT — تفصیل zipUpGo کے اوپر۔ HD#397 (مالک کا حکم، 15 دسمبر 2026): zipTrack — زپ ریپو سے غائب ہو کر 3 منٹ میں main پر ورژن نہ آئے (یا 10 منٹ) تو zipFailAwc → [AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL (workflow لاگ کی ❌ لائنیں)، ہر ورژن ایک بار (pbthd_zipfail)۔ HD#394 (مالک، 15 دسمبر 2026): ریپو کا نام مالک نے MR کیا — APPS repo + APKS web /MR/۔ HD#393 (مالک کا حکم، 15 دسمبر 2026): Medicine Record کا مخفف MR (zips.js pre)، پرانا /MS/ → /MR/ (MS/index.html)؛ ایپ id MS ویسی۔ HD#392 (مالک کا حکم، 15 دسمبر 2026): MS ایپ کا نام Medicine Record (id / ریپو MS ویسے)۔ HD#391 (PBT-PLAN قدم 3، 15 دسمبر 2026): widget.js میں «ایپ کا تالا» (TWA referrer → اپنا فولڈر)۔ HD#390 (مالک کا حکم، 15 دسمبر 2026): نظر آنے والا نام AWC؛ HD#395 (مالک کا حکم): کوڈ کے اندر بھی ہر جگہ AWC (ٹیب id 'awc'، پرانا 'awc' خود 'awc' بنتا ہے)؛ چھوٹے نام aw، awOpen… ویسے */
+const UPDATE_NOTE = '▶️ پلے اسٹور ایپس کا ایک ہی Play بٹن — اندر لنک / کاپی / شیئر، نئی AAB، اسٹور پیج اور نیا «📊 ریٹنگ، ریویو، ڈاؤن لوڈ، کمائی» (ریویو کا جواب یہیں سے)۔';   /* HD#405 (مالک کا حکم): playHubOpen + playRepOpen۔ HD#404 (مالک کا حکم): widget.js drvTip۔ HD#403: سبزی منڈی کا نیا گھر۔ HD#402 (مالک کا حکم): PERMA P1b۔ HD#401: AWC کی ہر خبر پر گاہک کا نام اور 📞 نمبر نمایاں (نمبر دبا کر کال) + اوپر چلتی پٹی میں بھی۔';   /* HD#401 (مالک کا حکم)۔ HD#400: AWC اب سب ایپس میں۔ HD#399: تبدیلی نامہ رد ہو تو «NOT ACCEPTED — TRY 2» والی نئی گٹھڑی خود ڈاؤن لوڈ — تازہ فائلیں + رد شدہ EDITS + سبب؛ سیدھی فری Claude کو دیں۔';   /* HD#399 (مالک کا حکم): edRetryBundle۔ HD#398: تبدیلی نامہ */   /* HD#398 (مالک کا حکم): editUpGo / edParse / EDFMT — تفصیل zipUpGo کے اوپر۔ HD#397 (مالک کا حکم، 15 دسمبر 2026): zipTrack — زپ ریپو سے غائب ہو کر 3 منٹ میں main پر ورژن نہ آئے (یا 10 منٹ) تو zipFailAwc → [AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL (workflow لاگ کی ❌ لائنیں)، ہر ورژن ایک بار (pbthd_zipfail)۔ HD#394 (مالک، 15 دسمبر 2026): ریپو کا نام مالک نے MR کیا — APPS repo + APKS web /MR/۔ HD#393 (مالک کا حکم، 15 دسمبر 2026): Medicine Record کا مخفف MR (zips.js pre)، پرانا /MS/ → /MR/ (MS/index.html)؛ ایپ id MS ویسی۔ HD#392 (مالک کا حکم، 15 دسمبر 2026): MS ایپ کا نام Medicine Record (id / ریپو MS ویسے)۔ HD#391 (PBT-PLAN قدم 3، 15 دسمبر 2026): widget.js میں «ایپ کا تالا» (TWA referrer → اپنا فولڈر)۔ HD#390 (مالک کا حکم، 15 دسمبر 2026): نظر آنے والا نام AWC؛ HD#395 (مالک کا حکم): کوڈ کے اندر بھی ہر جگہ AWC (ٹیب id 'awc'، پرانا 'awc' خود 'awc' بنتا ہے)؛ چھوٹے نام aw، awOpen… ویسے */
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1463,7 +1463,7 @@ function zRow308(a, c) {
   const B = (act, ic, t, cls, extra) => `<button class="tb z8 ${cls || ''}" data-act="${act}" data-id="${i}"${extra || ''}><i>${ic}</i><s>${t}</s></button>`;
   const L = (href, ic, t, cls) => `<a class="tb z8 ${cls}" href="${esc(href)}" target="_blank" rel="noopener"><i>${ic}</i><s>${t}</s></a>`;
   const PLAYLOGO = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 2.6v18.8L13 12z" fill="#00A0FF"/><path d="M4 2.6 16.3 9 13 12z" fill="#00E676"/><path d="M4 21.4 16.3 15 13 12z" fill="#FF3D00"/><path d="M16.3 9l4.5 2.6a.8.8 0 0 1 0 1.4L16.3 15 13 12z" fill="#FFD600"/></svg>';
-  const main = k.play ? L(k.play, PLAYLOGO, 'Play', 'z8P') : k.apk ? L(k.apk, ZSV(ZIC.dn), 'APK', 'z8A') : k.web ? L(k.web, ZSV('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/>'), 'Web', 'z8W') : '';
+  const main = k.play && PLAY_PKG[a.id] ? B('playHub', PLAYLOGO, 'Play', 'z8P', ' title="Google Play"') : k.play ? L(k.play, PLAYLOGO, 'Play', 'z8P') : k.apk ? L(k.apk, ZSV(ZIC.dn), 'APK', 'z8A') : k.web ? L(k.web, ZSV('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/>'), 'Web', 'z8W') : '';
   /* HD#340 (#623): پروگریس اب Upload بٹن پر نہیں — دائیں کونے پر آئیکن جتنا بڑا نیلا گول (زرد پٹی، زرد ٪)، بٹن اندر کو */
   /* HD#338 (#621): Upload بٹن گول سفید — اس کے کنارے باریک سالڈ سرخ پروگریس، اندر ٪، 100 پر ✓ */
   const ur = zUpRing(a.id);
@@ -1476,7 +1476,6 @@ function zRow308(a, c) {
     (k.apk || k.play || k.web) ? M('apkCp', '🔗', 'Copy link') : '',   /* HD#338 (#621): Copy Link اب «More» کے اندر */
     (k.apk || k.play || k.web) ? M('apkSh', '📤', 'Share link') : '',
     k.web && (k.apk || k.play) ? ML(k.web, '🌐', 'Open web app') : '',
-    PLAY_PKG[a.id] ? M('playHub', '▶️', 'Play+ — AAB / store page') : '',
     a.id !== 'HD' ? M('arcIn', ARC_ICO(16), 'Move to cabinet') : '',
     M('zipCx', '✖', busy ? 'Cancel (running)' : 'Cancel', 'z8x')
   ].join('');
@@ -1488,15 +1487,136 @@ function apkRow(a) {
   /* HD0412FR302 (مالک کا حکم): APK لائن — بائیں «📲 APK» نام ہٹا، ایموجی کی جگہ صاف SVG آئیکن والے جدید بٹن (.zqA2) */
   const ic = d => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const IC = { dl: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>', play: '<path d="M7 4v16l13-8z" fill="currentColor"/>', sh: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/>', cp: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>', web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/>' };
-  const main = k.play ? `<a class="tb sq apkP" href="${esc(k.play)}" target="_blank" rel="noopener"><i>${ic(IC.play)}</i><s>Play</s></a>` : k.apk ? `<a class="tb sq apkD" href="${esc(k.apk)}" target="_blank" rel="noopener"><i>${ic(IC.dl)}</i><s>APK</s></a>` : '';
-  return `<div class="zq zqA zqA2" title="${k.play ? 'PLAY STORE' : k.apk ? 'APK' : 'WEB APP'}">${main}<button class="tb sq apkS" data-act="apkSh" data-id="${i}"><i>${ic(IC.sh)}</i><s>Share</s></button><button class="tb sq apkC" data-act="apkCp" data-id="${i}"><i>${ic(IC.cp)}</i><s>Copy</s></button>${k.web ? `<a class="tb sq apkW" href="${esc(k.web)}" target="_blank" rel="noopener"><i>${ic(IC.web)}</i><s>Web</s></a>` : ''}${PLAY_PKG[a.id] ? `<button class="tb sq apkR" data-act="playHub" data-id="${i}" title="Google Play" aria-label="Google Play"><i>${PLAY_ICO.replace('width="18" height="19"', 'width="15" height="16"').replace('margin-inline-end:4px', 'margin:0')}</i><s>Play+</s></button>` : ''}</div>`;
+  const main = k.play && PLAY_PKG[a.id] ? `<button class="tb sq apkP" data-act="playHub" data-id="${i}" title="Google Play"><i>${ic(IC.play)}</i><s>Play</s></button>` : k.play ? `<a class="tb sq apkP" href="${esc(k.play)}" target="_blank" rel="noopener"><i>${ic(IC.play)}</i><s>Play</s></a>` : k.apk ? `<a class="tb sq apkD" href="${esc(k.apk)}" target="_blank" rel="noopener"><i>${ic(IC.dl)}</i><s>APK</s></a>` : '';
+  return `<div class="zq zqA zqA2" title="${k.play ? 'PLAY STORE' : k.apk ? 'APK' : 'WEB APP'}">${main}<button class="tb sq apkS" data-act="apkSh" data-id="${i}"><i>${ic(IC.sh)}</i><s>Share</s></button><button class="tb sq apkC" data-act="apkCp" data-id="${i}"><i>${ic(IC.cp)}</i><s>Copy</s></button>${k.web ? `<a class="tb sq apkW" href="${esc(k.web)}" target="_blank" rel="noopener"><i>${ic(IC.web)}</i><s>Web</s></a>` : ''}</div>`;   /* HD#405: الگ «Play+» ختم — سب Play بٹن کے اندر */
 }
 /* HD0312TH285 (مالک کا حکم، 3 دسمبر): ہر پلے اسٹور ایپ کا ایک ہی بٹن (صرف گوگل پلے کا آئیکن) — نیچے دونوں کام: نئی AAB بھیجنا اور اسٹور پیج (تفصیل، سکرین شاٹ، تصویریں) */
+/* HD#405 (مالک کا حکم، 16 دسمبر 2026): Play بٹن اب سیدھا لنک نہیں کھولتا — یہ شیٹ: ① اسٹور لنک + کاپی / شیئر ② نئی AAB ③ اسٹور پیج ④ ریٹنگ، ریویو، ڈاؤن لوڈ، کمائی (الگ «Play+» / اسٹار بٹن ختم) */
 function playHubOpen(id) {
-  const a = appOf(id), i = esc(id);
+  const a = appOf(id), i = esc(id), k = APKS[id] || {}, url = k.play || ('https://play.google.com/store/apps/details?id=' + PLAY_PKG[id]);
+  const row = 'display:flex;gap:8px;margin-top:8px';
+  const sm = 'flex:1;min-height:44px;border-radius:12px;font-weight:700;font-size:14.5px';
   sheet(`<h2>${PLAY_ICO} ${esc(ZN(a))} — Google Play<button class="x" data-act="close">✕</button></h2>
+    <div style="border:1.5px solid #cbd5e1;border-radius:14px;padding:10px;margin-bottom:10px">
+      <a class="bigBtn" href="${esc(url)}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:#01875f;color:#fff">▶️ پلے اسٹور پر ایپ کھولیں</a>
+      <div style="${row}"><button class="tb" style="${sm}" data-act="apkCp" data-id="${i}">🔗 لنک کاپی</button><button class="tb" style="${sm}" data-act="apkSh" data-id="${i}">📤 لنک شیئر</button></div>
+      <small dir="ltr" style="display:block;color:#64748b;margin-top:6px;word-break:break-all">${esc(url)}</small></div>
     <button class="bigBtn" style="background:#16a34a" data-act="playRel" data-id="${i}">🚀 نئی AAB — Play پر بھیجیں</button>
-    <button class="bigBtn" style="background:#7c3aed;margin-top:10px" data-act="playStore" data-id="${i}">🖼️ اسٹور پیج — نام، تفصیل، سکرین شاٹ، تصویریں</button>`);
+    <button class="bigBtn" style="background:#7c3aed;margin-top:10px" data-act="playStore" data-id="${i}">🖼️ اسٹور پیج — نام، تفصیل، سکرین شاٹ، تصویریں</button>
+    <button class="bigBtn" style="background:#0b57d0;margin-top:10px" data-act="playRep" data-id="${i}">📊 ریٹنگ، ریویو، ڈاؤن لوڈ اور کمائی</button>`);
+}
+/* HD#405 (مالک کا حکم): «📊 ریٹنگ، ریویو، ڈاؤن لوڈ اور کمائی» — صرف بٹن دبانے پر (کوئی خودکار پیغام / نوٹیفکیشن نہیں)؛ AIO worker `/playrel` act:'report' (bucket ساتھ)۔
+   گوگل ریویو صرف پچھلے 7 دن کے دیتا ہے — اس لیے ہر بار ملے ریویو اس فون میں جمع (pbthd_playRev_<پیکج>)؛ جواب act:'review_reply' سے — Play Console کے
+   «Ratings and reviews» اور اسٹور پیج دونوں پر وہی جواب (Play Console جیسا کارڈ: نام، ستارے، تاریخ، فون، ورژن، تحریر، «Developer reply»)۔
+   بالٹی (pubsite_prod_…) ایک ہی ڈویلپر اکاؤنٹ کی — ایک بار لکھیں (pbthd_playBkt)۔ */
+let PRP = null;
+const PR_BK = 'pbthd_playBkt', prRevK = p => 'pbthd_playRev_' + p, prRepK = p => 'pbthd_playRep_' + p;
+const prJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || '') || d; } catch (e) { return d; } };
+const prSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+function playRepOpen(id) {
+  const a = appOf(id), pkg = PLAY_PKG[id];
+  PRP = { id, pkg, f: 'all', ed: '', rep: prJ(prRepK(pkg), null), revs: prJ(prRevK(pkg), []), busy: false, msg: '' };
+  sheet(`<h2>📊 ${esc(ZN(a))} — ریٹنگ اور ریویو<button class="x" data-act="close">✕</button></h2><div id="prB"></div>`);
+  playRepDraw();
+  playRepLoad();
+}
+function playRepBucket() {
+  const el = document.getElementById('prBkI'); if (!el) return;
+  const v = el.value.trim().replace(/^gs:\/\//, '').replace(/\/.*$/, '');
+  if (v && !/^pubsite_prod_[a-z0-9_]{4,60}$/.test(v)) { toast('⚠️ بالٹی کا نام pubsite_prod_ سے شروع ہوتا ہے'); return; }
+  try { v ? localStorage.setItem(PR_BK, v) : localStorage.removeItem(PR_BK); } catch (e) {}
+  toast(v ? '✅ بالٹی محفوظ' : 'بالٹی ہٹا دی'); playRepLoad();
+}
+async function playRepLoad() {
+  if (!PRP || PRP.busy) return; PRP.busy = true; PRP.msg = ''; playRepDraw();
+  let j; try { j = await playCall({ pkg: PRP.pkg, act: 'report', bucket: localStorage.getItem(PR_BK) || '' }); } catch (e) { j = { ok: false, msg: e.message }; }
+  if (!PRP) return; PRP.busy = false;
+  if (!j || !j.ok) { PRP.msg = '❌ ' + playWhy(j || {}); playRepDraw(); return; }
+  /* ریویو جمع: نئے اوپر، پرانے ویسے (گوگل 7 دن بعد نہیں دیتا) */
+  const M = new Map((PRP.revs || []).map(r => [r.id, r]));
+  (j.reviews || []).forEach(r => { const o = M.get(r.id) || {}; M.set(r.id, Object.assign(o, r, { reply: r.reply || o.reply || '', seen: o.seen || Date.now() })); });
+  PRP.revs = [...M.values()].sort((x, y) => (y.at || 0) - (x.at || 0)).slice(0, 1500);
+  prSet(prRevK(PRP.pkg), PRP.revs);
+  PRP.rep = { at: Date.now(), installs: j.installs || null, rating: j.rating || null, sales: j.sales || null, months: j.months || [], errs: j.errs || {} };
+  prSet(prRepK(PRP.pkg), PRP.rep);
+  playRepDraw();
+}
+const PR_WHY = {
+  reviews: 'ریویو: سروس اکاؤنٹ کو «Reply to reviews» کی اجازت دیں (Play Console ← Users and permissions)۔',
+  installs: 'ڈاؤن لوڈ: سروس اکاؤنٹ کو «View app information and download bulk reports» کی اجازت دیں۔',
+  rating: 'ریٹنگ: سروس اکاؤنٹ کو «View app information and download bulk reports» کی اجازت دیں۔',
+  sales: 'کمائی: سروس اکاؤنٹ کو «View financial data, orders, and cancellation survey responses» کی اجازت دیں۔'
+};
+function prErr(k, e) {
+  if (!e) return '';
+  if (e === 'no_permission') return PR_WHY[k] || 'اجازت نہیں';
+  if (e === 'no_bucket') return 'ڈاؤن لوڈ / ریٹنگ / کمائی کے لیے نیچے بالٹی کا نام (pubsite_prod_…) ایک بار لکھیں۔';
+  if (e === 'no_file') return 'گوگل نے ابھی ڈاؤن لوڈ کی رپورٹ نہیں بنائی (نئی ایپ میں 2 سے 7 دن لگتے ہیں) — بعد میں دوبارہ دیکھیں۔';
+  if (e === 'token') return 'گوگل سے رابطہ نہیں بنا — تھوڑی دیر بعد دوبارہ۔';
+  return e;
+}
+const prStars = (n, sz) => `<span dir="ltr" style="color:#0b57d0;font-size:${sz || 15}px;letter-spacing:1px">${'★'.repeat(Math.round(n || 0))}<span style="color:#cbd5e1">${'★'.repeat(5 - Math.round(n || 0))}</span></span>`;
+const prN = n => Number(n || 0).toLocaleString('en-US');
+const prD = t => t ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+function playRepDraw() {
+  const b = document.getElementById('prB'); if (!b || !PRP) return;
+  const R = PRP.rep || {}, E = R.errs || {}, I = R.installs, rv = PRP.revs || [];
+  const card = 'background:#fff;border:1px solid #dadce0;border-radius:14px;padding:12px;margin:8px 0';
+  const tile = (v, t) => `<div style="flex:1;min-width:90px;background:#f8fafd;border-radius:12px;padding:8px;text-align:center"><b dir="ltr" style="display:block;font:800 20px Arial,sans-serif;color:#1f1f1f">${v}</b><small style="color:#5f6368">${t}</small></div>`;
+  const errs = ['reviews', 'installs', 'rating', 'sales'].map(k => E[k] ? `<div style="background:#fef2f2;border-radius:10px;padding:6px 10px;margin:4px 0;color:#7f1d1d;font-size:13.5px">⚠️ ${esc(prErr(k, E[k]))}${E[k + 'Msg'] ? ' <small dir="ltr">(' + esc(E[k + 'Msg']) + ')</small>' : ''}</div>` : '').join('');
+  /* ستاروں کی تقسیم — جمع شدہ ریویو سے */
+  const cnt = [0, 0, 0, 0, 0, 0]; rv.forEach(r => cnt[r.star] = (cnt[r.star] || 0) + 1);
+  const avgL = rv.length ? rv.reduce((s, r) => s + (r.star || 0), 0) / rv.length : 0, avg = (R.rating && R.rating.avg) || avgL;
+  const bars = [5, 4, 3, 2, 1].map(s => `<div style="display:flex;align-items:center;gap:6px;font-size:12px" dir="ltr"><span style="width:10px">${s}</span><div style="flex:1;height:8px;background:#e8eaed;border-radius:5px;overflow:hidden"><i style="display:block;height:100%;width:${rv.length ? Math.round(cnt[s] * 100 / rv.length) : 0}%;background:#0b57d0"></i></div><span style="width:26px;text-align:right">${cnt[s]}</span></div>`).join('');
+  const days = I && I.days || [], mx = Math.max(1, ...days.map(d => d[1]));
+  const chart = days.length ? `<div dir="ltr" style="display:flex;align-items:flex-end;gap:2px;height:60px;margin-top:8px" title="30 دن">${days.map(d => `<i title="${esc(d[0])}: ${d[1]}" style="flex:1;background:#34a853;border-radius:2px 2px 0 0;height:${Math.max(2, Math.round(d[1] * 58 / mx))}px"></i>`).join('')}</div><small style="color:#5f6368">پچھلے ${days.length} دن کے روزانہ ڈاؤن لوڈ</small>` : '';
+  const S = R.sales || {}, mons = (R.months || []).filter(m => S[m]);
+  const money = A => Object.keys(A || {}).map(c => `<b dir="ltr">${esc(c)} ${prN(A[c])}</b>`).join(' + ') || '0';
+  const mName = m => new Date(Date.UTC(+m.slice(0, 4), +m.slice(4) - 1, 1)).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  const noRep = rv.filter(r => !r.reply).length;
+  const F = PRP.f, list = rv.filter(r => F === 'all' || (F === 'noreply' ? !r.reply : String(r.star) === F));
+  const fb = (v, t) => `<button class="tb" data-act="prF" data-id="${v}" style="border-radius:18px;${F === v ? 'background:#c2e7ff;color:#001d35;border-color:#c2e7ff' : ''}">${t}</button>`;
+  const revHtml = list.slice(0, 200).map(r => {
+    const i = esc(r.id), ed = PRP.ed === r.id || !r.reply;
+    return `<div style="${card}">
+      <div style="display:flex;align-items:center;gap:8px"><span style="width:34px;height:34px;border-radius:50%;background:#8ab4f8;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800">${esc((r.name || '?').trim().charAt(0).toUpperCase())}</span>
+        <div style="flex:1;min-width:0"><b dir="auto">${esc(r.name || 'A Google user')}</b><div>${prStars(r.star, 14)} <small style="color:#5f6368" dir="ltr">${esc(prD(r.at))}</small></div></div></div>
+      <div dir="auto" style="margin:8px 0;font-size:15px;white-space:pre-wrap">${esc(r.text || '')}</div>
+      <small style="color:#5f6368" dir="ltr">${[r.dev && '📱 ' + r.dev, r.ver && 'v' + r.ver, r.lang].filter(Boolean).map(esc).join(' · ')}</small>
+      ${r.reply && !ed ? `<div style="background:#f1f3f4;border-radius:10px;padding:8px 10px;margin-top:8px"><b style="font-size:13px">↩️ Developer reply</b> <small style="color:#5f6368" dir="ltr">${esc(prD(r.repAt))}</small><div dir="auto" style="white-space:pre-wrap;margin-top:4px">${esc(r.reply)}</div>
+        <button class="tb" data-act="prEd" data-id="${i}" style="margin-top:6px">✏️ جواب بدلیں</button></div>`
+      : `<div style="margin-top:8px"><textarea id="prT_${i}" maxlength="350" rows="3" dir="auto" placeholder="اس گاہک کو جواب لکھیں (زیادہ سے زیادہ 350 حروف)…" style="width:100%;box-sizing:border-box;border-radius:10px;padding:8px;border:1.5px solid #0b57d0;font:15px Arial,sans-serif">${esc(r.reply || '')}</textarea>
+        <div style="display:flex;gap:8px;align-items:center"><button class="tb" data-act="prRe" data-id="${i}" style="background:#0b57d0;color:#fff;border-color:#0b57d0;font-weight:700">↩️ ${r.reply ? 'جواب اپڈیٹ کریں' : 'جواب بھیجیں'}</button>${r.reply ? `<button class="tb" data-act="prEd" data-id="">منسوخ</button>` : ''}<small id="prM_${i}" style="flex:1"></small></div></div>`}
+    </div>`;
+  }).join('');
+  const bk = localStorage.getItem(PR_BK) || '';
+  b.innerHTML = `<div style="font-size:14.5px;line-height:1.7">
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><button class="bigBtn" data-act="prGo" style="flex:1;margin:0;background:#0b57d0" ${PRP.busy ? 'disabled' : ''}>${PRP.busy ? '⏳ گوگل پلے سے لا رہا ہوں…' : '🔄 تازہ کریں'}</button></div>
+    ${R.at ? `<small style="color:#5f6368">آخری بار: <span dir="ltr">${esc(new Date(R.at).toLocaleString('en-GB'))}</span></small>` : ''}
+    ${PRP.msg ? `<div style="background:#fef2f2;border-radius:10px;padding:8px;color:#7f1d1d">${esc(PRP.msg)}</div>` : ''}${errs}
+    <div style="${card}"><div style="display:flex;gap:12px;align-items:center"><div style="text-align:center;min-width:90px"><b dir="ltr" style="font:800 40px Arial,sans-serif;color:#1f1f1f">${avg ? avg.toFixed(2) : '—'}</b><div>${prStars(avg, 16)}</div><small style="color:#5f6368">${R.rating && R.rating.avg ? 'گوگل کی کل ریٹنگ' : 'جمع شدہ ریویو سے'}</small></div><div style="flex:1">${bars}</div></div></div>
+    <div style="${card}"><b>📥 ڈاؤن لوڈ</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${I ? tile(prN(I.total), 'کل انسٹال') + tile(prN(I.active), 'ابھی فونوں میں') + tile(prN(I.month), 'اس مہینے') + tile(prN(I.week), 'پچھلے 7 دن') + tile(prN(I.uninstWeek), '7 دن میں ہٹائی') : '<small style="color:#5f6368">—</small>'}</div>${chart}</div>
+    <div style="${card}"><b>💰 کمائی (گوگل پلے کی فروخت)</b>${mons.length ? mons.map(m => `<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #eee;padding:6px 0;margin-top:4px"><span dir="ltr">${esc(mName(m))}</span><span>${money(S[m].amt)} <small style="color:#5f6368">(${S[m].orders} آرڈر${S[m].refunds ? '، ' + S[m].refunds + ' واپسی' : ''})</small></span></div>`).join('') : '<div><small style="color:#5f6368">اس مہینے اور پچھلے مہینے کوئی فروخت نہیں / رپورٹ ابھی نہیں۔</small></div>'}<small style="color:#5f6368">گوگل کی فیس کٹنے سے پہلے کی رقم — پوری تفصیل Play Console ← Financial reports میں۔</small></div>
+    <div style="${card}"><b>💬 ریویو (${rv.length})</b> ${noRep ? `<small style="color:#b3261e">— ${noRep} کا جواب باقی</small>` : ''}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${fb('all', 'سب')}${fb('noreply', 'جواب باقی')}${fb('5', '5★')}${fb('4', '4★')}${fb('3', '3★')}${fb('2', '2★')}${fb('1', '1★')}</div>
+      <small style="color:#5f6368">گوگل صرف پچھلے 7 دن کے ریویو دیتا ہے — یہاں ہر بار والے جمع رہتے ہیں۔ آپ کا جواب Play Console کے «Ratings and reviews» اور اسٹور پیج پر خود نظر آئے گا۔</small></div>
+    ${revHtml || `<div style="${card};text-align:center;color:#5f6368">${PRP.busy ? '⏳' : 'ابھی کوئی ریویو نہیں'}</div>`}
+    <details style="${card}" ${bk ? '' : 'open'}><summary><b>🪣 Play Console کی رپورٹس والی بالٹی</b> ${bk ? '✅' : ''}</summary>
+      <small style="color:#5f6368">Play Console ← Download reports ← Statistics ← «Copy Cloud Storage URI» — جو <span dir="ltr">gs://pubsite_prod_…</span> ملے وہ یہاں ڈالیں (سب ایپس کے لیے ایک ہی)۔</small>
+      <input id="prBkI" dir="ltr" placeholder="gs://pubsite_prod_1234567890123456789" value="${esc(bk)}" style="width:100%;box-sizing:border-box;border-radius:10px;padding:8px;border:1px solid #cbd5e1;font:14px monospace;margin:6px 0">
+      <button class="tb" data-act="prBk" style="background:#0b57d0;color:#fff;border-color:#0b57d0;font-weight:700">💾 محفوظ کریں</button></details>
+  </div>`;
+}
+async function playRepReply(rid) {
+  if (!PRP) return; const r = (PRP.revs || []).find(x => x.id === rid); if (!r) return;
+  const ta = document.getElementById('prT_' + rid), m = document.getElementById('prM_' + rid), txt = (ta && ta.value || '').trim();
+  if (!txt) { if (m) m.textContent = '⚠️ پہلے جواب لکھیں'; return; }
+  if (txt.length > 350) { if (m) m.textContent = '⚠️ 350 حروف سے زیادہ'; return; }
+  if (m) m.textContent = '⏳ گوگل پلے پر بھیج رہا ہوں…';
+  let j; try { j = await playCall({ pkg: PRP.pkg, act: 'review_reply', reviewId: rid, text: txt }); } catch (e) { j = { ok: false, msg: e.message }; }
+  if (!j.ok) { const mm = document.getElementById('prM_' + rid); if (mm) mm.textContent = '❌ ' + (j.reason === 'no_permission' ? PR_WHY.reviews : playWhy(j)); return; }
+  r.reply = j.reply || txt; r.repAt = j.at || Date.now(); PRP.ed = '';
+  prSet(prRevK(PRP.pkg), PRP.revs); playRepDraw(); toast('✅ جواب بھیج دیا — Play Console اور اسٹور پیج پر دکھے گا');
 }
 /* HD0212WE259 (مالک کا حکم، PBT-PLAN کام 12): نئی AAB سیدھا Google Play پر — GitHub Release کی تازہ AAB → AIO worker `/playrel` (صرف مالک کا لاگ اِن)؛
    «🔍 اجازت جانچیں» کچھ نہیں بدلتا؛ «🚀 Production پر بھیجیں» دو تصدیقوں کے بعد۔ Play Console میں سروس اکاؤنٹ کو ریلیز کی اجازت ایک بار مالک دیں۔ */
@@ -4566,6 +4686,12 @@ document.addEventListener('click', async e => {
     case 'apkSh': apkShare(id); break;
     case 'apkCp': apkCopy(id); break;
     case 'playHub': playHubOpen(id); break;
+    case 'playRep': playRepOpen(id); break;   /* HD#405 */
+    case 'prGo': playRepLoad(); break;
+    case 'prBk': playRepBucket(); break;
+    case 'prF': if (PRP) { PRP.f = id; playRepDraw(); } break;
+    case 'prRe': playRepReply(id); break;
+    case 'prEd': if (PRP) { PRP.ed = id; playRepDraw(); } break;
     case 'tzp': tzStep(0.1); break;
     case 'tzm': tzStep(-0.1); break;
     case 'playRel': playRelOpen(id); break;

@@ -287,3 +287,4 @@
 - HD#402 (مالک کا پکا حکم، 15 دسمبر 2026): ہر لنک / کمانڈ الگ code block میں ایک لائن — CLAUDE.md پکا قانون 3️⃣ + فری Claude کی گٹھڑی PERMA P1b۔
 - HD#403 (16 دسمبر 2026): APKS.SM ویب لنک → pbt-sabzi-mandi.pages.dev؛ سبزی منڈی کی نئی APK گاہکوں کی ریلیز میں (مالک کا «پاس»)۔ SM#364 / GG#056 / MA#178: ڈرائیو کا گول نشان۔
 - HD#404 (مالک کا حکم، 16 دسمبر 2026): widget.js — ہر ایپ کا گوگل ڈرائیو نشان (#smDriveDot، #dgDriveDot، #maDriveDot، #md222h، #fmBk588، #homeBackupChip، #driveChip) پہلی بار دبانے پر اردو ڈبہ: «📲 Google Drive انسٹال کریں» (پلے اسٹور) + «☁️ بیک اپ شروع کریں»؛ ایک بار (pbthd_drvTip)۔
+- HD#405 (16 دسمبر 2026، مالک کا حکم): پلے اسٹور ایپس کا ایک ہی Play بٹن → playHubOpen شیٹ (① اسٹور لنک + کاپی / شیئر ② playRel ③ playStore ④ playRepOpen «📊 ریٹنگ، ریویو، ڈاؤن لوڈ، کمائی»)؛ الگ Play+ (zRow308 More / apkRow apkR) ختم۔ ریویو pbthd_playRev_<پیکج> میں جمع، بالٹی pbthd_playBkt، جواب act:review_reply (AIO worker PR #430)۔ کوئی خودکار پیغام نہیں۔
