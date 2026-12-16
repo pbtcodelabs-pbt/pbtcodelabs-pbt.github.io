@@ -33,11 +33,27 @@
     if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
     tkSet(a, { r: j.refreshToken, i: j.idToken, x: Date.now() + (+j.expiresIn || 3600) * 1000 });
   }
+  /* 📼 HD#417 (مالک کا حکم — سبزی منڈی میں HTTP 403): سبزی منڈی کی فائربیس میں shopData/ کی اجازت نہیں — SM#370 سے ہر دکان کا ریکارڈ
+     shops/<موبائل>-<کوڈ>/data/rec_… میں؛ دکان registry/<موبائل> کے recPath سے چنی جاتی ہے (اسی فون میں pbthd_rec_SMshop) */
+  function shopGet() { try { return JSON.parse(localStorage.getItem('pbthd_rec_SMshop') || 'null'); } catch (e) { return null; } }
+  function shopSet(v) { try { if (v) localStorage.setItem('pbthd_rec_SMshop', JSON.stringify(v)); else localStorage.removeItem('pbthd_rec_SMshop'); } catch (e) {} }
+  function fv(f, k) { var v = f && f[k]; return v ? (v.stringValue != null ? v.stringValue : v.integerValue != null ? v.integerValue : v.booleanValue) : ''; }
+  async function shops() {
+    var c = RA.SM, tok = await token('SM'); if (!tok) return null;
+    var r = await fetch('https://firestore.googleapis.com/v1/projects/' + c.project + '/databases/(default)/documents:runQuery?key=' + c.key, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+      body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'registry' }], limit: 500 } }) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    var j = await r.json(), out = [];
+    (j || []).forEach(function (x) { var f = x && x.document && x.document.fields; if (!f) return; out.push({ p: fv(f, 'recPath'), n: fv(f, 'shop'), w: fv(f, 'owner'), m: fv(f, 'mobile'), pl: fv(f, 'plan'), ls: +fv(f, 'lastSeen') || 0 }); });
+    return out.sort(function (a, b) { return (b.p ? 1 : 0) - (a.p ? 1 : 0) || b.ls - a.ls; });
+  }
   async function load(a, dk) {
     var c = RA[a], tok = await token(a); if (!tok) return null;
-    var base = 'projects/' + c.project + '/databases/(default)/documents/shopData/rec_' + dk;
-    var r = await fetch('https://firestore.googleapis.com/v1/projects/' + c.project + '/databases/(default)/documents:runQuery?key=' + c.key, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
-      body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'shopData' }], where: { compositeFilter: { op: 'AND', filters: [
+    var root = 'projects/' + c.project + '/databases/(default)/documents', sp = a === 'SM' ? (shopGet() || {}).p : '';
+    if (a === 'SM' && !sp) return 'shop';
+    var par = sp ? root + '/' + sp.replace(/\/data\/?$/, '') : root, base = (sp ? root + '/' + sp.replace(/\/?$/, '/') : root + '/shopData/') + 'rec_' + dk;
+    var r = await fetch('https://firestore.googleapis.com/v1/' + par + ':runQuery?key=' + c.key, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+      body: JSON.stringify({ structuredQuery: { from: [{ collectionId: sp ? 'data' : 'shopData' }], where: { compositeFilter: { op: 'AND', filters: [
         { fieldFilter: { field: { fieldPath: '__name__' }, op: 'GREATER_THAN_OR_EQUAL', value: { referenceValue: base + '_00' } } },
         { fieldFilter: { field: { fieldPath: '__name__' }, op: 'LESS_THAN_OR_EQUAL', value: { referenceValue: base + '_99' } } }] } } } }) });
     if (!r.ok) throw new Error('HTTP ' + r.status + (r.status === 403 ? ' — اس اکاؤنٹ کو اجازت نہیں' : ''));
@@ -83,10 +99,13 @@
       if (r === 'x' || r === 'bk') close();
       else if (r === 'hm') { pushed = false; close(true); try { location.replace('#/'); } catch (y) {} }
       else if (r === 'app') { F.app = b.dataset.a; F.o = ''; refresh(true); }
-      else if (r === 'out') { tkSet(F.app, null); refresh(true); }
+      else if (r === 'out') { tkSet(F.app, null); if (F.app === 'SM') shopSet(null); refresh(true); }
       else if (r === 'ob') { F.o = ''; draw(); }
       else if (r === 'obj') { F.o = b.dataset.o; F.on = b.dataset.n; draw(); $('[data-r="ls"]', o).scrollTop = 0; }
       else if (r === 'go') doLogin();
+      else if (r === 'shop') { shopSet({ p: b.dataset.p, n: b.dataset.n }); refresh(true); }
+      else if (r === 'spgo') { var v = String(($('[data-l="sp"]', o) || {}).value || '').replace(/[^0-9A-Za-z-]/g, '').toUpperCase(); if (/^\d{10,13}-[A-Z0-9]{8}$/.test(v)) { shopSet({ p: 'shops/' + v + '/data/', n: v }); refresh(true); } }
+      else if (r === 'shc') { shopSet(null); refresh(true); }
     });
     o.addEventListener('input', function (e) { var f = e.target.dataset.f; if (!f || f === 'day') return; F[f] = e.target.value; draw(); });
     o.addEventListener('change', function (e) { var f = e.target.dataset.f; if (f === 'day') { F.day = +e.target.value; refresh(true); } else if (f === 'k') { F.k = e.target.value; draw(); } });
@@ -117,11 +136,25 @@
     var c = RA[F.app];
     if (c.soon) { DATA = []; ls.innerHTML = '<div class="rcem">🛠️ ' + E(c.name) + ' کا ریکارڈر جلد — فروٹ منڈی کے بعد اسی طرح لگے گا۔</div>'; $('[data-r="st"]', o).textContent = ''; return; }
     if (!tk(F.app)) { DATA = []; ls.innerHTML = loginBox(); $('[data-r="st"]', o).textContent = ''; return; }
+    if (!full && $('.rcsp', o)) return;
     if (busy) return; busy = true;
     if (full) ls.innerHTML = '<div class="rcem">⏳ ریکارڈ آ رہا ہے…</div>';
-    try { var d = await load(F.app, dayKey(Date.now() - F.day * 864e5)); if (d === null) { ls.innerHTML = loginBox(); busy = false; return; } DATA = d; F.at = Date.now(); F.err = ''; }
+    try { var d = await load(F.app, dayKey(Date.now() - F.day * 864e5)); if (d === null) { ls.innerHTML = loginBox(); busy = false; return; } if (d === 'shop') { busy = false; DATA = []; return shopPick(); } DATA = d; F.at = Date.now(); F.err = ''; }
     catch (e) { F.err = e.message; }
     busy = false; draw();
+  }
+  async function shopPick() {
+    var o = shell(), ls = $('[data-r="ls"]', o); $('[data-r="st"]', o).textContent = '';
+    ls.innerHTML = '<div class="rcem">⏳ دکانیں آ رہی ہیں…</div>';
+    var L = null, er = '';
+    try { L = await shops(); } catch (e) { er = e.message; }
+    if (L === null && !er) { ls.innerHTML = loginBox(); return; }
+    var h = '<div class="rclg rcsp"><b>🏪 سبزی منڈی — کس دکان کا ریکارڈ؟</b>';
+    if (L && L.length) h += L.map(function (x) { return '<button data-r="shop" data-p="' + E(x.p) + '" data-n="' + E(x.n || x.m) + '"' + (x.p ? '' : ' disabled') + ' style="margin:6px 0;text-align:right;background:' + (x.p ? '#166534' : '#94a3b8') + '">' + E(x.n || '—') + ' · ' + E(x.w || '') + ' · 📞' + E(x.m) + (x.pl ? ' · ' + E(x.pl) : '') + (x.p ? '' : ' (پرانا ورژن)') + '</button>'; }).join('');
+    else h += '<div style="color:#b91c1c;font-size:14px;line-height:1.9">' + (er ? '❌ دکانوں کی فہرست نہیں کھلی (' + E(er) + ')' : 'کوئی دکان نہیں ملی') + '</div>';
+    h += '<div style="font-size:13px;color:#475569;line-height:1.9;margin-top:8px">یا دکان کا موبائل اور 🔐 کوڈ لکھیں (ایپ کی ملازمین والی سکرین پر):</div><input data-l="sp" dir="ltr" placeholder="03001234567-ABCD2345"><button data-r="spgo">کھولیں</button>'
+      + '<div style="font-size:12px;color:#64748b;line-height:1.8;margin-top:8px">ریکارڈر صرف آن لائن پیکج (مالک + ملازم) والی دکان کا کلاؤڈ پر آتا ہے — SM#370 سے۔</div></div>';
+    ls.innerHTML = h;
   }
   function mins(t) { var d = new Date(t); return d.getHours() * 60 + d.getMinutes(); }
   function tm(s) { if (!s) return -1; var p = s.split(':'); return (+p[0]) * 60 + (+p[1]); }
@@ -138,13 +171,13 @@
     });
     var nw = DATA.filter(function (e) { return e.w; }).length;
     $('[data-r="st"]', o).innerHTML = '<span class="rclv">● لائیو</span><span>کل ' + DATA.length + ' لائنیں · دکھ رہیں ' + L.length + '</span>' + (nw ? '<span style="color:#b91c1c;font-weight:700">⚠️ مشکوک ' + nw + '</span>' : '')
-      + (F.at ? '<span>تازہ: ' + hm(F.at) + '</span>' : '') + (F.err ? '<span style="color:#b91c1c">❌ ' + E(F.err) + '</span>' : '');
+      + (F.app === 'SM' && shopGet() ? '<span class="rco" data-r="shc">🏪 ' + E(shopGet().n) + ' — بدلیں</span>' : '') + (F.at ? '<span>تازہ: ' + hm(F.at) + '</span>' : '') + (F.err ? '<span style="color:#b91c1c">❌ ' + E(F.err) + '</span>' : '');
     var ob = $('[data-r="ob"]', o); ob.style.display = F.o ? 'block' : 'none'; ob.textContent = F.o ? '📜 صرف «' + (F.on || F.o) + '» کی کہانی — یہاں دبائیں تو سب' : '';
     $('[data-r="ls"]', o).innerHTML = L.length ? L.slice(0, 1000).map(function (e) {
       return '<div class="rcln' + (e.w ? ' rcw' : '') + '"><div class="rcm">' + hm(e.t) + ' · 👤 ' + E(e.u || '—') + (e.r ? ' (' + E(RL[e.r] || e.r) + ')' : '') + (e.p ? ' 📞' + E(e.p) : '') + ' · 📱' + E(e.d) + (e.sk && SK[e.sk] ? ' · ' + SK[e.sk] : '') + '</div>'
         + '<b>' + (KN[e.k] || E(e.k)) + '</b>' + (e.n ? ' <span class="rco" data-r="obj" data-o="' + E(e.o) + '" data-n="' + E(e.n) + '">📜 ' + E(e.n) + '</span>' : '') + '<br>' + E(e.x)
         + (e.s ? '<div class="rcm" dir="ltr" style="text-align:right">⚙️ ' + E(e.s) + '</div>' : '') + '</div>';
-    }).join('') : '<div class="rcem">' + (DATA.length ? 'اس چھانٹی میں کوئی لائن نہیں' : 'اس دن کا کوئی ریکارڈ نہیں (ریکارڈر FM#621 / SM#367 سے شروع)') + '</div>';
+    }).join('') : '<div class="rcem">' + (DATA.length ? 'اس چھانٹی میں کوئی لائن نہیں' : 'اس دن کا کوئی ریکارڈ نہیں (ریکارڈر FM#621 / SM#370 سے شروع)') + '</div>';
   }
   /* HD#416 (مالک کا حکم): فون کا «پیچھے» بٹن بھی ریکارڈر بند کر کے ہیلپ ڈیسک پر لائے */
   var pushed = false;
