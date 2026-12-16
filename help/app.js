@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#405';
+const APP_VERSION = 'HD#406';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '▶️ پلے اسٹور ایپس کا ایک ہی Play بٹن — اندر لنک / کاپی / شیئر، نئی AAB، اسٹور پیج اور نیا «📊 ریٹنگ، ریویو، ڈاؤن لوڈ، کمائی» (ریویو کا جواب یہیں سے)۔';   /* HD#405 (مالک کا حکم): playHubOpen + playRepOpen۔ HD#404 (مالک کا حکم): widget.js drvTip۔ HD#403: سبزی منڈی کا نیا گھر۔ HD#402 (مالک کا حکم): PERMA P1b۔ HD#401: AWC کی ہر خبر پر گاہک کا نام اور 📞 نمبر نمایاں (نمبر دبا کر کال) + اوپر چلتی پٹی میں بھی۔';   /* HD#401 (مالک کا حکم)۔ HD#400: AWC اب سب ایپس میں۔ HD#399: تبدیلی نامہ رد ہو تو «NOT ACCEPTED — TRY 2» والی نئی گٹھڑی خود ڈاؤن لوڈ — تازہ فائلیں + رد شدہ EDITS + سبب؛ سیدھی فری Claude کو دیں۔';   /* HD#399 (مالک کا حکم): edRetryBundle۔ HD#398: تبدیلی نامہ */   /* HD#398 (مالک کا حکم): editUpGo / edParse / EDFMT — تفصیل zipUpGo کے اوپر۔ HD#397 (مالک کا حکم، 15 دسمبر 2026): zipTrack — زپ ریپو سے غائب ہو کر 3 منٹ میں main پر ورژن نہ آئے (یا 10 منٹ) تو zipFailAwc → [AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL (workflow لاگ کی ❌ لائنیں)، ہر ورژن ایک بار (pbthd_zipfail)۔ HD#394 (مالک، 15 دسمبر 2026): ریپو کا نام مالک نے MR کیا — APPS repo + APKS web /MR/۔ HD#393 (مالک کا حکم، 15 دسمبر 2026): Medicine Record کا مخفف MR (zips.js pre)، پرانا /MS/ → /MR/ (MS/index.html)؛ ایپ id MS ویسی۔ HD#392 (مالک کا حکم، 15 دسمبر 2026): MS ایپ کا نام Medicine Record (id / ریپو MS ویسے)۔ HD#391 (PBT-PLAN قدم 3، 15 دسمبر 2026): widget.js میں «ایپ کا تالا» (TWA referrer → اپنا فولڈر)۔ HD#390 (مالک کا حکم، 15 دسمبر 2026): نظر آنے والا نام AWC؛ HD#395 (مالک کا حکم): کوڈ کے اندر بھی ہر جگہ AWC (ٹیب id 'awc'، پرانا 'awc' خود 'awc' بنتا ہے)؛ چھوٹے نام aw، awOpen… ویسے */
+const UPDATE_NOTE = '📈 Play رپورٹ میں ڈاؤن لوڈ کا لکیر والا گراف — 7 دن / 30 دن / 3 مہینے، سرخ لکیر ہٹائی گئی، انگلی رکھیں تو اس دن کی گنتی۔';   /* HD#406 (مالک کا حکم): prLine۔ HD#405 (مالک کا حکم): playHubOpen + playRepOpen۔ HD#404 (مالک کا حکم): widget.js drvTip۔ HD#403: سبزی منڈی کا نیا گھر۔ HD#402 (مالک کا حکم): PERMA P1b۔ HD#401: AWC کی ہر خبر پر گاہک کا نام اور 📞 نمبر نمایاں (نمبر دبا کر کال) + اوپر چلتی پٹی میں بھی۔';   /* HD#401 (مالک کا حکم)۔ HD#400: AWC اب سب ایپس میں۔ HD#399: تبدیلی نامہ رد ہو تو «NOT ACCEPTED — TRY 2» والی نئی گٹھڑی خود ڈاؤن لوڈ — تازہ فائلیں + رد شدہ EDITS + سبب؛ سیدھی فری Claude کو دیں۔';   /* HD#399 (مالک کا حکم): edRetryBundle۔ HD#398: تبدیلی نامہ */   /* HD#398 (مالک کا حکم): editUpGo / edParse / EDFMT — تفصیل zipUpGo کے اوپر۔ HD#397 (مالک کا حکم، 15 دسمبر 2026): zipTrack — زپ ریپو سے غائب ہو کر 3 منٹ میں main پر ورژن نہ آئے (یا 10 منٹ) تو zipFailAwc → [AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL (workflow لاگ کی ❌ لائنیں)، ہر ورژن ایک بار (pbthd_zipfail)۔ HD#394 (مالک، 15 دسمبر 2026): ریپو کا نام مالک نے MR کیا — APPS repo + APKS web /MR/۔ HD#393 (مالک کا حکم، 15 دسمبر 2026): Medicine Record کا مخفف MR (zips.js pre)، پرانا /MS/ → /MR/ (MS/index.html)؛ ایپ id MS ویسی۔ HD#392 (مالک کا حکم، 15 دسمبر 2026): MS ایپ کا نام Medicine Record (id / ریپو MS ویسے)۔ HD#391 (PBT-PLAN قدم 3، 15 دسمبر 2026): widget.js میں «ایپ کا تالا» (TWA referrer → اپنا فولڈر)۔ HD#390 (مالک کا حکم، 15 دسمبر 2026): نظر آنے والا نام AWC؛ HD#395 (مالک کا حکم): کوڈ کے اندر بھی ہر جگہ AWC (ٹیب id 'awc'، پرانا 'awc' خود 'awc' بنتا ہے)؛ چھوٹے نام aw، awOpen… ویسے */
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1569,7 +1569,7 @@ function playRepDraw() {
   const avgL = rv.length ? rv.reduce((s, r) => s + (r.star || 0), 0) / rv.length : 0, avg = (R.rating && R.rating.avg) || avgL;
   const bars = [5, 4, 3, 2, 1].map(s => `<div style="display:flex;align-items:center;gap:6px;font-size:12px" dir="ltr"><span style="width:10px">${s}</span><div style="flex:1;height:8px;background:#e8eaed;border-radius:5px;overflow:hidden"><i style="display:block;height:100%;width:${rv.length ? Math.round(cnt[s] * 100 / rv.length) : 0}%;background:#0b57d0"></i></div><span style="width:26px;text-align:right">${cnt[s]}</span></div>`).join('');
   const days = I && I.days || [], mx = Math.max(1, ...days.map(d => d[1]));
-  const chart = days.length ? `<div dir="ltr" style="display:flex;align-items:flex-end;gap:2px;height:60px;margin-top:8px" title="30 دن">${days.map(d => `<i title="${esc(d[0])}: ${d[1]}" style="flex:1;background:#34a853;border-radius:2px 2px 0 0;height:${Math.max(2, Math.round(d[1] * 58 / mx))}px"></i>`).join('')}</div><small style="color:#5f6368">پچھلے ${days.length} دن کے روزانہ ڈاؤن لوڈ</small>` : '';
+  const chart = days.length ? prLine(days) : '';
   const S = R.sales || {}, mons = (R.months || []).filter(m => S[m]);
   const money = A => Object.keys(A || {}).map(c => `<b dir="ltr">${esc(c)} ${prN(A[c])}</b>`).join(' + ') || '0';
   const mName = m => new Date(Date.UTC(+m.slice(0, 4), +m.slice(4) - 1, 1)).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
@@ -1606,6 +1606,48 @@ function playRepDraw() {
       <input id="prBkI" dir="ltr" placeholder="gs://pubsite_prod_1234567890123456789" value="${esc(bk)}" style="width:100%;box-sizing:border-box;border-radius:10px;padding:8px;border:1px solid #cbd5e1;font:14px monospace;margin:6px 0">
       <button class="tb" data-act="prBk" style="background:#0b57d0;color:#fff;border-color:#0b57d0;font-weight:700">💾 محفوظ کریں</button></details>
   </div>`;
+  prLineTip();
+}
+/* HD#406 (مالک کا حکم، 16 دسمبر 2026): پٹیوں کی جگہ Play Console جیسا لکیر والا گراف — سبز لکیر (ڈاؤن لوڈ) نیچے ہلکا سبز، سرخ لکیر (ہٹائی)؛
+   اوپر 7 دن / 30 دن / 3 مہینے (PRP.rng)؛ انگلی رکھیں / ماؤس لائیں تو اس دن کی تاریخ + گنتی (prLineTip)۔ worker 92 دن [تاریخ، ڈاؤن لوڈ، ہٹائی] دیتا ہے */
+function prLine(all) {
+  const n = PRP.rng || 30, d = all.slice(-n), W = 340, H = 130, P = 6;
+  const mx = Math.max(1, ...d.map(x => Math.max(x[1] || 0, x[2] || 0)));
+  const X = i => P + (d.length < 2 ? (W - 2 * P) / 2 : i * (W - 2 * P) / (d.length - 1)), Y = v => H - P - (v || 0) * (H - 2 * P) / mx;
+  const path = k => d.map((x, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(x[k]).toFixed(1)).join(' ');
+  const area = path(1) + ` L${X(d.length - 1).toFixed(1)} ${H - P} L${X(0).toFixed(1)} ${H - P} Z`;
+  const sum = k => d.reduce((s, x) => s + (x[k] || 0), 0), hasU = d.some(x => x[2]);
+  const rb = (v, t) => `<button class="tb" data-act="prRng" data-id="${v}" style="border-radius:16px;padding:4px 12px;${n === v ? 'background:#c2e7ff;color:#001d35;border-color:#c2e7ff' : ''}">${t}</button>`;
+  const grid = [0.25, 0.5, 0.75].map(f => `<line x1="${P}" x2="${W - P}" y1="${(P + f * (H - 2 * P)).toFixed(1)}" y2="${(P + f * (H - 2 * P)).toFixed(1)}" stroke="#e8eaed" stroke-width="1"/>`).join('');
+  PRP._ld = d;
+  return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px">${rb(7, '7 دن')}${rb(30, '30 دن')}${rb(90, '3 مہینے')}</div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#3c4043"><span><i style="display:inline-block;width:14px;height:3px;background:#188038;vertical-align:middle"></i> ڈاؤن لوڈ: <b dir="ltr">${prN(sum(1))}</b></span>${hasU ? `<span><i style="display:inline-block;width:14px;height:3px;background:#d93025;vertical-align:middle"></i> ہٹائی: <b dir="ltr">${prN(sum(2))}</b></span>` : ''}</div>
+    <div id="prLW" dir="ltr" style="position:relative;margin-top:6px;touch-action:pan-y">
+      <small style="position:absolute;left:2px;top:-2px;color:#80868b;font:11px Arial">${prN(mx)}</small>
+      <svg id="prLS" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="display:block;width:100%;height:150px">
+        <defs><linearGradient id="prLG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34a853" stop-opacity=".35"/><stop offset="1" stop-color="#34a853" stop-opacity="0"/></linearGradient></defs>
+        ${grid}<line x1="${P}" x2="${W - P}" y1="${H - P}" y2="${H - P}" stroke="#bdc1c6" stroke-width="1"/>
+        <path d="${area}" fill="url(#prLG)"/>
+        <path d="${path(1)}" fill="none" stroke="#188038" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+        ${hasU ? `<path d="${path(2)}" fill="none" stroke="#d93025" stroke-width="1.6" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>` : ''}
+        <line id="prLC" x1="0" x2="0" y1="${P}" y2="${H - P}" stroke="#5f6368" stroke-width="1" vector-effect="non-scaling-stroke" style="display:none"/>
+      </svg>
+      <div id="prLT" style="display:none;position:absolute;top:4px;background:#202124;color:#fff;border-radius:8px;padding:4px 8px;font:12px Arial;white-space:nowrap;pointer-events:none"></div>
+      <div style="display:flex;justify-content:space-between;color:#80868b;font:11px Arial;margin-top:2px"><span>${esc(prDS(d[0][0]))}</span><span>${esc(prDS(d[d.length - 1][0]))}</span></div>
+    </div>`;
+}
+const prDS = s => { const t = Date.parse(s); return isFinite(t) ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : String(s || ''); };
+function prLineTip() {
+  const w = document.getElementById('prLW'), sv = document.getElementById('prLS'); if (!w || !sv || !PRP || !PRP._ld) return;
+  const d = PRP._ld, tip = document.getElementById('prLT'), cl = document.getElementById('prLC');
+  const show = e => {
+    const r = sv.getBoundingClientRect(), fx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), i = Math.round(fx * (d.length - 1)), x = d[i]; if (!x) return;
+    const vx = 6 + (d.length < 2 ? 164 : i * 328 / (d.length - 1)); cl.setAttribute('x1', vx); cl.setAttribute('x2', vx); cl.style.display = '';
+    tip.innerHTML = `${esc(prDS(x[0]))} — <b style="color:#81c995">⬇ ${prN(x[1])}</b>${x[2] ? ` <b style="color:#f28b82">✖ ${prN(x[2])}</b>` : ''}`; tip.style.display = '';
+    const px = fx * r.width, tw = tip.offsetWidth; tip.style.left = Math.min(r.width - tw, Math.max(0, px - tw / 2)) + 'px';
+  };
+  sv.addEventListener('pointermove', show); sv.addEventListener('pointerdown', show);
+  sv.addEventListener('pointerleave', () => { tip.style.display = 'none'; cl.style.display = 'none'; });
 }
 async function playRepReply(rid) {
   if (!PRP) return; const r = (PRP.revs || []).find(x => x.id === rid); if (!r) return;
@@ -4690,6 +4732,7 @@ document.addEventListener('click', async e => {
     case 'prGo': playRepLoad(); break;
     case 'prBk': playRepBucket(); break;
     case 'prF': if (PRP) { PRP.f = id; playRepDraw(); } break;
+    case 'prRng': if (PRP) { PRP.rng = +id || 30; playRepDraw(); } break;   /* HD#406 */
     case 'prRe': playRepReply(id); break;
     case 'prEd': if (PRP) { PRP.ed = id; playRepDraw(); } break;
     case 'tzp': tzStep(0.1); break;
