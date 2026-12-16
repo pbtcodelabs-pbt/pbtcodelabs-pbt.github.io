@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#406';
+const APP_VERSION = 'HD#407';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '📈 Play رپورٹ میں ڈاؤن لوڈ کا لکیر والا گراف — 7 دن / 30 دن / 3 مہینے، سرخ لکیر ہٹائی گئی، انگلی رکھیں تو اس دن کی گنتی۔';   /* HD#406 (مالک کا حکم): prLine۔ HD#405 (مالک کا حکم): playHubOpen + playRepOpen۔ HD#404 (مالک کا حکم): widget.js drvTip۔ HD#403: سبزی منڈی کا نیا گھر۔ HD#402 (مالک کا حکم): PERMA P1b۔ HD#401: AWC کی ہر خبر پر گاہک کا نام اور 📞 نمبر نمایاں (نمبر دبا کر کال) + اوپر چلتی پٹی میں بھی۔';   /* HD#401 (مالک کا حکم)۔ HD#400: AWC اب سب ایپس میں۔ HD#399: تبدیلی نامہ رد ہو تو «NOT ACCEPTED — TRY 2» والی نئی گٹھڑی خود ڈاؤن لوڈ — تازہ فائلیں + رد شدہ EDITS + سبب؛ سیدھی فری Claude کو دیں۔';   /* HD#399 (مالک کا حکم): edRetryBundle۔ HD#398: تبدیلی نامہ */   /* HD#398 (مالک کا حکم): editUpGo / edParse / EDFMT — تفصیل zipUpGo کے اوپر۔ HD#397 (مالک کا حکم، 15 دسمبر 2026): zipTrack — زپ ریپو سے غائب ہو کر 3 منٹ میں main پر ورژن نہ آئے (یا 10 منٹ) تو zipFailAwc → [AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL (workflow لاگ کی ❌ لائنیں)، ہر ورژن ایک بار (pbthd_zipfail)۔ HD#394 (مالک، 15 دسمبر 2026): ریپو کا نام مالک نے MR کیا — APPS repo + APKS web /MR/۔ HD#393 (مالک کا حکم، 15 دسمبر 2026): Medicine Record کا مخفف MR (zips.js pre)، پرانا /MS/ → /MR/ (MS/index.html)؛ ایپ id MS ویسی۔ HD#392 (مالک کا حکم، 15 دسمبر 2026): MS ایپ کا نام Medicine Record (id / ریپو MS ویسے)۔ HD#391 (PBT-PLAN قدم 3، 15 دسمبر 2026): widget.js میں «ایپ کا تالا» (TWA referrer → اپنا فولڈر)۔ HD#390 (مالک کا حکم، 15 دسمبر 2026): نظر آنے والا نام AWC؛ HD#395 (مالک کا حکم): کوڈ کے اندر بھی ہر جگہ AWC (ٹیب id 'awc'، پرانا 'awc' خود 'awc' بنتا ہے)؛ چھوٹے نام aw، awOpen… ویسے */
+const UPDATE_NOTE = '📥 Play رپورٹ میں «پرانے سب ریویو لائیں» — شروع سے آج تک کے ریویو (صرف ستارے والے اور پرانے جواب بھی)، جواب یہیں سے۔';   /* HD#407 (مالک کا حکم): playRepOld۔ HD#406 (مالک کا حکم): prLine۔ HD#405 (مالک کا حکم): playHubOpen + playRepOpen۔ HD#404 (مالک کا حکم): widget.js drvTip۔ HD#403: سبزی منڈی کا نیا گھر۔ HD#402 (مالک کا حکم): PERMA P1b۔ HD#401: AWC کی ہر خبر پر گاہک کا نام اور 📞 نمبر نمایاں (نمبر دبا کر کال) + اوپر چلتی پٹی میں بھی۔';   /* HD#401 (مالک کا حکم)۔ HD#400: AWC اب سب ایپس میں۔ HD#399: تبدیلی نامہ رد ہو تو «NOT ACCEPTED — TRY 2» والی نئی گٹھڑی خود ڈاؤن لوڈ — تازہ فائلیں + رد شدہ EDITS + سبب؛ سیدھی فری Claude کو دیں۔';   /* HD#399 (مالک کا حکم): edRetryBundle۔ HD#398: تبدیلی نامہ */   /* HD#398 (مالک کا حکم): editUpGo / edParse / EDFMT — تفصیل zipUpGo کے اوپر۔ HD#397 (مالک کا حکم، 15 دسمبر 2026): zipTrack — زپ ریپو سے غائب ہو کر 3 منٹ میں main پر ورژن نہ آئے (یا 10 منٹ) تو zipFailAwc → [AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL (workflow لاگ کی ❌ لائنیں)، ہر ورژن ایک بار (pbthd_zipfail)۔ HD#394 (مالک، 15 دسمبر 2026): ریپو کا نام مالک نے MR کیا — APPS repo + APKS web /MR/۔ HD#393 (مالک کا حکم، 15 دسمبر 2026): Medicine Record کا مخفف MR (zips.js pre)، پرانا /MS/ → /MR/ (MS/index.html)؛ ایپ id MS ویسی۔ HD#392 (مالک کا حکم، 15 دسمبر 2026): MS ایپ کا نام Medicine Record (id / ریپو MS ویسے)۔ HD#391 (PBT-PLAN قدم 3، 15 دسمبر 2026): widget.js میں «ایپ کا تالا» (TWA referrer → اپنا فولڈر)۔ HD#390 (مالک کا حکم، 15 دسمبر 2026): نظر آنے والا نام AWC؛ HD#395 (مالک کا حکم): کوڈ کے اندر بھی ہر جگہ AWC (ٹیب id 'awc'، پرانا 'awc' خود 'awc' بنتا ہے)؛ چھوٹے نام aw، awOpen… ویسے */
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1535,7 +1535,7 @@ async function playRepLoad() {
   /* ریویو جمع: نئے اوپر، پرانے ویسے (گوگل 7 دن بعد نہیں دیتا) */
   const M = new Map((PRP.revs || []).map(r => [r.id, r]));
   (j.reviews || []).forEach(r => { const o = M.get(r.id) || {}; M.set(r.id, Object.assign(o, r, { reply: r.reply || o.reply || '', seen: o.seen || Date.now() })); });
-  PRP.revs = [...M.values()].sort((x, y) => (y.at || 0) - (x.at || 0)).slice(0, 1500);
+  PRP.revs = [...M.values()].sort((x, y) => (y.at || 0) - (x.at || 0)).slice(0, 4000);
   prSet(prRevK(PRP.pkg), PRP.revs);
   PRP.rep = { at: Date.now(), installs: j.installs || null, rating: j.rating || null, sales: j.sales || null, months: j.months || [], errs: j.errs || {} };
   prSet(prRepK(PRP.pkg), PRP.rep);
@@ -1573,8 +1573,9 @@ function playRepDraw() {
   const S = R.sales || {}, mons = (R.months || []).filter(m => S[m]);
   const money = A => Object.keys(A || {}).map(c => `<b dir="ltr">${esc(c)} ${prN(A[c])}</b>`).join(' + ') || '0';
   const mName = m => new Date(Date.UTC(+m.slice(0, 4), +m.slice(4) - 1, 1)).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
-  const noRep = rv.filter(r => !r.reply).length;
-  const F = PRP.f, list = rv.filter(r => F === 'all' || (F === 'noreply' ? !r.reply : String(r.star) === F));
+  const canRep = r => r.text && !r.noId;   /* HD#407: صرف ستارے (بغیر تحریر) یا بغیر id والے پرانے ریویو کا جواب ممکن نہیں */
+  const noRep = rv.filter(r => canRep(r) && !r.reply).length;
+  const F = PRP.f, list = rv.filter(r => F === 'all' || (F === 'noreply' ? canRep(r) && !r.reply : String(r.star) === F));
   const fb = (v, t) => `<button class="tb" data-act="prF" data-id="${v}" style="border-radius:18px;${F === v ? 'background:#c2e7ff;color:#001d35;border-color:#c2e7ff' : ''}">${t}</button>`;
   const revHtml = list.slice(0, 200).map(r => {
     const i = esc(r.id), ed = PRP.ed === r.id || !r.reply;
@@ -1584,7 +1585,9 @@ function playRepDraw() {
       <div dir="auto" style="margin:8px 0;font-size:15px;white-space:pre-wrap">${esc(r.text || '')}</div>
       <small style="color:#5f6368" dir="ltr">${[r.dev && '📱 ' + r.dev, r.ver && 'v' + r.ver, r.lang].filter(Boolean).map(esc).join(' · ')}</small>
       ${r.reply && !ed ? `<div style="background:#f1f3f4;border-radius:10px;padding:8px 10px;margin-top:8px"><b style="font-size:13px">↩️ Developer reply</b> <small style="color:#5f6368" dir="ltr">${esc(prD(r.repAt))}</small><div dir="auto" style="white-space:pre-wrap;margin-top:4px">${esc(r.reply)}</div>
-        <button class="tb" data-act="prEd" data-id="${i}" style="margin-top:6px">✏️ جواب بدلیں</button></div>`
+        ${canRep(r) ? `<button class="tb" data-act="prEd" data-id="${i}" style="margin-top:6px">✏️ جواب بدلیں</button>` : ''}</div>`
+      : !r.text ? '<div style="margin-top:6px;color:#5f6368;font-size:13px">⭐ صرف ستارے دیے — تحریر نہیں، اس لیے جواب کی جگہ نہیں۔</div>'
+      : r.noId ? '<div style="margin-top:6px;color:#5f6368;font-size:13px">ℹ️ اس پرانے ریویو کا جواب Play Console ← Ratings and reviews سے۔</div>'
       : `<div style="margin-top:8px"><textarea id="prT_${i}" maxlength="350" rows="3" dir="auto" placeholder="اس گاہک کو جواب لکھیں (زیادہ سے زیادہ 350 حروف)…" style="width:100%;box-sizing:border-box;border-radius:10px;padding:8px;border:1.5px solid #0b57d0;font:15px Arial,sans-serif">${esc(r.reply || '')}</textarea>
         <div style="display:flex;gap:8px;align-items:center"><button class="tb" data-act="prRe" data-id="${i}" style="background:#0b57d0;color:#fff;border-color:#0b57d0;font-weight:700">↩️ ${r.reply ? 'جواب اپڈیٹ کریں' : 'جواب بھیجیں'}</button>${r.reply ? `<button class="tb" data-act="prEd" data-id="">منسوخ</button>` : ''}<small id="prM_${i}" style="flex:1"></small></div></div>`}
     </div>`;
@@ -1599,7 +1602,9 @@ function playRepDraw() {
     <div style="${card}"><b>💰 کمائی (گوگل پلے کی فروخت)</b>${mons.length ? mons.map(m => `<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #eee;padding:6px 0;margin-top:4px"><span dir="ltr">${esc(mName(m))}</span><span>${money(S[m].amt)} <small style="color:#5f6368">(${S[m].orders} آرڈر${S[m].refunds ? '، ' + S[m].refunds + ' واپسی' : ''})</small></span></div>`).join('') : '<div><small style="color:#5f6368">اس مہینے اور پچھلے مہینے کوئی فروخت نہیں / رپورٹ ابھی نہیں۔</small></div>'}<small style="color:#5f6368">گوگل کی فیس کٹنے سے پہلے کی رقم — پوری تفصیل Play Console ← Financial reports میں۔</small></div>
     <div style="${card}"><b>💬 ریویو (${rv.length})</b> ${noRep ? `<small style="color:#b3261e">— ${noRep} کا جواب باقی</small>` : ''}
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${fb('all', 'سب')}${fb('noreply', 'جواب باقی')}${fb('5', '5★')}${fb('4', '4★')}${fb('3', '3★')}${fb('2', '2★')}${fb('1', '1★')}</div>
-      <small style="color:#5f6368">گوگل صرف پچھلے 7 دن کے ریویو دیتا ہے — یہاں ہر بار والے جمع رہتے ہیں۔ آپ کا جواب Play Console کے «Ratings and reviews» اور اسٹور پیج پر خود نظر آئے گا۔</small></div>
+      <button class="tb" data-act="prOld" style="width:100%;min-height:44px;border-radius:12px;background:#e8f0fe;color:#0b57d0;border-color:#c2d7fb;font-weight:700;margin-bottom:6px" ${PRP.obusy ? 'disabled' : ''}>${PRP.obusy ? '⏳ پرانے ریویو لا رہا ہوں…' : '📥 پرانے سب ریویو لائیں (شروع سے آج تک)'}</button>
+      ${PRP.omsg ? `<div style="border-radius:10px;padding:6px 10px;margin-bottom:6px;font-size:13.5px;${/^❌|^⚠️/.test(PRP.omsg) ? 'background:#fef2f2;color:#7f1d1d' : 'background:#e6f4ea;color:#0d652d'}">${esc(PRP.omsg)}</div>` : ''}
+      <small style="color:#5f6368">🔄 تازہ کریں = پچھلے 7 دن کے نئے ریویو (نام کے ساتھ)؛ 📥 = گوگل کی ماہانہ فائلوں سے سارے پرانے (نام گوگل ان فائلوں میں نہیں دیتا)۔ سب یہیں جمع رہتے ہیں۔ آپ کا جواب Play Console کے «Ratings and reviews» اور اسٹور پیج پر خود نظر آئے گا۔</small></div>
     ${revHtml || `<div style="${card};text-align:center;color:#5f6368">${PRP.busy ? '⏳' : 'ابھی کوئی ریویو نہیں'}</div>`}
     <details style="${card}" ${bk ? '' : 'open'}><summary><b>🪣 Play Console کی رپورٹس والی بالٹی</b> ${bk ? '✅' : ''}</summary>
       <small style="color:#5f6368">Play Console ← Download reports ← Statistics ← «Copy Cloud Storage URI» — جو <span dir="ltr">gs://pubsite_prod_…</span> ملے وہ یہاں ڈالیں (سب ایپس کے لیے ایک ہی)۔</small>
@@ -1607,6 +1612,31 @@ function playRepDraw() {
       <button class="tb" data-act="prBk" style="background:#0b57d0;color:#fff;border-color:#0b57d0;font-weight:700">💾 محفوظ کریں</button></details>
   </div>`;
   prLineTip();
+}
+/* HD#407 (مالک کا حکم، 16 دسمبر 2026): «📥 پرانے سب ریویو» — worker act:'reviews_old' (بالٹی کی ماہانہ reviews CSV، شروع سے)؛
+   جمع شدہ میں ملائیں: پہلے سے موجود (API والا، نام کے ساتھ) ویسا، صرف خالی جواب CSV سے بھریں؛ نیا ہو تو جوڑیں۔ صرف بٹن دبانے پر۔ */
+async function playRepOld() {
+  if (!PRP || PRP.obusy) return;
+  const bk = localStorage.getItem(PR_BK) || '';
+  if (!bk) { PRP.omsg = '⚠️ پہلے نیچے بالٹی کا نام (pubsite_prod_…) محفوظ کریں۔'; playRepDraw(); return; }
+  PRP.obusy = true; PRP.omsg = ''; playRepDraw();
+  let j; try { j = await playCall({ pkg: PRP.pkg, act: 'reviews_old', bucket: bk }); } catch (e) { j = { ok: false, msg: e.message }; }
+  if (!PRP) return; PRP.obusy = false;
+  if (!j || !j.ok) {
+    PRP.omsg = j && j.reason === 'no_permission' ? '❌ گوگل نے ابھی بالٹی کھولنے نہیں دی — «View app information and download bulk reports» کی اجازت لگنے میں 24 گھنٹے تک لگتے ہیں، کل دوبارہ دبائیں۔'
+      : j && j.reason === 'no_bucket' ? '⚠️ بالٹی کا نام درست نہیں — نیچے دوبارہ ڈالیں۔' : '❌ ' + playWhy(j || {});
+    playRepDraw(); return;
+  }
+  const M = new Map((PRP.revs || []).map(r => [r.id, r])); let add = 0;
+  (j.reviews || []).forEach(r => {
+    const o = M.get(r.id);
+    if (o) { if (!o.reply && r.reply) { o.reply = r.reply; o.repAt = r.repAt; } if (!o.text && r.text) o.text = r.text; }
+    else { M.set(r.id, Object.assign({}, r, { seen: Date.now() })); add++; }
+  });
+  PRP.revs = [...M.values()].sort((x, y) => (y.at || 0) - (x.at || 0)).slice(0, 4000);
+  prSet(prRevK(PRP.pkg), PRP.revs);
+  PRP.omsg = j.files ? `✅ ${j.files} مہینوں کی فائلوں سے ${(j.reviews || []).length} ریویو ملے — ${add} نئے جمع ہوئے۔` : '⚠️ گوگل کی بالٹی میں اس ایپ کے ریویو کی کوئی فائل ابھی نہیں (نئی ایپ یا ابھی کوئی ریویو نہیں)۔';
+  playRepDraw();
 }
 /* HD#406 (مالک کا حکم، 16 دسمبر 2026): پٹیوں کی جگہ Play Console جیسا لکیر والا گراف — سبز لکیر (ڈاؤن لوڈ) نیچے ہلکا سبز، سرخ لکیر (ہٹائی)؛
    اوپر 7 دن / 30 دن / 3 مہینے (PRP.rng)؛ انگلی رکھیں / ماؤس لائیں تو اس دن کی تاریخ + گنتی (prLineTip)۔ worker 92 دن [تاریخ، ڈاؤن لوڈ، ہٹائی] دیتا ہے */
@@ -4733,6 +4763,7 @@ document.addEventListener('click', async e => {
     case 'prBk': playRepBucket(); break;
     case 'prF': if (PRP) { PRP.f = id; playRepDraw(); } break;
     case 'prRng': if (PRP) { PRP.rng = +id || 30; playRepDraw(); } break;   /* HD#406 */
+    case 'prOld': playRepOld(); break;   /* HD#407 */
     case 'prRe': playRepReply(id); break;
     case 'prEd': if (PRP) { PRP.ed = id; playRepDraw(); } break;
     case 'tzp': tzStep(0.1); break;
