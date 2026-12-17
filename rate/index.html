@@ -12,15 +12,15 @@ img.p{width:100%;border-radius:18px;display:block;box-shadow:0 8px 24px rgba(0,0
 .b{display:flex;flex-direction:column;gap:10px;margin:14px 0}
 button,a.bt{border:0;border-radius:14px;padding:12px;font:inherit;font-size:20px;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;color:#fff}
 .wa{background:#25d366;color:#05301b}.cp{background:#e9c97a;color:#063a2a}.dl{background:#0f6b4a}a.bt.pl{background:#fff;color:#111}
-textarea{width:100%;height:330px;border-radius:14px;border:2px solid #e9c97a;padding:10px;font:16px/1.8 JN,serif;direction:rtl}
+textarea{width:100%;height:430px;border-radius:14px;border:2px solid #e9c97a;padding:10px;font:16px/1.8 JN,serif;direction:rtl}
 .t{background:rgba(255,255,255,.08);border-radius:14px;padding:10px 14px;font-size:16px;margin-top:10px}
 #ok{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#16a34a;padding:8px 18px;border-radius:12px;display:none}
 </style></head><body><div class="w">
-<img class="p" src="rate-poster.png" alt="pbtcodelabs — Google Play ریٹنگ پوسٹر">
+<img class="p" src="rate-poster.png?v=2" alt="pbtcodelabs — Google Play ریٹنگ پوسٹر">
 <div class="b">
  <button class="wa" id="sh">📤 واٹس ایپ پر بھیجیں (پوسٹر + پیغام)</button>
  <button class="cp" id="cp">📋 صرف پیغام کاپی کریں</button>
- <a class="bt dl" href="rate-poster.png" download="PBT-CodeLabs-Rating.png">⬇️ پوسٹر فون میں محفوظ کریں</a>
+ <a class="bt dl" href="rate-poster.png?v=2" download="PBT-CodeLabs-Rating.png">⬇️ پوسٹر فون میں محفوظ کریں</a>
  <a class="bt pl" href="https://play.google.com/store/search?q=pbtcodelabs&c=apps" target="_blank" rel="noopener">▶ Google Play پر تینوں ایپس دیکھیں</a>
 </div>
 <textarea id="tx">السلام علیکم ورحمۃ اللہ 🌹
@@ -32,7 +32,14 @@ textarea{width:100%;height:330px;border-radius:14px;border:2px solid #e9c97a;pad
 
 اگر آپ ان میں سے کوئی ایپ استعمال کرتے ہیں تو ایک منٹ نکال کر Google Play پر اپنی ریٹنگ ⭐ دیں اور اپنے الفاظ میں (اردو یا انگلش) سچی رائے لکھیں — آپ کی رائے سے ایپس اور بہتر ہوں گی۔
 
-طریقہ: Play Store کھولیں ← سرچ کریں «pbtcodelabs» ← ایپ کھولیں ← ستارے دبائیں اور رائے لکھیں۔
+طریقہ:
+1️⃣ Play Store کھولیں
+2️⃣ سرچ میں لکھیں «pbtcodelabs»
+3️⃣ ایپ پر Install دبا کر ڈاؤن لوڈ کریں
+4️⃣ ایپ کھولیں، استعمال کریں اور چیک کریں
+5️⃣ پھر Play Store میں وہی ایپ کھولیں ← ستارے دبائیں اور اپنی رائے لکھیں
+
+⚠️ ریٹنگ کے ستارے صرف ایپ ڈاؤن لوڈ کرنے کے بعد نظر آتے ہیں۔
 
 🔗 https://play.google.com/store/search?q=pbtcodelabs&c=apps
 
@@ -45,7 +52,7 @@ textarea{width:100%;height:330px;border-radius:14px;border:2px solid #e9c97a;pad
   function okm(t){ var o = document.getElementById('ok'); o.textContent = t; o.style.display = 'block'; setTimeout(function(){ o.style.display = 'none'; }, 2200); }
   function copy(){ try{ navigator.clipboard.writeText(T()).then(function(){ okm('✅ پیغام کاپی ہو گیا'); }); }catch(e){ var a = document.getElementById('tx'); a.select(); document.execCommand('copy'); okm('✅ پیغام کاپی ہو گیا'); } }
   document.getElementById('cp').onclick = copy;
-  var blob = null; fetch('rate-poster.png').then(function(r){ return r.blob(); }).then(function(b){ blob = b; }).catch(function(){});
+  var blob = null; fetch('rate-poster.png?v=2').then(function(r){ return r.blob(); }).then(function(b){ blob = b; }).catch(function(){});
   document.getElementById('sh').onclick = function(){
     var t = T();
     try{
