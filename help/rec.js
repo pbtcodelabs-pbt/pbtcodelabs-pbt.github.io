@@ -67,7 +67,7 @@
     s.textContent = '.ldbtn{border:2px solid #0f766e;background:#ccfbf1;color:#134e4a;border-radius:10px;padding:4px 10px;font:inherit;font-weight:800;cursor:pointer}'
       + '.ldtop{background:#ecfdf5;border:2px solid #10b981;border-radius:14px;padding:8px 12px;margin:6px 0}.ldn{font-size:20px;font-weight:900}.ldn small{font-size:13px;color:#475569}.ldbig{font-size:22px;font-weight:800}.ldbig b{font-size:30px;color:#065f46}'
       + '.ldt{width:100%;border-collapse:collapse;font-size:15px;margin-top:4px}.ldt th{background:#0f766e!important;color:#fff!important;padding:6px 4px;font-weight:800}.ldt td{border-bottom:1px solid #e2e8f0;padding:6px 4px;vertical-align:top}.ldt td.n{text-align:center;font-weight:900;font-size:17px;direction:ltr}.ldt small{display:block;color:#64748b;font-size:11px;direction:ltr;text-align:right}'
-      + '.ldok{color:#15803d;font-weight:800}.ldno{color:#dc2626!important;font-weight:900}.ldx td{color:#94a3b8}.ldd td{background:#f8fafc}.ldsum{margin-top:10px;background:#f1f5f9;border-radius:12px;padding:8px 12px;font-size:16px;line-height:2}.ldsum b{font-size:19px}'
+      + '.ldo td{background:#eff6ff}.ldold{display:block;color:#1d4ed8!important;font-weight:800;font-size:12px}.ldok{color:#15803d;font-weight:800}.ldno{color:#dc2626!important;font-weight:900}.ldx td{color:#94a3b8}.ldd td{background:#f8fafc}.ldsum{margin-top:10px;background:#f1f5f9;border-radius:12px;padding:8px 12px;font-size:16px;line-height:2}.ldsum b{font-size:19px}'
       + '#recSh{position:fixed;left:0;right:0;bottom:0;top:var(--tkH,0px);z-index:9000;background:#f8fafc;display:flex;flex-direction:column;direction:rtl;font-family:inherit}'
       + '#recSh .rchd{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(135deg,#166534,#14532d);color:#fff}'
       + '#recSh .rchd b{flex:1;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#recSh button{width:auto;min-width:0;min-height:0;margin:0;box-shadow:none;flex:0 0 auto}#recSh .rchd button{border:0;border-radius:10px;padding:6px 12px;font-size:16px!important;background:rgba(255,255,255,.18);color:#fff;font:inherit;cursor:pointer}'
@@ -310,6 +310,7 @@
     LG.D.forEach(function (e) { if ((e.k === 'bk' || e.k === 'bl') && e.f && e.f.it) e.f.it.forEach(function (r) { var n = String(r && r[0] || '').trim(); if (n) m[N(n)] = n; }); });
     return Object.keys(m).sort(function (a, b) { return m[a].localeCompare(m[b]); }).map(function (k) { return { k: k, n: m[k] }; });
   }
+  function bizDay(t) { return dayKey(t - 4 * 36e5); }   /* HD#420: منڈی کا دن صبح 4 بجے بدلتا ہے (FM#626) */
   function dmy(t) { var d = new Date(t); return d.getDate() + '/' + (d.getMonth() + 1); }
   function ldCalc(it) {
     var D = LG.D, multi = LG.rng === '7' || LG.rng === 'm';
@@ -323,7 +324,11 @@
       bills.push({ o: o, t: L[0].t, n: last.n || wf.n, q: q, del: /^🗑️/.test(last.x || ''), no: f.cust_bill_no || f.bill_no || f.invoice_no || '', src: String(f.source_order_id || f.advance_order_id || f.sourceAdvanceOrderId || ''), i: wf.i, used: 0 }); });
     Object.keys(BK).forEach(function (o) { var L = BK[o], last = L[L.length - 1], wf = null; L.forEach(function (x) { if (x.f && x.f.it) wf = x; }); if (!wf) return;
       var q = qOf(wf, it); if (!(q > 0)) return;
-      books.push({ o: o, id: o.replace(/^o/, ''), t: L[0].t, n: last.n || wf.n, q: q, del: /حذف/.test(last.x || '') && !/بل/.test(last.x || ''), by: (wf.f && (wf.f.employeeName || wf.f.by)) || wf.u || '', i: wf.i }); });
+      /* 📅 HD#420 (مالک کا حکم — «سٹاک ختم تھا تو بکنگ کیسے ہو گئی؟»): بکنگ کا اصل وقت آرڈر کا createdAt (ریکارڈر کی آج کی پہلی لائن نہیں) —
+         پچھلے دن (صبح 4 بجے سے پہلے) کی بغیر بل بکنگ آج کا مال نہیں روکتی (FM#626 / SM#373)، اور «مال بک نہیں / مال چھوڑا / بکنگ ختم» والی بھی؛ ان کا مال «باقی» سے نہیں کٹتا */
+      var ct = Date.parse((wf.f && wf.f.createdAt) || '') || L[0].t, hold = true;
+      L.forEach(function (x) { var tx = x.x || ''; if (/مال بک نہیں|مال چھوڑا|بکنگ ختم/.test(tx)) hold = false; else if (/مال پھر روکا/.test(tx)) hold = true; });
+      books.push({ o: o, id: o.replace(/^o/, ''), t: Math.min(ct, L[0].t), ct: ct, old: bizDay(ct) !== bizDay(L[0].t), hold: hold, n: last.n || wf.n, q: q, del: /حذف/.test(last.x || '') && !/بل/.test(last.x || ''), by: (wf.f && (wf.f.employeeName || wf.f.by)) || wf.u || '', i: wf.i }); });
     books.sort(function (a, b) { return a.t - b.t; });
     books.forEach(function (b) { if (b.del) return;
       var m = bills.filter(function (x) { return !x.used && !x.del && x.src && x.src === b.id; })[0]
@@ -341,7 +346,7 @@
       + '<div class="rcfl" style="margin:6px 0"><select data-lg="rng">' + Object.keys(RN).map(function (k) { return '<option value="' + k + '"' + (k === LG.rng ? ' selected' : '') + '>' + RN[k] + '</option>'; }).join('') + '</select>'
       + '<select data-lg="item">' + (its.length ? its.map(function (x) { return '<option value="' + E(x.k) + '"' + (x.k === it ? ' selected' : '') + '>' + E(x.n) + '</option>'; }).join('') : '<option value="">— کوئی چیز نہیں —</option>') + '</select></div>';
     if (!it) return h + '<div class="rcem">اس دن / مدت میں کوئی بکنگ یا بل ریکارڈ میں نہیں۔</div>';
-    var c = ldCalc(it), nm = (its.filter(function (x) { return x.k === it; })[0] || {}).n || it, run = c.pool, tb = 0, tbl = 0, tpend = 0, tdir = 0;
+    var c = ldCalc(it), nm = (its.filter(function (x) { return x.k === it; })[0] || {}).n || it, run = c.pool, tb = 0, tbl = 0, tpend = 0, tdir = 0, tpo = 0;
     h += '<div class="ldtop"><div class="ldn">🥬 ' + E(nm) + ' <small>(' + RN[LG.rng] + ')</small></div>'
       + '<div class="ldbig">📦 کل سٹاک: <b>' + (c.pool != null ? nf(c.pool) : '—') + '</b></div>'
       + '<div class="rcsub">' + (c.open != null ? 'شروع میں ' + nf(c.open) : 'شروع کا سٹاک ریکارڈ میں نہیں') + (c.inq ? ' + آمد (چالان) ' + nf(c.inq) : '') + (c.close != null ? ' · آخر میں ایپ کا سٹاک ' + nf(c.close) : '') + '</div></div>';
@@ -357,16 +362,19 @@
       var tm = (c.multi ? dmy(r.t) + ' ' : '') + hm(r.t).slice(0, 5);
       if (r.b) { var b = r.b;
         if (b.del) { h += '<tr class="ldx"><td>' + E(b.n) + '<small>' + tm + '</small></td><td class="n"><s>' + nf(b.q) + '</s></td><td class="n">' + (run != null ? nf(run) : '—') + '</td><td>🗑️ بکنگ حذف</td></tr>'; return; }
-        tb += b.q; if (run != null) run = Math.round((run - b.q) * 100) / 100;
+        var free = b.old || !b.hold, cut = free ? (b.bill ? b.bill.q : 0) : b.q;   /* HD#420: پرانی / مال نہ روکنے والی بکنگ — صرف بنا ہوا بل مال کاٹتا ہے */
+        tb += b.q; if (run != null && cut) run = Math.round((run - cut) * 100) / 100;
+        if (free) tm = '📅 ' + dmy(b.ct) + ' ' + hm(b.ct).slice(0, 5);
+        var fnote = free ? '<small class="ldold">' + (b.old ? '📅 پچھلے دن کی بکنگ — آج کا مال نہیں روکتی' : '⏸️ یہ بکنگ مال نہیں روکتی') + (b.bill ? '' : ' (باقی سے نہیں کٹی)') + '</small>' : '';
         var bs; if (b.bill) { tbl += b.bill.q; bs = '<span class="ldok">✅ بل بن گیا' + (b.bill.no ? ' #' + E(b.bill.no) : '') + '</span>' + (b.bill.q !== b.q ? '<small>بل میں ' + nf(b.bill.q) + '</small>' : '') + '<small>' + (c.multi ? dmy(b.bill.t) + ' ' : '') + hm(b.bill.t).slice(0, 5) + '</small>'; }
-        else { tpend += b.q; bs = '<span class="ldno">❓ ابھی بل نہیں بنا</span>'; }
-        h += '<tr><td>' + E(b.n) + '<small>' + tm + (b.by ? ' · ' + E(b.by) : '') + '</small></td><td class="n">' + nf(b.q) + '</td><td class="n' + (run != null && run < 0 ? ' ldno' : '') + '">' + (run != null ? nf(run) : '—') + '</td><td>' + bs + '</td></tr>';
+        else { tpend += b.q; if (free) tpo += b.q; bs = '<span class="ldno">❓ ابھی بل نہیں بنا</span>'; }
+        h += '<tr' + (free ? ' class="ldo"' : '') + '><td>' + E(b.n) + '<small>' + tm + (b.by ? ' · ' + E(b.by) : '') + '</small>' + fnote + '</td><td class="n">' + nf(b.q) + '</td><td class="n' + (run != null && run < 0 ? ' ldno' : '') + '">' + (run != null ? (free && !cut ? '—' : nf(run)) : '—') + '</td><td>' + bs + '</td></tr>';
       } else { var s = r.s; tdir += s.q; tbl += s.q; if (run != null) run = Math.round((run - s.q) * 100) / 100;
         h += '<tr class="ldd"><td>' + E(s.n) + '<small>' + tm + ' · بغیر بکنگ</small></td><td class="n">—</td><td class="n' + (run != null && run < 0 ? ' ldno' : '') + '">' + (run != null ? nf(run) : '—') + '</td><td><span class="ldok">🧾 سیدھا بل ' + nf(s.q) + (s.no ? ' #' + E(s.no) : '') + '</span></td></tr>'; }
     });
     h += '</table>';
     h += '<div class="ldsum"><div>📋 کل بکنگ: <b>' + nf(tb) + '</b></div><div>🧾 بل بنے: <b>' + nf(tbl) + '</b>' + (tdir ? ' (بغیر بکنگ ' + nf(tdir) + ')' : '') + '</div>'
-      + '<div class="' + (tpend ? 'ldno' : 'ldok') + '">' + (tpend ? '❓ بل باقی: <b>' + nf(tpend) + '</b>' : '✅ سب بکنگ کے بل بن گئے') + '</div>'
+      + '<div class="' + (tpend ? 'ldno' : 'ldok') + '">' + (tpend ? '❓ بل باقی: <b>' + nf(tpend) + '</b>' + (tpo ? ' <small class="ldold" style="display:inline">(ان میں ' + nf(tpo) + ' پچھلے دن / مال نہ روکنے والی — آج کے سٹاک سے نہیں کٹیں)</small>' : '') : '✅ سب بکنگ کے بل بن گئے') + '</div>'
       + (run != null ? '<div>📦 بچا مال (حساب سے): <b class="' + (run < 0 ? 'ldno' : '') + '">' + nf(run) + '</b></div>' : '') + '</div>';
     if (!c.rows.length) h += '<div class="rcem">اس مدت میں اس چیز کی کوئی بکنگ یا بل نہیں۔</div>';
     return h;
