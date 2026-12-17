@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#424';
+const APP_VERSION = 'HD#425';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '📼 «ریکارڈر» کا نام اب «بلیک باکس» — ہوم کا بٹن، اندر کا عنوان اور AWC کی گڑبڑ والی خبر۔';   /* HD#424 (مالک کا حکم): صرف نظر آنے والا نام؛ rec / recOpen / pbthd_rec_ ویسے */ const UPDATE_NOTE_423 = '👆 چیز وار کھاتے میں بل (✅ بل بن گیا #… / 🧾 سیدھا بل) دبائیں تو پورا اصل بل کھلتا ہے اور وہی چیز پیلی قطار میں «⬅️ یہ …» کے ساتھ؛ «→ واپس» سے کھاتے پر اسی جگہ۔';   /* HD#423 (مالک کا حکم): rec.js data-r="ldb" / fullHTML(e, hi) / itemsTable hi / .rchi */ const UPDATE_NOTE_422 = '📊 چیز وار کھاتہ: ہر خانے کی لکیریں (ڈبوں میں)، «آزاد مال» کی جگہ «بچا ہوا سٹاک»، لفظ «ایپ» ختم — صرف «سٹاک»۔';   /* HD#422 (مالک کا حکم): rec.js ldHTML / css .ldt */ const UPDATE_NOTE_421 = '🧾 چیز وار کھاتہ صاف: پچھلے دن کی بغیر بل بکنگ لسٹ میں بالکل نہیں (صرف ایپ کے نیلے ڈبے میں)؛ «آزاد مال» اب اندازہ نہیں — ایپ کا اصل سٹاک (ہر بل / چالان پر پہلے → بعد) قطار میں، آخر میں ایپ کا بچا مال اور چوکیدارے کی یاد دہانی۔';   /* HD#421 (مالک کا حکم): rec.js ldCalc st قطاریں / old باہر */ const UPDATE_NOTE_420 = '📅 چیز وار کھاتے میں ہر بکنگ کی اصل تاریخ / وقت — پچھلے دن کی بغیر بل بکنگ نیلی پٹی میں «آج کا مال نہیں روکتی»، اس کا مال «باقی» سے نہیں کٹتا (اب سٹاک سے زیادہ بکنگ کا غلط منفی نہیں)۔';   /* HD#420 (مالک کا حکم — «سٹاک ختم تھا تو بکنگ کیسے؟»): rec.js ldCalc createdAt / bizDay / hold */ const UPDATE_NOTE_419 = '📊 ریکارڈر میں «چیز وار کھاتہ» — تاریخ / 7 دن / مہینہ اور چیز چنیں: اوپر کل سٹاک، نیچے کالموں میں ہر گاہک کی بکنگ، باقی مال اور بل بنا (✅) یا نہیں (❓)؛ مہینے میں گاہک وار خلاصہ۔';   /* HD#419 (مالک کا حکم): rec.js ledOpen / ldCalc */ const UPDATE_NOTE_418 = '📄 ریکارڈر میں ہر بل / بکنگ / منشی کا صفحہ / وصولی / ادائیگی / ریکوری / نقد خریداری / چالان کی پوری شکل («📄 پورا دیکھیں» + 🖨️ پرنٹ)، «🔍 ملائیں» (بکنگ بمقابلہ بل، فرق لال) اور «📒 بقایا کا سفر»۔';   /* HD#418 (مالک کا حکم): rec.js fullHTML / cmpHTML / balHTML — FM#624 / SM#371 کا خانہ f */ const UPDATE_NOTE_417 = '📼 ریکارڈر میں سبزی منڈی کا HTTP 403 ختم — پہلے دکان چنیں (🏪)، پھر اسی دکان کی ہر حرکت لائیو (SM#370 سے)۔';   /* HD#417 (مالک کا حکم): rec.js shops / shopPick / pbthd_rec_SMshop */ const UPDATE_NOTE_416 = '📼 ریکارڈر میں اوپر «→ واپس» اور «🏠 ہوم» بٹن — اب اوپر کی پٹی کے نیچے نہیں چھپتا؛ فون کا پیچھے والا بٹن بھی ہیلپ ڈیسک پر لاتا ہے۔';   /* HD#416 (مالک کا حکم): rec.js bk / hm / popstate */ const UPDATE_NOTE_415 = '📼 ریکارڈر میں نئی قسمیں: بیوپاری، نقد خریداری، خرچہ، منظوری والا بل، ریکوری، سبزی / ریٹ، ملازم / لاگ اِن، بل رکا۔';   /* HD#415 */ const UPDATE_NOTE_414 = '📼 ریکارڈر اب صرف ڈویلپر پینل والے پاس ورڈ سے کھلتا ہے (ای میل نہیں) — ایک بار میں فروٹ منڈی اور سبزی منڈی دونوں۔ ';   /* HD#414 (مالک کا حکم): rec.js DEV_ID */ const UPDATE_NOTE_413 = '📼 ریکارڈر میں اب سبزی منڈی بھی —فروٹ منڈی اور سبزی منڈی کی ہر حرکت (سٹاک، چالان، بکنگ، بل، وصولی، ادائیگی) لائیو: وقت، بندہ، پہلے → بعد؛ دن / وقت / چیز / بندہ / قسم سے چھانٹی؛ ہر گڑبڑ کا ٹکٹ AWC میں خود۔';   /* HD#412 (مالک کا حکم، ہیلپ ڈیسک #704): rec.js + ہوم بٹن rec + awKind 📼 REC-ALERT۔ HD#411 (مالک کا حکم): prOrders / prEarn۔ HD#410 (مالک کا حکم): .zpPlay منفی حاشیہ، حرکت ختم۔ HD#409 (مالک کا حکم): .zpPlay::before (index.html)۔ HD#408 (مالک کا حکم): zPlayBox / zOrdBar / PLAY_TOP۔ HD#407 (مالک کا حکم): playRepOld۔ HD#406 (مالک کا حکم): prLine۔ HD#405 (مالک کا حکم): playHubOpen + playRepOpen۔ HD#404 (مالک کا حکم): widget.js drvTip۔ HD#403: سبزی منڈی کا نیا گھر۔ HD#402 (مالک کا حکم): PERMA P1b۔ HD#401: AWC کی ہر خبر پر گاہک کا نام اور 📞 نمبر نمایاں (نمبر دبا کر کال) + اوپر چلتی پٹی میں بھی۔';   /* HD#401 (مالک کا حکم)۔ HD#400: AWC اب سب ایپس میں۔ HD#399: تبدیلی نامہ رد ہو تو «NOT ACCEPTED — TRY 2» والی نئی گٹھڑی خود ڈاؤن لوڈ — تازہ فائلیں + رد شدہ EDITS + سبب؛ سیدھی فری Claude کو دیں۔';   /* HD#399 (مالک کا حکم): edRetryBundle۔ HD#398: تبدیلی نامہ */   /* HD#398 (مالک کا حکم): editUpGo / edParse / EDFMT — تفصیل zipUpGo کے اوپر۔ HD#397 (مالک کا حکم، 15 دسمبر 2026): zipTrack — زپ ریپو سے غائب ہو کر 3 منٹ میں main پر ورژن نہ آئے (یا 10 منٹ) تو zipFailAwc → [AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL (workflow لاگ کی ❌ لائنیں)، ہر ورژن ایک بار (pbthd_zipfail)۔ HD#394 (مالک، 15 دسمبر 2026): ریپو کا نام مالک نے MR کیا — APPS repo + APKS web /MR/۔ HD#393 (مالک کا حکم، 15 دسمبر 2026): Medicine Record کا مخفف MR (zips.js pre)، پرانا /MS/ → /MR/ (MS/index.html)؛ ایپ id MS ویسی۔ HD#392 (مالک کا حکم، 15 دسمبر 2026): MS ایپ کا نام Medicine Record (id / ریپو MS ویسے)۔ HD#391 (PBT-PLAN قدم 3، 15 دسمبر 2026): widget.js میں «ایپ کا تالا» (TWA referrer → اپنا فولڈر)۔ HD#390 (مالک کا حکم، 15 دسمبر 2026): نظر آنے والا نام AWC؛ HD#395 (مالک کا حکم): کوڈ کے اندر بھی ہر جگہ AWC (ٹیب id 'awc'، پرانا 'awc' خود 'awc' بنتا ہے)؛ چھوٹے نام aw، awOpen… ویسے */
+const UPDATE_NOTE = '🚨 بلیک باکس میں گڑبڑ لال + اوپر پاپ اپ (دبائیں تو سیدھا وہاں) · ⭐ اوپر ریویو کی پٹی · 🏦 کمائی کی ادائیگی کا بٹن اب Play Console (Payments profile)۔'; const UPDATE_NOTE_424 = '📼 «ریکارڈر» کا نام اب «بلیک باکس» — ہوم کا بٹن، اندر کا عنوان اور AWC کی گڑبڑ والی خبر۔';   /* HD#424 (مالک کا حکم): صرف نظر آنے والا نام؛ rec / recOpen / pbthd_rec_ ویسے */ const UPDATE_NOTE_423 = '👆 چیز وار کھاتے میں بل (✅ بل بن گیا #… / 🧾 سیدھا بل) دبائیں تو پورا اصل بل کھلتا ہے اور وہی چیز پیلی قطار میں «⬅️ یہ …» کے ساتھ؛ «→ واپس» سے کھاتے پر اسی جگہ۔';   /* HD#423 (مالک کا حکم): rec.js data-r="ldb" / fullHTML(e, hi) / itemsTable hi / .rchi */ const UPDATE_NOTE_422 = '📊 چیز وار کھاتہ: ہر خانے کی لکیریں (ڈبوں میں)، «آزاد مال» کی جگہ «بچا ہوا سٹاک»، لفظ «ایپ» ختم — صرف «سٹاک»۔';   /* HD#422 (مالک کا حکم): rec.js ldHTML / css .ldt */ const UPDATE_NOTE_421 = '🧾 چیز وار کھاتہ صاف: پچھلے دن کی بغیر بل بکنگ لسٹ میں بالکل نہیں (صرف ایپ کے نیلے ڈبے میں)؛ «آزاد مال» اب اندازہ نہیں — ایپ کا اصل سٹاک (ہر بل / چالان پر پہلے → بعد) قطار میں، آخر میں ایپ کا بچا مال اور چوکیدارے کی یاد دہانی۔';   /* HD#421 (مالک کا حکم): rec.js ldCalc st قطاریں / old باہر */ const UPDATE_NOTE_420 = '📅 چیز وار کھاتے میں ہر بکنگ کی اصل تاریخ / وقت — پچھلے دن کی بغیر بل بکنگ نیلی پٹی میں «آج کا مال نہیں روکتی»، اس کا مال «باقی» سے نہیں کٹتا (اب سٹاک سے زیادہ بکنگ کا غلط منفی نہیں)۔';   /* HD#420 (مالک کا حکم — «سٹاک ختم تھا تو بکنگ کیسے؟»): rec.js ldCalc createdAt / bizDay / hold */ const UPDATE_NOTE_419 = '📊 ریکارڈر میں «چیز وار کھاتہ» — تاریخ / 7 دن / مہینہ اور چیز چنیں: اوپر کل سٹاک، نیچے کالموں میں ہر گاہک کی بکنگ، باقی مال اور بل بنا (✅) یا نہیں (❓)؛ مہینے میں گاہک وار خلاصہ۔';   /* HD#419 (مالک کا حکم): rec.js ledOpen / ldCalc */ const UPDATE_NOTE_418 = '📄 ریکارڈر میں ہر بل / بکنگ / منشی کا صفحہ / وصولی / ادائیگی / ریکوری / نقد خریداری / چالان کی پوری شکل («📄 پورا دیکھیں» + 🖨️ پرنٹ)، «🔍 ملائیں» (بکنگ بمقابلہ بل، فرق لال) اور «📒 بقایا کا سفر»۔';   /* HD#418 (مالک کا حکم): rec.js fullHTML / cmpHTML / balHTML — FM#624 / SM#371 کا خانہ f */ const UPDATE_NOTE_417 = '📼 ریکارڈر میں سبزی منڈی کا HTTP 403 ختم — پہلے دکان چنیں (🏪)، پھر اسی دکان کی ہر حرکت لائیو (SM#370 سے)۔';   /* HD#417 (مالک کا حکم): rec.js shops / shopPick / pbthd_rec_SMshop */ const UPDATE_NOTE_416 = '📼 ریکارڈر میں اوپر «→ واپس» اور «🏠 ہوم» بٹن — اب اوپر کی پٹی کے نیچے نہیں چھپتا؛ فون کا پیچھے والا بٹن بھی ہیلپ ڈیسک پر لاتا ہے۔';   /* HD#416 (مالک کا حکم): rec.js bk / hm / popstate */ const UPDATE_NOTE_415 = '📼 ریکارڈر میں نئی قسمیں: بیوپاری، نقد خریداری، خرچہ، منظوری والا بل، ریکوری، سبزی / ریٹ، ملازم / لاگ اِن، بل رکا۔';   /* HD#415 */ const UPDATE_NOTE_414 = '📼 ریکارڈر اب صرف ڈویلپر پینل والے پاس ورڈ سے کھلتا ہے (ای میل نہیں) — ایک بار میں فروٹ منڈی اور سبزی منڈی دونوں۔ ';   /* HD#414 (مالک کا حکم): rec.js DEV_ID */ const UPDATE_NOTE_413 = '📼 ریکارڈر میں اب سبزی منڈی بھی —فروٹ منڈی اور سبزی منڈی کی ہر حرکت (سٹاک، چالان، بکنگ، بل، وصولی، ادائیگی) لائیو: وقت، بندہ، پہلے → بعد؛ دن / وقت / چیز / بندہ / قسم سے چھانٹی؛ ہر گڑبڑ کا ٹکٹ AWC میں خود۔';   /* HD#412 (مالک کا حکم، ہیلپ ڈیسک #704): rec.js + ہوم بٹن rec + awKind 📼 REC-ALERT۔ HD#411 (مالک کا حکم): prOrders / prEarn۔ HD#410 (مالک کا حکم): .zpPlay منفی حاشیہ، حرکت ختم۔ HD#409 (مالک کا حکم): .zpPlay::before (index.html)۔ HD#408 (مالک کا حکم): zPlayBox / zOrdBar / PLAY_TOP۔ HD#407 (مالک کا حکم): playRepOld۔ HD#406 (مالک کا حکم): prLine۔ HD#405 (مالک کا حکم): playHubOpen + playRepOpen۔ HD#404 (مالک کا حکم): widget.js drvTip۔ HD#403: سبزی منڈی کا نیا گھر۔ HD#402 (مالک کا حکم): PERMA P1b۔ HD#401: AWC کی ہر خبر پر گاہک کا نام اور 📞 نمبر نمایاں (نمبر دبا کر کال) + اوپر چلتی پٹی میں بھی۔';   /* HD#401 (مالک کا حکم)۔ HD#400: AWC اب سب ایپس میں۔ HD#399: تبدیلی نامہ رد ہو تو «NOT ACCEPTED — TRY 2» والی نئی گٹھڑی خود ڈاؤن لوڈ — تازہ فائلیں + رد شدہ EDITS + سبب؛ سیدھی فری Claude کو دیں۔';   /* HD#399 (مالک کا حکم): edRetryBundle۔ HD#398: تبدیلی نامہ */   /* HD#398 (مالک کا حکم): editUpGo / edParse / EDFMT — تفصیل zipUpGo کے اوپر۔ HD#397 (مالک کا حکم، 15 دسمبر 2026): zipTrack — زپ ریپو سے غائب ہو کر 3 منٹ میں main پر ورژن نہ آئے (یا 10 منٹ) تو zipFailAwc → [AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL (workflow لاگ کی ❌ لائنیں)، ہر ورژن ایک بار (pbthd_zipfail)۔ HD#394 (مالک، 15 دسمبر 2026): ریپو کا نام مالک نے MR کیا — APPS repo + APKS web /MR/۔ HD#393 (مالک کا حکم، 15 دسمبر 2026): Medicine Record کا مخفف MR (zips.js pre)، پرانا /MS/ → /MR/ (MS/index.html)؛ ایپ id MS ویسی۔ HD#392 (مالک کا حکم، 15 دسمبر 2026): MS ایپ کا نام Medicine Record (id / ریپو MS ویسے)۔ HD#391 (PBT-PLAN قدم 3، 15 دسمبر 2026): widget.js میں «ایپ کا تالا» (TWA referrer → اپنا فولڈر)۔ HD#390 (مالک کا حکم، 15 دسمبر 2026): نظر آنے والا نام AWC؛ HD#395 (مالک کا حکم): کوڈ کے اندر بھی ہر جگہ AWC (ٹیب id 'awc'، پرانا 'awc' خود 'awc' بنتا ہے)؛ چھوٹے نام aw، awOpen… ویسے */
 const DEV_PHONE = '03206793793';
 
 const APPS = [
@@ -1525,11 +1525,14 @@ let PRP = null;
 const PR_BK = 'pbthd_playBkt', prRevK = p => 'pbthd_playRev_' + p, prRepK = p => 'pbthd_playRep_' + p;
 const prJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || '') || d; } catch (e) { return d; } };
 const prSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-function playRepOpen(id) {
+function playRepOpen(id, hi) {
   const a = appOf(id), pkg = PLAY_PKG[id];
-  PRP = { id, pkg, f: 'all', ed: '', rep: prJ(prRepK(pkg), null), revs: prJ(prRevK(pkg), []), busy: false, msg: '' };
+  PRP = { id, pkg, f: 'all', ed: '', hi: hi || '', rep: prJ(prRepK(pkg), null), revs: prJ(prRevK(pkg), []), busy: false, msg: '' };
+  /* HD#425: صفحہ کھلا = اس ایپ کے سب ریویو دیکھ لیے (⭐ پٹی سے 🆕 ہٹ جائے) */
+  try { const s = prJ(PR_SEEN, {}); s[id] = Math.max(s[id] || 0, ...PRP.revs.map(r => r.at || 0), 1); prSet(PR_SEEN, s); window.__tkDraw && window.__tkDraw(); } catch (e) {}
   sheet(`<h2>📊 ${esc(ZN(a))} — ریٹنگ اور ریویو<button class="x" data-act="close">✕</button></h2><div id="prB"></div>`);
   playRepDraw();
+  if (hi) setTimeout(() => { const el = document.getElementById('prR_' + hi); if (el) try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }, 300);
   playRepLoad();
 }
 function playRepBucket() {
@@ -1544,15 +1547,48 @@ async function playRepLoad() {
   let j; try { j = await playCall({ pkg: PRP.pkg, act: 'report', bucket: localStorage.getItem(PR_BK) || '' }); } catch (e) { j = { ok: false, msg: e.message }; }
   if (!PRP) return; PRP.busy = false;
   if (!j || !j.ok) { PRP.msg = '❌ ' + playWhy(j || {}); playRepDraw(); return; }
-  /* ریویو جمع: نئے اوپر، پرانے ویسے (گوگل 7 دن بعد نہیں دیتا) */
-  const M = new Map((PRP.revs || []).map(r => [r.id, r]));
-  (j.reviews || []).forEach(r => { const o = M.get(r.id) || {}; M.set(r.id, Object.assign(o, r, { reply: r.reply || o.reply || '', seen: o.seen || Date.now() })); });
-  PRP.revs = [...M.values()].sort((x, y) => (y.at || 0) - (x.at || 0)).slice(0, 4000);
-  prSet(prRevK(PRP.pkg), PRP.revs);
-  PRP.rep = { at: Date.now(), installs: j.installs || null, rating: j.rating || null, sales: j.sales || null, months: j.months || [], orders: j.orders || [], earn: j.earn || null, earnMonths: j.earnMonths || [], errs: j.errs || {} };   /* HD#411: orders + earn */
-  prSet(prRepK(PRP.pkg), PRP.rep);
+  const m = prMerge(PRP.pkg, j); PRP.revs = m.revs; PRP.rep = m.rep;
   playRepDraw();
 }
+/* ریویو جمع: نئے اوپر، پرانے ویسے (گوگل 7 دن بعد نہیں دیتا) — HD#425: صفحہ اور اوپر والی ⭐ پٹی دونوں یہی */
+function prMerge(pkg, j) {
+  const M = new Map(prJ(prRevK(pkg), []).map(r => [r.id, r]));
+  (j.reviews || []).forEach(r => { const o = M.get(r.id) || {}; M.set(r.id, Object.assign(o, r, { reply: r.reply || o.reply || '', seen: o.seen || Date.now() })); });
+  const revs = [...M.values()].sort((x, y) => (y.at || 0) - (x.at || 0)).slice(0, 4000);
+  prSet(prRevK(pkg), revs);
+  const rep = { at: Date.now(), installs: j.installs || null, rating: j.rating || null, sales: j.sales || null, months: j.months || [], orders: j.orders || [], earn: j.earn || null, earnMonths: j.earnMonths || [], errs: j.errs || {} };   /* HD#411: orders + earn */
+  prSet(prRepK(pkg), rep);
+  return { revs, rep };
+}
+/* ⭐ HD#425 (مالک کا حکم، 17 دسمبر 2026): ہیلپ ڈیسک کی اوپر والی پٹیوں میں «⭐ ریویو» کی پٹی — پلے اسٹور ایپس (AIO POS، My City Shines…؛ الماری والی نہیں)
+   کے پچھلے 7 دن کے ریویو، نئے آگے؛ 🆕 = ابھی ریویو کا صفحہ نہیں کھولا۔ ٹچ = اسی ایپ کا «ریٹنگ اور ریویو» صفحہ، وہی ریویو پیلا۔
+   صرف مالک؛ گوگل سے ہر 60 منٹ (ہیلپ ڈیسک کھلا ہو تو) خود تازہ — کوئی پیغام / نوٹیفکیشن نہیں۔ */
+const PR_SEEN = 'pbthd_playRevSeen';
+function prRvApps() { return Object.keys(PLAY_PKG).filter(id => { try { return !(window.hdArchived && window.hdArchived().includes(id)); } catch (e) { return true; } }); }
+window.hdRevRow = function (cf) {
+  try {
+    const now = Date.now(), seen = prJ(PR_SEEN, {}), L = [];
+    prRvApps().forEach(id => prJ(prRevK(PLAY_PKG[id]), []).forEach(r => { if (r && (r.at || 0) > now - 7 * 864e5) L.push({ id, r, nw: (r.at || 0) > (seen[id] || 0) }); }));
+    if (!L.length) return null;
+    L.sort((p, q) => (q.nw - p.nw) || ((q.r.at || 0) - (p.r.at || 0)));
+    const nn = L.filter(x => x.nw).length, sp = (cf && cf.sp) || 1;
+    const one = x => '<span class="tkI" data-rv="' + esc(x.id + '|' + x.r.id) + '">' + (x.nw ? '🆕 ' : '') + '<b style="background:rgba(255,255,255,.22);border-radius:6px;padding:1px 5px">' + esc(ZN(appOf(x.id))) + '</b> ' + '★'.repeat(Math.max(0, Math.min(5, Math.round(x.r.star || 0)))) + ' ' + esc(x.r.name || 'A Google user') + (x.r.text ? ': ' + esc(String(x.r.text).slice(0, 110)) : '') + (x.r.reply ? ' ↩️' : '') + '</span>';
+    return ['<div class="tkR" style="background:' + (nn ? '#a16207' : '#854d0e') + '">', '<span class="tkL" data-k="rv" style="background:#713f12">⭐ ریویو ' + (nn ? nn + ' 🆕' : L.length) + ' ⚙️</span><div class="tkW"><span class="tkT" style="color:#fff;animation-name:' + ((cf && cf.dir) === 'rl' ? 'tkM' : 'tkMr') + ';animation-duration:' + Math.round(Math.max(20, L.length * 12) / sp) + 's">' + L.slice(0, 15).map(one).join(' ◆ ') + '</span></div>'];
+  } catch (e) { return null; }
+};
+window.hdRevOpen = function (id, rid) {
+  try { const r0 = document.getElementById('recSh'); if (r0) r0.remove(); } catch (e) {}
+  playRepOpen(id, rid);
+};
+let prPullAt = 0, prPulling = false;
+window.hdRevPull = async function (force) {
+  if (prPulling || !(window.Store && Store.isOwner && Store.isOwner()) || document.hidden) return;
+  if (!force && Date.now() - prPullAt < 60 * 60e3) return;
+  prPulling = true; prPullAt = Date.now();
+  try { for (const id of prRvApps()) { try { const j = await playCall({ pkg: PLAY_PKG[id], act: 'report', bucket: localStorage.getItem(PR_BK) || '' }); if (j && j.ok) prMerge(PLAY_PKG[id], j); } catch (e) {} } }
+  finally { prPulling = false; try { window.__tkDraw && window.__tkDraw(); } catch (e) {} }
+};
+setTimeout(function prTick() { try { window.hdRevPull(false); } catch (e) {} setTimeout(prTick, 5 * 60e3); }, 15e3);
 const PR_WHY = {
   reviews: 'ریویو: سروس اکاؤنٹ کو «Reply to reviews» کی اجازت دیں (Play Console ← Users and permissions)۔',
   installs: 'ڈاؤن لوڈ: سروس اکاؤنٹ کو «View app information and download bulk reports» کی اجازت دیں۔',
@@ -1592,7 +1628,7 @@ function playRepDraw() {
   const fb = (v, t) => `<button class="tb" data-act="prF" data-id="${v}" style="border-radius:18px;${F === v ? 'background:#c2e7ff;color:#001d35;border-color:#c2e7ff' : ''}">${t}</button>`;
   const revHtml = list.slice(0, 200).map(r => {
     const i = esc(r.id), ed = PRP.ed === r.id || !r.reply;
-    return `<div style="${card}">
+    return `<div id="prR_${i}" style="${card}${PRP.hi === r.id ? ';background:#fef9c3;border:2.5px solid #ca8a04' : ''}">
       <div style="display:flex;align-items:center;gap:8px"><span style="width:34px;height:34px;border-radius:50%;background:#8ab4f8;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800">${esc((r.name || '?').trim().charAt(0).toUpperCase())}</span>
         <div style="flex:1;min-width:0"><b dir="auto">${esc(r.name || 'A Google user')}</b><div>${prStars(r.star, 14)} <small style="color:#5f6368" dir="ltr">${esc(prD(r.at))}</small></div></div></div>
       <div dir="auto" style="margin:8px 0;font-size:15px;white-space:pre-wrap">${esc(r.text || '')}</div>
@@ -1648,9 +1684,17 @@ function prEarn(R) {
       ${Object.keys(e.types).map(t => `<div style="display:flex;justify-content:space-between;font-size:13px;color:#3c4043"><span>${esc(PR_TT[t] || t)}</span><span dir="ltr">${prN(e.types[t])}</span></div>`).join('')}
       <small style="color:#5f6368">📅 گوگل یہ رقم عموماً <b dir="ltr">${esc(pay(m))}</b> کے آس پاس بھیجتا ہے (اکاؤنٹ کی کل رقم کم از کم حد سے زیادہ ہو تو)، بینک میں 2 سے 5 کاروباری دن۔</small></div>`; }).join('')
     : `<div><small style="color:#5f6368">${R.at ? 'پچھلے 3 مہینوں کی «آپ کا حصہ» رپورٹ ابھی نہیں / اس ایپ کی کمائی نہیں (گوگل یہ رپورٹ مہینہ ختم ہونے کے چند دن بعد بناتا ہے)۔' : '—'}</small></div>`;
-  return `<div style="${card}"><b>🏦 آپ کا حصہ (گوگل کی فیس اور ٹیکس کٹنے کے بعد)</b>${body}
-    <a class="bigBtn" href="https://payments.google.com/gp/w/home/activity" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:#188038;color:#fff;margin-top:8px">🏦 ادائیگی دیکھیں — میزان بینک میں گئی یا نہیں</a>
-    <small style="color:#5f6368">پیسے بینک میں بھیجے گئے یا نہیں، یہ گوگل صرف Payments profile ← Activity میں دکھاتا ہے (یہ بٹن وہی کھولتا ہے)؛ وہاں «Payment sent» والی لائن۔ رقم پوری ڈویلپر اکاؤنٹ کی سب ایپس کی اکٹھی جاتی ہے۔</small></div>`;
+  /* 🏦 HD#425 (مالک کا حکم — «بٹن صرف میری خریداری (Claude) دکھاتا ہے، کمائی / ادائیگی نہیں»): payments.google.com پہلے آپ کا ذاتی (خریدار) پروفائل کھولتا ہے —
+     کمائی والا (Google Play ڈویلپر / merchant) پروفائل الگ ہے: اب بٹن Play Console کھولتا ہے (وہاں Setup / Settings ← Payments profile ← View payments profile)،
+     اور دوسرا بٹن payments.google.com مگر ساتھ طریقہ کہ اوپر دائیں سے پروفائل بدلیں۔ ساتھ سب مہینوں کا جوڑ + کم از کم حد (USD وائر $100 / مقامی کرنسی $1)۔ */
+  const tot = {}; ms.forEach(m => { const e = E[m]; tot[e.cur] = Math.round(((tot[e.cur] || 0) + (+e.net || 0)) * 100) / 100; });
+  const totH = Object.keys(tot).length ? `<div style="background:#e6f4ea;border-radius:12px;padding:8px 10px;margin-top:8px"><div style="display:flex;justify-content:space-between;gap:8px"><b>🧮 ان ${ms.length} مہینوں کا کل حصہ</b><b dir="ltr" style="font:800 20px Arial,sans-serif;color:#188038">${Object.keys(tot).map(c => esc(c) + ' ' + prN(tot[c])).join(' + ')}</b></div>
+      <small style="color:#3c4043;line-height:1.9">⚠️ گوگل رقم تب ہی بھیجتا ہے جب اکاؤنٹ کا کل جمع شدہ بیلنس کم از کم حد سے زیادہ ہو: <b>USD وائر ٹرانسفر</b> والے اکاؤنٹ میں <b dir="ltr">US$100</b>، مقامی کرنسی والے میں <b dir="ltr">US$1</b>۔ حد سے کم ہو تو رقم ضائع نہیں ہوتی — اگلے مہینوں میں جمع ہوتی رہتی ہے اور حد پوری ہوتے ہی اگلی 15 تاریخ کو اکٹھی آتی ہے۔ آپ کے پروفائل کا طریقہ نیچے والے بٹن سے «Payments profile» میں لکھا ہوتا ہے۔</small></div>` : '';
+  return `<div style="${card}"><b>🏦 آپ کا حصہ (گوگل کی فیس اور ٹیکس کٹنے کے بعد)</b>${body}${totH}
+    <a class="bigBtn" href="https://play.google.com/console/developers" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;background:#188038;color:#fff;margin-top:8px">🏦 کمائی کی ادائیگی دیکھیں — Play Console</a>
+    <div style="background:#f8fafd;border-radius:12px;padding:8px 10px;margin-top:6px;font-size:13.5px;line-height:2">کھلنے کے بعد: بائیں مینو میں <b dir="ltr">Setup</b> (یا <b dir="ltr">Settings</b>) ← <b dir="ltr">Payments profile</b> ← <b dir="ltr">View payments profile</b> ← <b dir="ltr">Activity / Transactions</b>۔ وہاں: <b dir="ltr">Payment sent</b> = میزان بینک کو بھیج دی؛ <b dir="ltr">Unpaid earnings / Balance</b> = ابھی جمع ہو رہی ہے (حد پوری نہیں)۔</div>
+    <a class="tb" href="https://payments.google.com/gp/w/home/activity" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:8px;min-height:40px;line-height:40px;border-radius:12px;font-weight:700">💳 payments.google.com (دوسرا راستہ)</a>
+    <small style="color:#5f6368">اس صفحے پر پہلے آپ کا ذاتی خریداری والا پروفائل کھلتا ہے (اسی لیے وہاں Claude کی خریداری دکھتی ہے)۔ اوپر دائیں نام / پروفائل پر ٹچ کر کے <b>Google Play والا (کاروباری) پروفائل</b> چنیں — تب کمائی اور ادائیگی نظر آئے گی۔ رقم پوری ڈویلپر اکاؤنٹ کی سب ایپس کی اکٹھی جاتی ہے۔</small></div>`;
 }
 /* HD#407 (مالک کا حکم، 16 دسمبر 2026): «📥 پرانے سب ریویو» — worker act:'reviews_old' (بالٹی کی ماہانہ reviews CSV، شروع سے)؛
    جمع شدہ میں ملائیں: پہلے سے موجود (API والا، نام کے ساتھ) ویسا، صرف خالی جواب CSV سے بھریں؛ نیا ہو تو جوڑیں۔ صرف بٹن دبانے پر۔ */
