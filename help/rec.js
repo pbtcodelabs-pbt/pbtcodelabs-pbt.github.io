@@ -64,7 +64,11 @@
   function css() {
     if ($('#recCss')) return;
     var s = document.createElement('style'); s.id = 'recCss';
-    s.textContent = '#recSh{position:fixed;left:0;right:0;bottom:0;top:var(--tkH,0px);z-index:9000;background:#f8fafc;display:flex;flex-direction:column;direction:rtl;font-family:inherit}'
+    s.textContent = '.ldbtn{border:2px solid #0f766e;background:#ccfbf1;color:#134e4a;border-radius:10px;padding:4px 10px;font:inherit;font-weight:800;cursor:pointer}'
+      + '.ldtop{background:#ecfdf5;border:2px solid #10b981;border-radius:14px;padding:8px 12px;margin:6px 0}.ldn{font-size:20px;font-weight:900}.ldn small{font-size:13px;color:#475569}.ldbig{font-size:22px;font-weight:800}.ldbig b{font-size:30px;color:#065f46}'
+      + '.ldt{width:100%;border-collapse:collapse;font-size:15px;margin-top:4px}.ldt th{background:#0f766e!important;color:#fff!important;padding:6px 4px;font-weight:800}.ldt td{border-bottom:1px solid #e2e8f0;padding:6px 4px;vertical-align:top}.ldt td.n{text-align:center;font-weight:900;font-size:17px;direction:ltr}.ldt small{display:block;color:#64748b;font-size:11px;direction:ltr;text-align:right}'
+      + '.ldok{color:#15803d;font-weight:800}.ldno{color:#dc2626!important;font-weight:900}.ldx td{color:#94a3b8}.ldd td{background:#f8fafc}.ldsum{margin-top:10px;background:#f1f5f9;border-radius:12px;padding:8px 12px;font-size:16px;line-height:2}.ldsum b{font-size:19px}'
+      + '#recSh{position:fixed;left:0;right:0;bottom:0;top:var(--tkH,0px);z-index:9000;background:#f8fafc;display:flex;flex-direction:column;direction:rtl;font-family:inherit}'
       + '#recSh .rchd{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(135deg,#166534,#14532d);color:#fff}'
       + '#recSh .rchd b{flex:1;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#recSh button{width:auto;min-width:0;min-height:0;margin:0;box-shadow:none;flex:0 0 auto}#recSh .rchd button{border:0;border-radius:10px;padding:6px 12px;font-size:16px!important;background:rgba(255,255,255,.18);color:#fff;font:inherit;cursor:pointer}'
       + '#recSh .rcap{display:flex;gap:6px;padding:8px 10px 0;flex-wrap:wrap}#recSh .rcap button{border:1px solid #cbd5e1;background:#fff;color:#14532d;border-radius:999px;padding:4px 14px;font:inherit;font-size:14px!important;cursor:pointer}'
@@ -102,7 +106,7 @@
       + '<div class="rcfl"><select data-f="day"><option value="0">آج</option><option value="1">کل</option><option value="2">پرسوں</option><option value="3">3 دن پہلے</option><option value="4">4 دن پہلے</option><option value="5">5 دن پہلے</option><option value="6">6 دن پہلے</option></select>'
       + '<input data-f="from" type="time" title="سے"><input data-f="to" type="time" title="تک">'
       + '<input data-f="q" type="search" placeholder="🔍 چیز / گاہک / بل نمبر"><input data-f="who" type="search" placeholder="👤 بندہ / فون">'
-      + '<select data-f="k"><option value="">سب قسمیں</option>' + Object.keys(KN).map(function (k) { return '<option value="' + k + '">' + KN[k] + '</option>'; }).join('') + '<option value="!">⚠️ صرف مشکوک</option><option value="~">☁️ / ⚙️ ایپ خود</option></select></div>'
+      + '<select data-f="k"><option value="">سب قسمیں</option>' + Object.keys(KN).map(function (k) { return '<option value="' + k + '">' + KN[k] + '</option>'; }).join('') + '<option value="!">⚠️ صرف مشکوک</option><option value="~">☁️ / ⚙️ ایپ خود</option></select><button data-r="led" class="ldbtn">📊 چیز وار کھاتہ</button></div>'
       + '<div class="rcst" data-r="st"></div><div class="rcob" data-r="ob" style="display:none"></div><div class="rcls" data-r="ls"></div>';
     o.addEventListener('click', function (e) {
       var b = e.target.closest('[data-r]'); if (!b) return;
@@ -122,9 +126,10 @@
       else if (r === 'shop') { shopSet({ p: b.dataset.p, n: b.dataset.n }); refresh(true); }
       else if (r === 'spgo') { var v = String(($('[data-l="sp"]', o) || {}).value || '').replace(/[^0-9A-Za-z-]/g, '').toUpperCase(); if (/^\d{10,13}-[A-Z0-9]{8}$/.test(v)) { shopSet({ p: 'shops/' + v + '/data/', n: v }); refresh(true); } }
       else if (r === 'shc') { shopSet(null); refresh(true); }
+      else if (r === 'led') ledOpen();
     });
     o.addEventListener('input', function (e) { var f = e.target.dataset.f; if (!f || f === 'day') return; F[f] = e.target.value; draw(); });
-    o.addEventListener('change', function (e) { var f = e.target.dataset.f; if (f === 'day') { F.day = +e.target.value; refresh(true); } else if (f === 'k') { F.k = e.target.value; draw(); } });
+    o.addEventListener('change', function (e) { var lg = e.target.dataset.lg; if (lg) { LG[lg] = e.target.value; if (lg === 'rng') ledOpen(); else { var m1 = $('.rcpp', o); if (m1) m1.innerHTML = ldHTML(); } return; } var f = e.target.dataset.f; if (f === 'day') { F.day = +e.target.value; refresh(true); } else if (f === 'k') { F.k = e.target.value; draw(); } });
     document.body.appendChild(o); return o;
   }
   /* HD#414 (مالک: «کوئی پاس ورڈ نہیں مانتا»): ای میل کا خانہ ختم — دونوں ایپس کا فائربیس ڈویلپر اکاؤنٹ وہی ہے جو ایپ کے اپنے کوڈ میں FB_DEV_EMAIL
@@ -277,6 +282,98 @@
     L.forEach(function (x) { var isB = (x.k === 'cu' || x.k === 'sp') && x.b != null;
       h += '<tr class="' + (x.w ? 'rd' : isB ? 'gr' : '') + '"><td class="n">' + hm(x.t) + '</td><td>' + (KN[x.k] || E(x.k)) + ' — ' + E(x.x) + ' <span style="color:#64748b;font-size:12px">👤' + E(x.u || '—') + '</span>' + (x.f ? ' <a data-r="full" data-i="' + E(x.i) + '" style="cursor:pointer;color:#166534">📄</a>' : '') + '</td><td class="n">' + (isB ? nf(x.b) + ' → <b>' + nf(x.a) + '</b>' : '') + '</td></tr>'; });
     return h + '</table>' + (L.length ? '' : '<div class="rcem">کوئی لائن نہیں</div>');
+  }
+  /* 📊 HD#419 (مالک کا حکم، 17 دسمبر 2026 — «کہانی کا پیرا سمجھ نہیں آتا، کالم بنائیں»): چیز وار کھاتہ — تاریخ / مہینہ + چیز چنیں:
+     اوپر موٹا کل سٹاک (شروع + آمد)، نیچے ہر بکنگ ایک لائن: گاہک | بک | باقی (چلتا) | بل (✅ بن گیا / ❓ سرخ ابھی نہیں)؛ بغیر بکنگ سیدھا بل بھی؛
+     مہینہ ہو تو اوپر گاہک وار خلاصہ (بک / بل / باقی)۔ صرف ہیلپ ڈیسک میں — دکان کی ایپ میں کبھی نہیں (FM#625 / SM#372)۔ */
+  var LG = { item: '', rng: '0', D: [], cache: {} };
+  function N(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function qOf(e, it) { var q = 0; ((e.f && e.f.it) || []).forEach(function (r) { if (r && N(r[0]) === it) q += +r[1] || 0; }); return Math.round(q * 100) / 100; }
+  function ldKeys(r) {
+    var now = Date.now(), ks = [], i;
+    if (r === '7') for (i = 6; i >= 0; i--) ks.push(dayKey(now - i * 864e5));
+    else if (r === 'm') { var d = new Date(); for (i = d.getDate() - 1; i >= 0; i--) ks.push(dayKey(now - i * 864e5)); }
+    else ks.push(dayKey(now - (+r || 0) * 864e5));
+    return ks;
+  }
+  async function ldLoad() {
+    var ks = ldKeys(LG.rng), out = [], today = dayKey(Date.now()), sp = F.app === 'SM' ? ((shopGet() || {}).p || '') : '';
+    for (var i = 0; i < ks.length; i++) {
+      var ck = F.app + '|' + sp + '|' + ks[i], d = ks[i] !== today && LG.cache[ck];
+      if (!d) { d = await load(F.app, ks[i]); if (!Array.isArray(d)) d = []; if (ks[i] !== today) LG.cache[ck] = d; }
+      out = out.concat(d);
+    }
+    LG.D = out.slice().sort(function (a, b) { return a.t - b.t; });
+  }
+  function ldItems() {
+    var m = {};
+    LG.D.forEach(function (e) { if ((e.k === 'bk' || e.k === 'bl') && e.f && e.f.it) e.f.it.forEach(function (r) { var n = String(r && r[0] || '').trim(); if (n) m[N(n)] = n; }); });
+    return Object.keys(m).sort(function (a, b) { return m[a].localeCompare(m[b]); }).map(function (k) { return { k: k, n: m[k] }; });
+  }
+  function dmy(t) { var d = new Date(t); return d.getDate() + '/' + (d.getMonth() + 1); }
+  function ldCalc(it) {
+    var D = LG.D, multi = LG.rng === '7' || LG.rng === 'm';
+    var st = D.filter(function (e) { return e.k === 'st' && N(e.n) === it && e.f; });
+    var open = st.length && st[0].f.b != null ? +st[0].f.b : null, close = st.length && st[st.length - 1].f.a != null ? +st[st.length - 1].f.a : null;
+    var inq = 0; D.forEach(function (e) { if (e.k === 'ch' && N(e.n) === it && /📥 نیا چالان/.test(e.x || '')) { var m = String(e.x).match(/—\s*([\d.]+)/); if (m) inq += +m[1] || 0; } });
+    function grp(k) { var g = {}; D.forEach(function (e) { if (e.k === k && e.o) { (g[e.o] = g[e.o] || []).push(e); } }); return g; }
+    var BK = grp('bk'), BL = grp('bl'), bills = [], books = [];
+    Object.keys(BL).forEach(function (o) { var L = BL[o], last = L[L.length - 1], wf = null; L.forEach(function (x) { if (x.f && x.f.it) wf = x; }); if (!wf) return;
+      var q = qOf(wf, it); if (!(q > 0)) return; var f = wf.f || {};
+      bills.push({ o: o, t: L[0].t, n: last.n || wf.n, q: q, del: /^🗑️/.test(last.x || ''), no: f.cust_bill_no || f.bill_no || f.invoice_no || '', src: String(f.source_order_id || f.advance_order_id || f.sourceAdvanceOrderId || ''), i: wf.i, used: 0 }); });
+    Object.keys(BK).forEach(function (o) { var L = BK[o], last = L[L.length - 1], wf = null; L.forEach(function (x) { if (x.f && x.f.it) wf = x; }); if (!wf) return;
+      var q = qOf(wf, it); if (!(q > 0)) return;
+      books.push({ o: o, id: o.replace(/^o/, ''), t: L[0].t, n: last.n || wf.n, q: q, del: /حذف/.test(last.x || '') && !/بل/.test(last.x || ''), by: (wf.f && (wf.f.employeeName || wf.f.by)) || wf.u || '', i: wf.i }); });
+    books.sort(function (a, b) { return a.t - b.t; });
+    books.forEach(function (b) { if (b.del) return;
+      var m = bills.filter(function (x) { return !x.used && !x.del && x.src && x.src === b.id; })[0]
+        || bills.filter(function (x) { return !x.used && !x.del && N(x.n) === N(b.n) && x.t >= b.t - 3e5; }).sort(function (x, y) { return x.t - y.t; })[0];
+      if (m) { m.used = 1; b.bill = m; } });
+    var rows = books.map(function (b) { return { t: b.t, b: b }; }).concat(bills.filter(function (x) { return !x.used && !x.del; }).map(function (x) { return { t: x.t, s: x }; }))
+      .sort(function (a, c) { return a.t - c.t; });
+    return { open: open, close: close, inq: inq, pool: open != null ? Math.round((open + inq) * 100) / 100 : null, rows: rows, books: books, bills: bills, multi: multi };
+  }
+  function ldHTML() {
+    var its = ldItems(), it = LG.item && its.some(function (x) { return x.k === LG.item; }) ? LG.item : (its[0] ? its[0].k : '');
+    LG.item = it;
+    var RN = { '0': 'آج', '1': 'کل', '2': 'پرسوں', '7': 'پچھلے 7 دن', 'm': 'یہ مہینہ' };
+    var h = '<h3>📊 چیز وار کھاتہ</h3><div class="rcsub">' + E(RA[F.app].name) + ' · ہر بکنگ کتنی، کتنا مال باقی، اور بل بنا یا نہیں</div>'
+      + '<div class="rcfl" style="margin:6px 0"><select data-lg="rng">' + Object.keys(RN).map(function (k) { return '<option value="' + k + '"' + (k === LG.rng ? ' selected' : '') + '>' + RN[k] + '</option>'; }).join('') + '</select>'
+      + '<select data-lg="item">' + (its.length ? its.map(function (x) { return '<option value="' + E(x.k) + '"' + (x.k === it ? ' selected' : '') + '>' + E(x.n) + '</option>'; }).join('') : '<option value="">— کوئی چیز نہیں —</option>') + '</select></div>';
+    if (!it) return h + '<div class="rcem">اس دن / مدت میں کوئی بکنگ یا بل ریکارڈ میں نہیں۔</div>';
+    var c = ldCalc(it), nm = (its.filter(function (x) { return x.k === it; })[0] || {}).n || it, run = c.pool, tb = 0, tbl = 0, tpend = 0, tdir = 0;
+    h += '<div class="ldtop"><div class="ldn">🥬 ' + E(nm) + ' <small>(' + RN[LG.rng] + ')</small></div>'
+      + '<div class="ldbig">📦 کل سٹاک: <b>' + (c.pool != null ? nf(c.pool) : '—') + '</b></div>'
+      + '<div class="rcsub">' + (c.open != null ? 'شروع میں ' + nf(c.open) : 'شروع کا سٹاک ریکارڈ میں نہیں') + (c.inq ? ' + آمد (چالان) ' + nf(c.inq) : '') + (c.close != null ? ' · آخر میں ایپ کا سٹاک ' + nf(c.close) : '') + '</div></div>';
+    if (c.multi) {
+      var S = {}; c.rows.forEach(function (r) { var x = r.b || r.s, k = N(x.n); S[k] = S[k] || { n: x.n, bk: 0, bl: 0, pd: 0 };
+        if (r.b) { if (r.b.del) return; S[k].bk += r.b.q; if (r.b.bill) S[k].bl += r.b.bill.q; else S[k].pd += r.b.q; } else S[k].bl += r.s.q; });
+      h += '<h4 style="margin:10px 0 4px">👥 گاہک وار خلاصہ</h4><table class="ldt"><tr><th>گاہک</th><th>بکنگ</th><th>بل بنا</th><th>بل باقی</th></tr>'
+        + Object.keys(S).sort(function (a, b) { return (S[b].bk + S[b].bl) - (S[a].bk + S[a].bl); }).map(function (k) { var s = S[k]; return '<tr><td>' + E(s.n) + '</td><td class="n">' + nf(s.bk) + '</td><td class="n">' + nf(s.bl) + '</td><td class="n' + (s.pd ? ' ldno' : '') + '">' + (s.pd ? nf(s.pd) : '✓') + '</td></tr>'; }).join('') + '</table>';
+      h += '<h4 style="margin:12px 0 4px">📋 دن وار تفصیل</h4>';
+    }
+    h += '<table class="ldt"><tr><th>گاہک</th><th>بک</th><th>باقی</th><th>بل</th></tr>';
+    c.rows.forEach(function (r) {
+      var tm = (c.multi ? dmy(r.t) + ' ' : '') + hm(r.t).slice(0, 5);
+      if (r.b) { var b = r.b;
+        if (b.del) { h += '<tr class="ldx"><td>' + E(b.n) + '<small>' + tm + '</small></td><td class="n"><s>' + nf(b.q) + '</s></td><td class="n">' + (run != null ? nf(run) : '—') + '</td><td>🗑️ بکنگ حذف</td></tr>'; return; }
+        tb += b.q; if (run != null) run = Math.round((run - b.q) * 100) / 100;
+        var bs; if (b.bill) { tbl += b.bill.q; bs = '<span class="ldok">✅ بل بن گیا' + (b.bill.no ? ' #' + E(b.bill.no) : '') + '</span>' + (b.bill.q !== b.q ? '<small>بل میں ' + nf(b.bill.q) + '</small>' : '') + '<small>' + (c.multi ? dmy(b.bill.t) + ' ' : '') + hm(b.bill.t).slice(0, 5) + '</small>'; }
+        else { tpend += b.q; bs = '<span class="ldno">❓ ابھی بل نہیں بنا</span>'; }
+        h += '<tr><td>' + E(b.n) + '<small>' + tm + (b.by ? ' · ' + E(b.by) : '') + '</small></td><td class="n">' + nf(b.q) + '</td><td class="n' + (run != null && run < 0 ? ' ldno' : '') + '">' + (run != null ? nf(run) : '—') + '</td><td>' + bs + '</td></tr>';
+      } else { var s = r.s; tdir += s.q; tbl += s.q; if (run != null) run = Math.round((run - s.q) * 100) / 100;
+        h += '<tr class="ldd"><td>' + E(s.n) + '<small>' + tm + ' · بغیر بکنگ</small></td><td class="n">—</td><td class="n' + (run != null && run < 0 ? ' ldno' : '') + '">' + (run != null ? nf(run) : '—') + '</td><td><span class="ldok">🧾 سیدھا بل ' + nf(s.q) + (s.no ? ' #' + E(s.no) : '') + '</span></td></tr>'; }
+    });
+    h += '</table>';
+    h += '<div class="ldsum"><div>📋 کل بکنگ: <b>' + nf(tb) + '</b></div><div>🧾 بل بنے: <b>' + nf(tbl) + '</b>' + (tdir ? ' (بغیر بکنگ ' + nf(tdir) + ')' : '') + '</div>'
+      + '<div class="' + (tpend ? 'ldno' : 'ldok') + '">' + (tpend ? '❓ بل باقی: <b>' + nf(tpend) + '</b>' : '✅ سب بکنگ کے بل بن گئے') + '</div>'
+      + (run != null ? '<div>📦 بچا مال (حساب سے): <b class="' + (run < 0 ? 'ldno' : '') + '">' + nf(run) + '</b></div>' : '') + '</div>';
+    if (!c.rows.length) h += '<div class="rcem">اس مدت میں اس چیز کی کوئی بکنگ یا بل نہیں۔</div>';
+    return h;
+  }
+  async function ledOpen() {
+    modal('<div class="rcem">⏳ ریکارڈ آ رہا ہے…</div>');
+    try { await ldLoad(); modal(ldHTML()); } catch (e) { modal('<div class="rcbad">' + E(e.message) + '</div>'); }
   }
   function modal(html) {
     var o = $('#recSh'), m = $('.rcmd', o); if (!m) { m = document.createElement('div'); m.className = 'rcmd'; o.appendChild(m); }
