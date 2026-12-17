@@ -102,7 +102,7 @@
     css();
     var o = $('#recSh'); if (o) return o;
     o = document.createElement('div'); o.id = 'recSh';
-    o.innerHTML = '<div class="rchd"><button data-r="bk" title="واپس">→ واپس</button><span style="font-size:22px">📼</span><b>ریکارڈر</b><button data-r="out" title="لاگ آؤٹ">🔓</button><button data-r="hm" title="ہیلپ ڈیسک ہوم">🏠 ہوم</button></div>'
+    o.innerHTML = '<div class="rchd"><button data-r="bk" title="واپس">→ واپس</button><span style="font-size:22px">📼</span><b>بلیک باکس</b><button data-r="out" title="لاگ آؤٹ">🔓</button><button data-r="hm" title="ہیلپ ڈیسک ہوم">🏠 ہوم</button></div>'
       + '<div class="rcap">' + Object.keys(RA).map(function (a) { return '<button data-r="app" data-a="' + a + '">' + E(RA[a].name) + (RA[a].soon ? ' (جلد)' : '') + '</button>'; }).join('') + '</div>'
       + '<div class="rcfl"><select data-f="day"><option value="0">آج</option><option value="1">کل</option><option value="2">پرسوں</option><option value="3">3 دن پہلے</option><option value="4">4 دن پہلے</option><option value="5">5 دن پہلے</option><option value="6">6 دن پہلے</option></select>'
       + '<input data-f="from" type="time" title="سے"><input data-f="to" type="time" title="تک">'
@@ -150,7 +150,7 @@
   }
   function loginBox() {
     var c = RA[F.app];
-    return '<div class="rclg"><b>🔐 ' + E(c.name) + ' کا ریکارڈ کھولیں</b><div style="font-size:14px;color:#475569;line-height:1.9">صرف وہی <b>ڈویلپر پینل والا پاس ورڈ</b> ڈالیں جو ایپ میں ورژن پر 7 ٹیپ کر کے ڈالتے ہیں — ای میل نہیں چاہیے۔ ایک بار میں فروٹ منڈی اور سبزی منڈی دونوں کھل جائیں گی؛ پاس ورڈ کہیں محفوظ نہیں ہوتا۔</div>'
+    return '<div class="rclg"><b>🔐 ' + E(c.name) + ' کا بلیک باکس کھولیں</b><div style="font-size:14px;color:#475569;line-height:1.9">صرف وہی <b>ڈویلپر پینل والا پاس ورڈ</b> ڈالیں جو ایپ میں ورژن پر 7 ٹیپ کر کے ڈالتے ہیں — ای میل نہیں چاہیے۔ ایک بار میں فروٹ منڈی اور سبزی منڈی دونوں کھل جائیں گی؛ پاس ورڈ کہیں محفوظ نہیں ہوتا۔</div>'
       + '<input data-l="pw" type="password" dir="ltr" placeholder="ڈویلپر پینل والا پاس ورڈ" autocomplete="current-password" onkeydown="if(event.key===\'Enter\'){var b=this.parentNode.querySelector(\'[data-r=go]\');b&&b.click();}">'
       + '<div data-l="er" style="color:#b91c1c;min-height:20px;font-size:14px;line-height:1.8"></div><button data-r="go">کھولیں</button></div>';
   }
@@ -158,11 +158,11 @@
     var o = shell(), ls = $('[data-r="ls"]', o);
     o.querySelectorAll('[data-r="app"]').forEach(function (b) { b.classList.toggle('on', b.dataset.a === F.app); });
     var c = RA[F.app];
-    if (c.soon) { DATA = []; ls.innerHTML = '<div class="rcem">🛠️ ' + E(c.name) + ' کا ریکارڈر جلد — فروٹ منڈی کے بعد اسی طرح لگے گا۔</div>'; $('[data-r="st"]', o).textContent = ''; return; }
+    if (c.soon) { DATA = []; ls.innerHTML = '<div class="rcem">🛠️ ' + E(c.name) + ' کا بلیک باکس جلد — فروٹ منڈی کے بعد اسی طرح لگے گا۔</div>'; $('[data-r="st"]', o).textContent = ''; return; }
     if (!tk(F.app)) { DATA = []; ls.innerHTML = loginBox(); $('[data-r="st"]', o).textContent = ''; return; }
     if (!full && $('.rcsp', o)) return;
     if (busy) return; busy = true;
-    if (full) ls.innerHTML = '<div class="rcem">⏳ ریکارڈ آ رہا ہے…</div>';
+    if (full) ls.innerHTML = '<div class="rcem">⏳ بلیک باکس سے ریکارڈ آ رہا ہے…</div>';
     try { var d = await load(F.app, dayKey(Date.now() - F.day * 864e5)); if (d === null) { ls.innerHTML = loginBox(); busy = false; return; } if (d === 'shop') { busy = false; DATA = []; return shopPick(); } DATA = d; F.at = Date.now(); F.err = ''; }
     catch (e) { F.err = e.message; }
     busy = false; draw();
@@ -177,7 +177,7 @@
     if (L && L.length) h += L.map(function (x) { return '<button data-r="shop" data-p="' + E(x.p) + '" data-n="' + E(x.n || x.m) + '"' + (x.p ? '' : ' disabled') + ' style="margin:6px 0;text-align:right;background:' + (x.p ? '#166534' : '#94a3b8') + '">' + E(x.n || '—') + ' · ' + E(x.w || '') + ' · 📞' + E(x.m) + (x.pl ? ' · ' + E(x.pl) : '') + (x.p ? '' : ' (پرانا ورژن)') + '</button>'; }).join('');
     else h += '<div style="color:#b91c1c;font-size:14px;line-height:1.9">' + (er ? '❌ دکانوں کی فہرست نہیں کھلی (' + E(er) + ')' : 'کوئی دکان نہیں ملی') + '</div>';
     h += '<div style="font-size:13px;color:#475569;line-height:1.9;margin-top:8px">یا دکان کا موبائل اور 🔐 کوڈ لکھیں (ایپ کی ملازمین والی سکرین پر):</div><input data-l="sp" dir="ltr" placeholder="03001234567-ABCD2345"><button data-r="spgo">کھولیں</button>'
-      + '<div style="font-size:12px;color:#64748b;line-height:1.8;margin-top:8px">ریکارڈر صرف آن لائن پیکج (مالک + ملازم) والی دکان کا کلاؤڈ پر آتا ہے — SM#370 سے۔</div></div>';
+      + '<div style="font-size:12px;color:#64748b;line-height:1.8;margin-top:8px">بلیک باکس صرف آن لائن پیکج (مالک + ملازم) والی دکان کا کلاؤڈ پر آتا ہے — SM#370 سے۔</div></div>';
     ls.innerHTML = h;
   }
   function mins(t) { var d = new Date(t); return d.getHours() * 60 + d.getMinutes(); }
@@ -202,7 +202,7 @@
         + '<b>' + (KN[e.k] || E(e.k)) + '</b>' + (e.n ? ' <span class="rco" data-r="obj" data-o="' + E(e.o) + '" data-n="' + E(e.n) + '">📜 ' + E(e.n) + '</span>' : '') + '<br>' + E(e.x)
         + (e.f || (e.n && /^(cu|sp|bl|py|rc|bk|pb)$/.test(e.k)) ? '<div style="margin-top:4px">' + (e.f ? '<span class="rco" data-r="full" data-i="' + E(e.i) + '">📄 پورا دیکھیں</span>' : '') + (e.f && e.k === 'bl' ? '<span class="rco" data-r="cmp" data-i="' + E(e.i) + '">🔍 ملائیں</span>' : '') + (e.n && /^(cu|sp|bl|py|rc|bk|pb)$/.test(e.k) ? '<span class="rco" data-r="bal" data-n="' + E(e.n) + '">📒 بقایا کا سفر</span>' : '') + '</div>' : '')
         + (e.s ? '<div class="rcm" dir="ltr" style="text-align:right">⚙️ ' + E(e.s) + '</div>' : '') + '</div>';
-    }).join('') : '<div class="rcem">' + (DATA.length ? 'اس چھانٹی میں کوئی لائن نہیں' : 'اس دن کا کوئی ریکارڈ نہیں (ریکارڈر FM#621 / SM#370 سے شروع)') + '</div>';
+    }).join('') : '<div class="rcem">' + (DATA.length ? 'اس چھانٹی میں کوئی لائن نہیں' : 'اس دن کا کوئی ریکارڈ نہیں (بلیک باکس FM#621 / SM#370 سے شروع)') + '</div>';
   }
   /* ================= 📄 HD#418 (مالک کا حکم): «📄 پورا دیکھیں» / «🔍 ملائیں» / «📒 بقایا کا سفر» =================
      FM#624 / SM#371 سے ہر بل / بکنگ / منشی کا صفحہ / وصولی / ادائیگی / ریکوری / نقد خریداری / چالان کی لائن میں خانہ f = اصل ریکارڈ کی پوری شکل۔ */
@@ -237,7 +237,7 @@
     var no = g(['cust_bill_no', 'bill_no', 'invoice_no', 'chalanNo']), by = g(['sold_by', 'employeeName', 'salesman_name', 'submitted_by', 'by']), tm = g(['created_at', 'createdAt', 'submitted_at']);
     var st = g(['status']), t = TT[k] || (KN[k] || k);
     if (k === 'py') t = (f.party_type === 'supplier' || f.direction === 'out') ? '💸 بیوپاری کو ادائیگی' : '💵 گاہک سے وصولی';
-    var h = '<h3>' + t + (no ? ' — نمبر ' + E(no) : '') + '</h3><div class="rcsub">' + E(RA[F.app].name) + ' · ریکارڈر: ' + hm(e.t) + ' · 👤 ' + E(e.u || '—') + (e.r ? ' (' + E(RL[e.r] || e.r) + ')' : '') + ' · 📱' + E(e.d) + '</div>';
+    var h = '<h3>' + t + (no ? ' — نمبر ' + E(no) : '') + '</h3><div class="rcsub">' + E(RA[F.app].name) + ' · بلیک باکس: ' + hm(e.t) + ' · 👤 ' + E(e.u || '—') + (e.r ? ' (' + E(RL[e.r] || e.r) + ')' : '') + ' · 📱' + E(e.d) + '</div>';
     h += '<div style="margin:4px 0 6px;font-weight:700">' + E(e.x) + '</div>';
     h += kv('👥 ' + (k === 'cp' || k === 'ch' ? 'نام' : 'گاہک / فریق'), E(party)) + kv('📞 فون', E(ph)) + kv('✍️ ' + (FL[k === 'bk' ? 'employeeName' : k === 'pb' ? 'salesman_name' : 'sold_by']), E(by)) + kv('🕒 وقت', E(when(tm))) + kv('حالت', E(ST[st] || st));
     if (k === 'ch') h += kv('چیز', E(g(['variant']))) + kv('اصل مقدار', nf(g(['origQty']))) + kv('باقی مقدار', nf(g(['qty']))) + kv('ریٹ', nf(g(['rate']))) + kv('ذریعہ', E(g(['source']))) + kv('بیوپاری', E(g(['supplier', 'supplierName'])));
@@ -396,7 +396,7 @@
     return h;
   }
   async function ledOpen() {
-    modal('<div class="rcem">⏳ ریکارڈ آ رہا ہے…</div>');
+    modal('<div class="rcem">⏳ بلیک باکس سے ریکارڈ آ رہا ہے…</div>');
     try { await ldLoad(); modal(ldHTML()); } catch (e) { modal('<div class="rcbad">' + E(e.message) + '</div>'); }
   }
   function modal(html) {
