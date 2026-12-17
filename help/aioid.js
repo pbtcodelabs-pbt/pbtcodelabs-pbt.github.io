@@ -991,7 +991,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     TK = out; TKAT = Date.now(); tkDraw();
   }
   /* HD0212WE281 (مالک کا حکم): ہر پٹی کی اپنی سمت (⬅️ / ➡️ — اردو والی پہلے سے بائیں سے دائیں) اور رفتار (🐢 / 🐇)؛ پٹی کا نام دبائیں تو چھوٹا مینو */
-  function tkCfg() { let c = {}; try { c = JSON.parse(localStorage.getItem('pbthd_tkcfg') || '{}') || {}; } catch (e) {} TK_ROWS.concat([['aw']]).forEach(r => { c[r[0]] = Object.assign({ dir: 'lr', sp: 1 }, c[r[0]] || {}); }); return c; }   /* HD#386: AWC پٹی کی بھی اپنی سمت / رفتار */
+  function tkCfg() { let c = {}; try { c = JSON.parse(localStorage.getItem('pbthd_tkcfg') || '{}') || {}; } catch (e) {} TK_ROWS.concat([['aw'], ['rv']]).forEach(r => { c[r[0]] = Object.assign({ dir: 'lr', sp: 1 }, c[r[0]] || {}); }); return c; }   /* HD#386: AWC پٹی کی بھی اپنی سمت / رفتار */
   function tkCfgSet(k, f) { const c = tkCfg(); f(c[k]); c[k].sp = Math.max(0.25, Math.min(4, Math.round(c[k].sp * 100) / 100)); try { localStorage.setItem('pbthd_tkcfg', JSON.stringify(c)); } catch (e) {} const b = document.getElementById('tkBar'); if (b) b.dataset.h = ''; tkDraw(); }
   const TK_HSMAP = { AIO: 'AIO', 'AIO-POS-DIRECT': 'DR', SM: 'SM', FM: 'FM', 'Hifz-progress': 'MD', MA: 'MA', FFPOS: 'FF', DG: 'DG' };
   function tkPick() { try { return localStorage.getItem('pbthd_tkapp') || ''; } catch (e) { return ''; } }
@@ -1012,14 +1012,14 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   function tkHidden() { try { return localStorage.getItem('pbthd_tkhide') === '1'; } catch (e) { return false; } }
   function tkMenu(k, at) {
     const o0 = document.getElementById('tkMenu'); if (o0) { o0.remove(); if (o0.dataset.k === k) return; }
-    const r = TK_ROWS.find(x => x[0] === k) || (k === 'aw' ? ['aw', '🛰️ AWC', '#991b1b'] : null); if (!r) return; const c = tkCfg()[k];
+    const r = TK_ROWS.find(x => x[0] === k) || (k === 'aw' ? ['aw', '🛰️ AWC', '#991b1b'] : k === 'rv' ? ['rv', '⭐ ریویو', '#a16207'] : null); if (!r) return; const c = tkCfg()[k];
     const m = document.createElement('div'); m.id = 'tkMenu'; m.dataset.k = k; m.dir = 'rtl';
     const rc = at.getBoundingClientRect(); m.style.top = (rc.bottom + 4) + 'px'; m.style.right = '6px';
     m.innerHTML = '<b style="color:' + r[2] + '">' + r[1] + ' — رفتار ' + c.sp + 'x · ' + (c.dir === 'rl' ? 'دائیں ← سے بائیں' : 'بائیں سے → دائیں') + '</b>'
       + '<button data-tkm="lr">➡️ بائیں سے دائیں</button><button data-tkm="rl">⬅️ دائیں سے بائیں</button>'
       + '<button data-tkm="slow">🐢 آہستہ</button><button data-tkm="fast">🐇 تیز</button><button data-tkm="reset">↺ پہلے جیسی</button>' + (k === 'aw' ? '<button data-tkm="open">🛰️ AWC کی سب خبریں</button>' : '<button data-tkm="load">🔄 ابھی تازہ</button>');
     m.addEventListener('click', ev => { const b = ev.target.closest('[data-tkm]'); if (!b) return; ev.stopPropagation(); const a = b.dataset.tkm;
-      if (a === 'load') { m.remove(); tkLoad(); return; }
+      if (a === 'load') { m.remove(); if (k === 'rv') { try { window.hdRevPull && window.hdRevPull(true); } catch (e) {} } else tkLoad(); return; }
       if (a === 'open') { m.remove(); try { O.tab = 'awc'; O.app = ''; go('#/owner'); } catch (e) {} return; }
       tkCfgSet(k, x => { if (a === 'lr' || a === 'rl') x.dir = a; else if (a === 'slow') x.sp = x.sp / 1.4; else if (a === 'fast') x.sp = x.sp * 1.4; else if (a === 'reset') { x.dir = 'lr'; x.sp = 1; } });
       m.remove(); tkMenu(k, document.querySelector('#tkBar .tkL[data-k="' + k + '"]') || at); });
@@ -1034,6 +1034,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       document.head.appendChild(st);
       b = document.createElement('div'); b.id = 'tkBar'; b.dir = 'rtl';
       b.addEventListener('click', ev => {
+        const rvi = ev.target.closest('[data-rv]'); if (rvi) { const [ra, rr] = rvi.dataset.rv.split('|'); try { window.hdRevOpen(ra, rr); } catch (e) {} return; }   /* ⭐ HD#425 */
         const awi = ev.target.closest('[data-awi]'); if (awi) { try { openDetail(awi.dataset.awi); } catch (e) {} return; }   /* HD#385 */
         if (ev.target.closest('[data-aw]')) { try { O.tab = 'awc'; O.app = ''; go('#/owner'); } catch (e) {} return; }
         if (ev.target.closest('.tkE')) { try { localStorage.setItem('pbthd_tkhide', tkHidden() ? '0' : '1'); } catch (e) {} b.dataset.h = ''; tkDraw(); return; }
@@ -1055,6 +1056,8 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       R2 = rows.map(r => { const L = TKF[r[0]], c = cf[r[0]]; return ['<div class="tkR" style="background:' + r[2] + '">', '<span class="tkL" data-k="' + r[0] + '">' + r[1] + ' ' + L.length + ' ⚙️</span><div class="tkW"><span class="tkT" style="color:' + r[3] + ';animation-name:' + (c.dir === 'rl' ? 'tkM' : 'tkMr') + ';animation-duration:' + Math.round(Math.max(16, L.length * 6) / c.sp) + 's">' + L.map(it).join('·') + '</span></div>']; });
       if (!rows.length && selAp) R2.push(['<div class="tkR" style="background:#334155">', '<div class="tkW" style="direction:rtl;padding:0 8px;color:#e2e8f0">✅ اس ایپ میں 7 دن والا کوئی گاہک نہیں</div>']);
       if (AW) R2.push(AW.row);
+      /* ⭐ HD#425 (مالک کا حکم): ریویو کی پٹی — پلے اسٹور ایپس کے تازہ ریویو (app.js hdRevRow)؛ ٹچ = وہی ریویو */
+      try { const RV = window.hdRevRow && window.hdRevRow(cf.rv); if (RV) R2.push(RV); } catch (e) {}
     }
     const html = R2.map((x, i) => x[0] + (i === 0 ? chip : '') + x[1] + (i === 0 ? '<span class="tkE">👁️</span>' : '') + '</div>').join('')
       + (hide || !R2.length ? '<span class="tkE"' + (hide && AW && AW.n ? ' style="background:#dc2626"' : '') + '>' + (hide ? (AW && AW.n ? '🛰️' + AW.n : '👁️') : '✅') + '</span>' : '');

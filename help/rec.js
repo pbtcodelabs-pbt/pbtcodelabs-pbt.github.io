@@ -95,6 +95,11 @@
       + '#recSh .rcpp .rckv{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #e2e8f0;padding:2px 0}#recSh .rcpp .rckv b{white-space:nowrap}'
       + '#recSh .rcpp .rctot{font-size:16px;font-weight:800}#recSh .rcpp details{margin-top:8px;font-size:12px;color:#475569}#recSh .rcpp .rcok{background:#dcfce7;color:#166534;border-radius:10px;padding:8px;text-align:center;font-weight:700}'
       + '#recSh .rcpp .rcbad{background:#fee2e2;color:#991b1b;border-radius:10px;padding:8px;text-align:center;font-weight:700}'
+      /* 🚨 HD#425: گڑبڑ لال + اوپر پاپ اپ */
+      + '#recSh.rcbadH .rchd{background:linear-gradient(135deg,#b91c1c,#7f1d1d)}#recSh .rcerr{position:sticky;top:0;z-index:4;background:#dc2626;color:#fff;border-radius:12px;padding:8px 12px;margin:6px 10px;font-weight:900;font-size:15px;line-height:1.9;cursor:pointer;box-shadow:0 4px 14px rgba(220,38,38,.45);animation:rcPulse 1.6s infinite}'
+      + '#recSh .rcpp .rcerr{margin:6px 0}#recSh .rcerr.ok{background:#16a34a;animation:none;box-shadow:none}#recSh .rcerr .ec{display:inline-block;background:rgba(255,255,255,.22);border-radius:999px;padding:1px 10px;margin:3px 3px 0;font-size:13px;font-weight:800}'
+      + '@keyframes rcPulse{0%,100%{box-shadow:0 4px 14px rgba(220,38,38,.45)}50%{box-shadow:0 4px 22px rgba(220,38,38,.9)}}.rcflash{animation:rcFl .7s 4}@keyframes rcFl{0%,100%{outline:3px solid transparent}50%{outline:4px solid #dc2626}}'
+      + '.ldt tr.lderr td{background:#fee2e2!important;color:#7f1d1d}.ldt .lderw,.lderw{display:block;color:#b91c1c!important;font-weight:900;font-size:12.5px!important;direction:rtl!important;text-align:right}#recSh .rcln.rcw .lderw{margin-top:2px}'
       + '@media print{body.rcPrint>*{display:none!important}body.rcPrint>#recSh{display:block!important;position:static}body.rcPrint #recSh>*{display:none!important}body.rcPrint #recSh>.rcmd{display:block!important;position:static;background:#fff;padding:0}body.rcPrint #recSh .rcmt{display:none!important}body.rcPrint #recSh .rcpp{max-width:none;border-radius:0}}';
     document.head.appendChild(s);
   }
@@ -108,7 +113,7 @@
       + '<input data-f="from" type="time" title="سے"><input data-f="to" type="time" title="تک">'
       + '<input data-f="q" type="search" placeholder="🔍 چیز / گاہک / بل نمبر"><input data-f="who" type="search" placeholder="👤 بندہ / فون">'
       + '<select data-f="k"><option value="">سب قسمیں</option>' + Object.keys(KN).map(function (k) { return '<option value="' + k + '">' + KN[k] + '</option>'; }).join('') + '<option value="!">⚠️ صرف مشکوک</option><option value="~">☁️ / ⚙️ ایپ خود</option></select><button data-r="led" class="ldbtn">📊 چیز وار کھاتہ</button></div>'
-      + '<div class="rcst" data-r="st"></div><div class="rcob" data-r="ob" style="display:none"></div><div class="rcls" data-r="ls"></div>';
+      + '<div class="rcst" data-r="st"></div><div data-r="er"></div><div class="rcob" data-r="ob" style="display:none"></div><div class="rcls" data-r="ls"></div>';
     o.addEventListener('click', function (e) {
       var b = e.target.closest('[data-r]'); if (!b) return;
       var r = b.dataset.r;
@@ -130,6 +135,10 @@
       else if (r === 'spgo') { var v = String(($('[data-l="sp"]', o) || {}).value || '').replace(/[^0-9A-Za-z-]/g, '').toUpperCase(); if (/^\d{10,13}-[A-Z0-9]{8}$/.test(v)) { shopSet({ p: 'shops/' + v + '/data/', n: v }); refresh(true); } }
       else if (r === 'shc') { shopSet(null); refresh(true); }
       else if (r === 'led') ledOpen();
+      else if (r === 'ejl') jumpLine();
+      else if (r === 'eji') { LG.rng = String(F.day); LG.item = b.dataset.k; ledOpen(true); }
+      else if (r === 'lgo') ldJump(1);
+      else if (r === 'lit') { LG.item = b.dataset.k; LG.ei = -1; var m5 = $('.rcpp', o); if (m5) { m5.innerHTML = ldHTML(); ldJump(1); } }
     });
     o.addEventListener('input', function (e) { var f = e.target.dataset.f; if (!f || f === 'day') return; F[f] = e.target.value; draw(); });
     o.addEventListener('change', function (e) { var lg = e.target.dataset.lg; if (lg) { LG[lg] = e.target.value; if (lg === 'rng') ledOpen(); else { var m1 = $('.rcpp', o); if (m1) m1.innerHTML = ldHTML(); } return; } var f = e.target.dataset.f; if (f === 'day') { F.day = +e.target.value; refresh(true); } else if (f === 'k') { F.k = e.target.value; draw(); } });
@@ -163,7 +172,7 @@
     if (!full && $('.rcsp', o)) return;
     if (busy) return; busy = true;
     if (full) ls.innerHTML = '<div class="rcem">⏳ بلیک باکس سے ریکارڈ آ رہا ہے…</div>';
-    try { var d = await load(F.app, dayKey(Date.now() - F.day * 864e5)); if (d === null) { ls.innerHTML = loginBox(); busy = false; return; } if (d === 'shop') { busy = false; DATA = []; return shopPick(); } DATA = d; F.at = Date.now(); F.err = ''; }
+    try { var d = await load(F.app, dayKey(Date.now() - F.day * 864e5)); if (d === null) { ls.innerHTML = loginBox(); busy = false; return; } if (d === 'shop') { busy = false; DATA = []; return shopPick(); } DATA = d; F.at = Date.now(); F.err = ''; scan(); }
     catch (e) { F.err = e.message; }
     busy = false; draw();
   }
@@ -187,7 +196,7 @@
     var q = F.q.trim().toLowerCase(), w = F.who.trim().toLowerCase(), a = tm(F.from), b = tm(F.to);
     var L = DATA.filter(function (e) {
       if (F.o && e.o !== F.o) return false;
-      if (F.k === '!' ? !e.w : F.k === '~' ? !(e.sk && e.sk !== 'user') : (F.k && e.k !== F.k)) return false;
+      if (F.k === '!' ? !(e.w || (F.badSet || {})[e.i]) : F.k === '~' ? !(e.sk && e.sk !== 'user') : (F.k && e.k !== F.k)) return false;
       var m = mins(e.t); if (a >= 0 && m < a) return false; if (b >= 0 && m > b) return false;
       if (q && ((e.n || '') + ' ' + (e.x || '') + ' ' + (e.o || '')).toLowerCase().indexOf(q) < 0) return false;
       if (w && ((e.u || '') + ' ' + (e.p || '') + ' ' + (e.r || '') + ' ' + (RL[e.r] || '') + ' ' + (e.d || '')).toLowerCase().indexOf(w) < 0) return false;
@@ -196,13 +205,56 @@
     var nw = DATA.filter(function (e) { return e.w; }).length;
     $('[data-r="st"]', o).innerHTML = '<span class="rclv">● لائیو</span><span>کل ' + DATA.length + ' لائنیں · دکھ رہیں ' + L.length + '</span>' + (nw ? '<span style="color:#b91c1c;font-weight:700">⚠️ مشکوک ' + nw + '</span>' : '')
       + (F.app === 'SM' && shopGet() ? '<span class="rco" data-r="shc">🏪 ' + E(shopGet().n) + ' — بدلیں</span>' : '') + (F.at ? '<span>تازہ: ' + hm(F.at) + '</span>' : '') + (F.err ? '<span style="color:#b91c1c">❌ ' + E(F.err) + '</span>' : '');
+    drawErr(o);
     var ob = $('[data-r="ob"]', o); ob.style.display = F.o ? 'block' : 'none'; ob.textContent = F.o ? '📜 صرف «' + (F.on || F.o) + '» کی کہانی — یہاں دبائیں تو سب' : '';
     $('[data-r="ls"]', o).innerHTML = L.length ? L.slice(0, 1000).map(function (e) {
-      return '<div class="rcln' + (e.w ? ' rcw' : '') + '"><div class="rcm">' + hm(e.t) + ' · 👤 ' + E(e.u || '—') + (e.r ? ' (' + E(RL[e.r] || e.r) + ')' : '') + (e.p ? ' 📞' + E(e.p) : '') + ' · 📱' + E(e.d) + (e.sk && SK[e.sk] ? ' · ' + SK[e.sk] : '') + '</div>'
-        + '<b>' + (KN[e.k] || E(e.k)) + '</b>' + (e.n ? ' <span class="rco" data-r="obj" data-o="' + E(e.o) + '" data-n="' + E(e.n) + '">📜 ' + E(e.n) + '</span>' : '') + '<br>' + E(e.x)
+      var bb = e.k === 'bl' ? billBad(e) : '';
+      return '<div class="rcln' + (e.w || bb ? ' rcw' : '') + '" data-i="' + E(e.i) + '"><div class="rcm">' + hm(e.t) + ' · 👤 ' + E(e.u || '—') + (e.r ? ' (' + E(RL[e.r] || e.r) + ')' : '') + (e.p ? ' 📞' + E(e.p) : '') + ' · 📱' + E(e.d) + (e.sk && SK[e.sk] ? ' · ' + SK[e.sk] : '') + '</div>'
+        + '<b>' + (KN[e.k] || E(e.k)) + '</b>' + (e.n ? ' <span class="rco" data-r="obj" data-o="' + E(e.o) + '" data-n="' + E(e.n) + '">📜 ' + E(e.n) + '</span>' : '') + '<br>' + E(e.x) + (bb ? '<span class="lderw">🚨 جمع تفریق نہیں ملی: ' + E(bb) + '</span>' : '')
         + (e.f || (e.n && /^(cu|sp|bl|py|rc|bk|pb)$/.test(e.k)) ? '<div style="margin-top:4px">' + (e.f ? '<span class="rco" data-r="full" data-i="' + E(e.i) + '">📄 پورا دیکھیں</span>' : '') + (e.f && e.k === 'bl' ? '<span class="rco" data-r="cmp" data-i="' + E(e.i) + '">🔍 ملائیں</span>' : '') + (e.n && /^(cu|sp|bl|py|rc|bk|pb)$/.test(e.k) ? '<span class="rco" data-r="bal" data-n="' + E(e.n) + '">📒 بقایا کا سفر</span>' : '') + '</div>' : '')
         + (e.s ? '<div class="rcm" dir="ltr" style="text-align:right">⚙️ ' + E(e.s) + '</div>' : '') + '</div>';
     }).join('') : '<div class="rcem">' + (DATA.length ? 'اس چھانٹی میں کوئی لائن نہیں' : 'اس دن کا کوئی ریکارڈ نہیں (بلیک باکس FM#621 / SM#370 سے شروع)') + '</div>';
+  }
+  /* 🚨 HD#425 (مالک کا حکم، 17 دسمبر 2026 — «جہاں ایرر ہو وہ جگہ لال، اوپر پاپ اپ کہ ایرر آیا کھڑا ہے، دبائیں تو سیدھا اس ایرر پر»):
+     ہر بار ریکارڈ آنے پر جانچ — ① ⚠️ مشکوک / 🚨 گڑبڑ والی لائنیں (بلیک باکس کا اپنا نشان w) ② بل کی رقم چیزوں کے جوڑ (+ مزدوری، ٹیکس، اضافی) سے زیادہ
+     ③ چیز وار کھاتے میں: بکنگ سٹاک سے زیادہ (بچا ہوا سٹاک منفی)، بل کی مقدار ≠ بکنگ، سٹاک بغیر بل / چالان بدلا، پرانے دن کا بچا سٹاک چوکیدارے کو نہیں گیا۔
+     صرف دیکھنا — کچھ نہیں بدلتا۔ واپسی / منتقلی سے بل کی رقم کم ہونا گڑبڑ نہیں (اس لیے صرف «زیادہ» پکڑا جاتا ہے)۔ */
+  function billBad(e) {
+    var f = e && e.f; if (!f || !f.it || !f.it.length || f.grand_total == null || f.grand_total === '') return '';
+    var lab = f.it.some(function (r) { return +r[4]; }), s = 0;
+    f.it.forEach(function (r) { s += (+r[1] || 0) * (+r[2] || 0) + (lab ? (+r[1] || 0) * (+r[4] || 0) : 0); });
+    var d = Math.abs(+f.discount || 0), mx = s + Math.abs(+f.tax_amount || 0) + (/%/.test(f.discount_type || '') ? s * d / 100 : d);
+    return +f.grand_total > mx + 1 ? 'بل کی رقم ' + nf(f.grand_total) + ' مگر چیزوں کا جوڑ ' + nf(s) + (mx - s > 0.5 ? ' (+ ٹیکس / اضافی ' + nf(mx - s) + ')' : '') + ' — فرق ' + nf(+f.grand_total - mx) : '';
+  }
+  function scan() {
+    var S = { lines: [], items: [] }, set = {};
+    DATA.forEach(function (e) { if (e.w || e.k === 'al' || (e.k === 'bl' && billBad(e))) { S.lines.push(e.i); set[e.i] = 1; } });
+    var sv = { D: LG.D, rng: LG.rng };
+    try { LG.D = DATA.slice().sort(function (a, b) { return a.t - b.t; }); LG.rng = String(F.day);
+      ldItems().forEach(function (x) { var q = ldRun(x.k).errs.filter(function (z) { return !z.bm; }); if (q.length) S.items.push({ k: x.k, n: x.n, c: q.length, why: q[0].why }); });   /* بل کی جمع تفریق اوپر «لال لائنیں» میں پہلے سے — ہر چیز میں دوبارہ نہیں */ }
+    catch (y) {} finally { LG.D = sv.D; LG.rng = sv.rng; }
+    F.bad = S; F.badSet = set; F.ej = -1;
+  }
+  function drawErr(o) {
+    var B = F.bad || { lines: [], items: [] }, n = B.lines.length + B.items.length, w = $('[data-r="er"]', o);
+    o.classList.toggle('rcbadH', !!n); if (!w) return;
+    w.innerHTML = n ? '<div class="rcerr"' + (B.lines.length ? ' data-r="ejl"' : '') + '>🚨 ' + n + ' گڑبڑ ملی — جس پر دبائیں، سیدھا وہاں لے چلوں<br>'
+      + (B.lines.length ? '<span class="ec" data-r="ejl">⚠️ لال لائنیں: ' + B.lines.length + ' ⬇️</span>' : '')
+      + B.items.slice(0, 12).map(function (x) { return '<span class="ec" data-r="eji" data-k="' + E(x.k) + '">📊 ' + E(x.n) + (x.c > 1 ? ' (' + x.c + ')' : '') + ': ' + E(x.why) + '</span>'; }).join('') + '</div>' : '';
+  }
+  function flash(el) { if (!el) return; el.classList.remove('rcflash'); void el.offsetWidth; el.classList.add('rcflash'); try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (y) { el.scrollIntoView(); } }
+  function jumpLine() {
+    var o = $('#recSh'), set = F.badSet || {};
+    function els() { return [].filter.call(o.querySelectorAll('.rcln[data-i]'), function (x) { return set[x.dataset.i]; }); }
+    var L = els();
+    if (!L.length) { F.k = '!'; var sk = $('[data-f="k"]', o); if (sk) sk.value = '!'; F.o = ''; draw(); L = els(); }
+    if (!L.length) return;
+    F.ej = (F.ej + 1) % L.length; flash(L[F.ej]);
+  }
+  function ldJump(st) {
+    var m = $('#recSh .rcmd'); if (!m) return;
+    var L = m.querySelectorAll('.lderr, #lde-end'); if (!L.length) return;
+    LG.ei = ((LG.ei == null ? -1 : LG.ei) + st) % L.length; flash(L[LG.ei]);
   }
   /* ================= 📄 HD#418 (مالک کا حکم): «📄 پورا دیکھیں» / «🔍 ملائیں» / «📒 بقایا کا سفر» =================
      FM#624 / SM#371 سے ہر بل / بکنگ / منشی کا صفحہ / وصولی / ادائیگی / ریکوری / نقد خریداری / چالان کی لائن میں خانہ f = اصل ریکارڈ کی پوری شکل۔ */
@@ -243,6 +295,7 @@
     if (k === 'ch') h += kv('چیز', E(g(['variant']))) + kv('اصل مقدار', nf(g(['origQty']))) + kv('باقی مقدار', nf(g(['qty']))) + kv('ریٹ', nf(g(['rate']))) + kv('ذریعہ', E(g(['source']))) + kv('بیوپاری', E(g(['supplier', 'supplierName'])));
     if (hi) h += '<div class="rchib">👉 «' + E(LG.hiN || hi) + '» اس بل میں پیلی قطار میں ہے: ' + nf(qOf(e, hi)) + '</div>';
     h += itemsTable(f.it, k === 'rc' ? 'طریقے' : '', hi);
+    var bm = k === 'bl' ? billBad(e) : ''; if (bm) h += '<div class="rcerr">🚨 جمع تفریق نہیں ملی — ' + E(bm) + '</div>';   /* HD#425 */
     var gt = g(['grand_total', 'total']), dc = g(['discount']), pbv = g(['previous_balance', 'totalReceivableAtTime']), am = g(['amount']);
     g(['discount_type', 'tax_amount', 'payment_method', 'method', 'note', 'admin_note']);
     if (dc) h += kv('اضافی / رعایت' + (f.discount_type ? ' (' + E(f.discount_type) + ')' : ''), nf(dc));
@@ -348,56 +401,76 @@
       .sort(function (a, c) { return a.t - c.t || (a.st ? 1 : 0) - (c.st ? 1 : 0); });
     return { open: open, close: close, inq: inq, pool: open != null ? Math.round((open + inq) * 100) / 100 : null, rows: rows, books: books, bills: bills, multi: multi };
   }
+  /* 🚨 HD#425: کھاتے کی قطاریں + ہر گڑبڑ کی جگہ (id = lde<n>) — ldHTML بھی اور scan (اوپر والا پاپ اپ) بھی یہی */
+  function billBadI(i) { var e = null; LG.D.forEach(function (x) { if (x.i === i) e = x; }); return e ? billBad(e) : ''; }
+  function ldRun(it) {
+    var c = ldCalc(it), R = { c: c, h: '', errs: [], tb: 0, tbl: 0, tpend: 0, tdir: 0 };
+    var stk = c.open, pend = 0, rel = [], neg = false;
+    function relTo(t) { rel = rel.filter(function (x) { if (x.t <= t) { pend = Math.round((pend - x.q) * 100) / 100; return false; } return true; }); }
+    function fv() { return stk == null ? null : Math.round((stk - pend) * 100) / 100; }
+    function freeTxt() { var f = fv(); if (f == null) return '—'; return '<span class="' + (f < 0 ? 'ldno' : '') + '">' + nf(f) + '</span>'; }
+    function negWhy() { var f = fv(); if (f == null) return ''; if (f < -0.001) { if (!neg) { neg = true; return 'بکنگ سٹاک سے زیادہ — بچا ہوا سٹاک ' + nf(f) + ' (منفی)'; } } else neg = false; return ''; }
+    function row(cls, html, why, bm) { var id = ''; if (why) { id = 'lde' + R.errs.length; R.errs.push({ id: id, why: why, bm: bm }); }
+      R.h += '<tr' + (id ? ' id="' + id + '"' : '') + ' class="' + cls + (why ? ' lderr' : '') + '">' + html.replace('<!--W-->', why ? '<span class="lderw">🚨 ' + E(why) + '</span>' : '') + '</tr>'; }
+    c.rows.forEach(function (r) {
+      relTo(r.t);
+      var tm = (c.multi ? dmy(r.t) + ' ' : '') + hm(r.t).slice(0, 5);
+      if (r.st) { var e = r.st, a = +e.f.a, bb = +e.f.b, why = String(e.x || '').split(' · بکنگ')[0].split(' — ').slice(1).join(' — ');
+        stk = a; var w1 = negWhy();
+        row('lds', '<td>📦 سٹاک ' + nf(bb) + ' → <b>' + nf(a) + '</b><small>' + tm + (why ? ' · ' + E(why) : '') + (e.sk === 'sync' ? ' · ☁️ دوسرا فون' : '') + '</small><!--W--></td><td class="n">—</td><td class="n">' + freeTxt() + '</td><td>' + (a <= 0 ? '<span class="ldok">✅ سٹاک صفر</span>' : '') + '</td>',
+          e.w ? 'سٹاک بغیر بل / چالان بدلا (' + nf(a - bb) + ')' : w1);
+        return; }
+      if (r.b) { var b = r.b;
+        if (b.del || !b.hold) { row('ldx', '<td>' + E(b.n) + '<small>' + tm + '</small></td><td class="n"><s>' + nf(b.q) + '</s></td><td class="n">' + freeTxt() + '</td><td>' + (b.del ? '🗑️ بکنگ حذف' : '🧹 بکنگ ختم') + '</td>', ''); return; }
+        R.tb += b.q; pend = Math.round((pend + b.q) * 100) / 100;
+        var bs, w2 = negWhy();
+        if (b.bill) { rel.push({ t: b.bill.t, q: b.q }); R.tbl += b.bill.q; bs = '<span class="ldok ldlink" data-r="ldb" data-i="' + E(b.bill.i) + '">✅ بل بن گیا' + (b.bill.no ? ' #' + E(b.bill.no) : '') + ' 👆</span>' + (b.bill.q !== b.q ? '<small>بل میں ' + nf(b.bill.q) + '</small>' : '') + '<small>' + (c.multi ? dmy(b.bill.t) + ' ' : '') + hm(b.bill.t).slice(0, 5) + '</small>';
+          if (!w2 && Math.abs(b.bill.q - b.q) > 0.001) w2 = 'بل میں ' + nf(b.bill.q) + ' مگر بکنگ ' + nf(b.q) + ' — فرق ' + nf(b.bill.q - b.q);
+          if (!w2) { var m1 = billBadI(b.bill.i); if (m1) { w2 = 'بل کی جمع تفریق: ' + m1; var bm2 = 1; } } }
+        else { R.tpend += b.q; bs = '<span class="ldno">❓ ابھی بل نہیں بنا</span>'; }
+        row('', '<td>' + E(b.n) + '<small>' + tm + (b.by ? ' · ' + E(b.by) : '') + '</small><!--W--></td><td class="n">' + nf(b.q) + '</td><td class="n">' + freeTxt() + '</td><td>' + bs + '</td>', w2, bm2);
+      } else { var s = r.s; R.tdir += s.q; R.tbl += s.q; var m2 = billBadI(s.i);
+        row('ldd', '<td>' + E(s.n) + '<small>' + tm + ' · بغیر بکنگ</small><!--W--></td><td class="n">—</td><td class="n">' + freeTxt() + '</td><td><span class="ldok ldlink" data-r="ldb" data-i="' + E(s.i) + '">🧾 سیدھا بل ' + nf(s.q) + (s.no ? ' #' + E(s.no) : '') + ' 👆</span></td>', m2 ? 'بل کی جمع تفریق: ' + m2 : '', 1); }
+    });
+    relTo(Infinity); R.stk = stk;
+    if (!c.multi && LG.rng !== '0' && stk != null && stk > 0.001 && !R.tpend) R.errs.push({ id: 'lde-end', why: 'بچا ہوا سٹاک ' + nf(stk) + ' چوکیدارے کو نہیں گیا' });
+    return R;
+  }
   function ldHTML() {
     var its = ldItems(), it = LG.item && its.some(function (x) { return x.k === LG.item; }) ? LG.item : (its[0] ? its[0].k : '');
     LG.item = it;
-    var RN = { '0': 'آج', '1': 'کل', '2': 'پرسوں', '7': 'پچھلے 7 دن', 'm': 'یہ مہینہ' };
+    var RN = { '0': 'آج', '1': 'کل', '2': 'پرسوں', '3': '3 دن پہلے', '4': '4 دن پہلے', '5': '5 دن پہلے', '6': '6 دن پہلے', '7': 'پچھلے 7 دن', 'm': 'یہ مہینہ' };
     var h = '<h3>📊 چیز وار کھاتہ</h3><div class="rcsub">' + E(RA[F.app].name) + ' · ہر بکنگ کتنی، کتنا مال باقی، اور بل بنا یا نہیں</div>'
       + '<div class="rcfl" style="margin:6px 0"><select data-lg="rng">' + Object.keys(RN).map(function (k) { return '<option value="' + k + '"' + (k === LG.rng ? ' selected' : '') + '>' + RN[k] + '</option>'; }).join('') + '</select>'
       + '<select data-lg="item">' + (its.length ? its.map(function (x) { return '<option value="' + E(x.k) + '"' + (x.k === it ? ' selected' : '') + '>' + E(x.n) + '</option>'; }).join('') : '<option value="">— کوئی چیز نہیں —</option>') + '</select></div>';
     if (!it) return h + '<div class="rcem">اس دن / مدت میں کوئی بکنگ یا بل ریکارڈ میں نہیں۔</div>';
-    var c = ldCalc(it), nm = (its.filter(function (x) { return x.k === it; LG.hiN = nm; })[0] || {}).n || it, tb = 0, tbl = 0, tpend = 0, tdir = 0;
+    var nm = (its.filter(function (x) { return x.k === it; })[0] || {}).n || it; LG.hiN = nm;
+    var R = ldRun(it), c = R.c;
+    /* 🚨 HD#425: اوپر لال پاپ اپ — دبائیں تو اگلی لال قطار؛ دوسری چیزیں جن میں گڑبڑ ہے، ان پر دبائیں تو وہی چیز کھلے */
+    var oth = []; its.forEach(function (x) { if (x.k === it) return; var q = ldRun(x.k); if (q.errs.length) oth.push({ k: x.k, n: x.n, c: q.errs.length }); });
+    if (R.errs.length || oth.length) h += '<div class="rcerr' + (R.errs.length ? '' : ' ok') + '"' + (R.errs.length ? ' data-r="lgo"' : '') + '>' + (R.errs.length ? '🚨 «' + E(nm) + '» میں ' + R.errs.length + ' گڑبڑ — دبائیں، سیدھا وہاں ⬇️<br><span class="ec" data-r="lgo">' + E(R.errs[0].why) + '</span>' : '✅ «' + E(nm) + '» ٹھیک')
+      + (oth.length ? '<br><small>دوسری چیزیں جن میں گڑبڑ:</small> ' + oth.slice(0, 15).map(function (x) { return '<span class="ec" data-r="lit" data-k="' + E(x.k) + '">' + E(x.n) + ' (' + x.c + ')</span>'; }).join('') : '') + '</div>';
     h += '<div class="ldtop"><div class="ldn">🥬 ' + E(nm) + ' <small>(' + RN[LG.rng] + ')</small></div>'
       + '<div class="ldbig">📦 کل سٹاک: <b>' + (c.pool != null ? nf(c.pool) : '—') + '</b></div>'
       + '<div class="rcsub">' + (c.open != null ? 'شروع میں ' + nf(c.open) : 'شروع کا سٹاک ریکارڈ میں نہیں') + (c.inq ? ' + آمد (چالان) ' + nf(c.inq) : '') + (c.close != null ? ' · آخر میں سٹاک ' + nf(c.close) : '') + '</div></div>';
     if (c.multi) {
-      var S = {}; c.rows.forEach(function (r) { var x = r.b || r.s, k = N(x.n); S[k] = S[k] || { n: x.n, bk: 0, bl: 0, pd: 0 };
+      var S = {}; c.rows.forEach(function (r) { if (r.st) return; var x = r.b || r.s, k = N(x.n); S[k] = S[k] || { n: x.n, bk: 0, bl: 0, pd: 0 };
         if (r.b) { if (r.b.del) return; S[k].bk += r.b.q; if (r.b.bill) S[k].bl += r.b.bill.q; else S[k].pd += r.b.q; } else S[k].bl += r.s.q; });
       h += '<h4 style="margin:10px 0 4px">👥 گاہک وار خلاصہ</h4><table class="ldt"><tr><th>گاہک</th><th>بکنگ</th><th>بل بنا</th><th>بل باقی</th></tr>'
         + Object.keys(S).sort(function (a, b) { return (S[b].bk + S[b].bl) - (S[a].bk + S[a].bl); }).map(function (k) { var s = S[k]; return '<tr><td>' + E(s.n) + '</td><td class="n">' + nf(s.bk) + '</td><td class="n">' + nf(s.bl) + '</td><td class="n' + (s.pd ? ' ldno' : '') + '">' + (s.pd ? nf(s.pd) : '✓') + '</td></tr>'; }).join('') + '</table>';
       h += '<h4 style="margin:12px 0 4px">📋 دن وار تفصیل</h4>';
     }
-    h += '<table class="ldt"><tr><th>گاہک / سٹاک</th><th>بک</th><th>بچا ہوا سٹاک</th><th>بل</th></tr>';
-    var stk = c.open, pend = 0, rel = [];
-    function relTo(t) { rel = rel.filter(function (x) { if (x.t <= t) { pend = Math.round((pend - x.q) * 100) / 100; return false; } return true; }); }
-    function freeTxt() { if (stk == null) return '—'; var f = Math.round((stk - pend) * 100) / 100; return '<span class="' + (f < 0 ? 'ldno' : '') + '">' + nf(f) + '</span>'; }
-    c.rows.forEach(function (r) {
-      relTo(r.t);
-      var tm = (c.multi ? dmy(r.t) + ' ' : '') + hm(r.t).slice(0, 5);
-      if (r.st) { var e = r.st, a = +e.f.a, bb = +e.f.b, why = String(e.x || '').split(' · بکنگ')[0].split(' — ').slice(1).join(' — ');
-        stk = a;
-        h += '<tr class="lds"><td>📦 سٹاک ' + nf(bb) + ' → <b>' + nf(a) + '</b><small>' + tm + (why ? ' · ' + E(why) : '') + (e.sk === 'sync' ? ' · ☁️ دوسرا فون' : '') + '</small></td><td class="n">—</td><td class="n">' + freeTxt() + '</td><td>' + (a <= 0 ? '<span class="ldok">✅ سٹاک صفر</span>' : '') + '</td></tr>';
-        return; }
-      if (r.b) { var b = r.b;
-        if (b.del || !b.hold) { h += '<tr class="ldx"><td>' + E(b.n) + '<small>' + tm + '</small></td><td class="n"><s>' + nf(b.q) + '</s></td><td class="n">' + freeTxt() + '</td><td>' + (b.del ? '🗑️ بکنگ حذف' : '🧹 بکنگ ختم') + '</td></tr>'; return; }
-        tb += b.q; pend = Math.round((pend + b.q) * 100) / 100;
-        var bs; if (b.bill) { rel.push({ t: b.bill.t, q: b.q }); tbl += b.bill.q; bs = '<span class="ldok ldlink" data-r="ldb" data-i="' + E(b.bill.i) + '">✅ بل بن گیا' + (b.bill.no ? ' #' + E(b.bill.no) : '') + ' 👆</span>' + (b.bill.q !== b.q ? '<small>بل میں ' + nf(b.bill.q) + '</small>' : '') + '<small>' + (c.multi ? dmy(b.bill.t) + ' ' : '') + hm(b.bill.t).slice(0, 5) + '</small>'; }
-        else { tpend += b.q; bs = '<span class="ldno">❓ ابھی بل نہیں بنا</span>'; }
-        h += '<tr><td>' + E(b.n) + '<small>' + tm + (b.by ? ' · ' + E(b.by) : '') + '</small></td><td class="n">' + nf(b.q) + '</td><td class="n">' + freeTxt() + '</td><td>' + bs + '</td></tr>';
-      } else { var s = r.s; tdir += s.q; tbl += s.q;
-        h += '<tr class="ldd"><td>' + E(s.n) + '<small>' + tm + ' · بغیر بکنگ</small></td><td class="n">—</td><td class="n">' + freeTxt() + '</td><td><span class="ldok ldlink" data-r="ldb" data-i="' + E(s.i) + '">🧾 سیدھا بل ' + nf(s.q) + (s.no ? ' #' + E(s.no) : '') + ' 👆</span></td></tr>'; }
-    });
-    relTo(Infinity);
-    h += '</table>';
-    h += '<div class="ldsum"><div>📋 آج کی بکنگ: <b>' + nf(tb) + '</b></div><div>🧾 بل بنے: <b>' + nf(tbl) + '</b>' + (tdir ? ' (بغیر بکنگ ' + nf(tdir) + ')' : '') + '</div>'
-      + '<div class="' + (tpend ? 'ldno' : 'ldok') + '">' + (tpend ? '❓ بل باقی: <b>' + nf(tpend) + '</b>' : '✅ سب بکنگ کے بل بن گئے') + '</div>'
-      + (stk != null ? '<div>📦 بچا ہوا سٹاک: <b class="' + (stk > 0 && !tpend ? 'ldno' : '') + '">' + nf(stk) + '</b>' + (stk > 0 && !tpend ? ' — 🧹 ابھی چوکیدارے کو نہیں گیا' : stk <= 0 ? ' ✅' : '') + '</div>' : '') + '</div>';
+    h += '<table class="ldt"><tr><th>گاہک / سٹاک</th><th>بک</th><th>بچا ہوا سٹاک</th><th>بل</th></tr>' + R.h + '</table>';
+    var stk = R.stk, endBad = R.errs.some(function (x) { return x.id === 'lde-end'; });
+    h += '<div class="ldsum"' + (endBad ? ' id="lde-end" style="background:#fee2e2;border:2px solid #dc2626"' : '') + '><div>📋 آج کی بکنگ: <b>' + nf(R.tb) + '</b></div><div>🧾 بل بنے: <b>' + nf(R.tbl) + '</b>' + (R.tdir ? ' (بغیر بکنگ ' + nf(R.tdir) + ')' : '') + '</div>'
+      + '<div class="' + (R.tpend ? 'ldno' : 'ldok') + '">' + (R.tpend ? '❓ بل باقی: <b>' + nf(R.tpend) + '</b>' : '✅ سب بکنگ کے بل بن گئے') + '</div>'
+      + (stk != null ? '<div>📦 بچا ہوا سٹاک: <b class="' + (stk > 0 && !R.tpend ? 'ldno' : '') + '">' + nf(stk) + '</b>' + (stk > 0 && !R.tpend ? ' — 🧹 ابھی چوکیدارے کو نہیں گیا' : stk <= 0 ? ' ✅' : '') + '</div>' : '') + (endBad ? '<span class="lderw">🚨 پرانا دن — بچا ہوا سٹاک چوکیدارے کو جانا چاہیے تھا</span>' : '') + '</div>';
     if (!c.rows.length) h += '<div class="rcem">اس مدت میں اس چیز کی کوئی بکنگ یا بل نہیں۔</div>';
     return h;
   }
-  async function ledOpen() {
+  async function ledOpen(jump) {
     modal('<div class="rcem">⏳ بلیک باکس سے ریکارڈ آ رہا ہے…</div>');
-    try { await ldLoad(); modal(ldHTML()); } catch (e) { modal('<div class="rcbad">' + E(e.message) + '</div>'); }
+    try { await ldLoad(); LG.ei = -1; modal(ldHTML()); if (jump) setTimeout(function () { ldJump(1); }, 80); } catch (e) { modal('<div class="rcbad">' + E(e.message) + '</div>'); }
   }
   function modal(html) {
     var o = $('#recSh'), m = $('.rcmd', o); if (!m) { m = document.createElement('div'); m.className = 'rcmd'; o.appendChild(m); }
