@@ -109,7 +109,7 @@
     o = document.createElement('div'); o.id = 'recSh';
     o.innerHTML = '<div class="rchd"><button data-r="bk" title="واپس">→ واپس</button><span style="font-size:22px">📼</span><b>بلیک باکس</b><button data-r="out" title="لاگ آؤٹ">🔓</button><button data-r="hm" title="ہیلپ ڈیسک ہوم">🏠 ہوم</button></div>'
       + '<div class="rcap">' + Object.keys(RA).map(function (a) { return '<button data-r="app" data-a="' + a + '">' + E(RA[a].name) + (RA[a].soon ? ' (جلد)' : '') + '</button>'; }).join('') + '</div>'
-      + '<div class="rcfl"><select data-f="day"><option value="0">آج</option><option value="1">کل</option><option value="2">پرسوں</option><option value="3">3 دن پہلے</option><option value="4">4 دن پہلے</option><option value="5">5 دن پہلے</option><option value="6">6 دن پہلے</option></select>'
+      + '<div class="rcfl"><select data-f="day"><option value="0">آج</option><option value="1">کل</option><option value="2">پرسوں</option></select>'   /* 🗑️ HD#426 (مالک کا حکم): بلیک باکس صرف آج، کل، پرسوں (FM#630 / SM#377 پرانا خود صاف کرتے ہیں) */
       + '<input data-f="from" type="time" title="سے"><input data-f="to" type="time" title="تک">'
       + '<input data-f="q" type="search" placeholder="🔍 چیز / گاہک / بل نمبر"><input data-f="who" type="search" placeholder="👤 بندہ / فون">'
       + '<select data-f="k"><option value="">سب قسمیں</option>' + Object.keys(KN).map(function (k) { return '<option value="' + k + '">' + KN[k] + '</option>'; }).join('') + '<option value="!">⚠️ صرف مشکوک</option><option value="~">☁️ / ⚙️ ایپ خود</option></select><button data-r="led" class="ldbtn">📊 چیز وار کھاتہ</button></div>'
@@ -213,7 +213,7 @@
         + '<b>' + (KN[e.k] || E(e.k)) + '</b>' + (e.n ? ' <span class="rco" data-r="obj" data-o="' + E(e.o) + '" data-n="' + E(e.n) + '">📜 ' + E(e.n) + '</span>' : '') + '<br>' + E(e.x) + (bb ? '<span class="lderw">🚨 جمع تفریق نہیں ملی: ' + E(bb) + '</span>' : '')
         + (e.f || (e.n && /^(cu|sp|bl|py|rc|bk|pb)$/.test(e.k)) ? '<div style="margin-top:4px">' + (e.f ? '<span class="rco" data-r="full" data-i="' + E(e.i) + '">📄 پورا دیکھیں</span>' : '') + (e.f && e.k === 'bl' ? '<span class="rco" data-r="cmp" data-i="' + E(e.i) + '">🔍 ملائیں</span>' : '') + (e.n && /^(cu|sp|bl|py|rc|bk|pb)$/.test(e.k) ? '<span class="rco" data-r="bal" data-n="' + E(e.n) + '">📒 بقایا کا سفر</span>' : '') + '</div>' : '')
         + (e.s ? '<div class="rcm" dir="ltr" style="text-align:right">⚙️ ' + E(e.s) + '</div>' : '') + '</div>';
-    }).join('') : '<div class="rcem">' + (DATA.length ? 'اس چھانٹی میں کوئی لائن نہیں' : 'اس دن کا کوئی ریکارڈ نہیں (بلیک باکس FM#621 / SM#370 سے شروع)') + '</div>';
+    }).join('') : '<div class="rcem">' + (DATA.length ? 'اس چھانٹی میں کوئی لائن نہیں' : 'اس دن کا کوئی ریکارڈ نہیں — بلیک باکس صرف آج، کل اور پرسوں رکھتا ہے') + '</div>';
   }
   /* 🚨 HD#425 (مالک کا حکم، 17 دسمبر 2026 — «جہاں ایرر ہو وہ جگہ لال، اوپر پاپ اپ کہ ایرر آیا کھڑا ہے، دبائیں تو سیدھا اس ایرر پر»):
      ہر بار ریکارڈ آنے پر جانچ — ① ⚠️ مشکوک / 🚨 گڑبڑ والی لائنیں (بلیک باکس کا اپنا نشان w) ② بل کی رقم چیزوں کے جوڑ (+ مزدوری، ٹیکس، اضافی) سے زیادہ
@@ -439,7 +439,8 @@
   function ldHTML() {
     var its = ldItems(), it = LG.item && its.some(function (x) { return x.k === LG.item; }) ? LG.item : (its[0] ? its[0].k : '');
     LG.item = it;
-    var RN = { '0': 'آج', '1': 'کل', '2': 'پرسوں', '3': '3 دن پہلے', '4': '4 دن پہلے', '5': '5 دن پہلے', '6': '6 دن پہلے', '7': 'پچھلے 7 دن', 'm': 'یہ مہینہ' };
+    var RN = { '0': 'آج', '1': 'کل', '2': 'پرسوں' };   /* 🗑️ HD#426: 7 دن / مہینہ ختم — کلاؤڈ میں صرف 3 دن */
+    if (!RN[LG.rng]) LG.rng = '0';
     var h = '<h3>📊 چیز وار کھاتہ</h3><div class="rcsub">' + E(RA[F.app].name) + ' · ہر بکنگ کتنی، کتنا مال باقی، اور بل بنا یا نہیں</div>'
       + '<div class="rcfl" style="margin:6px 0"><select data-lg="rng">' + Object.keys(RN).map(function (k) { return '<option value="' + k + '"' + (k === LG.rng ? ' selected' : '') + '>' + RN[k] + '</option>'; }).join('') + '</select>'
       + '<select data-lg="item">' + (its.length ? its.map(function (x) { return '<option value="' + E(x.k) + '"' + (x.k === it ? ' selected' : '') + '>' + E(x.n) + '</option>'; }).join('') : '<option value="">— کوئی چیز نہیں —</option>') + '</select></div>';
