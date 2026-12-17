@@ -1057,7 +1057,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       if (!rows.length && selAp) R2.push(['<div class="tkR" style="background:#334155">', '<div class="tkW" style="direction:rtl;padding:0 8px;color:#e2e8f0">✅ اس ایپ میں 7 دن والا کوئی گاہک نہیں</div>']);
       if (AW) R2.push(AW.row);
       /* ⭐ HD#425 (مالک کا حکم): ریویو کی پٹی — پلے اسٹور ایپس کے تازہ ریویو (app.js hdRevRow)؛ ٹچ = وہی ریویو */
-      try { const RV = window.hdRevRow && window.hdRevRow(cf.rv); if (RV) R2.push(RV); } catch (e) {}
+      /* HD#431: الگ ریویو پٹی ختم — ریویو اب tkAw کی پٹی کے اندر */
     }
     const html = R2.map((x, i) => x[0] + (i === 0 ? chip : '') + x[1] + (i === 0 ? '<span class="tkE">👁️</span>' : '') + '</div>').join('')
       + (hide || !R2.length ? '<span class="tkE"' + (hide && AW && AW.n ? ' style="background:#dc2626"' : '') + '>' + (hide ? (AW && AW.n ? '🛰️' + AW.n : '👁️') : '✅') + '</span>' : '');
@@ -1070,6 +1070,13 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     try {
       if (typeof awOpen !== 'function') return null;
       const L = awOpen().sort((p, q) => (q.created || 0) - (p.created || 0)).slice(0, 15), ac = tkCfg().aw;
+      /* ⭐ HD#431 (مالک کا حکم): الگ اورنج ریویو پٹی ختم — صرف پچھلے 24 گھنٹے کے بغیر جواب والے ریویو اسی AWC پٹی کے اندر؛ ہوں تو پٹی اورنج */
+      let RV = null; try { RV = window.hdRevItems && window.hdRevItems(); } catch (e) {}
+      if (RV && RV.n) {
+        const one2 = i => { const k = awKind(i); return '<span class="tkI" data-awi="' + esc(i.id) + '">' + k[0] + ' <b style="background:rgba(255,255,255,.22);border-radius:6px;padding:1px 5px">' + esc(AN(appOf(i.app))) + '</b> #' + esc(String(i.no || '')) + ' ' + esc(k[1]) + ': ' + esc(String(awShort(i)).slice(0, 140)) + '</span>'; };
+        const parts = [RV.html].concat(L.map(one2)), cnt = RV.n + L.length;
+        return { n: L.length, row: ['<div class="tkR" style="background:' + (L.length ? '#991b1b' : '#c2410c') + '">', '<span class="tkL" data-k="aw" style="background:' + (L.length ? '#450a0a' : '#7c2d12') + '">' + (L.length ? '🛰️ AWC ' + L.length + ' · ' : '') + '⭐ ' + RV.n + ' ⚙️</span><div class="tkW"><span class="tkT" style="color:#fff;animation-name:' + (ac.dir === 'rl' ? 'tkM' : 'tkMr') + ';animation-duration:' + Math.round(Math.max(20, cnt * 14) / ac.sp) + 's">' + parts.join(' ◆ ') + '</span></div>'] };
+      }
       if (!L.length) return { n: 0, row: ['<div class="tkR" style="background:#166534">', '<span class="tkL" data-k="aw">🛰️ AWC 0 ⚙️</span><div class="tkW" data-aw="1" style="direction:rtl;padding:0 8px;color:#dcfce7;cursor:pointer">🟢 سب صاف — کسی ایپ میں کوئی خطرہ نہیں</div>'] };
       const one = i => { const k = awKind(i); return '<span class="tkI" data-awi="' + esc(i.id) + '">' + k[0] + ' <b style="background:rgba(255,255,255,.22);border-radius:6px;padding:1px 5px">' + esc(AN(appOf(i.app))) + '</b> #' + esc(String(i.no || '')) + ' ' + esc(k[1]) + ': ' + esc(String(awShort(i)).slice(0, 140)) + '</span>'; };
       return { n: L.length, row: ['<div class="tkR" style="background:#991b1b">', '<span class="tkL" data-k="aw" style="background:#450a0a">🛰️ AWC ' + L.length + ' ⚙️</span><div class="tkW"><span class="tkT" style="color:#fff;animation-name:' + (ac.dir === 'rl' ? 'tkM' : 'tkMr') + ';animation-duration:' + Math.round(Math.max(20, L.length * 14) / ac.sp) + 's">' + L.map(one).join(' ◆ ') + '</span></div>'] };
