@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#436';
+const APP_VERSION = 'HD#437';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '📣 نیا خانہ «مشہوری» (صرف مالک): ایک بار .vcf فائل سے سب کنٹیکٹس، ایپ وار اشتہار (3 متبادل متن، {نام})، واٹس ایپ پر ترتیب وار بھیجنا — ✅ بھیج دیا + وقت، روزانہ حد 25، ہر میسج کے بعد 20 سیکنڈ؛ سارا ڈیٹا صرف اسی فون میں۔';
+const UPDATE_NOTE = '📣 مشہوری: ایپ دبائیں ← میسجز / پوسٹر / ویڈیوز ← ٹک کریں ← بندے کو بھیجیں؛ ہر اشتہار پر 👥 = کس کس کو، کس تاریخ کو گیا؛ کنٹیکٹس میں کال لاگ فائل / نمبر پیسٹ سے سیو نہ ہوئے اور مس کال والے بھی۔ 🔴 کریش زپ کا نیا نام: AUTO-CRASH🔴HD@0318AM.zip';
+const UPDATE_NOTE_436 = '📣 نیا خانہ «مشہوری» (صرف مالک): ایک بار .vcf فائل سے سب کنٹیکٹس، ایپ وار اشتہار (3 متبادل متن، {نام})، واٹس ایپ پر ترتیب وار بھیجنا — ✅ بھیج دیا + وقت، روزانہ حد 25، ہر میسج کے بعد 20 سیکنڈ؛ سارا ڈیٹا صرف اسی فون میں۔';
 const UPDATE_NOTE_435 = '📦 ڈبوں کی فہرست الگ حصوں میں: 🟢 چالو، 📼 بلیک باکس، 🛡️ حفاظتی نقلیں، 🧊 پرانا بند (تسلی — یہ نہیں بھرتا)؛ جو ڈبہ خالی نہیں کرنا وہ نہ لال، نہ اس پر 🗑️ — اوپر سبز «سب ٹھیک»۔';
 const UPDATE_NOTE_434 = '📦 ڈبوں کی پٹی سمجھدار — ہر ڈبے پر قسم: 🧊 پرانا بند (اب بھرتا نہیں)، 🛡️ حفاظتی نقل (خود حد میں)، 📼 بلیک باکس، چالو؛ «سب سے بھرا» اب صرف چالو ڈبوں میں؛ «خالی کریں» صرف بلیک باکس پر (بحالی کا راستہ محفوظ)۔';
 const UPDATE_NOTE_433 = '📦 بلیک باکس میں فروٹ منڈی / سبزی منڈی کے کلاؤڈ ڈبوں کی چلتی پٹی — ہر ڈبہ کتنے فیصد بھرا (حد 1MB)؛ دبائیں تو پوری فہرست، 60٪ سے اوپر کے پرانے ڈبوں پر «🗑️ خالی کریں» (پہلے نقل فون میں)۔';
@@ -4648,7 +4649,11 @@ function gtrTag(n, code) {   /* HD0212WE264 (#523، مالک کا حکم، پک�
   const d = new Date(), p2 = x => String(x).padStart(2, '0'), h = d.getHours() % 12 || 12, ap = d.getHours() < 12 ? 'AM' : 'PM';
   return `${gtrIcons(code || 'APP')}GTR${code || 'APP'}(${n})${p2(h)}${p2(d.getMinutes())}${ap}`;
 }
-function fcTag(a, arr, ver) { return ((arr || []).some(isCrash) ? '🔴AUTO-CRASH-AUTO-CRASH🔴' : '') + gtrTag(arr.length, fcCode(a)); }   /* HD#329 (#585): کریش والی گٹھڑی کے نام پر دو بار AUTO-CRASH */
+function crashTag(code) {   /* HD#437 (مالک کا حکم): کریش والی زپ کا نام صرف ایک بار AUTO-CRASH + 🔴 + ایپ + @ + بننے کا وقت — مثال AUTO-CRASH🔴HD@0318AM (AIOPOS → AIO) */
+  const d = new Date(), p2 = x => String(x).padStart(2, '0'), h = d.getHours() % 12 || 12, ap = d.getHours() < 12 ? 'AM' : 'PM';
+  return `AUTO-CRASH🔴${String(code || 'APP').split('-').map(c => c === 'AIOPOS' ? 'AIO' : c).join('-')}@${p2(h)}${p2(d.getMinutes())}${ap}`;
+}
+function fcTag(a, arr, ver) { return (arr || []).some(isCrash) ? crashTag(fcCode(a)) : gtrTag(arr.length, fcCode(a)); }   /* HD#329 (#585) → HD#437: کریش والی کا نیا چھوٹا نام (crashTag)، باقی گٹھڑی ویسی */
 /* HD0412FR308 (مالک کا حکم): ہر گٹھڑی میں تیار PROMPT.txt — فری Claude کو بس یہی فائل چپکا دیں؛
    ہر مسئلے کی صاف بات، کریش ہو تو پورا لاگ / اسٹیک، ایپ + ورژن، اور سخت ہدایات (پوری فائلیں، placeholder نہیں، اردو / انگلش UI ویسا) */
 function promptTxt(a, arr, ver, url, withSrv) {
