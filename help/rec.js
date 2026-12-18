@@ -118,6 +118,94 @@
     (j || []).forEach(function (x) { var L = x && x.document && x.document.fields && x.document.fields.L; ((L && L.arrayValue && L.arrayValue.values) || []).forEach(function (v) { try { var e = JSON.parse(v.stringValue); if (e && e.i && !seen[e.i]) { seen[e.i] = 1; out.push(e); } } catch (y) {} }); });
     return out.sort(function (a, b) { return b.t - a.t; });
   }
+  /* 📦 HD#433 (مالک کا حکم، 18 دسمبر 2026 — ہیلپ ڈیسک #726): کلاؤڈ کے ڈبے کتنے بھرے؟ فائربیس کی ہر دستاویز کی حد 1MB (1,048,576 بائٹ)۔
+     فروٹ منڈی: shopData/* — سبزی منڈی: چنی ہوئی دکان کا shops/<موبائل>-<کوڈ>/data/*۔ سائز فائربیس کے اپنے فارمولے سے (نام + خانے + 32)۔
+     صرف پڑھنا؛ «خالی کریں» (مالک کا حکم: 30٪ سے اوپر ہر ڈبہ) — پہلے اسی فون میں JSON نقل اترتی ہے، پھر دو بار تصدیق؛ چالو ڈبے پر لال انتباہ۔ */
+  var BXL = 1048576, BX = {};
+  function bvs(v) {
+    if (!v) return 0;
+    if (v.stringValue != null) return unescape(encodeURIComponent(v.stringValue)).length + 1;
+    if (v.integerValue != null || v.doubleValue != null || v.timestampValue != null) return 8;
+    if (v.booleanValue != null || 'nullValue' in v) return 1;
+    if (v.bytesValue != null) return Math.floor(String(v.bytesValue).length * 3 / 4);
+    if (v.referenceValue != null) return bns(String(v.referenceValue).split('/documents/')[1] || '');
+    if (v.geoPointValue) return 16;
+    if (v.mapValue) return bfs(v.mapValue.fields || {});
+    if (v.arrayValue) return (v.arrayValue.values || []).reduce(function (s, x) { return s + bvs(x); }, 0);
+    return 0;
+  }
+  function bfs(f) { var s = 0; for (var k in f) s += unescape(encodeURIComponent(k)).length + 1 + bvs(f[k]); return s; }
+  function bns(rel) { return rel.split('/').reduce(function (s, x) { return s + unescape(encodeURIComponent(x)).length + 1; }, 0) + 16; }
+  function bxKey() { var sp = F.app === 'SM' ? (shopGet() || {}).p : 'shopData/'; return sp ? F.app + '|' + sp : ''; }
+  function bxOld(r) {
+    var m = /^rec_(\d{4})(\d{2})(\d{2})/.exec(r.id);
+    if (m) return Date.now() - new Date(+m[1], +m[2] - 1, +m[3]).getTime() > 3 * 864e5;
+    return Date.now() - r.u > 30 * 864e5;
+  }
+  async function bxMeasure(a) {
+    var c = RA[a], tok = await token(a); if (!tok) return null;
+    var sp = a === 'SM' ? (shopGet() || {}).p : 'shopData/'; if (!sp) return null;
+    var col = sp.replace(/\/+$/, ''), out = [], pt = '', n = 0;
+    do {
+      var r = await fetch('https://firestore.googleapis.com/v1/projects/' + c.project + '/databases/(default)/documents/' + col + '?pageSize=40' + (pt ? '&pageToken=' + encodeURIComponent(pt) : '') + '&key=' + c.key, { headers: { Authorization: 'Bearer ' + tok }, cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status + (r.status === 403 ? ' — اس اکاؤنٹ کو اجازت نہیں' : ''));
+      var j = await r.json();
+      (j.documents || []).forEach(function (d) { var rel = d.name.split('/documents/')[1], b = bns(rel) + bfs(d.fields || {}) + 32;
+        out.push({ id: rel.split('/').pop(), name: d.name, b: b, p: b * 100 / BXL, u: Date.parse(d.updateTime) || 0, rec: /^rec_/.test(rel.split('/').pop()) }); });
+      pt = j.nextPageToken || ''; n++;
+    } while (pt && n < 200);
+    out.forEach(function (x) { x.old = bxOld(x); x.live = !x.old && !x.rec && !/archive|_20\d{4}/i.test(x.id); x.del = x.p >= 30;   /* مالک کا حکم: 30٪ سے اوپر ہر ڈبے پر بٹن */ });
+    return out.sort(function (x, y) { return y.b - x.b; });
+  }
+  function bxCol(p) { return p >= 90 ? '#dc2626' : p >= 75 ? '#ea580c' : p >= 60 ? '#ca8a04' : '#16a34a'; }
+  function bxPct(p) { return (p >= 10 ? Math.round(p) : p.toFixed(1)) + '٪'; }
+  function bxStrip() {
+    var o = $('#recSh'), s = o && $('[data-r="bx"]', o); if (!s) return;
+    if (RA[F.app].srv || !tk(F.app)) { s.style.display = 'none'; return; }
+    var k = bxKey(); if (!k) { s.style.display = 'none'; return; }
+    var B = BX[k]; s.style.display = '';
+    if (!B || B.busy && !B.rows) { s.classList.remove('bxm'); s.innerHTML = '<span class="bxin">📦 ' + E(RA[F.app].name) + ' کے کلاؤڈ ڈبے ناپے جا رہے ہیں…</span>'; return; }
+    if (B.err && !B.rows) { s.classList.remove('bxm'); s.innerHTML = '<span class="bxin" style="color:#b91c1c">📦 ڈبے نہیں ناپے جا سکے: ' + E(B.err) + ' — دوبارہ کے لیے دبائیں</span>'; return; }
+    var R = B.rows, mx = R[0] ? R[0].p : 0, nd = R.filter(function (x) { return x.del; }).length, hi = R.filter(function (x) { return x.p >= 60; }).length;
+    var rec = R.filter(function (x) { return x.rec; }), rb = rec.reduce(function (t, x) { return t + x.b; }, 0), rm = rec.reduce(function (t, x) { return Math.max(t, x.p); }, 0);
+    var txt = '📦 ' + E(RA[F.app].name) + (F.app === 'SM' ? ' (' + E((shopGet() || {}).n || '') + ')' : '') + ' — ' + R.length + ' ڈبے · سب سے بھرا <b style="color:' + bxCol(mx) + '">' + bxPct(mx) + '</b>'
+      + (hi ? ' · ⚠️ 60٪ سے اوپر: ' + hi : ' · ✅ کوئی ڈبہ 60٪ سے اوپر نہیں') + (nd ? ' · 🗑️ 30٪ سے اوپر (خالی ہو سکتے): ' + nd : '')
+      + ' · 📼 بلیک باکس ' + rec.length + ' خانے (سب سے بھرا ' + bxPct(rm) + '، کل ' + Math.round(rb / 1024) + ' KB) · '
+      + R.slice(0, 10).map(function (x) { return '<span style="color:' + bxCol(x.p) + '">' + E(x.id) + ' ' + bxPct(x.p) + '</span>'; }).join(' · ') + ' · 👆 پوری فہرست کے لیے دبائیں';
+    s.classList.add('bxm'); s.innerHTML = '<span class="bxrun' + (mx >= 60 ? ' bxhot' : '') + '">' + txt + '</span>';
+  }
+  async function bxRun(force) {
+    var k = bxKey(), a = F.app; if (!k || RA[a].srv || !tk(a)) { bxStrip(); return; }
+    var B = BX[k] || (BX[k] = {}); if (B.busy || (!force && B.rows && Date.now() - B.at < 15 * 6e4)) { bxStrip(); return; }
+    B.busy = true; bxStrip();
+    try { var R = await bxMeasure(a); if (R) { B.rows = R; B.at = Date.now(); B.err = ''; } } catch (e) { B.err = e.message; }
+    B.busy = false; if (F.app === a) bxStrip();
+    var m = $('#recSh .rcpp[data-bx]'); if (m) m.innerHTML = bxHTML();
+  }
+  function bxHTML() {
+    var B = BX[bxKey()] || {}, R = B.rows || [];
+    var h = '<h3>📦 ' + E(RA[F.app].name) + ' — کلاؤڈ کے ڈبے</h3><div class="rcsub">ہر ڈبے (دستاویز) کی حد 1MB · ' + (B.at ? 'ناپا: ' + hm(B.at) : '⏳ ناپا جا رہا ہے…') + ' · <span class="rco" data-r="bxre">🔄 دوبارہ ناپیں</span></div>';
+    if (B.err) h += '<div class="rcbad">❌ ' + E(B.err) + '</div>';
+    h += '<table><tr><th>ڈبہ</th><th>بھرا</th><th>آخری تبدیلی</th><th></th></tr>' + R.map(function (x) {
+      return '<tr' + (x.p >= 60 ? ' class="rd"' : '') + '><td dir="ltr" style="text-align:left">' + (x.rec ? '📼 ' : '') + E(x.id) + '<div style="height:6px;background:#e2e8f0;border-radius:3px;margin-top:3px"><div style="height:6px;border-radius:3px;width:' + Math.min(100, x.p).toFixed(1) + '%;background:' + bxCol(x.p) + '"></div></div></td>'
+        + '<td class="n"><b style="color:' + bxCol(x.p) + '">' + bxPct(x.p) + '</b><br><small>' + Math.round(x.b / 1024) + ' KB</small></td><td class="n">' + (x.u ? dt(x.u) : '—') + (x.old ? '<br><small>پرانا</small>' : x.live ? '<br><small style="color:#b91c1c">چالو</small>' : '') + '</td>'
+        + '<td>' + (x.del ? '<button data-r="bxdel" data-n="' + E(x.name) + '" data-i="' + E(x.id) + '" data-lv="' + (x.live ? 1 : 0) + '" style="background:#b91c1c;color:#fff;border:0;border-radius:8px;padding:4px 8px;font:inherit;font-size:13px!important;cursor:pointer">🗑️ خالی کریں</button>' : '') + '</td></tr>'; }).join('') + '</table>';
+    h += '<details><summary>یہ کیسے؟</summary>سبز = 60٪ سے کم، پیلا 60٪+، نارنجی 75٪+، لال 90٪+۔ «🗑️ خالی کریں» ہر اس ڈبے پر جو 30٪ سے اوپر ہو۔ دبانے پر پہلے اس ڈبے کی پوری نقل (JSON) اسی فون میں اترتی ہے، پھر دو بار پوچھا جاتا ہے۔ «چالو» = گاہک / سٹاک / لائسنس جیسا اصل ڈبہ جو روز بدلتا ہے — اسے خالی کیا تو جن فونوں میں یہ ڈیٹا نہیں وہ اسے دوبارہ کلاؤڈ سے نہیں لے سکیں گے (چالو فون اگلی بار خود دوبارہ بھر دیتا ہے)۔</details>';
+    return h;
+  }
+  async function bxDel(name, id, lv) {
+    var a = F.app, c = RA[a], tok = await token(a); if (!tok) { alert('دوبارہ لاگ اِن کریں'); return; }
+    var r = await fetch('https://firestore.googleapis.com/v1/' + name + '?key=' + c.key, { headers: { Authorization: 'Bearer ' + tok }, cache: 'no-store' });
+    if (!r.ok) { alert('❌ نقل نہیں اتری (HTTP ' + r.status + ') — کچھ نہیں مٹا'); return; }
+    var txt = await r.text();
+    try { var u = URL.createObjectURL(new Blob([txt], { type: 'application/json' })), l = document.createElement('a'); l.href = u; l.download = a + '_' + id + '_backup_' + dayKey(Date.now()) + '.json'; document.body.appendChild(l); l.click(); setTimeout(function () { URL.revokeObjectURL(u); l.remove(); }, 2000); } catch (e) { alert('❌ نقل نہیں اتری — کچھ نہیں مٹا'); return; }
+    if (!confirm('📥 «' + id + '» کی نقل فون میں اتر گئی (' + Math.round(txt.length / 1024) + ' KB)۔' + (lv ? '\n\n🔴 دھیان: یہ چالو ڈبہ ہے (روز بدلتا ہے) — نیا فون یا دوسرا فون اس کا ڈیٹا کلاؤڈ سے نہیں لے سکے گا جب تک کوئی چالو فون اسے دوبارہ نہ بھرے۔' : '') + '\n\nکیا یہ ڈبہ کلاؤڈ سے خالی (حذف) کریں؟')) return;
+    var w = prompt('پکا؟ یہ واپس نہیں ہو گا (صرف فون والی نقل رہے گی)۔ تصدیق کے لیے «ہاں» لکھیں:');
+    if (!w || w.trim() !== 'ہاں') { alert('رک گیا — کچھ نہیں مٹا'); return; }
+    var d = await fetch('https://firestore.googleapis.com/v1/' + name + '?key=' + c.key, { method: 'DELETE', headers: { Authorization: 'Bearer ' + tok } });
+    if (!d.ok) { alert('❌ نہیں مٹا (HTTP ' + d.status + (d.status === 403 ? ' — فائربیس کے اصول اجازت نہیں دیتے' : '') + ')'); return; }
+    alert('✅ «' + id + '» خالی ہو گیا'); bxRun(true);
+  }
   function css() {
     if ($('#recCss')) return;
     var s = document.createElement('style'); s.id = 'recCss';
@@ -157,6 +245,8 @@
       + '#recSh .rcpp .rcerr{margin:6px 0}#recSh .rcerr.ok{background:#16a34a;animation:none;box-shadow:none}#recSh .rcerr .ec{display:inline-block;background:rgba(255,255,255,.22);border-radius:999px;padding:1px 10px;margin:3px 3px 0;font-size:13px;font-weight:800}'
       + '@keyframes rcPulse{0%,100%{box-shadow:0 4px 14px rgba(220,38,38,.45)}50%{box-shadow:0 4px 22px rgba(220,38,38,.9)}}.rcflash{animation:rcFl .7s 4}@keyframes rcFl{0%,100%{outline:3px solid transparent}50%{outline:4px solid #dc2626}}'
       + '.ldt tr.lderr td{background:#fee2e2!important;color:#7f1d1d}.ldt .lderw,.lderw{display:block;color:#b91c1c!important;font-weight:900;font-size:12.5px!important;direction:rtl!important;text-align:right}#recSh .rcln.rcw .lderw{margin-top:2px}'
+      /* 📦 HD#433: ڈبوں کی چلتی پٹی */
+      + '#recSh .rcbx{margin:6px 10px 0;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:6px 0;overflow:hidden;white-space:nowrap;cursor:pointer;font-size:14px;line-height:1.6}#recSh .rcbx .bxin{padding:0 10px}#recSh .rcbx.bxm{direction:ltr}#recSh .rcbx .bxrun{display:inline-block;direction:rtl;animation:bxRun 45s linear infinite}#recSh .rcbx:active .bxrun{animation-play-state:paused}#recSh .rcbx b{font-weight:900}#recSh .rcbx .bxhot{color:#fde68a}@keyframes bxRun{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}'
       + '@media print{body.rcPrint>*{display:none!important}body.rcPrint>#recSh{display:block!important;position:static}body.rcPrint #recSh>*{display:none!important}body.rcPrint #recSh>.rcmd{display:block!important;position:static;background:#fff;padding:0}body.rcPrint #recSh .rcmt{display:none!important}body.rcPrint #recSh .rcpp{max-width:none;border-radius:0}}';
     document.head.appendChild(s);
   }
@@ -165,7 +255,7 @@
     var o = $('#recSh'); if (o) return o;
     o = document.createElement('div'); o.id = 'recSh';
     o.innerHTML = '<div class="rchd"><button data-r="bk" title="واپس">→ واپس</button><span style="font-size:22px">📼</span><b>بلیک باکس</b><button data-r="out" title="لاگ آؤٹ">🔓</button><button data-r="hm" title="ہیلپ ڈیسک ہوم">🏠 ہوم</button></div>'
-      + '<div class="rcap">' + Object.keys(RA).map(function (a) { return '<button data-r="app" data-a="' + a + '">' + E(RA[a].name) + (RA[a].soon ? ' (جلد)' : '') + '</button>'; }).join('') + '</div>'
+      + '<div class="rcap">' + Object.keys(RA).map(function (a) { return '<button data-r="app" data-a="' + a + '">' + E(RA[a].name) + (RA[a].soon ? ' (جلد)' : '') + '</button>'; }).join('') + '</div><div class="rcbx" data-r="bx" style="display:none" title="کلاؤڈ کے ڈبے"></div>'
       + '<div class="rcfl"><select data-f="day"><option value="0">آج</option><option value="1">کل</option><option value="2">پرسوں</option></select>'   /* 🗑️ HD#426 (مالک کا حکم): بلیک باکس صرف آج، کل، پرسوں (FM#630 / SM#377 پرانا خود صاف کرتے ہیں) */
       + '<input data-f="from" type="time" title="سے"><input data-f="to" type="time" title="تک">'
       + '<input data-f="q" type="search" placeholder="🔍 چیز / گاہک / بل نمبر"><input data-f="who" type="search" placeholder="👤 بندہ / فون">'
@@ -197,6 +287,9 @@
       else if (r === 'aioch') { if (F.snap) F.snap = 0; else aShopSet(null); refresh(true); }
       else if (r === 'aiolv') { var sh = aShop(); if (sh && confirm(b.dataset.on === '1' ? '«' + sh.n + '» کا لائیو بلیک باکس 3 دن چالو کریں؟ (اس دکان کے فون ہر منٹ حرکتیں سرور پر بھیجیں گے)' : 'لائیو بلیک باکس بند کریں؟')) srv({ act: 'live', shop: sh.s, on: b.dataset.on === '1' }).then(function () { refresh(true); }).catch(function (e) { alert('❌ ' + e.message); }); }
       else if (r === 'aiofree') freeOpen();
+      else if (r === 'bx') { var B0 = BX[bxKey()]; if (B0 && B0.err && !B0.rows) { bxRun(true); return; } modal(bxHTML()); var m6 = $('#recSh .rcpp'); if (m6) m6.dataset.bx = '1'; }   /* 📦 HD#433 */
+      else if (r === 'bxre') bxRun(true);
+      else if (r === 'bxdel') bxDel(b.dataset.n, b.dataset.i, b.dataset.lv === '1').catch(function (e) { alert('❌ ' + e.message); });
       else if (r === 'fday') { F.fday = b.dataset.d; freeOpen(); }
       else if (r === 'ejl') jumpLine();
       else if (r === 'eji') { LG.rng = String(F.day); LG.item = b.dataset.k; ledOpen(true); }
@@ -232,6 +325,7 @@
     var c = RA[F.app];
     if (c.soon) { DATA = []; ls.innerHTML = '<div class="rcem">🛠️ ' + E(c.name) + ' کا بلیک باکس جلد — فروٹ منڈی کے بعد اسی طرح لگے گا۔</div>'; $('[data-r="st"]', o).textContent = ''; return; }
     var lb = $('[data-r="led"]', o); if (lb) lb.style.display = c.srv ? 'none' : '';
+    bxStrip();   /* 📦 HD#433 */
     if (c.srv) {   /* 📼 HD#432: AIO */
       if (!full && $('.rcsp', o)) return; if (busy) return; busy = true;
       if (full) ls.innerHTML = '<div class="rcem">⏳ بلیک باکس سے ریکارڈ آ رہا ہے…</div>';
@@ -239,6 +333,7 @@
       catch (e) { F.err = e.message; }
       busy = false; draw(); return;
     }
+    bxRun(false);   /* 📦 HD#433 */
     if (!tk(F.app)) { DATA = []; ls.innerHTML = loginBox(); $('[data-r="st"]', o).textContent = ''; return; }
     if (!full && $('.rcsp', o)) return;
     if (busy) return; busy = true;
