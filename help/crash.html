@@ -28,6 +28,7 @@ async function add(p) {
     '📱 App: ' + clip(p.app, 40) + (p.ver ? ' · ' + clip(p.ver, 40) : ''),
     '👤 ' + (clip(p.name, 60) || '—') + '  📞 ' + (clip(p.phone, 30) || '—') + '  🆔 ' + (clip(p.id, 40) || '—'),
     '💻 Device: ' + clip(p.dev, 120),
+  ]).concat(p.bb && p.bb.lines && p.bb.lines.length ? ['📼 Black box: ' + p.bb.lines.length + ' (' + clip(p.bb.shop, 40) + ')'] : []).concat([
     '📄 File: ' + clip(p.file, 200),
     '🔗 Page: ' + clip(p.url, 200),
     '🧵 Stack:',
@@ -45,6 +46,7 @@ async function add(p) {
   if (shot) b.set(F.doc(F.collection(db, 'blobs')), { issue: ref.id, kind: 'shot', data: shot, uid: user.uid, created: now });
   await b.commit();
   awPing(p, no);
+  bbSend(p, no);
 }
 /* HD#387 (مالک کا حکم — «ہیلپ ڈیسک کھولے بغیر فون پر خبر»): AWC والی ایپ کی خبر بنتے ہی سرور کو اشارہ — سرور مالک کے فون پر اطلاع بھیجتا ہے
    (صرف ایپ، قسم، نمبر اور اردو جملہ — گاہک کا نام / فون نہیں؛ سرور پر حد: ایک ایپ کی 2 منٹ میں ایک، دن کی 40) */
@@ -55,6 +57,14 @@ function awPing(p, no) {
     const m = String(p.msg || '');
     const kind = /BILL-BLOCK/.test(m) ? 'bill' : /DATA-CHECK/.test(m) ? 'data' : /BOX/.test(m) ? 'box' : /APP-ALERT/.test(m) ? 'alert' : /CONSOLE-ERROR/.test(m) ? 'hidden' : 'crash';
     fetch(AW_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ act: 'alert', app: p.app, kind, no, ur: clip(p.ur || m, 280) }), keepalive: true }).catch(() => {});
+  } catch (e) {}
+}
+/* 📼 HD#432 / AIO#313: ایپ کے بلیک باکس کی آخری حرکتیں اسی ٹکٹ نمبر کے ساتھ سرور پر (14 دن)؛ سرور اسی دکان کا لائیو بلیک باکس 3 دن چالو کرتا ہے */
+const BB_API = 'https://aio-pos-verify.pbtcodelabs.workers.dev/bbox';
+function bbSend(p, no) {
+  try {
+    const x = p.bb; if (!x || !x.shop || !Array.isArray(x.lines) || !x.lines.length || p.app !== 'AIO') return;
+    fetch(BB_API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ act: 'crash', app: p.app, no, shop: x.shop, name: clip(x.name, 60), aid: clip(x.aid, 16), dev: clip(p.dev, 120), msg: clip(p.msg, 300), lines: x.lines.slice(-600) }) }).catch(() => {});
   } catch (e) {}
 }
 let chain = Promise.resolve();

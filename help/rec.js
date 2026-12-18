@@ -6,7 +6,8 @@
   'use strict';
   var RA = {
     FM: { name: 'فروٹ منڈی', project: 'fm-saddam-mandi', key: 'AIzaSyAMmL3RfVrS6ff95rz18WKxRU265lKv3gE' },
-    SM: { name: 'سبزی منڈی', project: 'sabzi-mandi-143e6', key: 'AIzaSyAfvu0JOHGgNzp9HEcRpCnE40jSN2X2n7w' }   /* HD#413: SM#367 سے */
+    SM: { name: 'سبزی منڈی', project: 'sabzi-mandi-143e6', key: 'AIzaSyAfvu0JOHGgNzp9HEcRpCnE40jSN2X2n7w' },   /* HD#413: SM#367 سے */
+    AIO: { name: 'AIO POS', srv: 1 }   /* 📼 HD#432 / AIO#313: ہمارے سرور /bbox سے — ہیلپ ڈیسک کا مالک والا لاگ اِن، الگ پاس ورڈ نہیں */
   };
   var KN = { st: '📦 سٹاک', ch: '📥 چالان', bk: '📋 بکنگ', bl: '🧾 بل', py: '💵 وصولی / ادائیگی', cu: '👥 گاہک', sp: '🚚 بیوپاری', cp: '🛒 نقد خریداری', ex: '💸 خرچہ', pb: '📝 منظوری والا بل', rc: '📒 ریکوری', pr: '🥬 سبزی / ریٹ', us: '🔑 ملازم / لاگ اِن', bb: '⛔ بل رکا', al: '⚠️ گڑبڑ', dy: '🌙 دن کا ملاپ' };   /* HD#415: FM#622 / SM#368 کی نئی قسمیں */
   var RL = { admin: 'ایڈمن', salesman: 'سیلزمین', munshi: 'منشی' };
@@ -37,6 +38,62 @@
      shops/<موبائل>-<کوڈ>/data/rec_… میں؛ دکان registry/<موبائل> کے recPath سے چنی جاتی ہے (اسی فون میں pbthd_rec_SMshop) */
   function shopGet() { try { return JSON.parse(localStorage.getItem('pbthd_rec_SMshop') || 'null'); } catch (e) { return null; } }
   function shopSet(v) { try { if (v) localStorage.setItem('pbthd_rec_SMshop', JSON.stringify(v)); else localStorage.removeItem('pbthd_rec_SMshop'); } catch (e) {} }
+  /* ================= 📼 HD#432 (مالک کا حکم، 18 دسمبر 2026): AIO POS کا بلیک باکس =================
+     AIO کی حرکتیں عام حالت میں صرف دکاندار کے فون میں (آخری 1000)؛ AWC ٹکٹ بنتے ہی آخری 300–600 اسی ٹکٹ کے ساتھ سرور پر (14 دن)،
+     پھر اسی دکان کا لائیو بلیک باکس 3 دن (کلاؤڈ میں صرف آج / کل / پرسوں)۔ یہاں: 🏪 دکانیں + 🧾 ٹکٹ، لائیو چالو / بند، 🆓 مفت پلان کی گنتی۔ */
+  var BB_API = 'https://aio-pos-verify.pbtcodelabs.workers.dev/bbox';
+  function aShop() { try { return JSON.parse(localStorage.getItem('pbthd_rec_AIOshop') || 'null'); } catch (e) { return null; } }
+  function aShopSet(v) { try { if (v) localStorage.setItem('pbthd_rec_AIOshop', JSON.stringify(v)); else localStorage.removeItem('pbthd_rec_AIOshop'); } catch (e) {} }
+  async function srv(b) {
+    var t = ''; try { t = (typeof Store !== 'undefined' && Store.idToken) ? await Store.idToken() : ''; } catch (e) {}
+    if (!t) return null;
+    var r = await fetch(BB_API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify(b) });
+    var j = {}; try { j = await r.json(); } catch (e) {}
+    if (!r.ok || !j.ok) throw new Error(j.reason === 'owner_only' ? 'صرف مالک' : j.reason === 'none' ? 'اس ٹکٹ کا بلیک باکس نہیں ملا (14 دن سے پرانا؟)' : (j.reason || ('HTTP ' + r.status)));
+    return j;
+  }
+  function pj(a) { var out = []; (a || []).forEach(function (x) { try { var e = typeof x === 'string' ? JSON.parse(x) : x; if (e && e.i) out.push(e); } catch (y) {} }); return out.sort(function (a, b) { return b.t - a.t; }); }
+  function dt(t) { var d = new Date(t); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function noLogin() { return '<div class="rclg"><b>🔐 AIO POS کا بلیک باکس</b><div style="font-size:14px;color:#475569;line-height:1.9">یہ ہمارے سرور سے آتا ہے — ہیلپ ڈیسک میں <b>مالک کے طور پر لاگ اِن</b> ہوں (الگ پاس ورڈ نہیں)۔</div></div>'; }
+  async function aioLoad() {
+    if (F.snap) { var j = await srv({ act: 'snap', no: F.snap }); if (j === null) return null; F.aio = { snap: j }; return pj(j.L); }
+    var sh = aShop(); if (!sh) return 'shop';
+    var g = await srv({ act: 'get', shop: sh.s, day: F.day }); if (g === null) return null; F.aio = { live: g.live }; return pj(g.L);
+  }
+  async function aioPick() {
+    var o = shell(), ls = $('[data-r="ls"]', o); $('[data-r="st"]', o).textContent = ''; $('[data-r="er"]', o).innerHTML = ''; o.classList.remove('rcbadH');
+    ls.innerHTML = '<div class="rcem">⏳ دکانیں آ رہی ہیں…</div>';
+    var j = null, er = '';
+    try { j = await srv({ act: 'list' }); } catch (e) { er = e.message; }
+    if (j === null && !er) { ls.innerHTML = noLogin(); return; }
+    var now = (j && j.now) || Date.now(), cn = {}; ((j && j.cnt) || []).forEach(function (x) { cn[x.shop] = x; });
+    var h = '<div class="rclg rcsp"><b>📼 AIO POS — بلیک باکس</b><div style="font-size:13px;color:#475569;line-height:1.9">عام حالت میں ہر دکان کی آخری 1000 حرکتیں صرف اسی کے فون میں۔ خرابی (AWC) آتے ہی آخری حرکتیں ٹکٹ کے ساتھ یہاں، اور وہ دکان 3 دن لائیو۔</div>'
+      + '<button data-r="aiofree" style="margin:8px 0;background:#7c3aed">🆓 مفت پلان — کتنے دکاندار روز 10 بل پورے کرتے ہیں</button>';
+    if (er) h += '<div style="color:#b91c1c;font-size:14px">❌ ' + E(er) + '</div>';
+    var L = (j && j.live) || [];
+    h += '<div style="margin-top:8px;font-weight:800">🏪 دکانیں (' + L.length + ')</div>';
+    h += L.length ? L.map(function (x) { var on = +x.until > now, c = cn[x.shop];
+      return '<button data-r="aios" data-s="' + E(x.shop) + '" data-n="' + E(x.name || x.aid || x.shop) + '" style="margin:6px 0;text-align:right;background:' + (on ? '#b91c1c' : '#166534') + '">' + (on ? '🔴 لائیو ' : '⚪ ') + E(x.name || '—') + (x.aid ? ' · ' + E(x.aid) : '') + '<br><small style="font-weight:400">' + (on ? 'لائیو ' + dt(+x.until) + ' تک' : 'لائیو ختم') + ' · ' + E(x.why || '') + (c ? ' · ' + c.c + ' لائنیں' : '') + '</small></button>'; }).join('')
+      : '<div class="rcem" style="padding:10px">ابھی کسی دکان کا بلیک باکس سرور پر نہیں — کوئی خرابی (AWC) آئے گی تو خود آئے گا۔</div>';
+    var T = (j && j.snaps) || [];
+    if (T.length) h += '<div style="margin-top:10px;font-weight:800">🧾 AWC ٹکٹ کے ساتھ آیا ریکارڈ (14 دن)</div>' + T.map(function (x) { var sh = L.filter(function (y) { return y.shop === x.shop; })[0] || {};
+      return '<button data-r="aiot" data-no="' + (+x.no) + '" style="margin:6px 0;text-align:right;background:#0f766e">🧾 ٹکٹ #' + (+x.no) + ' · ' + E(sh.name || x.shop) + ' · ' + (+x.n) + ' حرکتیں · ' + dt(+x.ts) + '</button>'; }).join('');
+    ls.innerHTML = h + '</div>';
+  }
+  async function freeOpen() {
+    modal('<div class="rcem">⏳</div>');
+    var j = null, er = ''; try { j = await srv({ act: 'free', day: F.fday || '' }); } catch (e) { er = e.message; }
+    var h = '<h3>🆓 AIO POS — مفت پلان</h3><div class="rcsub">ٹرائل ختم ہونے کے بعد مفت پلان: روزانہ 10 بل + 3 پرنٹ / شیئر</div>';
+    if (!j) h += '<div class="rcbad">' + (er ? '❌ ' + E(er) : 'مالک کے طور پر لاگ اِن کریں') + '</div>';
+    else {
+      h += '<table><tr><th>دن</th><th>مفت دکانیں</th><th>10 پورے</th><th>10 کے بعد رکے</th><th>کل بل</th></tr>' + (j.days || []).map(function (d) {
+        return '<tr' + (d.day === j.day ? ' class="gr"' : '') + ' data-r="fday" data-d="' + E(d.day) + '" style="cursor:pointer"><td class="n">' + E(d.day.slice(5)) + '</td><td class="n">' + (+d.shops) + '</td><td class="n"><b>' + (+d.full) + '</b></td><td class="n">' + (+d.hit) + (d.xs ? ' (' + (+d.xs) + ' بار)' : '') + '</td><td class="n">' + (+d.bills || 0) + '</td></tr>'; }).join('') + '</table>';
+      h += '<div style="font-weight:800;margin-top:6px">' + E(j.day) + ' کی دکانیں</div><table><tr><th>دکان</th><th>بل</th><th>رکے</th></tr>' + (j.shops || []).map(function (x) {
+        return '<tr' + (+x.n >= +x.lim ? ' class="rd"' : '') + '><td>' + E(x.name || '—') + (x.aid ? ' <small>' + E(x.aid) + '</small>' : '') + '</td><td class="n">' + (+x.n) + '/' + (+x.lim) + '</td><td class="n">' + (+x.x || '') + '</td></tr>'; }).join('') + '</table>'
+        + '<details><summary>یہ گنتی کیسے؟</summary>مفت پلان والی ہر دکان کا فون ہر بل کے بعد صرف آج کی گنتی بھیجتا ہے (کتنے بل، 10 کے بعد کتنی بار رکا) — بل کی تفصیل نہیں۔ لال = آج 10 پورے۔ دن پر دبائیں تو اس دن کی دکانیں۔</details>';
+    }
+    var m = $('#recSh .rcpp'); if (m) m.innerHTML = h;
+  }
   function fv(f, k) { var v = f && f[k]; return v ? (v.stringValue != null ? v.stringValue : v.integerValue != null ? v.integerValue : v.booleanValue) : ''; }
   async function shops() {
     var c = RA.SM, tok = await token('SM'); if (!tok) return null;
@@ -120,7 +177,7 @@
       if (r === 'x' || r === 'bk') close();
       else if (r === 'hm') { pushed = false; close(true); try { location.replace('#/'); } catch (y) {} }
       else if (r === 'app') { F.app = b.dataset.a; F.o = ''; refresh(true); }
-      else if (r === 'out') { tkSet(F.app, null); if (F.app === 'SM') shopSet(null); refresh(true); }
+      else if (r === 'out') { tkSet(F.app, null); if (F.app === 'SM') shopSet(null); if (F.app === 'AIO') { aShopSet(null); F.snap = 0; } refresh(true); }
       else if (r === 'ob') { F.o = ''; draw(); }
       else if (r === 'obj') { F.o = b.dataset.o; F.on = b.dataset.n; draw(); $('[data-r="ls"]', o).scrollTop = 0; }
       else if (r === 'go') doLogin();
@@ -135,6 +192,12 @@
       else if (r === 'spgo') { var v = String(($('[data-l="sp"]', o) || {}).value || '').replace(/[^0-9A-Za-z-]/g, '').toUpperCase(); if (/^\d{10,13}-[A-Z0-9]{8}$/.test(v)) { shopSet({ p: 'shops/' + v + '/data/', n: v }); refresh(true); } }
       else if (r === 'shc') { shopSet(null); refresh(true); }
       else if (r === 'led') ledOpen();
+      else if (r === 'aios') { aShopSet({ s: b.dataset.s, n: b.dataset.n }); F.snap = 0; refresh(true); }   /* 📼 HD#432 */
+      else if (r === 'aiot') { F.snap = +b.dataset.no; refresh(true); }
+      else if (r === 'aioch') { if (F.snap) F.snap = 0; else aShopSet(null); refresh(true); }
+      else if (r === 'aiolv') { var sh = aShop(); if (sh && confirm(b.dataset.on === '1' ? '«' + sh.n + '» کا لائیو بلیک باکس 3 دن چالو کریں؟ (اس دکان کے فون ہر منٹ حرکتیں سرور پر بھیجیں گے)' : 'لائیو بلیک باکس بند کریں؟')) srv({ act: 'live', shop: sh.s, on: b.dataset.on === '1' }).then(function () { refresh(true); }).catch(function (e) { alert('❌ ' + e.message); }); }
+      else if (r === 'aiofree') freeOpen();
+      else if (r === 'fday') { F.fday = b.dataset.d; freeOpen(); }
       else if (r === 'ejl') jumpLine();
       else if (r === 'eji') { LG.rng = String(F.day); LG.item = b.dataset.k; ledOpen(true); }
       else if (r === 'lgo') ldJump(1);
@@ -168,6 +231,14 @@
     o.querySelectorAll('[data-r="app"]').forEach(function (b) { b.classList.toggle('on', b.dataset.a === F.app); });
     var c = RA[F.app];
     if (c.soon) { DATA = []; ls.innerHTML = '<div class="rcem">🛠️ ' + E(c.name) + ' کا بلیک باکس جلد — فروٹ منڈی کے بعد اسی طرح لگے گا۔</div>'; $('[data-r="st"]', o).textContent = ''; return; }
+    var lb = $('[data-r="led"]', o); if (lb) lb.style.display = c.srv ? 'none' : '';
+    if (c.srv) {   /* 📼 HD#432: AIO */
+      if (!full && $('.rcsp', o)) return; if (busy) return; busy = true;
+      if (full) ls.innerHTML = '<div class="rcem">⏳ بلیک باکس سے ریکارڈ آ رہا ہے…</div>';
+      try { var a = await aioLoad(); if (a === null) { busy = false; DATA = []; ls.innerHTML = noLogin(); return; } if (a === 'shop') { busy = false; DATA = []; return aioPick(); } DATA = a; F.at = Date.now(); F.err = ''; scan(); }
+      catch (e) { F.err = e.message; }
+      busy = false; draw(); return;
+    }
     if (!tk(F.app)) { DATA = []; ls.innerHTML = loginBox(); $('[data-r="st"]', o).textContent = ''; return; }
     if (!full && $('.rcsp', o)) return;
     if (busy) return; busy = true;
@@ -204,6 +275,7 @@
     });
     var nw = DATA.filter(function (e) { return e.w; }).length;
     $('[data-r="st"]', o).innerHTML = '<span class="rclv">● لائیو</span><span>کل ' + DATA.length + ' لائنیں · دکھ رہیں ' + L.length + '</span>' + (nw ? '<span style="color:#b91c1c;font-weight:700">⚠️ مشکوک ' + nw + '</span>' : '')
+      + (RA[F.app].srv ? (F.snap ? '<span class="rco" data-r="aioch">🧾 ٹکٹ #' + F.snap + ((F.aio && F.aio.snap && F.aio.snap.name) ? ' · ' + E(F.aio.snap.name) : '') + ' — واپس</span>' : (aShop() ? '<span class="rco" data-r="aioch">🏪 ' + E(aShop().n) + ' — بدلیں</span>' + (F.aio && F.aio.live ? '<span class="rco" data-r="aiolv" data-on="0" style="background:#fee2e2;color:#991b1b">🔴 لائیو ' + dt(F.aio.live) + ' تک — بند کریں</span>' : '<span class="rco" data-r="aiolv" data-on="1">⚪ لائیو بند — 3 دن چالو کریں</span>') : '')) : '')
       + (F.app === 'SM' && shopGet() ? '<span class="rco" data-r="shc">🏪 ' + E(shopGet().n) + ' — بدلیں</span>' : '') + (F.at ? '<span>تازہ: ' + hm(F.at) + '</span>' : '') + (F.err ? '<span style="color:#b91c1c">❌ ' + E(F.err) + '</span>' : '');
     drawErr(o);
     var ob = $('[data-r="ob"]', o); ob.style.display = F.o ? 'block' : 'none'; ob.textContent = F.o ? '📜 صرف «' + (F.on || F.o) + '» کی کہانی — یہاں دبائیں تو سب' : '';
@@ -230,7 +302,7 @@
     var S = { lines: [], items: [] }, set = {};
     DATA.forEach(function (e) { if (e.w || e.k === 'al' || (e.k === 'bl' && billBad(e))) { S.lines.push(e.i); set[e.i] = 1; } });
     var sv = { D: LG.D, rng: LG.rng };
-    try { LG.D = DATA.slice().sort(function (a, b) { return a.t - b.t; }); LG.rng = String(F.day);
+    if (!RA[F.app].srv) try { LG.D = DATA.slice().sort(function (a, b) { return a.t - b.t; }); LG.rng = String(F.day);
       ldItems().forEach(function (x) { var q = ldRun(x.k).errs.filter(function (z) { return !z.bm; }); if (q.length) S.items.push({ k: x.k, n: x.n, c: q.length, why: q[0].why }); });   /* بل کی جمع تفریق اوپر «لال لائنیں» میں پہلے سے — ہر چیز میں دوبارہ نہیں */ }
     catch (y) {} finally { LG.D = sv.D; LG.rng = sv.rng; }
     F.bad = S; F.badSet = set; F.ej = -1;
@@ -481,5 +553,5 @@
   var pushed = false;
   function close(fromPop) { clearInterval(timer); var o = $('#recSh'); if (o) o.remove(); if (pushed && fromPop !== true) { pushed = false; try { history.back(); } catch (e) {} } pushed = false; }
   window.addEventListener('popstate', function () { if ($('#recSh')) close(true); });
-  window.recOpen = function (app) { F.app = app && RA[app] ? app : F.app; if (!$('#recSh') && !pushed) { try { history.pushState({ pbtrec: 1 }, ''); pushed = true; } catch (e) {} } shell(); refresh(true); clearInterval(timer); timer = setInterval(function () { if ($('#recSh') && !document.hidden && F.day === 0) refresh(false); }, 20000); };
+  window.recOpen = function (app, opt) { F.app = app && RA[app] ? app : F.app; if (F.app === 'AIO') F.snap = (opt && +opt.no) || 0; var m0 = $('#recSh .rcmd'); if (m0) m0.remove(); if (!$('#recSh') && !pushed) { try { history.pushState({ pbtrec: 1 }, ''); pushed = true; } catch (e) {} } shell(); refresh(true); clearInterval(timer); timer = setInterval(function () { if ($('#recSh') && !document.hidden && F.day === 0) refresh(false); }, 20000); };
 })();
