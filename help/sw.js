@@ -1,6 +1,6 @@
 // PBT Help Desk — صرف اپنا کیش (pbt-helpdesk-) چھیڑتا ہے، اسی ویب سائٹ کی دوسری ایپس کا نہیں
-const CACHE_NAME = 'pbt-helpdesk-HD#435';
-const FILES = ['./', './index.html', './fonts.css', './app.js', './hdapp.js', './shotedit.js', './faq.js', './zips.js', './rec.js', './store.js', './cloud-config.js', './upd.js', './widget.js', './lic.js', './aioid.js', './remind.js', './remindfix.js', './manifest.json', './icons/icon-192.png'];
+const CACHE_NAME = 'pbt-helpdesk-HD#436';
+const FILES = ['./', './index.html', './fonts.css', './app.js', './hdapp.js', './shotedit.js', './faq.js', './zips.js', './rec.js', './store.js', './cloud-config.js', './upd.js', './widget.js', './lic.js', './aioid.js', './remind.js', './remindfix.js', './promo.js', './manifest.json', './icons/icon-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(FILES)).catch(() => {}));
   self.skipWaiting();

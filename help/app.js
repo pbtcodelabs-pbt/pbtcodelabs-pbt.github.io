@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#435';
+const APP_VERSION = 'HD#436';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '📦 ڈبوں کی فہرست الگ حصوں میں: 🟢 چالو، 📼 بلیک باکس، 🛡️ حفاظتی نقلیں، 🧊 پرانا بند (تسلی — یہ نہیں بھرتا)؛ جو ڈبہ خالی نہیں کرنا وہ نہ لال، نہ اس پر 🗑️ — اوپر سبز «سب ٹھیک»۔';
+const UPDATE_NOTE = '📣 نیا خانہ «مشہوری» (صرف مالک): ایک بار .vcf فائل سے سب کنٹیکٹس، ایپ وار اشتہار (3 متبادل متن، {نام})، واٹس ایپ پر ترتیب وار بھیجنا — ✅ بھیج دیا + وقت، روزانہ حد 25، ہر میسج کے بعد 20 سیکنڈ؛ سارا ڈیٹا صرف اسی فون میں۔';
+const UPDATE_NOTE_435 = '📦 ڈبوں کی فہرست الگ حصوں میں: 🟢 چالو، 📼 بلیک باکس، 🛡️ حفاظتی نقلیں، 🧊 پرانا بند (تسلی — یہ نہیں بھرتا)؛ جو ڈبہ خالی نہیں کرنا وہ نہ لال، نہ اس پر 🗑️ — اوپر سبز «سب ٹھیک»۔';
 const UPDATE_NOTE_434 = '📦 ڈبوں کی پٹی سمجھدار — ہر ڈبے پر قسم: 🧊 پرانا بند (اب بھرتا نہیں)، 🛡️ حفاظتی نقل (خود حد میں)، 📼 بلیک باکس، چالو؛ «سب سے بھرا» اب صرف چالو ڈبوں میں؛ «خالی کریں» صرف بلیک باکس پر (بحالی کا راستہ محفوظ)۔';
 const UPDATE_NOTE_433 = '📦 بلیک باکس میں فروٹ منڈی / سبزی منڈی کے کلاؤڈ ڈبوں کی چلتی پٹی — ہر ڈبہ کتنے فیصد بھرا (حد 1MB)؛ دبائیں تو پوری فہرست، 60٪ سے اوپر کے پرانے ڈبوں پر «🗑️ خالی کریں» (پہلے نقل فون میں)۔';
 const UPDATE_NOTE_432 = '📼 بلیک باکس میں AIO POS بھی — AWC ٹکٹ میں «📼 بلیک باکس» بٹن (اس خرابی سے پہلے کی حرکتیں)، دکانیں 3 دن لائیو؛ 🆓 مفت پلان کی گنتی (کتنے دکاندار روز 10 بل پورے کرتے ہیں)۔';
@@ -58,7 +59,7 @@ let ordT = 0;
 const ordCloudSoon = () => { clearTimeout(ordT); ordT = setTimeout(ordCloud, 800); };
 async function ordCloud() { clearTimeout(ordT); try { if (Store.isOwner() && Store.setCfg) { await Store.setCfg({ appOrder: { mode: APPORD.mode, ids: APPORD.ids, at: APPORD.at } }); return true; } } catch (e) { console.warn('[appOrder]', e && e.message); } return false; }
 /* HD0512SA317 (مالک کا حکم): ہوم کے بٹن (فری کلاڈ گٹھڑی، خود گٹھڑی، تازہ زپ، پیکج و سبسکرپشن، ڈویلپر پینل، حذف) — دبائے رکھ کر کھینچیں تو آگے پیچھے؛ ترتیب فون + فائربیس (meta/cfg.homeBtnOrder) میں محفوظ */
-const HB_KEY = 'pbthd_homeBtnOrder', HB_DEF = ['fc', 'auto', 'zip', 'rec', 'pkg', 'dev', 'purge'];   /* HD#412: rec = 📼 ریکارڈر (rec.js) */
+const HB_KEY = 'pbthd_homeBtnOrder', HB_DEF = ['fc', 'auto', 'zip', 'rec', 'promo', 'pkg', 'dev', 'purge'];   /* HD#412: rec = 📼 ریکارڈر (rec.js) */
 let HBORD = (() => { try { const o = JSON.parse(localStorage.getItem(HB_KEY) || 'null'); return o && Array.isArray(o.ids) ? { ids: o.ids, at: +o.at || 0 } : { ids: [], at: 0 }; } catch (e) { return { ids: [], at: 0 }; } })();
 let hbT = 0;
 function hbList() { const k = HBORD.ids.filter(x => HB_DEF.includes(x)); return k.concat(HB_DEF.filter(x => !k.includes(x))); }
@@ -578,6 +579,7 @@ function issHomeBtns() {
     auto: `<button data-bk="auto" class="issB c" data-act="fcAutoTog" style="${fcAutoOn() ? 'background:linear-gradient(135deg,#16a34a,#166534)' : 'background:linear-gradient(135deg,#94a3b8,#64748b)'}">🤖 ${E ? 'Auto bundle' : 'خود گٹھڑی'}: ${fcAutoOn() ? (E ? 'ON' : 'چالو') : (E ? 'OFF' : 'بند')}</button>`,
     zip: `<button data-bk="zip" class="issB c" data-act="zips">📦 ${E ? 'Latest zip' : 'تازہ زپ'}</button>`,
     rec: `<button data-bk="rec" class="issB c" data-act="recOpen" style="background:linear-gradient(135deg,#166534,#14532d)">📼 ${E ? 'Black Box' : 'بلیک باکس'}</button>`,   /* HD#424 (مالک کا حکم): نظر آنے والا نام «بلیک باکس» — کوڈ کے نام (rec / recOpen) ویسے */
+    promo: `<button data-bk="promo" class="issB c" data-act="promoOpen" style="background:linear-gradient(135deg,#0f766e,#115e59)">📣 مشہوری</button>`,   /* HD#436 (#735): صرف مالک — promo.js */
     pkg: `<button data-bk="pkg" class="issB c" data-act="pkgs" style="background:linear-gradient(135deg,#dc2626,#991b1b)">💳 ${E ? 'Packages & subscriptions' : 'پیکج و سبسکرپشن'}</button>`,
     dev: `<button data-bk="dev" class="issB c" data-act="devhub" style="background:linear-gradient(135deg,#7c3aed,#4c1d95)">🔐 ${E ? 'Developer panels' : 'ڈویلپر پینل'}</button>`,
     purge: `<button data-bk="purge" class="issB" data-act="purgeOld" style="background:linear-gradient(135deg,#dc2626,#991b1b)">🧹 ${E ? 'Delete solved > ' + Math.round(KEEP_MS / 36e5) + 'h' : 'حذف — ' + Math.round(KEEP_MS / 36e5) + ' گھنٹے پرانے'}${oldSolved().length ? ` <i>${oldSolved().length}</i>` : ''}</button>`
@@ -4942,6 +4944,7 @@ document.addEventListener('click', async e => {
     case 'parties': go('#/party'); break;
     case 'zips': try { zipResume(); } catch (e) {} zipSheet(); zipLatestAll(); zipPoll(); break;
     case 'recOpen': try { window.recOpen && recOpen('FM'); } catch (e) {} break;
+    case 'promoOpen': try { window.promoOpen && promoOpen(); } catch (e) {} break;   // 📣 HD#436 (#735): مشہوری (promo.js)
     case 'recSnap': try { window.recOpen && recOpen('AIO', { no: +id }); } catch (e) {} break;   // 📼 HD#432: AWC ٹکٹ کا AIO بلیک باکس   // 📼 HD#412: ریکارڈر (rec.js)
     case 'devhub': location.href = 'devhub.html'; break;   // 🔐 HD1611MO102: سب ڈویلپر پینل ایک جگہ
     case 'zAZ': zipSort(1); break;
