@@ -154,7 +154,14 @@
         out.push({ id: rel.split('/').pop(), name: d.name, b: b, p: b * 100 / BXL, u: Date.parse(d.updateTime) || 0, rec: /^rec_/.test(rel.split('/').pop()) }); });
       pt = j.nextPageToken || ''; n++;
     } while (pt && n < 200);
-    out.forEach(function (x) { x.old = bxOld(x); x.live = !x.old && !x.rec && !/archive|_20\d{4}/i.test(x.id); x.del = x.p >= 30;   /* مالک کا حکم: 30٪ سے اوپر ہر ڈبے پر بٹن */ });
+    /* 📦 HD#434 (مالک: «دیکھ کر فیصلہ کرو»): قسمیں — rec = بلیک باکس (مٹ سکتا)، frz = پرانا بند ڈبہ (invoices / payments، ٹکڑے بننے کے بعد اس پر لکھا نہیں جاتا — بھرے گا نہیں؛
+       FM کا fmRecover اسے پڑھتا ہے)، bak = حفاظتی نقل / ٹکڑا (vaultDay ہر حصہ < 780KB، 60 دن بعد ایپ خود صاف کرتی ہے؛ invMirror / invoices_<ٹکڑا> 10 دن کے بند ٹکڑے)،
+       live = اصل چالو ڈبہ۔ «خالی کریں» صرف بلیک باکس پر — باقی مٹانے سے ایپ کی واپسی / بحالی ٹوٹتی ہے اور جگہ کا کوئی مسئلہ حل نہیں ہوتا۔ */
+    var idx = {}; out.forEach(function (x) { idx[x.id] = 1; });
+    out.forEach(function (x) { x.old = bxOld(x);
+      x.kind = x.rec ? 'rec' : ((x.id === 'invoices' && idx.invoicesIndex) || (x.id === 'payments' && idx.paymentsIndex)) ? 'frz'
+        : /^(vaultDay|invMirror_|payMirror_|sv_|invoices_|payments_|chalanArchive|invArch|payArch)/.test(x.id) ? 'bak' : 'live';
+      x.live = x.kind === 'live'; x.del = x.kind === 'rec' && x.p >= 30; });
     return out.sort(function (x, y) { return y.b - x.b; });
   }
   function bxCol(p) { return p >= 90 ? '#dc2626' : p >= 75 ? '#ea580c' : p >= 60 ? '#ca8a04' : '#16a34a'; }
@@ -166,13 +173,16 @@
     var B = BX[k]; s.style.display = '';
     if (!B || B.busy && !B.rows) { s.classList.remove('bxm'); s.innerHTML = '<span class="bxin">📦 ' + E(RA[F.app].name) + ' کے کلاؤڈ ڈبے ناپے جا رہے ہیں…</span>'; return; }
     if (B.err && !B.rows) { s.classList.remove('bxm'); s.innerHTML = '<span class="bxin" style="color:#b91c1c">📦 ڈبے نہیں ناپے جا سکے: ' + E(B.err) + ' — دوبارہ کے لیے دبائیں</span>'; return; }
-    var R = B.rows, mx = R[0] ? R[0].p : 0, nd = R.filter(function (x) { return x.del; }).length, hi = R.filter(function (x) { return x.p >= 60; }).length;
+    var R = B.rows, LV = R.filter(function (x) { return x.live; }), mx = LV[0] ? LV[0].p : 0, nd = R.filter(function (x) { return x.del; }).length, hi = LV.filter(function (x) { return x.p >= 60; }).length;
+    var FZ = R.filter(function (x) { return x.kind === 'frz'; }), BK = R.filter(function (x) { return x.kind === 'bak'; }), bm = BK.reduce(function (t, x) { return Math.max(t, x.p); }, 0);
     var rec = R.filter(function (x) { return x.rec; }), rb = rec.reduce(function (t, x) { return t + x.b; }, 0), rm = rec.reduce(function (t, x) { return Math.max(t, x.p); }, 0);
-    var txt = '📦 ' + E(RA[F.app].name) + (F.app === 'SM' ? ' (' + E((shopGet() || {}).n || '') + ')' : '') + ' — ' + R.length + ' ڈبے · سب سے بھرا <b style="color:' + bxCol(mx) + '">' + bxPct(mx) + '</b>'
-      + (hi ? ' · ⚠️ 60٪ سے اوپر: ' + hi : ' · ✅ کوئی ڈبہ 60٪ سے اوپر نہیں') + (nd ? ' · 🗑️ 30٪ سے اوپر (خالی ہو سکتے): ' + nd : '')
+    var txt = '📦 ' + E(RA[F.app].name) + (F.app === 'SM' ? ' (' + E((shopGet() || {}).n || '') + ')' : '') + ' — ' + R.length + ' ڈبے · چالو ڈبوں میں سب سے بھرا <b style="color:' + bxCol(mx) + '">' + (LV[0] ? E(LV[0].id) + ' ' : '') + bxPct(mx) + '</b>'
+      + (hi ? ' · ⚠️ چالو ڈبے 60٪ سے اوپر: ' + hi + ' — ڈویلپر کو بتائیں (ٹکڑوں کا کام)' : ' · ✅ کوئی چالو ڈبہ 60٪ سے اوپر نہیں')
+      + (FZ.length ? ' · 🧊 ' + FZ.map(function (x) { return E(x.id) + ' ' + bxPct(x.p); }).join('، ') + ' (پرانا بند ڈبہ — اب بھرتا نہیں، خطرہ نہیں)' : '')
+      + (BK.length ? ' · 🛡️ حفاظتی نقلیں ' + BK.length + ' (سب سے بڑی ' + bxPct(bm) + ' — اپنی حد میں خود رہتی ہیں)' : '') + (nd ? ' · 🗑️ بلیک باکس خالی ہو سکتے: ' + nd : '')
       + ' · 📼 بلیک باکس ' + rec.length + ' خانے (سب سے بھرا ' + bxPct(rm) + '، کل ' + Math.round(rb / 1024) + ' KB) · '
-      + R.slice(0, 10).map(function (x) { return '<span style="color:' + bxCol(x.p) + '">' + E(x.id) + ' ' + bxPct(x.p) + '</span>'; }).join(' · ') + ' · 👆 پوری فہرست کے لیے دبائیں';
-    s.classList.add('bxm'); s.innerHTML = '<span class="bxrun' + (mx >= 60 ? ' bxhot' : '') + '">' + txt + '</span>';
+      + LV.slice(0, 8).map(function (x) { return '<span style="color:' + bxCol(x.p) + '">' + E(x.id) + ' ' + bxPct(x.p) + '</span>'; }).join(' · ') + ' · 👆 پوری فہرست کے لیے دبائیں';
+    s.classList.add('bxm'); s.innerHTML = '<span class="bxrun' + (hi ? ' bxhot' : '') + '">' + txt + '</span>';
   }
   async function bxRun(force) {
     var k = bxKey(), a = F.app; if (!k || RA[a].srv || !tk(a)) { bxStrip(); return; }
@@ -187,10 +197,10 @@
     var h = '<h3>📦 ' + E(RA[F.app].name) + ' — کلاؤڈ کے ڈبے</h3><div class="rcsub">ہر ڈبے (دستاویز) کی حد 1MB · ' + (B.at ? 'ناپا: ' + hm(B.at) : '⏳ ناپا جا رہا ہے…') + ' · <span class="rco" data-r="bxre">🔄 دوبارہ ناپیں</span></div>';
     if (B.err) h += '<div class="rcbad">❌ ' + E(B.err) + '</div>';
     h += '<table><tr><th>ڈبہ</th><th>بھرا</th><th>آخری تبدیلی</th><th></th></tr>' + R.map(function (x) {
-      return '<tr' + (x.p >= 60 ? ' class="rd"' : '') + '><td dir="ltr" style="text-align:left">' + (x.rec ? '📼 ' : '') + E(x.id) + '<div style="height:6px;background:#e2e8f0;border-radius:3px;margin-top:3px"><div style="height:6px;border-radius:3px;width:' + Math.min(100, x.p).toFixed(1) + '%;background:' + bxCol(x.p) + '"></div></div></td>'
-        + '<td class="n"><b style="color:' + bxCol(x.p) + '">' + bxPct(x.p) + '</b><br><small>' + Math.round(x.b / 1024) + ' KB</small></td><td class="n">' + (x.u ? dt(x.u) : '—') + (x.old ? '<br><small>پرانا</small>' : x.live ? '<br><small style="color:#b91c1c">چالو</small>' : '') + '</td>'
-        + '<td>' + (x.del ? '<button data-r="bxdel" data-n="' + E(x.name) + '" data-i="' + E(x.id) + '" data-lv="' + (x.live ? 1 : 0) + '" style="background:#b91c1c;color:#fff;border:0;border-radius:8px;padding:4px 8px;font:inherit;font-size:13px!important;cursor:pointer">🗑️ خالی کریں</button>' : '') + '</td></tr>'; }).join('') + '</table>';
-    h += '<details><summary>یہ کیسے؟</summary>سبز = 60٪ سے کم، پیلا 60٪+، نارنجی 75٪+، لال 90٪+۔ «🗑️ خالی کریں» ہر اس ڈبے پر جو 30٪ سے اوپر ہو۔ دبانے پر پہلے اس ڈبے کی پوری نقل (JSON) اسی فون میں اترتی ہے، پھر دو بار پوچھا جاتا ہے۔ «چالو» = گاہک / سٹاک / لائسنس جیسا اصل ڈبہ جو روز بدلتا ہے — اسے خالی کیا تو جن فونوں میں یہ ڈیٹا نہیں وہ اسے دوبارہ کلاؤڈ سے نہیں لے سکیں گے (چالو فون اگلی بار خود دوبارہ بھر دیتا ہے)۔</details>';
+      return '<tr' + (x.live && x.p >= 60 ? ' class="rd"' : '') + '><td dir="ltr" style="text-align:left;word-break:break-all;font-size:12px">' + (x.rec ? '📼 ' : '') + E(x.id) + '<div style="height:6px;background:#e2e8f0;border-radius:3px;margin-top:3px"><div style="height:6px;border-radius:3px;width:' + Math.min(100, x.p).toFixed(1) + '%;background:' + bxCol(x.p) + '"></div></div></td>'
+        + '<td class="n"><b style="color:' + bxCol(x.p) + '">' + bxPct(x.p) + '</b><br><small>' + Math.round(x.b / 1024) + ' KB</small></td><td class="n">' + (x.u ? dt(x.u) : '—') + '<br><small' + (x.live && x.p >= 60 ? ' style="color:#b91c1c"' : '') + '>' + ({ rec: '📼 بلیک باکس', frz: '🧊 پرانا بند', bak: '🛡️ حفاظتی نقل', live: x.p >= 60 ? '⚠️ چالو — ٹکڑوں کا کام' : 'چالو' })[x.kind] + '</small>' + '</td>'
+        + '<td>' + (x.del ? '<button data-r="bxdel" data-n="' + E(x.name) + '" data-i="' + E(x.id) + '" data-lv="' + (x.live ? 1 : 0) + '" style="background:#b91c1c;color:#fff;border:0;border-radius:8px;padding:3px 5px;font:inherit;font-size:13px!important;cursor:pointer">🗑️ خالی کریں</button>' : '') + '</td></tr>'; }).join('') + '</table>';
+    h += '<details><summary>یہ کیسے؟</summary>سبز = 60٪ سے کم، پیلا 60٪+، نارنجی 75٪+، لال 90٪+۔ <b>🧊 پرانا بند</b> = پرانا ایک ڈبہ (invoices / payments) — ٹکڑوں والا نظام آنے کے بعد اس پر لکھا نہیں جاتا، اس لیے بھرے گا نہیں؛ ایپ گم شدہ بل واپس لانے کے لیے اسے پڑھتی ہے۔ <b>🛡️ حفاظتی نقل</b> = روز کی پوری نقل (vaultDay — ہر حصہ 76٪ سے کم، 60 دن بعد ایپ خود صاف کرتی ہے) اور 10 دن کے بند ٹکڑے (invoices_ / invMirror_ / sv_) — یہ نہیں بڑھتے۔ ان دونوں کو مٹانے سے جگہ کا کوئی مسئلہ حل نہیں ہوتا، الٹا بحالی کا راستہ ٹوٹتا ہے — اس لیے ان پر «خالی کریں» نہیں۔ «🗑️ خالی کریں» صرف 📼 بلیک باکس کے 30٪+ خانوں پر (پہلے JSON نقل فون میں، پھر دو تصدیق)۔ کوئی <b>چالو</b> ڈبہ 60٪ سے اوپر جائے تو لال — مٹانا نہیں، ڈویلپر سے ٹکڑوں کا کام۔</details>';
     return h;
   }
   async function bxDel(name, id, lv) {
