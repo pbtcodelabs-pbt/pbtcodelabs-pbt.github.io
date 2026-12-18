@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#431';
+const APP_VERSION = 'HD#432';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '⭐ الگ اورنج ریویو پٹی ختم — اب صرف پچھلے 24 گھنٹے کے وہ ریویو جن کا جواب باقی ہو، AWC والی پٹی کے اندر چلتے ہیں (تب پٹی اورنج)؛ جواب بھیجتے ہی غائب۔';
+const UPDATE_NOTE = '📼 بلیک باکس میں AIO POS بھی — AWC ٹکٹ میں «📼 بلیک باکس» بٹن (اس خرابی سے پہلے کی حرکتیں)، دکانیں 3 دن لائیو؛ 🆓 مفت پلان کی گنتی (کتنے دکاندار روز 10 بل پورے کرتے ہیں)۔';
+const UPDATE_NOTE_431 = '⭐ الگ اورنج ریویو پٹی ختم — اب صرف پچھلے 24 گھنٹے کے وہ ریویو جن کا جواب باقی ہو، AWC والی پٹی کے اندر چلتے ہیں (تب پٹی اورنج)؛ جواب بھیجتے ہی غائب۔';
 const UPDATE_NOTE_430 = '🧾 کمائی کے صفحے پر نیا نیلا بٹن «بینک ٹرانزیکشنیں» — سیدھا گوگل کی ٹرانزیکشن فہرست (بینک کو ہر منتقلی + حوالہ نمبر)۔';
 const UPDATE_NOTE_429 = '🏦 کمائی کے صفحے پر سب سے اوپر سبز بٹن «بینک کی ادائیگی دیکھیں» — ایک ٹچ میں سیدھا Play Console کا Payments profile (حد، آخری ادائیگی، ٹرانزیکشن، بینک)۔';
 const UPDATE_NOTE_428 = '🏦 کمائی کے صفحے پر حد کا انتخاب: «🇵🇰 مقامی کرنسی — حد $1» (پہلے سے چنا ہوا) یا «💵 USD وائر — حد $100»؛ اب حساب اسی حد سے، اور پچھلے مہینے کی بھیجی گئی رقم کب تک بینک پہنچے گی یہ بھی لکھا آتا ہے۔';
@@ -3582,6 +3583,7 @@ function detailHTML() {
     ${DET.blobs == null && (i.shots || i.audio) ? '<div class="spin" style="margin:6px auto;width:24px;height:24px"></div>' : ''}
     ${shots.length || au ? `<div class="dcMedia">${shots.map(b => `<img src="${b.data}" data-viewsrc="1" alt="">`).join('')}${au ? `<audio controls src="${au.data}"></audio>` : ''}</div>` : ''}
     ${bulkTodo(i) && !i.cAt && !i.urgent && !i.stage && !isAcctReq(i.text) ? `<button class="bigBtn cMain" data-act="cMain">🤖 ${E ? 'Copy for Claude (text + image)' : 'Claude کے لیے کاپی کریں (متن + تصویر)'}</button>` : ''}
+    ${/📼 Black box: \d+/.test(i.text || '') ? `<button class="bigBtn" data-act="recSnap" data-id="${i.no}" style="background:linear-gradient(135deg,#166534,#14532d);color:#fff">📼 ${E ? 'Black Box — actions before this problem' : 'بلیک باکس — اس خرابی سے پہلے کی حرکتیں'}</button>` : ''}
     ${triBtnHTML(i)}
     ${fcOptHTML(i) ? `<details class="dcMore"><summary>🎒 ${E ? 'Bundle options' : 'گٹھڑی کے اختیارات'}</summary>${fcOptHTML(i)}</details>` : ''}
     ${urgSwitch(i)}
@@ -4936,7 +4938,8 @@ document.addEventListener('click', async e => {
     case 'ownMine': go('#/mine/' + id); break;
     case 'parties': go('#/party'); break;
     case 'zips': try { zipResume(); } catch (e) {} zipSheet(); zipLatestAll(); zipPoll(); break;
-    case 'recOpen': try { window.recOpen && recOpen('FM'); } catch (e) {} break;   // 📼 HD#412: ریکارڈر (rec.js)
+    case 'recOpen': try { window.recOpen && recOpen('FM'); } catch (e) {} break;
+    case 'recSnap': try { window.recOpen && recOpen('AIO', { no: +id }); } catch (e) {} break;   // 📼 HD#432: AWC ٹکٹ کا AIO بلیک باکس   // 📼 HD#412: ریکارڈر (rec.js)
     case 'devhub': location.href = 'devhub.html'; break;   // 🔐 HD1611MO102: سب ڈویلپر پینل ایک جگہ
     case 'zAZ': zipSort(1); break;
     case 'zZA': zipSort(-1); break;

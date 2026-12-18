@@ -274,6 +274,8 @@
       var p = { app: app, ver: ver, name: w.name || '', phone: w.phone || '', id: w.id || '', dev: devModel(), msg: msg, file: fl + (line ? ':' + line + (col ? ':' + col : '') : ''),
         stack: stack, url: location.href.replace(/[?#].*$/, '').slice(0, 200), sig: sig, lang: EN_APPS[app] ? 'en' : 'ur' };
       if (W) p.ur = urLine(app, msg, w, opt.ur);
+      /* 📼 HD#432 / AIO#313 (مالک کا حکم): ایپ کا «بلیک باکس» ہو (window.PBT_BBOX) تو آخری 500 حرکتیں اسی ٹکٹ کے ساتھ — crash.html سرور /bbox کو دیتا ہے (فون کی اپنی دکان 3 دن لائیو) */
+      try { var BX = window.PBT_BBOX; if (W && BX && typeof BX.tail === 'function') { var bt = BX.tail(500, msg); if (bt && bt.shop && bt.lines && bt.lines.length) p.bb = bt; } } catch (e) {}
       var wantShot = W && opt.shot !== false && (opt.shot === true || !/^(🐞 CONSOLE-ERROR|🩺 DATA-CHECK|📦 BOX)/.test(msg));
       if (wantShot && shotOk()) snap().then(function (u) { if (u) p.shot = u; crSend(p); }); else crSend(p);
     } catch (e) {}
