@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#451';
+const APP_VERSION = 'HD#452';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '📤 Promotional Ads ← بھیجنا آسان: اوپر «📌 چنا ہوا اشتہار» ڈبہ — ہر اشتہار پر ✖ اور «🧹 سب ہٹائیں»؛ اشتہار ٹک کرتے ہی اسی ڈبے میں آ جاتا ہے؛ کنٹیکٹ پر «📲 بھیجیں» ایک ٹچ سے سیدھا واٹس ایپ کھولتا ہے (Send آپ خود دبائیں؛ ✍️ / 📎 سے نام / میسج بدل کر یا فائل کے ساتھ)؛ بھیجا گیا بندہ فوراً اوپر نمایاں «📦 بھیجے گئے» ڈبے میں؛ سارے میسج (اردو، مدرسہ، English، اپنے) اسی صفحے کے ایک ڈراپ ڈاؤن میں — جو چنیں وہی پیلے ڈبے میں لگ کر جاتا ہے۔';
+const UPDATE_NOTE = '💼 Promotional Ads: اب ہر میسج (اردو، مدرسہ، مکتبہ، English، اپنے میسج اور گروپس) کے آخر میں خود یہ لائن لگتی ہے کہ اپنی ضرورت کے مطابق سافٹ ویئر یا اینڈرائیڈ ایپ (APK) بنوانے کے لیے بھی رابطہ کریں۔';
+const UPDATE_NOTE_451 = '📤 Promotional Ads ← بھیجنا آسان: اوپر «📌 چنا ہوا اشتہار» ڈبہ — ہر اشتہار پر ✖ اور «🧹 سب ہٹائیں»؛ اشتہار ٹک کرتے ہی اسی ڈبے میں آ جاتا ہے؛ کنٹیکٹ پر «📲 بھیجیں» ایک ٹچ سے سیدھا واٹس ایپ کھولتا ہے (Send آپ خود دبائیں؛ ✍️ / 📎 سے نام / میسج بدل کر یا فائل کے ساتھ)؛ بھیجا گیا بندہ فوراً اوپر نمایاں «📦 بھیجے گئے» ڈبے میں؛ سارے میسج (اردو، مدرسہ، English، اپنے) اسی صفحے کے ایک ڈراپ ڈاؤن میں — جو چنیں وہی پیلے ڈبے میں لگ کر جاتا ہے۔';
 const UPDATE_NOTE_450 ='📣 Promotional Ads: ہیلپ ڈیسک کی ہر نئی ویڈیو / پوسٹر خود اپنی ایپ کے نام کے نیچے آ جاتا ہے؛ یہ ویڈیو بھی «📎 فائل کے ساتھ» جاتی ہے (پہلی بار دبانے پر فائل تیار، دوسری بار بھیجیں)؛ بیک اپ میں گیلری کی تصویریں / ویڈیوز بھی؛ 7 دن بیک اپ نہ ہو تو یاد دہانی؛ فروٹ منڈی اور الماری والی ایپس پرومو سے باہر؛ سبزی منڈی وغیرہ کے میسج میں ویب لنک۔';
 const UPDATE_NOTE_449 = '📣 ایک ہی نام: نیچے والا بٹن اب «Promo» (اردو میں بھی «پرومو») اور اندر کھلنے والے صفحے کا عنوان «Promotional Ads» — پرانا «مشہوری» / «میری مشہوری کے اشتہارات» ختم۔';
 const UPDATE_NOTE_448 = '📤 مشہوری ← بھیجنا: جس کو میسج چلا جائے وہ دھوئیں کی طرح اڑ کر نیچے «📦 بھیجے گئے» ڈبے میں چلا جاتا ہے (ڈبہ دبا کر کھولیں)، اور وہاں ↩️ نارمل میں دبانے سے واپس نارمل فہرست میں آ جاتا ہے۔';

@@ -578,7 +578,12 @@
     if (p) return { l: 'https://play.google.com/store/apps/details?id=' + p, p: true };
     return null;
   }
-  function dlAdd(body, ads, en) {
+  /* HD#452 (#759، مالک کا حکم): ہر میسج کے آخر میں کسٹم سافٹ ویئر / ایپ والی لائن — مدرسہ، مکتبہ، سب میں */
+  var CUST_UR = '💼 اپنی ضرورت اور ریکوائرمنٹ کے مطابق سافٹ ویئر یا اینڈرائیڈ ایپ (APK) بنوانے کے لیے بھی ہم سے رابطہ کر سکتے ہیں۔';
+  var CUST_EN = '💼 We also build custom software and Android apps (APK) as per your needs and requirements — feel free to contact us.';
+  function custAdd(body, en) { var t = en ? CUST_EN : CUST_UR; body = String(body || ''); return body.indexOf(t) > -1 ? body : body.replace(/\s+$/, '') + '\n\n' + t; }
+  function dlAdd(body, ads, en) { return custAdd(dlAdd0(body, ads, en), en); }
+  function dlAdd0(body, ads, en) {
     body = String(body || '');
     var seen = {}, L = [];
     (ads || []).forEach(function (a) {
