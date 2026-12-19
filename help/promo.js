@@ -82,8 +82,11 @@
   }
   function appList() {
     var A = []; try { A = (typeof APPS !== 'undefined' && APPS) || []; } catch (e) {}
-    return A.filter(function (a) { return a && !a.gone && !a.hide && a.id !== 'HD'; });
+    var arc = []; try { arc = (typeof arcList === 'function' && arcList().ids) || []; } catch (e) {}
+    return A.filter(function (a) { return a && !a.gone && !a.hide && a.id !== 'HD' && NOPROMO.indexOf(a.id) < 0 && arc.indexOf(a.id) < 0; });
   }
+  /* HD#450 (مالک کا حکم): فروٹ منڈی (FM) گاہک کی ذاتی ایپ ہے — اس کی پرومو کبھی نہیں؛ ARCHIVE والی ایپس بھی نہیں */
+  var NOPROMO = ['FM'];
   function appName(id) {
     var A = []; try { A = (typeof APPS !== 'undefined' && APPS) || []; } catch (e) {}
     for (var i = 0; i < A.length; i++) if (A[i].id === id) return A[i].ur || A[i].en || id;
@@ -130,6 +133,20 @@
     if (a.pu) return '<img class="pmTh" src="' + esc(absLink(a.pu)) + '" alt="" loading="lazy">';
     return '<span class="pmTh">' + ((KINDS[a.kind] || '').split(' ')[0]) + '</span>';
   }
+  /* HD#450: ہیلپ ڈیسک (ریپو) کی ویڈیو / پوسٹر — فون میں فائل نہیں، اس لیے پہلی بار لا کر RF میں رکھیں */
+  var RF = {};
+  function rmed(a) {
+    if (!a || a.m) return '';
+    var l = String(a.link || ''), p = String(a.pu || '');
+    if (a.kind === 'video') return /\.mp4(\?|$)/i.test(l) ? l : '';
+    if (a.kind === 'poster') return /\.(jpe?g|png|webp)(\?|$)/i.test(l) ? l : (/\.(jpe?g|png|webp)(\?|$)/i.test(p) ? p : '');
+    return '';
+  }
+  function hasF(a) { return !!(a && (a.m || rmed(a))); }
+  function fileReady() {
+    if (!root) return;
+    Array.prototype.forEach.call(root.querySelectorAll('[data-pm="csfile"],[data-pm="gsfile"]'), function (b) { b.textContent = '📤 فائل تیار — ابھی بھیجیں'; b.className = 'pmB grn pmBig'; b.disabled = false; });
+  }
   function mdClear() { if (S.md && S.md.u) { try { URL.revokeObjectURL(S.md.u); } catch (e) {} } S.md = null; }
   function medBox() {
     var m = S.md, a = null; if (S.adEdit) D.a.forEach(function (x) { if (x.id === S.adEdit) a = x; });
@@ -152,27 +169,30 @@
 
   /* ───── 🎬 ہیلپ ڈیسک کی اپنی ویڈیوز (VIDEOS، app.js) — مشہوری میں ایپ وار ───── */
   function hdVids() {
-    var V = [], VA = {}, MAP = { MCS: 'MCS', AIO: 'AIO', DR: 'AIO-POS-DIRECT', MA: 'MA', MD: 'Hifz-progress' }, out = [];
-    try { V = (typeof VIDEOS !== 'undefined' && VIDEOS) || []; } catch (e) {}
-    try { VA = (typeof VAPP !== 'undefined' && VAPP) || {}; } catch (e) {}
+    var V = [], VA = {}, MAP = { MCS: 'MCS', AIO: 'AIO', DR: 'AIO-POS-DIRECT', MA: 'MA', MD: 'Hifz-progress', HP: 'hafiz-musab-app' }, out = [], ok = {};
+    appList().forEach(function (a) { ok[a.id] = 1; });   /* HD#450: سبزی منڈی، کھاتہ بک، دودھ ڈائری… سب — ایپ کا اپنا id بھی چلے؛ FM / ARCHIVE نہیں */
+    try { [].concat((typeof PROMO_POSTERS !== 'undefined' && PROMO_POSTERS) || []).forEach(function (p) { if (p && p.file) V.push({ id: p.id, file: p.file, poster: p.file, ur: p.ur, en: p.en, share: p.share, app: p.app, _k: 'poster' }); }); } catch (e) {}
+    try { V = ((typeof VIDEOS !== 'undefined' && VIDEOS) || []).concat(V); } catch (e) {}
+    try { VA =(typeof VAPP !== 'undefined' && VAPP) || {}; } catch (e) {}
     V.forEach(function (v) {
       if (!v || !v.file) return;
-      [].concat(v.app || VA[v.id] || 'HD').forEach(function (cd) { var app = MAP[cd]; if (app) out.push({ id: 'hv_' + v.id + '_' + app, app: app, v: v }); });
+      [].concat(v.app || VA[v.id] || 'HD').forEach(function (cd) { var app = MAP[cd] || cd; if (ok[app]) out.push({ id: (v._k ? 'hp_' : 'hv_') + v.id + '_' + app, app: app, v: v }); });
     });
     return out;
   }
   function hvNew() { var have = {}; D.a.forEach(function (a) { have[a.id] = 1; }); return hdVids().filter(function (x) { return !have[x.id]; }); }
+  /* HD#450 (مالک کا حکم): ہر بار کھلتے ہی خود — ہیلپ ڈیسک میں جو نئی ویڈیو / پوسٹر آئے وہ اپنی ایپ کے نام کے نیچے خود کھڑا؛
+     مالک نے 🗑️ سے ہٹایا ہو تو دوبارہ نہیں (D.g.del)، «📥 ہیلپ ڈیسک کی ویڈیوز» دبانے سے ہٹائے ہوئے بھی واپس */
   function hvSync(force) {
-    if (!force && D.g.hv) return 0;
-    var all = hdVids(), n = 0;
+    var del = D.g.del || {}, n = 0;
     hvNew().forEach(function (x) {
-      var v = x.v;
-      D.a.push({ id: x.id, app: x.app, kind: 'video', title: String(v.ur || v.en || v.id).slice(0, 80), link: v.file,
-        tx: [v.share ? 'السلام علیکم {نام}!\n' + v.share : 'السلام علیکم {نام}! «{ایپ}» کی یہ ویڈیو دیکھیں۔ {لنک}', '', ''], rot: 0, m: null, pu: v.poster || '' });
-      n++;
+      if (del[x.id] && !force) return;
+      var v = x.v, pst = v._k === 'poster';
+      D.a.push({ id: x.id, app: x.app, kind: pst ? 'poster' : 'video', title: String(v.ur || v.en || v.id).slice(0, 80), link: v.file,
+        tx: [v.share ? 'السلام علیکم {نام}!\n' + v.share : 'السلام علیکم {نام}! «{ایپ}» کی یہ ' + (pst ? 'تصویر' : 'ویڈیو') + ' دیکھیں۔ {لنک}', '', ''], rot: 0, m: null, pu: v.poster || '' });
+      delete del[x.id]; n++;
     });
-    if (n) saveA();
-    if (all.length) { D.g.hv = 1; saveG(); }
+    if (n) { D.g.del = del; saveA(); saveG(); }
     return n;
   }
 
@@ -216,7 +236,7 @@
     var att = CS.ads.map(function (a) { return '<div style="flex:none;text-align:center;max-width:70px">' + thumb(a) + '<div class="pmM" style="font-size:11px;line-height:1.4;overflow:hidden;max-height:32px">' + esc(a.title) + '</div></div>'; }).join('');
     var L = (LX.byPhone[CS.p] || []).slice().sort(function (a, b) { return b.t - a.t; }), seen = {}, past = '';
     L.forEach(function (l) { if (seen[l.d]) return; seen[l.d] = 1; past += '<span class="pmTg">' + ((KINDS[l.k] || '').split(' ')[0]) + ' ' + esc(appName(l.a)) + ' · ' + when(l.t) + '</span>'; });
-    var hasFile = CS.ads.some(function (a) { return a.m; });
+    var hasFile = CS.ads.some(hasF);
     var d = document.createElement('div'); d.id = 'pmSheet'; d.className = 'pmSheet';
     d.innerHTML = '<div class="pmSh">' +
       '<div class="pmLn"><h3 style="flex:1;margin:0">📲 میسج بھیجیں</h3><button class="pmB gry sm" data-pm="csx">✖ بند</button></div>' +
@@ -247,7 +267,21 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
   function shareFiles(ads, text, phone) {
-    return Promise.all(ads.filter(function (a) { return a.m; }).map(function (a) {
+    var need = ads.filter(function (a) { return rmed(a) && !RF[a.id]; });
+    if (need.length) {
+      toast('⏳ فائل تیار ہو رہی ہے…');
+      Array.prototype.forEach.call(root ? root.querySelectorAll('[data-pm="csfile"],[data-pm="gsfile"]') : [], function (b) { b.disabled = true; b.textContent = '⏳ فائل تیار ہو رہی ہے…'; });
+      return Promise.all(need.map(function (a) {
+        var u = absLink(rmed(a));
+        return fetch(u).then(function (r) { if (!r.ok) throw new Error('http'); return r.blob(); }).then(function (b) {
+          var nm = decodeURIComponent(u.split('/').pop().split('?')[0] || '') || (a.id + (a.kind === 'video' ? '.mp4' : '.jpg'));
+          RF[a.id] = new File([b], nm, { type: b.type || (a.kind === 'video' ? 'video/mp4' : 'image/jpeg') });
+        });
+      })).then(function () { fileReady(); toast('✅ فائل تیار — اب «📤 فائل تیار — ابھی بھیجیں» دبائیں'); return false; })
+        .catch(function () { fileReady(); toast('⚠️ فائل نہیں آ سکی — انٹرنیٹ دیکھ کر دوبارہ دبائیں'); return false; });
+    }
+    return Promise.all(ads.filter(hasF).map(function (a) {
+      if (RF[a.id]) return RF[a.id];
       return mGet(a.id).then(function (b) { return b ? new File([b], a.m.n || (a.id + (/^video/.test(a.m.t) ? '.mp4' : '.jpg')), { type: a.m.t || b.type }) : null; });
     })).then(function (fs) {
       fs = fs.filter(Boolean);
@@ -436,15 +470,31 @@
     a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
+  /* HD#450 (مالک کا حکم): بیک اپ میں گیلری سے ڈالے پوسٹر / ویڈیو بھی (پہلے صرف نام جاتا تھا — فون بدلنے پر فائلیں گم) */
+  function b64(blob) { return new Promise(function (res) { var r = new FileReader(); r.onload = function () { res(String(r.result || '')); }; r.onerror = function () { res(''); }; r.readAsDataURL(blob); }); }
   function backup() {
-    download('PBT-Mashhori-Backup-' + dayKey(Date.now()) + '.json', JSON.stringify({ app: 'pbthd-promo', v: 1, at: Date.now(), contacts: D.c, ads: D.a, log: D.l, cfg: D.g, groups: D.r, glog: D.q }));
-    toast('⬇️ بیک اپ فائل محفوظ ہو گئی');
+    toast('⏳ بیک اپ بن رہا ہے…');
+    var ids = D.a.filter(function (a) { return a.m; }).map(function (a) { return a.id; }), media = {};
+    Promise.all(ids.map(function (id) { return mGet(id).then(function (b) { return b ? b64(b) : ''; }).then(function (u) { if (u) media[id] = u; }).catch(function () {}); })).then(function () {
+      D.g.bk = Date.now(); saveG();
+      download('PBT-PromotionalAds-Backup-' + dayKey(Date.now()) + '.json', JSON.stringify({ app: 'pbthd-promo', v: 2, at: Date.now(), contacts: D.c, ads: D.a, log: D.l, cfg: D.g, groups: D.r, glog: D.q, media: media }));
+      toast('⬇️ بیک اپ فائل محفوظ ہو گئی' + (ids.length ? ' (' + Object.keys(media).length + ' تصویر / ویڈیو سمیت)' : ''));
+      if (root && S.tab === 'c') renderC(); bkNote();
+    });
+  }
+  /* HD#450: 7 دن سے بیک اپ نہیں تو اوپر پیلی یاد دہانی */
+  function bkDue() { return (D.c.length || D.a.some(function (a) { return a.m; })) && (Date.now() - (+D.g.bk || 0) > 7 * 864e5); }
+  function bkNote() {
+    var n = $('#pmBkN'); if (!n) return;
+    if (!bkDue()) { n.innerHTML = ''; return; }
+    var d = D.g.bk ? Math.floor((Date.now() - D.g.bk) / 864e5) : 0;
+    n.innerHTML = '<div class="pmConf" style="margin:4px 8px">💾 ' + (D.g.bk ? d + ' دن سے بیک اپ نہیں بنا' : 'ابھی تک کوئی بیک اپ نہیں بنا') + ' — فون بدلنے پر کنٹیکٹس اور ریکارڈ گم ہو سکتے ہیں۔ <button class="pmB grn sm" data-pm="bk">⬇️ ابھی بیک اپ</button></div>';
   }
   function restore(f) {
     if (!f) return;
     readFile(f).then(function (t) {
       var o; try { o = JSON.parse(t); } catch (e) { o = null; }
-      if (!o || o.app !== 'pbthd-promo' || !Array.isArray(o.contacts)) { toast('⚠️ یہ مشہوری کی بیک اپ فائل نہیں'); return; }
+      if (!o || o.app !== 'pbthd-promo' || !Array.isArray(o.contacts)) { toast('⚠️ یہ Promotional Ads کی بیک اپ فائل نہیں'); return; }
       if (!confirm('موجودہ ڈیٹا (' + D.c.length + ' کنٹیکٹ، ' + D.l.length + ' ریکارڈ) کی جگہ بیک اپ (' + o.contacts.length + ' کنٹیکٹ، ' + (o.log || []).length + ' ریکارڈ) لگے؟\nپرانا ڈیٹا ایک نقل کے طور پر فون میں رہے گا۔')) return;
       if (!sv(K_P, { at: Date.now(), contacts: D.c, ads: D.a, log: D.l, cfg: D.g, groups: D.r, glog: D.q })) return;
       var cs = [], seen = {};
@@ -459,13 +509,17 @@
         return { p: String(l.p), n: String(l.n || ''), a: String(l.a || ''), d: String(l.d || ''), dt: String(l.dt || ''), k: String(l.k || ''), v: +l.v || 0, t: +l.t };
       });
       D.c = cs; D.a = as; D.l = ls;
+      if (o.media && typeof o.media === 'object') Object.keys(o.media).forEach(function (id) {   /* HD#450: تصویریں / ویڈیوز بھی واپس */
+        var u = String(o.media[id] || ''); if (!/^data:/.test(u)) return;
+        fetch(u).then(function (r) { return r.blob(); }).then(function (b) { return mPut(id, b); }).then(function () { if (root) thumbs(); }).catch(function () {});
+      });
       if (Array.isArray(o.groups)) {
         D.r = o.groups.filter(function (x) { return x && x.n; }).map(normGroup);
         D.q = (Array.isArray(o.glog) ? o.glog : []).filter(function (x) { return x && x.g && x.t; }).map(normQ);
         saveR(); saveQ();
       }
       var g = o.cfg || {}; D.g.lim = Math.max(1, Math.min(500, parseInt(g.lim, 10) || 25)); D.g.last = +g.last || 0; D.g.app = String(g.app || ''); D.g.ad = String(g.ad || '');
-      D.g.me = g.me; D.g.meE = g.meE; D.g.src = g.src; D.g.ri = g.ri; D.g.sel = g.sel; normG();
+      D.g.me = g.me; D.g.meE = g.meE; D.g.src = g.src; D.g.ri = g.ri; D.g.sel = g.sel; D.g.del = g.del || D.g.del; D.g.bk = +g.bk || D.g.bk || 0; normG();
       saveC(); saveA(); saveL(); saveG(); S.imp = '<div class="pmNote ok">✅ بیک اپ واپس آ گیا — ' + cs.length + ' کنٹیکٹ، ' + as.length + ' اشتہار، ' + ls.length + ' ریکارڈ</div>';
       S.app = ''; S.ad = ''; S.sel = {}; D.g.sel.forEach(function (id) { S.sel[id] = 1; }); tab(S.tab);
     }).catch(function () { toast('⚠️ فائل نہیں کھلی'); });
@@ -519,8 +573,8 @@
     try { k = (typeof APKS !== 'undefined' && APKS && APKS[id]) || null; } catch (e) {}
     try { p = (typeof PLAY_PKG !== 'undefined' && PLAY_PKG && PLAY_PKG[id]) || ''; } catch (e) {}
     if (k && k.play) return { l: k.play, p: true };
+    if (k && k.web) return { l: k.web, p: false };   /* HD#450: APK سے پہلے ویب لنک — گاہک سیدھا کھول لے */
     if (k && k.apk) return { l: k.apk, p: false };
-    if (k && k.web) return { l: k.web, p: false };
     if (p) return { l: 'https://play.google.com/store/apps/details?id=' + p, p: true };
     return null;
   }
@@ -679,14 +733,14 @@
       '<button data-pm="tab" data-v="s"><i>📤</i>بھیجنا</button>' +
       '<button data-pm="tab" data-v="g"><i>👥</i>گروپس</button>' +
       '<button data-pm="tab" data-v="v"><i>🎬</i>ویڈیوز</button>' +
-      '<button data-pm="tab" data-v="r"><i>📜</i>ریکارڈ</button></div>' +
+      '<button data-pm="tab" data-v="r"><i>📜</i>ریکارڈ</button></div><div id="pmBkN"></div>' +
       '<div class="pmBody" id="pmBody"></div><div class="pmToast" id="pmToast"></div>' +
       '<input type="file" id="pmVcf" multiple hidden><input type="file" id="pmBkIn" hidden><input type="file" id="pmMed" accept="image/*,video/*" hidden>';
   }
   function open(v) {
     try { if (!(typeof Store !== 'undefined' && Store.isOwner && Store.isOwner())) return; } catch (e) { return; }
     if (root) { if (typeof v === 'string' && /^[casmgvr]$/.test(v)) tab(v); return; }
-    css(); load(); reindex(); try { hvSync(false); } catch (e) { console.warn('[promo]', e); }
+    css(); load(); reindex(); try { var _hn = hvSync(false); if (_hn) setTimeout(function () { toast('🆕 ' + _hn + ' نئی ویڈیو / پوسٹر خود شامل ہوئیں'); }, 400); } catch (e) { console.warn('[promo]', e); }
     root = document.createElement('div'); root.id = 'pmRoot'; root.setAttribute('dir', 'rtl'); root.innerHTML = shell();
     document.body.appendChild(root);
     try { history.pushState({ pm: 1 }, '', location.href); S.hist = true; } catch (e) { S.hist = false; }
@@ -704,6 +758,7 @@
   function tab(v) {
     S.tab = v; stopTick();
     Array.prototype.forEach.call(root.querySelectorAll('.pmTabs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); });
+    bkNote();
     if (v === 'c') renderC(); else if (v === 'a') renderA(); else if (v === 's') renderS(); else if (v === 'm') renderM(); else if (v === 'g') renderG(); else if (v === 'v') renderV(); else renderR();
     var b = $('#pmBody'); if (b) b.scrollTop = 0;
   }
@@ -1033,7 +1088,9 @@
     adel: function (t) {
       var id = t.getAttribute('data-id'), a = null; D.a.forEach(function (x) { if (x.id === id) a = x; }); if (!a) return;
       if (!confirm('اشتہار «' + a.title + '» ہٹائیں؟ (بھیجنے کا ریکارڈ رہے گا)')) return;
-      D.a = D.a.filter(function (x) { return x.id !== id; }); if (a.m) { mDel(a.id).catch(function () {}); } saveA(); renderA();
+      D.a = D.a.filter(function (x) { return x.id !== id; }); if (a.m) { mDel(a.id).catch(function () {}); }
+      if (/^h[vp]_/.test(id)) { D.g.del = D.g.del || {}; D.g.del[id] = Date.now(); saveG(); }   /* HD#450 */
+      saveA(); renderA();
     },
     send: function (t) { doSend(t.getAttribute('data-p')); },
     tg: function (t) { var id = t.getAttribute('data-id'); if (S.sel[id]) delete S.sel[id]; else S.sel[id] = 1; D.g.sel = Object.keys(S.sel); saveG(); rSel(); },
@@ -1335,7 +1392,7 @@
       var s = gStat(g.id, a.id);
       return '<div class="pmM">' + (KINDS[a.kind] || '').split(' ')[0] + ' ' + esc(a.title) + ': ' + (s.n ? (s.today ? '🚫 <b>آج ہی اسی گروپ میں جا چکا</b> · ' : '⚠️ پہلے جا چکا · ') + s.n + ' بار · آخری: ' + when(s.t) : '🆕 اس گروپ میں ابھی نہیں گیا') + '</div>';
     }).join('');
-    var hasFile = GS.ads.some(function (a) { return a.m; });
+    var hasFile = GS.ads.some(hasF);
     var hint = g.u ? 'میسج کاپی ہو جائے گا اور اصل گروپ کھلے گا — وہاں پوسٹ میں پیسٹ کریں۔'
       : (g.pf === 'fb' ? 'فیس بک میں اسی نام کی گروپ سرچ کھلے گی — گروپ پر دبائیں، پھر پوسٹ میں پیسٹ کریں۔ نیچے اصل لنک ایک بار پیسٹ کر دیں تو آئندہ سیدھا گروپ کھلے گا۔'
         : (wa ? 'واٹس ایپ کھلے گا اور میسج لکھا ہوا آئے گا — گروپ چن کر Send دبائیں۔ (گروپ کا invite لنک نیچے پیسٹ کر دیں تو سیدھا گروپ کھلے گا۔)' : 'میسج کاپی ہو کر ' + pf[2] + ' کھلے گا — وہاں گروپ میں جا کر پیسٹ کریں۔'));
