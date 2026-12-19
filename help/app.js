@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#441';
+const APP_VERSION = 'HD#442';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '📣 مشہوری: ہر ایپ کے ساتھ ➕ دبا کر گیلری سے پوسٹر / ویڈیو اور نیا میسج شامل کریں؛ ہیلپ ڈیسک کی ساری ویڈیوز اندر آ گئیں؛ «بھیجیں» دبانے پر میسج، بندے کا نام اور میرا نام سامنے کھلتے ہیں (بدل سکتے ہیں، اگلا / پچھلا میسج)؛ ہر بندے کو کیا کیا گیا، وہ ساتھ نظر آتا ہے۔';
+const UPDATE_NOTE = '📣 مشہوری: نیچے والا «ویڈیوز» خانہ اب «مشہوری» ہے — دبائیں تو پورا مشہوری صفحہ کھلتا ہے اور ساری ویڈیوز بھی اسی کے اندر ہیں؛ اوپر کا الگ مشہوری بٹن ختم۔ نیا «👥 گروپس» ٹیب: آپ کے فیس بک / واٹس ایپ / انسٹاگرام گروپ، «کھولیں اور بھیجیں» دبانے سے میسج کاپی ہو کر اصل گروپ کھلتا ہے، نیا گروپ خود شامل کر سکتے ہیں؛ ہر اشتہار کس گروپ میں کتنی بار اور آخری بار کب گیا نظر آتا ہے، اور اسی دن دوبارہ بھیجنے سے پہلے انتباہ۔';
+const UPDATE_NOTE_441 = '📣 مشہوری: ہر ایپ کے ساتھ ➕ دبا کر گیلری سے پوسٹر / ویڈیو اور نیا میسج شامل کریں؛ ہیلپ ڈیسک کی ساری ویڈیوز اندر آ گئیں؛ «بھیجیں» دبانے پر میسج، بندے کا نام اور میرا نام سامنے کھلتے ہیں (بدل سکتے ہیں، اگلا / پچھلا میسج)؛ ہر بندے کو کیا کیا گیا، وہ ساتھ نظر آتا ہے۔';
 const UPDATE_NOTE_440 = '📦 ہیلپ ڈیسک کی اپنی زپ (GTR) میں اب promo.js سمیت سب لوڈ ہونے والی فائلیں آتی ہیں (promo.js، shotedit.js، faq.js، rec.js، remind.js، remindfix.js) — تاکہ مشہوری کے خانے پر کام ہو سکے۔';
 const UPDATE_NOTE_439 = '🔴 کریش زپ کا نام اب لال گولے کے ساتھ: 🔴»»ACR»»HD@0326AM.zip (ایپ کا نام + @ + بننے کا وقت)؛ باقی سب پہلے جیسا۔';
 const UPDATE_NOTE_438 = '🔴 کریش زپ کا نیا نام: »»ACR»»HD@0326AM.zip (ایپ کا نام + @ + بننے کا وقت)؛ باقی سب پہلے جیسا۔';
@@ -64,7 +65,7 @@ let ordT = 0;
 const ordCloudSoon = () => { clearTimeout(ordT); ordT = setTimeout(ordCloud, 800); };
 async function ordCloud() { clearTimeout(ordT); try { if (Store.isOwner() && Store.setCfg) { await Store.setCfg({ appOrder: { mode: APPORD.mode, ids: APPORD.ids, at: APPORD.at } }); return true; } } catch (e) { console.warn('[appOrder]', e && e.message); } return false; }
 /* HD0512SA317 (مالک کا حکم): ہوم کے بٹن (فری کلاڈ گٹھڑی، خود گٹھڑی، تازہ زپ، پیکج و سبسکرپشن، ڈویلپر پینل، حذف) — دبائے رکھ کر کھینچیں تو آگے پیچھے؛ ترتیب فون + فائربیس (meta/cfg.homeBtnOrder) میں محفوظ */
-const HB_KEY = 'pbthd_homeBtnOrder', HB_DEF = ['fc', 'auto', 'zip', 'rec', 'promo', 'pkg', 'dev', 'purge'];   /* HD#412: rec = 📼 ریکارڈر (rec.js) */
+const HB_KEY = 'pbthd_homeBtnOrder', HB_DEF = ['fc', 'auto', 'zip', 'rec', 'pkg', 'dev', 'purge'];   /* HD#442 (#749): «مشہوری» بٹن یہاں سے ہٹا — اب نیچے والے ٹیب «مشہوری» میں */   /* HD#412: rec = 📼 ریکارڈر (rec.js) */
 let HBORD = (() => { try { const o = JSON.parse(localStorage.getItem(HB_KEY) || 'null'); return o && Array.isArray(o.ids) ? { ids: o.ids, at: +o.at || 0 } : { ids: [], at: 0 }; } catch (e) { return { ids: [], at: 0 }; } })();
 let hbT = 0;
 function hbList() { const k = HBORD.ids.filter(x => HB_DEF.includes(x)); return k.concat(HB_DEF.filter(x => !k.includes(x))); }
@@ -714,10 +715,12 @@ function vHome() {
   const E = LANG === 'en';
   const SV = d => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const IC = { home: SV('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>'), apps: SV('<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'),
+    promo: SV('<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6.5a8 8 0 0 1 0 11"/>'),
     videos: SV('<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>'), upd: SV('<path d="M20 11a8 8 0 0 0-14-4.5L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14 4.5L20 15"/><path d="M20 20v-5h-5"/>'),
     arc: SV('<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 11h18"/>'), info: SV('<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/>') };
-  const hDef = [['home', IC.home, E ? 'Home' : 'ہوم'], ['apps', IC.apps, E ? 'Apps' : 'ایپس'], ['videos', IC.videos, E ? 'Videos' : 'ویڈیوز'], ['upd', IC.upd, E ? 'Updates' : 'اپڈیٹس']]
+  const hDef = [['home', IC.home, E ? 'Home' : 'ہوم'], ['apps', IC.apps, E ? 'Apps' : 'ایپس'], (own ? ['videos', IC.promo, E ? 'Promo' : 'مشہوری'] : ['videos', IC.videos, E ? 'Videos' : 'ویڈیوز']), ['upd', IC.upd, E ? 'Updates' : 'اپڈیٹس']]
     .concat(own ? [['arc', IC.arc, E ? 'Archive' : 'آرکائیو']] : []).concat([['info', IC.info, E ? 'Info' : 'معلومات']]);
+  if (own && HTAB === 'videos') HTAB = 'home';   /* HD#442 (#749): مالک کے لیے «ویڈیوز» ٹیب = مشہوری (promo.js کی ونڈو) */
   if (!hDef.some(t => t[0] === HTAB)) HTAB = 'home';
   const hOn = t => (HTAB === t ? ' on' : '');
   return `
@@ -4940,7 +4943,8 @@ document.addEventListener('click', async e => {
       toast(LANG === 'en' ? '📋 Copied — paste it in the Claude chat and send' : '📋 کاپی ہو گیا — Claude کی چیٹ میں پیسٹ کر کے بھیج دیں', 6000);
       setTimeout(() => window.open(CLAUDE_CHAT, '_blank'), 700);
       break; }
-    case 'htab': { HTAB = id; try { sessionStorage.setItem('pbthd_htab', id); } catch (_) {} document.querySelectorAll('.htab').forEach(b => b.classList.toggle('on', b.dataset.id === id)); document.querySelectorAll('.hTab').forEach(q => q.classList.toggle('on', q.dataset.t === id)); window.scrollTo(0, 0); break; }
+    case 'htab': { if (id === 'videos' && Store.isOwner() && window.promoOpen) { try { promoOpen(t.closest('#hTrain') ? 'v' : ''); } catch (e) {} break; }   /* HD#442 (#749): مالک کے لیے یہ ٹیب «مشہوری» ہے */
+      HTAB = id; try { sessionStorage.setItem('pbthd_htab', id); } catch (_) {} document.querySelectorAll('.htab').forEach(b => b.classList.toggle('on', b.dataset.id === id)); document.querySelectorAll('.hTab').forEach(q => q.classList.toggle('on', q.dataset.t === id)); window.scrollTo(0, 0); break; }
     case 'hvapp': { HVAPP = HVAPP === id ? '' : id; try { sessionStorage.setItem('pbthd_hvapp', HVAPP); } catch (_) {} document.querySelectorAll('#hFeat .fa').forEach(b => b.classList.toggle('on', b.dataset.id === HVAPP)); const t = document.getElementById('hTrain'); if (t) t.outerHTML = trainHTML(); break; }
     case 'vtab': { VTAB = id; try { localStorage.setItem('pbthd_vtab', id); } catch (_) {} const vb = document.getElementById('vbox'); if (vb) vb.outerHTML = videosHTML(); break; }
     case 'vplay': playVideo(id); break;
