@@ -816,7 +816,8 @@
     return '<div class="pmC' + (L.length ? ' ok' : '') + '"><div class="pmLn"><div class="pmNm"><b>' + esc(c.n) + '</b> <span class="pmM ltr">' + showNum(c.p) + '</span>' +
       (c.g ? ' <span class="pmM">· 🏷️ ' + esc(c.g) + '</span>' : '') + '</div>' +
       '<button class="pmB grn sm pmSb" data-pm="send" data-p="' + c.p + '">📲 بھیجیں</button>' +
-      '<button class="pmB gry sm" data-pm="ed" data-p="' + c.p + '">✏️</button></div>' + (tg ? '<div>' + tg + '</div>' : '') + '</div>';
+      '<button class="pmB gry sm" data-pm="ed" data-p="' + c.p + '">✏️</button>' +
+      '<button class="pmB gry sm" data-pm="cdel" data-p="' + c.p + '">🗑️</button></div>' + (tg ? '<div>' + tg + '</div>' : '') + '</div>';
   }
   function listS() {
     var el = $('#pmSl'); if (!el) return;
@@ -971,8 +972,8 @@
     nx: function (t) { var c = cmap()[t.getAttribute('data-p')]; if (!c) return; c.x = c.x ? 0 : 1; saveC(); renderC(); },
     cdel: function (t) {
       var c = cmap()[t.getAttribute('data-p')]; if (!c) return;
-      if (!confirm('«' + c.n + '» کو کنٹیکٹس سے ہٹائیں؟ (بھیجنے کا ریکارڈ رہے گا)')) return;
-      D.c = D.c.filter(function (x) { return x.p !== c.p; }); saveC(); renderC();
+      if (!confirm('«' + c.n + '» کو کنٹیکٹس سے ہٹائیں؟ (بھیجنے کا ریکارڈ رہے گا، فون بک سے نہیں ہٹے گا)')) return;
+      D.c = D.c.filter(function (x) { return x.p !== c.p; }); saveC(); if (S.tab === 's') renderS(); else renderC();   /* HD#446 (#754): بھیجنے والی فہرست سے بھی ہٹانا */
     },
     anewk: function (t) { S.back = ''; mdClear(); S.np = { app: (t && t.getAttribute('data-id')) || '', kind: (t && t.getAttribute('data-k')) || '' }; S.adEdit = ''; tab('a'); },
     anew: function (t) { S.back = ''; mdClear(); S.np = { app: (t && t.getAttribute('data-id')) || '', kind: '' }; S.adEdit = ''; renderA(); var b = $('#pmBody'); if (b) b.scrollTop = 0; },
