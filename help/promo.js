@@ -277,7 +277,8 @@
       if (src !== 'ad') { D.g.ri[libKey(src)] = idx + 1; muBump(src, idx); }
       D.g.last = now; D.g.src = src;
       try { var _me = String(CS.me || '').trim(); if (_me) { D.g.me = D.g.meE = _me; } } catch (e) {}   /* HD#444: میرا نام یاد رہے */
-      saveL(); if (src === 'ad') saveA(); saveG(); closeSheet(); renderS();
+      if (c.r) { c.r = 0; saveC(); }
+      saveL(); if (src === 'ad') saveA(); saveG(); closeSheet(); puff(c.p, renderS);
     }
     if (!withFile) { openWa(c.p, text); done(); return; }
     shareFiles(ads, text, c.p).then(function (ok) { if (ok) done(); });
@@ -449,7 +450,7 @@
       var cs = [], seen = {};
       o.contacts.forEach(function (c) {
         if (!c || !/^\d{8,15}$/.test(String(c.p || '')) || seen[c.p]) return; seen[c.p] = 1;
-        cs.push({ p: String(c.p), n: String(c.n || ''), o: String(c.o || ''), g: String(c.g || ''), s: String(c.s || ''), x: c.x ? 1 : 0, t: +c.t || Date.now() });
+        cs.push({ p: String(c.p), n: String(c.n || ''), o: String(c.o || ''), g: String(c.g || ''), s: String(c.s || ''), x: c.x ? 1 : 0, r: c.r ? 1 : 0, t: +c.t || Date.now() });
       });
       var as = (Array.isArray(o.ads) ? o.ads : []).filter(function (a) { return a && a.id; }).map(function (a) {
         return { id: String(a.id), app: String(a.app || ''), kind: KINDS[a.kind] ? a.kind : 'msg', title: String(a.title || ''), link: String(a.link || ''), tx: [0, 1, 2].map(function (i) { return String((a.tx || [])[i] || ''); }), rot: +a.rot || 0, m: (a.m && a.m.n) ? { n: String(a.m.n), t: String(a.m.t || ''), s: +a.m.s || 0 } : null, pu: String(a.pu || '') };
@@ -594,7 +595,8 @@
       if (src === 'ad') ad.rot = (ad.rot || 0) + 1;
     });
     D.g.last = now;
-    saveL(); if (src === 'ad') saveA(); saveG(); renderS();
+    if (c.r) { c.r = 0; saveC(); }
+    saveL(); if (src === 'ad') saveA(); saveG(); puff(c.p, renderS);
   }
 
 /* ───── ڈھانچہ ───── */
@@ -632,6 +634,9 @@
       '#pmRoot .pmC.sent{background:#fef2f2;border-color:#fca5a5}',
       '#pmRoot .pmC.ok{background:#f0fdf4;border-color:#86efac}',
       '#pmRoot .pmC.no{background:#f1f5f9;opacity:.85}',
+      '#pmRoot .pmC.pmSmoke{position:relative;pointer-events:none;background:#e5e7eb;animation:pmSmoke .9s ease-out forwards}',
+      '#pmRoot .pmC.pmSmoke::after{content:"💨";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px}',
+      '@keyframes pmSmoke{0%{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}60%{opacity:.5;filter:blur(3px);transform:translateY(-14px) scale(1.03)}100%{opacity:0;filter:blur(10px);transform:translateY(-38px) scale(1.12)}}',
       '#pmRoot .pmC small,#pmRoot .pmM{color:#66728f;font-size:13px;line-height:1.8}',
       '#pmRoot .pmAc{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 4px}',
       '#pmRoot .pmNote{border-radius:12px;padding:4px 10px;margin:6px 0;font-size:14px;line-height:1.9}',
@@ -839,8 +844,17 @@
   }
 
   /* ───── 📤 بھیجنا ───── */
+  function sRowBox(c) { return sRow(c, 'box'); }
+  /* HD#448 (#755): کنٹیکٹ دھوئیں کی طرح اڑ کر دوسری فہرست میں جاتا ہے */
+  function puff(p, cb) {
+    var row = null;
+    try { var b = root && root.querySelector('#pmSl [data-pm="send"][data-p="' + p + '"]'); row = b && b.closest ? b.closest('.pmC') : null; } catch (e) {}
+    if (!row) { cb(); return; }
+    row.classList.add('pmSmoke');
+    setTimeout(function () { if (root && S.tab === 's') cb(); }, 900);
+  }
   function lastT(c) { var m = 0; (LX.byPhone[c.p] || []).forEach(function (l) { if (l.t > m) m = l.t; }); return m; }
-  function sRow(c) {
+  function sRow(c, bx) {
     if (S.edit === c.p) return editBox(c);
     var L = (LX.byPhone[c.p] || []).slice().sort(function (a, b) { return b.t - a.t; }), seen = {}, tg = '';
     L.forEach(function (l) {
@@ -851,6 +865,7 @@
     return '<div class="pmC' + (L.length ? ' ok' : '') + '"><div class="pmLn"><div class="pmNm"><b>' + esc(c.n) + '</b> <span class="pmM ltr">' + showNum(c.p) + '</span>' +
       (c.g ? ' <span class="pmM">· 🏷️ ' + esc(c.g) + '</span>' : '') + '</div>' +
       '<button class="pmB grn sm pmSb" data-pm="send" data-p="' + c.p + '">📲 بھیجیں</button>' +
+      (bx === 'box' ? '<button class="pmB gry sm" data-pm="back" data-p="' + c.p + '">↩️ نارمل میں</button>' : '') +
       '<button class="pmB gry sm" data-pm="ed" data-p="' + c.p + '">✏️</button>' +
       '<button class="pmB gry sm" data-pm="cdel" data-p="' + c.p + '">🗑️</button></div>' + (tg ? '<div>' + tg + '</div>' : '') + '</div>';
   }
@@ -868,16 +883,16 @@
       return true;
     });
     var fresh = [], sent = [];
-    base.forEach(function (c) { if ((LX.byPhone[c.p] || []).length) sent.push(c); else fresh.push(c); });
+    base.forEach(function (c) { if ((LX.byPhone[c.p] || []).length && !c.r) sent.push(c); else fresh.push(c); });
     sent.sort(function (a, b) { return lastT(b) - lastT(a); });
     var sentAll = sent.length;
     if (S.fl && sel.length) sent = sent.filter(function (c) { return sel.some(function (a) { return !(LX.byAd[a.id] || {})[c.p]; }); });
     el.innerHTML =
-      '<h3>🆕 نئے — کچھ نہیں بھیجا (' + fresh.length + ')</h3>' +
+      '<h3>🆕 نارمل فہرست (' + fresh.length + ')</h3>' +
       (fresh.length ? fresh.slice(0, S.sn).map(sRow).join('') + (fresh.length > S.sn ? '<button class="pmB gry pmBig" data-pm="nmore">⬇️ مزید (باقی ' + (fresh.length - S.sn) + ')</button>' : '') : '<div class="pmM">سب کو کچھ نہ کچھ بھیجا جا چکا۔</div>') +
-      '<h3>📤 بھیجے گئے (' + sent.length + ')</h3>' +
-      (sentAll ? '<div class="pmChips"><button class="pmChip sm' + (S.fl ? ' on' : '') + '" data-pm="fl">🎯 منتخب اشتہار جنہیں نہیں گیا</button></div>' : '') +
-      (sent.length ? sent.slice(0, S.sl).map(sRow).join('') + (sent.length > S.sl ? '<button class="pmB gry pmBig" data-pm="smore">⬇️ مزید (باقی ' + (sent.length - S.sl) + ')</button>' : '') : '<div class="pmM">ابھی کوئی نہیں۔</div>');
+      '<button class="pmB gry pmBig" data-pm="sbx">📦 بھیجے گئے (' + sentAll + ') — ' + (S.sbx ? 'بند کریں ▲' : 'کھولیں ▼') + '</button>' +
+      (!S.sbx ? '' : (sentAll ? '<div class="pmChips"><button class="pmChip sm' + (S.fl ? ' on' : '') + '" data-pm="fl">🎯 منتخب اشتہار جنہیں نہیں گیا</button></div>' : '') +
+      (sent.length ? sent.slice(0, S.sl).map(sRowBox).join('') + (sent.length > S.sl ? '<button class="pmB gry pmBig" data-pm="smore">⬇️ مزید (باقی ' + (sent.length - S.sl) + ')</button>' : '') : '<div class="pmM">ابھی کوئی نہیں۔</div>'));
     if (S.edit) { var i = $('#pmEn'); if (i) i.focus(); }
     refreshBtn();
   }
@@ -1034,6 +1049,8 @@
     aw: function (t) { var id = t.getAttribute('data-id'); S.aw = S.aw === id ? '' : id; renderA(); },
     nmore: function () { S.sn += 40; listS(); },
     smore: function () { S.sl += 40; listS(); },
+    sbx: function () { S.sbx = !S.sbx; listS(); },
+    back: function (t) { var p = t.getAttribute('data-p'), c = cmap()[p]; if (!c) return; c.r = 1; saveC(); puff(p, listS); },
     rmore: function () { S.rn += 40; renderR(); },
     aplus: function (t) {
       var app = t.getAttribute('data-id') || S.ap || '', kind = t.getAttribute('data-k') || S.ak || '';

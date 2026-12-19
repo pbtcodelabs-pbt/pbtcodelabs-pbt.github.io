@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#447';
+const APP_VERSION = 'HD#448';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '📣 مشہوری: ہر میسج کے ساتھ ایپ کا ڈاؤن لوڈ لنک (پلے اسٹور والی ایپ کا پلے اسٹور لنک) اور یہ گزارش خود لگ جاتی ہے: انسٹال کریں، کچھ دن چلائیں، پھر اچھی ریٹنگ دیں یا خود استعمال کریں یا کسی ضرورت مند کو فارورڈ کریں۔';
+const UPDATE_NOTE = '📤 مشہوری ← بھیجنا: جس کو میسج چلا جائے وہ دھوئیں کی طرح اڑ کر نیچے «📦 بھیجے گئے» ڈبے میں چلا جاتا ہے (ڈبہ دبا کر کھولیں)، اور وہاں ↩️ نارمل میں دبانے سے واپس نارمل فہرست میں آ جاتا ہے۔';
+const UPDATE_NOTE_447 = '📣 مشہوری: ہر میسج کے ساتھ ایپ کا ڈاؤن لوڈ لنک (پلے اسٹور والی ایپ کا پلے اسٹور لنک) اور یہ گزارش خود لگ جاتی ہے: انسٹال کریں، کچھ دن چلائیں، پھر اچھی ریٹنگ دیں یا خود استعمال کریں یا کسی ضرورت مند کو فارورڈ کریں۔';
 const UPDATE_NOTE_446 = '🗑️ مشہوری ← 📤 بھیجنا کی کنٹیکٹ فہرست میں ہر بندے پر اب 🗑️ ہے — فالتو نمبر یہیں سے ہٹائیں (فون بک سے نہیں ہٹتا، بھیجنے کا ریکارڈ رہتا ہے)۔';
 const UPDATE_NOTE_445 = '📣 مشہوری: نیچے والا «ویڈیوز» خانہ اب «مشہوری» ہے — دبائیں تو پورا مشہوری صفحہ کھلتا ہے اور ساری ویڈیوز بھی اسی کے اندر ہیں؛ اوپر کا الگ مشہوری بٹن ختم۔ نیا «👥 گروپس» ٹیب: آپ کے فیس بک / واٹس ایپ / انسٹاگرام گروپ، «کھولیں اور بھیجیں» دبانے سے میسج کاپی ہو کر اصل گروپ کھلتا ہے، نیا گروپ خود شامل کر سکتے ہیں؛ ہر اشتہار کس گروپ میں کتنی بار اور آخری بار کب گیا نظر آتا ہے، اور اسی دن دوبارہ بھیجنے سے پہلے انتباہ۔';
 const UPDATE_NOTE_441 = '📣 مشہوری: ہر ایپ کے ساتھ ➕ دبا کر گیلری سے پوسٹر / ویڈیو اور نیا میسج شامل کریں؛ ہیلپ ڈیسک کی ساری ویڈیوز اندر آ گئیں؛ «بھیجیں» دبانے پر میسج، بندے کا نام اور میرا نام سامنے کھلتے ہیں (بدل سکتے ہیں، اگلا / پچھلا میسج)؛ ہر بندے کو کیا کیا گیا، وہ ساتھ نظر آتا ہے۔';
