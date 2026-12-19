@@ -671,7 +671,7 @@
     document.head.appendChild(s);
   }
   function shell() {
-    return '<div class="pmHd"><button class="pmX" data-pm="close">→ واپس</button><b>📣 میری مشہوری کے اشتہارات</b></div>' +
+    return '<div class="pmHd"><button class="pmX" data-pm="close">→ واپس</button><b>📣 Promotional Ads</b></div>' +
       '<div class="pmTabs">' +
       '<button data-pm="tab" data-v="c"><i>📇</i>کنٹیکٹس</button>' +
       '<button data-pm="tab" data-v="a"><i>🗂️</i>اشتہار</button>' +
