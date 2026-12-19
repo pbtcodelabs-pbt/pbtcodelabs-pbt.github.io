@@ -579,7 +579,7 @@
     return null;
   }
   /* HD#452 (#759، مالک کا حکم): ہر میسج کے آخر میں کسٹم سافٹ ویئر / ایپ والی لائن — مدرسہ، مکتبہ، سب میں */
-  var CUST_UR = '💼 اپنی ضرورت اور ریکوائرمنٹ کے مطابق سافٹ ویئر یا اینڈرائیڈ ایپ (APK) بنوانے کے لیے بھی ہم سے رابطہ کر سکتے ہیں۔';
+  var CUST_UR = '\u200Fاپنی ضرورت اور ریکوائرمنٹ کے مطابق کوئی بھی سافٹ ویئر یا اینڈرائیڈ ایپ بنوانے کے لیے بھی ہم سے رابطہ کر سکتے ہیں۔ 💼';   /* HD#453: انگلش (APK) اور شروع کا نشان ہٹایا — اردو الٹی سیدھی نہ ہو */
   var CUST_EN = '💼 We also build custom software and Android apps (APK) as per your needs and requirements — feel free to contact us.';
   function custAdd(body, en) { var t = en ? CUST_EN : CUST_UR; body = String(body || ''); return body.indexOf(t) > -1 ? body : body.replace(/\s+$/, '') + '\n\n' + t; }
   function dlAdd(body, ads, en) { return custAdd(dlAdd0(body, ads, en), en); }
