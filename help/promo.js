@@ -262,6 +262,41 @@
     var a = document.createElement('a'); a.href = url; if (tab) { a.target = '_blank'; a.rel = 'noopener'; } a.style.display = 'none';
     document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 800);
   }
+  /* HD#455 (#762): «بھیجا» تب لکھا جائے جب خود ٹک لگائیں — واٹس ایپ کھلتے ہی نہیں۔ بٹن دبانے پر صرف واٹس ایپ کھلتا ہے اور نیچے پیلی پٹی «✔️ ٹک — بھیج دیا / ✖ نہیں بھیجا» رہتی ہے؛ ٹک پر ہی ریکارڈ، «بھیجے گئے» ڈبہ اور دھواں؛ ✖ پر کچھ نہیں لکھا جاتا */
+  var K_PD = 'pbthd_promo_pending', PD = null;
+  function pendSave() { try { if (PD) localStorage.setItem(K_PD, JSON.stringify(PD)); else localStorage.removeItem(K_PD); } catch (e) {} }
+  function pendLoad() { if (PD) return; try { var o = JSON.parse(localStorage.getItem(K_PD) || 'null'); if (o && o.p && Array.isArray(o.ids)) PD = o; } catch (e) {} }
+  function pendSet(o) { PD = o; pendSave(); pendDraw(); }
+  function pendDraw() {
+    if (!root) return;
+    var old = root.querySelector('#pmPend'); if (old) old.remove();
+    root.classList.toggle('pmHasPend', !!PD);
+    if (!PD) return;
+    var c = cmap()[PD.p] || {}, d = document.createElement('div'); d.id = 'pmPend'; d.className = 'pmPend';
+    d.innerHTML = '<div class="pmM" style="color:#78350f;font-size:15px;line-height:1.7">📲 <b>' + esc(c.n || '') + '</b> <span class="ltr">' + showNum(PD.p) + '</span> — واٹس ایپ میں میسج بھیج کر واپس آئیں؛ چلا گیا ہو تو ٹک لگائیں۔</div>' +
+      '<div class="pmRow"><button class="pmB grn pmBig" data-pm="pdok">✔️ ٹک — بھیج دیا</button><button class="pmB gry" data-pm="pdno">✖ نہیں بھیجا</button></div>' +
+      (PD.text ? '<div class="pmRow"><button class="pmB blue sm" data-pm="pdre">🔁 چیٹ دوبارہ کھولیں</button></div>' : '');
+    root.appendChild(d);
+  }
+  function pendDone() {
+    var o = PD; if (!o) return; PD = null; pendSave(); pendDraw();
+    var c = cmap()[o.p]; if (!c) { toast('⚠️ کنٹیکٹ نہیں ملا'); return; }
+    var ads = D.a.filter(function (a) { return o.ids.indexOf(a.id) >= 0; });
+    ads.forEach(function (ad) {
+      D.l.push({ p: c.p, n: c.n, a: ad.app, d: ad.id, dt: ad.title, k: ad.kind, v: (o.vs && o.vs[ad.id]) || 0, t: o.t });
+      if (o.src === 'ad') ad.rot = (ad.rot || 0) + 1;
+    });
+    if (o.sheet) {
+      if (o.sv && o.nm && o.nm !== c.n) { c.n = o.nm; saveC(); }
+      if (o.src !== 'ad') { D.g.ri[libKey(o.src)] = o.idx + 1; muBump(o.src, o.idx); }
+      if (o.me) { D.g.me = D.g.meE = o.me; }
+    } else { try { muBump(o.src, o.idx); } catch (e) {} }
+    D.g.last = o.t; D.g.src = o.src;
+    if (c.r) { c.r = 0; saveC(); }
+    saveL(); if (o.src === 'ad') saveA(); saveG(); puff(c.p, renderS);
+  }
+  function pendBlock() { if (!PD) return false; toast('⏳ پہلے نیچے والے میسج پر ✔️ ٹک یا ✖ دبائیں'); return true; }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && PD && root) { pendDraw(); toast('✅ میسج چلا گیا ہو تو نیچے ✔️ ٹک لگائیں'); } });
   function saveBlob(name, blob) {
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
@@ -302,20 +337,11 @@
     if (!text) { toast('⚠️ میسج خالی ہے'); return; }
     var ads = CS.ads, src = CS.src, idx = CS.idx, vs = {}, now = Date.now(), nm = (CS.name || '').trim(), sv = $('#pmCsv') && $('#pmCsv').checked;
     ads.forEach(function (a) { var t = adTexts(a); vs[a.id] = src === 'ad' ? (t.length ? (a.rot || 0) % t.length : 0) : idx; });
-    function done() {
-      if (sv && nm && nm !== c.n) { c.n = nm; saveC(); }
-      ads.forEach(function (ad) {
-        D.l.push({ p: c.p, n: c.n, a: ad.app, d: ad.id, dt: ad.title, k: ad.kind, v: vs[ad.id] || 0, t: now });
-        if (src === 'ad') ad.rot = (ad.rot || 0) + 1;
-      });
-      if (src !== 'ad') { D.g.ri[libKey(src)] = idx + 1; muBump(src, idx); }
-      D.g.last = now; D.g.src = src;
-      try { var _me = String(CS.me || '').trim(); if (_me) { D.g.me = D.g.meE = _me; } } catch (e) {}   /* HD#444: میرا نام یاد رہے */
-      if (c.r) { c.r = 0; saveC(); }
-      saveL(); if (src === 'ad') saveA(); saveG(); closeSheet(); puff(c.p, renderS);
-    }
-    if (!withFile) { openWa(c.p, text); done(); return; }
-    shareFiles(ads, text, c.p).then(function (ok) { if (ok) done(); });
+
+    var meN = String(CS.me || '').trim();
+    function pend(isFile) { closeSheet(); pendSet({ p: c.p, ids: ads.map(function (x) { return x.id; }), vs: vs, src: src, idx: idx, nm: nm, sv: !!sv, me: meN, t: now, sheet: 1, text: isFile ? '' : text }); }
+    if (!withFile) { openWa(c.p, text); pend(false); return; }
+    shareFiles(ads, text, c.p).then(function (ok) { if (ok) pend(true); });
   }
 
   /* ───── ڈیٹا ───── */
@@ -622,6 +648,7 @@
   function startTick() { stopTick(); tickT = setInterval(refreshBtn, 1000); }
   function stopTick() { if (tickT) { clearInterval(tickT); tickT = 0; } }
   function doSend(phone) {
+    if (pendBlock()) return;
     var c = cmap()[phone]; if (!c || c.x) return;
     var ads = selAds(); if (!ads.length) { toast('⚠️ پہلے اوپر سے اشتہار چنیں'); return; }
     var st = sendState(); if (st.off) { toast(st.t); refreshBtn(); return; }
@@ -631,6 +658,7 @@
     openSheet(c, ads);
   }
   function doSendDirect(phone) {
+    if (pendBlock()) return;
     var c = cmap()[phone]; if (!c || c.x) return;
     var ads = selAds(); if (!ads.length) { toast('⚠️ پہلے اوپر سے اشتہار چنیں'); return; }
     var st = sendState(); if (st.off) { toast(st.t); refreshBtn(); return; }
@@ -643,15 +671,9 @@
     var en = src === 'en', me = csDefMe(c, src), pool = libPool(src), k = libKey(src), i = (D.g.ri[k] || 0) % pool.length;
     var text = sigAdd(dlAdd(fill(pool[i], { n: '', s: me }, ads, en), ads, en), me);
     ads.forEach(function (a) { vs[a.id] = i; });
-    D.g.ri[k] = i; muBump(src, i); D.g.src = src;   /* چنا ہوا میسج ہی رہے — خود آگے نہیں بڑھتا */
+    D.g.ri[k] = i; D.g.src = src;   /* چنا ہوا میسج ہی رہے — خود آگے نہیں بڑھتا؛ HD#455: گنتی / ریکارڈ ٹک پر */
     openWa(c.p, text);
-    ads.forEach(function (ad) {
-      D.l.push({ p: c.p, n: c.n, a: ad.app, d: ad.id, dt: ad.title, k: ad.kind, v: vs[ad.id] || 0, t: now });
-      if (src === 'ad') ad.rot = (ad.rot || 0) + 1;
-    });
-    D.g.last = now;
-    if (c.r) { c.r = 0; saveC(); }
-    saveL(); if (src === 'ad') saveA(); saveG(); puff(c.p, renderS);
+    pendSet({ p: c.p, ids: ads.map(function (x) { return x.id; }), vs: vs, src: src, idx: i, t: now, sheet: 0, text: text });
   }
 
 /* ───── ڈھانچہ ───── */
@@ -733,7 +755,9 @@
       '#pmRoot .pmTabs button{flex:1 0 auto;min-width:50px;padding:2px 5px;font-size:12px}',
       '#pmRoot .pmAc .pmB{flex:1 1 auto}',
       '#pmRoot a.pmB{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}',
-      '#pmRoot .pmConf{background:#fffbeb;border:1.5px solid #fcd34d;border-radius:12px;padding:4px 10px;margin:4px 0}'
+      '#pmRoot .pmConf{background:#fffbeb;border:1.5px solid #fcd34d;border-radius:12px;padding:4px 10px;margin:4px 0}',
+      '#pmRoot .pmPend{position:absolute;left:0;right:0;bottom:0;z-index:4;background:#fff7d6;border-top:3px solid #f59e0b;padding:6px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.25)}',
+      '#pmRoot.pmHasPend .pmBody{padding-bottom:190px}'
     ].join('\n');
     document.head.appendChild(s);
   }
@@ -756,6 +780,7 @@
     css(); load(); reindex(); try { var _hn = hvSync(false); if (_hn) setTimeout(function () { toast('🆕 ' + _hn + ' نئی ویڈیو / پوسٹر خود شامل ہوئیں'); }, 400); } catch (e) { console.warn('[promo]', e); }
     root = document.createElement('div'); root.id = 'pmRoot'; root.setAttribute('dir', 'rtl'); root.innerHTML = shell();
     document.body.appendChild(root);
+    pendLoad(); pendDraw();
     try { history.pushState({ pm: 1 }, '', location.href); S.hist = true; } catch (e) { S.hist = false; }
     S.skip = {}; S.edit = ''; S.adEdit = null; S.imp = ''; S.np = null; S.back = ''; mdClear(); CS = null; GS = null; S.ge = null; S.gh = ''; S.gpo = null; S.pko = null; S.nsel = ''; S.flash = '';
     S.sel = {}; (D.g.sel || []).forEach(function (id) { S.sel[id] = 1; });
@@ -1194,7 +1219,10 @@
     csnext: function () { csNav(1); },
     csreset: function () { csSync(); CS.edited = false; CS.text = csText(); csShowText(); },
     cssend: function () { sheetSend(false); },
-    csfile: function () { sheetSend(true); }
+    csfile: function () { sheetSend(true); },
+    pdok: function () { pendDone(); },
+    pdno: function () { PD = null; pendSave(); pendDraw(); toast('↩️ ریکارڈ میں کچھ نہیں لکھا'); },
+    pdre: function () { if (PD && PD.text) openWa(PD.p, PD.text); }
   };
   var C = {
     q: function (el) { S.q = el.value; S.n = 40; listC(); },
