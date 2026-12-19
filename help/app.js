@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#449';
+const APP_VERSION = 'HD#450';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '📣 ایک ہی نام: نیچے والا بٹن اب «Promo» (اردو میں بھی «پرومو») اور اندر کھلنے والے صفحے کا عنوان «Promotional Ads» — پرانا «مشہوری» / «میری مشہوری کے اشتہارات» ختم۔';
+const UPDATE_NOTE = '📣 Promotional Ads: ہیلپ ڈیسک کی ہر نئی ویڈیو / پوسٹر خود اپنی ایپ کے نام کے نیچے آ جاتا ہے؛ یہ ویڈیو بھی «📎 فائل کے ساتھ» جاتی ہے (پہلی بار دبانے پر فائل تیار، دوسری بار بھیجیں)؛ بیک اپ میں گیلری کی تصویریں / ویڈیوز بھی؛ 7 دن بیک اپ نہ ہو تو یاد دہانی؛ فروٹ منڈی اور الماری والی ایپس پرومو سے باہر؛ سبزی منڈی وغیرہ کے میسج میں ویب لنک۔';
+const UPDATE_NOTE_449 = '📣 ایک ہی نام: نیچے والا بٹن اب «Promo» (اردو میں بھی «پرومو») اور اندر کھلنے والے صفحے کا عنوان «Promotional Ads» — پرانا «مشہوری» / «میری مشہوری کے اشتہارات» ختم۔';
 const UPDATE_NOTE_448 = '📤 مشہوری ← بھیجنا: جس کو میسج چلا جائے وہ دھوئیں کی طرح اڑ کر نیچے «📦 بھیجے گئے» ڈبے میں چلا جاتا ہے (ڈبہ دبا کر کھولیں)، اور وہاں ↩️ نارمل میں دبانے سے واپس نارمل فہرست میں آ جاتا ہے۔';
 const UPDATE_NOTE_447 = '📣 مشہوری: ہر میسج کے ساتھ ایپ کا ڈاؤن لوڈ لنک (پلے اسٹور والی ایپ کا پلے اسٹور لنک) اور یہ گزارش خود لگ جاتی ہے: انسٹال کریں، کچھ دن چلائیں، پھر اچھی ریٹنگ دیں یا خود استعمال کریں یا کسی ضرورت مند کو فارورڈ کریں۔';
 const UPDATE_NOTE_446 = '🗑️ مشہوری ← 📤 بھیجنا کی کنٹیکٹ فہرست میں ہر بندے پر اب 🗑️ ہے — فالتو نمبر یہیں سے ہٹائیں (فون بک سے نہیں ہٹتا، بھیجنے کا ریکارڈ رہتا ہے)۔';
@@ -523,7 +524,9 @@ const VIDEOS = [
 const vName = v => (v.dl || 'PBT-Help-Desk-' + v.id) + '.mp4';
 const POST_TEXT = "❓ *نئی سہولت — PBT Help Desk*\n\nالسلام علیکم! 🌹\nاب آپ کو کوئی مسئلہ بتانے کے لیے واٹس ایپ یا کسی اور ذریعے کی ضرورت نہیں۔\n\n📱 ہماری ہر ایپ کے اندر اب ایک پیلا *Help Desk* بٹن ہے۔\nایپ میں کوئی بھی مسئلہ نظر آئے تو:\n1️⃣ *Help Desk* دبائیں\n2️⃣ اپنا مسئلہ اردو یا انگلش میں *لکھیں* (لکھنا ضروری ہے) — اسکرین شاٹ لگائیں تو اور اچھا، آواز اختیاری\n3️⃣ بھیج دیں ✅\n\n🔔 پھر ہر قدم کی خبر آپ کو ایپ ہی میں ملتی رہے گی:\n📥 موصول ← 👀 دیکھ لیا ← 🔧 کام جاری ← ✅ حل ہو گیا\n\n🗂️ آپ کا ہر مسئلہ ریکارڈ میں محفوظ رہے گا، اور بہترین طریقے سے جلد حل ہوگا۔\n💡 اگر کوئی اور بھی یہی مسئلہ بتا چکا ہو تو بس «👋 میرا بھی یہی مسئلہ ہے» دبا دیں۔\n\n🔗 https://pbtcodelabs-pbt.github.io/help/\n\n*PBT Code Labs* — آپ کی رائے سے ہماری ایپس بہتر ہوتی ہیں\n📞 0320-6793793";
 /* HD1911TH132 (مالک کا حکم): ویڈیوز ایپ وار ٹیبز میں — MCS / AIO / AIO Direct / میرا مکتبہ / Help Desk */
-const VTABS = [['MCS', 'My City Shines', 'My City Shines'], ['AIO', 'AIO POS', 'AIO POS'], ['DR', 'AIO Direct', 'AIO Direct'], ['MA', 'میرا مکتبہ', 'Mera Maktaba'], ['MD', 'مدرسہ', 'Madrasa'], ['HD', 'Help Desk', 'Help Desk']];
+const VTABS = [['MCS', 'My City Shines', 'My City Shines'], ['AIO', 'AIO POS', 'AIO POS'], ['DR', 'AIO Direct', 'AIO Direct'], ['MA', 'میرا مکتبہ', 'Mera Maktaba'], ['MD', 'مدرسہ', 'Madrasa'], ['SM', 'سبزی منڈی', 'Sabzi Mandi'], ['HD', 'Help Desk', 'Help Desk']];
+/* HD#450 (مالک کا حکم): ہیلپ ڈیسک کے تیار پوسٹر — یہاں جوڑیں تو Promotional Ads میں اپنی ایپ کے نیچے خود آ جاتے ہیں: { id, app: 'SM', file: 'media/…jpg', ur: 'عنوان', share: 'میسج' } (FM کبھی نہیں) */
+const PROMO_POSTERS = [];
 const VAPP = { 'mcs-signup': 'MCS', helpdesk: 'HD', maktaba: 'MA', 'maktaba-st': 'MA', 'aio-staff': ['AIO', 'DR'], 'aio-staff-en': ['AIO', 'DR'], 'aio-ur': 'AIO', 'aio-en': 'AIO', 'aio-tour-ur': 'AIO', 'aio-tour-en': 'AIO' };
 const vApps = v => [].concat(v.app || VAPP[v.id] || 'HD');
 let HTAB = (() => { try { return sessionStorage.getItem('pbthd_htab') || 'home'; } catch (_) { return 'home'; } })();   /* HD#343: ہوم کے ٹیبز */
