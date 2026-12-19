@@ -177,15 +177,16 @@
   }
 
   /* ───── 📲 بھیجنے سے پہلے میسج والی شیٹ: نام، میرا نام، میسج سامنے اور بدلنے کے قابل ───── */
-  var SRCL = [['ur', '🇵🇰 اردو (20)'], ['um', '🕌 اردو مدرسہ (6)'], ['en', '🇬🇧 English (10)'], ['ad', '✍️ اشتہار کا اپنا متن']];
-  function csDefMe(c, src) { return c.s || (src === 'en' ? D.g.meE : D.g.me) || ''; }
+  var SRCL = [['ur', '🇵🇰 اردو (20)'], ['um', '🕌 اردو مدرسہ (6)'], ['en', '🇬🇧 English (10)']];
+  function srcl() { var n = (D.g.cm || []).length; return n ? SRCL.concat([['cu', '➕ میرے اپنے میسج (' + n + ')']]) : SRCL; }   /* HD#445: «اشتہار کا اپنا متن» ختم */
+  function csDefMe(c, src) { return c.s || D.g.me || D.g.meE || ''; }
   function csText() {
     var c = { n: CS.name, s: CS.me }, en = CS.src === 'en';
     if (CS.src === 'ad') {
       var parts = CS.ads.filter(function (a) { return adTexts(a).length || absLink(a.link); }).map(function (a) { return adMsg(a, c, pickVariant(a)); });
       return sigAdd((parts.length ? parts : [fill('السلام علیکم {نام}', c, CS.ads, false)]).join('\n\n━━━━━━\n\n'), c.s);
     }
-    var pool = libPool(CS.src); return fill(pool[CS.idx % pool.length], c, CS.ads, en);
+    var pool = libPool(CS.src); return sigAdd(fill(pool[CS.idx % pool.length], c, CS.ads, en), c.s);
   }
   function csSync() {
     var n = $('#pmCn'), m = $('#pmCm'), t = $('#pmCt');
@@ -194,9 +195,20 @@
   function csShowText() { var t = $('#pmCt'); if (t) t.value = CS.text; var i = $('#pmCi'); if (i && CS.src !== 'ad') i.textContent = (CS.idx % libPool(CS.src).length + 1) + ' / ' + libPool(CS.src).length; }
   function closeSheet() { CS = null; GS = null; var s = $('#pmSheet'); if (s) s.remove(); }
   function openSheet(c, ads) {
-    var src = D.g.src || 'ur';
-    CS = { p: c.p, ads: ads, src: src, idx: src === 'ad' ? 0 : ((D.g.ri[libKey(src)] || 0) % libPool(src).length), name: c.n || '', me: csDefMe(c, src), edited: false };
+    var src = D.g.src || 'ur'; if (src === 'um' || src === 'ad' || (src === 'cu' && !(D.g.cm || []).length)) src = 'ur';
+    CS = { p: c.p, ads: ads, src: src, idx: ((D.g.ri[libKey(src)] || 0) % libPool(src).length), name: '', me: csDefMe(c, src), edited: false };   /* HD#445: بندے کا نام ہر بار خالی */
     CS.text = csText(); drawSheet();
+  }
+  function csOpts() {
+    var h = '';
+    [['ur', '🇵🇰 اردو'], ['en', '🇬🇧 English'], ['cu', '➕ میرے اپنے']].forEach(function (g) {
+      var pool = libPool(g[0]); if (!pool.length) return;
+      h += '<optgroup label="' + g[1] + '">' + pool.map(function (m, k) {
+        var n = muN(g[0], k), txt = String(m).replace(/\{\s*(نام|name)\s*\}[\s،,!]*/gi, '').replace(/\s+/g, ' ').trim().slice(0, 42);
+        return '<option value="' + g[0] + '|' + k + '"' + (CS.src === g[0] && CS.idx % pool.length === k ? ' selected' : '') + '>' + (n ? '✅' + n + '× ' : '') + (k + 1) + '. ' + esc(txt) + '</option>';
+      }).join('') + '</optgroup>';
+    });
+    return h;
   }
   function drawSheet() {
     var old = $('#pmSheet'), c = cmap()[CS.p] || {}, lib = CS.src !== 'ad', n = lib ? libPool(CS.src).length : 0;
@@ -209,12 +221,11 @@
     d.innerHTML = '<div class="pmSh">' +
       '<div class="pmLn"><h3 style="flex:1;margin:0">📲 میسج بھیجیں</h3><button class="pmB gry sm" data-pm="csx">✖ بند</button></div>' +
       '<div class="pmAtt">' + att + '</div>' +
-      '<label>👤 کس کو — نام (بدل سکتے ہیں)</label><input class="pmIn" id="pmCn" data-pmc="cn" maxlength="60" value="' + esc(CS.name) + '">' +
+      '<label>👤 کس کو — نام لکھیں</label><input class="pmIn" id="pmCn" data-pmc="cn" maxlength="60" placeholder="مثلاً: محترم نوید صاحب" value="' + esc(CS.name) + '">' +
       '<div class="pmM"><span class="ltr">' + showNum(CS.p) + '</span>' + (c.g ? ' · 🏷️ ' + esc(c.g) : '') + '</div>' +
       '<label>✍️ میرا نام (میسج کے آخر میں لگے گا، یاد بھی رہے گا)</label><input class="pmIn" id="pmCm" data-pmc="cm" maxlength="40" value="' + esc(CS.me) + '">' +
       '<label>📱 کون سا واٹس ایپ</label><select class="pmIn" data-pmc="cwa"><option value="b"' + ((D.g.wa || 'b') !== 'n' ? ' selected' : '') + '>Business WhatsApp</option><option value="n"' + (D.g.wa === 'n' ? ' selected' : '') + '>Normal WhatsApp</option></select>' +
-      '<label>💬 میسج کی قسم</label><select class="pmIn" data-pmc="csrc">' + SRCL.map(function (x) { return '<option value="' + x[0] + '"' + (CS.src === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' +
-      (lib ? '<div class="pmRow"><button class="pmB gry sm" data-pm="csprev">پچھلا میسج</button><div class="pmStat" style="text-align:center;flex:0 0 70px"><b id="pmCi">' + (CS.idx % n + 1) + ' / ' + n + '</b></div><button class="pmB gry sm" data-pm="csnext">اگلا میسج</button></div>' : '') +
+      '<label>💬 میسج چنیں (✅ = پہلے استعمال ہو چکا)</label><select class="pmIn" data-pmc="cmi">' + csOpts() + '</select>' +
       '<label>📝 میسج — یہیں لکھ کر بدل بھی سکتے ہیں</label><textarea class="pmIn" id="pmCt" data-pmc="ct" rows="9">' + esc(CS.text) + '</textarea>' +
       '<div class="pmRow"><button class="pmB gry sm" data-pm="csreset">↺ اصل میسج واپس</button></div>' +
       (past ? '<div class="pmM">📤 اسے پہلے جا چکا:</div><div>' + past + '</div>' : '<div class="pmM">🆕 اسے ابھی کچھ نہیں بھیجا۔</div>') +
@@ -263,9 +274,9 @@
         D.l.push({ p: c.p, n: c.n, a: ad.app, d: ad.id, dt: ad.title, k: ad.kind, v: vs[ad.id] || 0, t: now });
         if (src === 'ad') ad.rot = (ad.rot || 0) + 1;
       });
-      if (src !== 'ad') D.g.ri[libKey(src)] = idx + 1;
+      if (src !== 'ad') { D.g.ri[libKey(src)] = idx + 1; muBump(src, idx); }
       D.g.last = now; D.g.src = src;
-      try { var _me = String(CS.me || '').trim(); if (_me) { if (src === 'en') D.g.meE = _me; else D.g.me = _me; } } catch (e) {}   /* HD#444: میرا نام یاد رہے */
+      try { var _me = String(CS.me || '').trim(); if (_me) { D.g.me = D.g.meE = _me; } } catch (e) {}   /* HD#444: میرا نام یاد رہے */
       saveL(); if (src === 'ad') saveA(); saveG(); closeSheet(); renderS();
     }
     if (!withFile) { openWa(c.p, text); done(); return; }
@@ -283,9 +294,11 @@
   }
   function normG() {
     var g = D.g, r = g.ri && typeof g.ri === 'object' ? g.ri : {};
-    g.ri = { u: +r.u || 0, m: +r.m || 0, e: +r.e || 0 };
+    g.ri = { u: +r.u || 0, m: +r.m || 0, e: +r.e || 0, c: +r.c || 0 };
+    g.cm = Array.isArray(g.cm) ? g.cm.map(String).filter(function (x) { return x.trim(); }).slice(0, 100) : [];
+    g.mu = g.mu && typeof g.mu === 'object' ? g.mu : {};
     g.me = String(g.me == null ? 'عبدالحفیظ' : g.me); g.meE = String(g.meE == null ? 'Abdul Hafeez' : g.meE);
-    g.src = /^(ur|um|en|ad)$/.test(g.src) ? g.src : 'ur';
+    g.src = /^(ur|um|en|cu)$/.test(g.src) ? g.src : 'ur';
     g.wa = g.wa === 'n' ? 'n' : 'b';
     g.sel = Array.isArray(g.sel) ? g.sel.map(String) : [];
   }
@@ -470,8 +483,12 @@
     try { return /^help\//i.test(l) ? new URL('/' + l, location.origin).href : new URL(l, location.href).href; } catch (e) { return l; }
   }
   function selAds() { return D.a.filter(function (a) { return S.sel[a.id]; }); }
-  function libPool(s) { return s === 'en' ? LIB.e : (s === 'um' ? LIB.u.slice(14) : LIB.u); }
-  function libKey(s) { return s === 'en' ? 'e' : (s === 'um' ? 'm' : 'u'); }
+  function libPool(s) { return s === 'en' ? LIB.e : (s === 'cu' ? (D.g.cm || []) : (s === 'um' ? LIB.u.slice(14) : LIB.u)); }
+  function libKey(s) { return s === 'en' ? 'e' : (s === 'cu' ? 'c' : (s === 'um' ? 'm' : 'u')); }
+  /* HD#445: ہر میسج کتنی بار استعمال ہوا (اسی فون میں) — میسج ٹیب میں سبز ڈبہ + گنتی */
+  function mkey(src, idx) { var n = libPool(src).length || 1, i = ((+idx || 0) % n + n) % n; return src === 'um' ? 'u:' + (14 + i) : libKey(src) + ':' + i; }
+  function muN(src, idx) { return (D.g.mu && D.g.mu[mkey(src, idx)]) || 0; }
+  function muBump(src, idx) { D.g.mu = D.g.mu || {}; var k = mkey(src, idx); D.g.mu[k] = (D.g.mu[k] || 0) + 1; }
   function adNames(ads, en) { return uniq(ads.map(function (a) { return appName(a.app); })).join(en ? ' + ' : ' اور '); }
   function linkBlock(ads) {
     var L = ads.map(function (a) { return { n: appName(a.app), l: absLink(a.link) }; }).filter(function (x) { return x.l; });
@@ -482,13 +499,15 @@
   /* HD#444: اشتہار کے اپنے متن میں {میرا} نہ ہو تو آخر میں «— میرا نام» خود لگ جائے */
   function sigAdd(t, me) { me = String(me || '').trim(); t = String(t || ''); return (me && t.indexOf(me) < 0) ? t.replace(/\s+$/, '') + '\n\n— ' + me : t; }
   function fill(t, c, ads, en) {
-    var me = c.s || (en ? D.g.meE : D.g.me) || '';
-    return String(t).replace(/\{\s*(نام|name)\s*\}/gi, function () { return c.n || ''; })
+    var me = c.s || D.g.me || D.g.meE || '';
+    return fillTidy(c, String(t).replace(/\{\s*(نام|name)\s*\}/gi, function () { return c.n || ''; })
       .replace(/\{\s*(ایپ|app)\s*\}/gi, function () { return adNames(ads, en); })
       .replace(/\{\s*(لنک|link)\s*\}/gi, function () { return linkBlock(ads); })
       .replace(/\{\s*(میرا|me)\s*\}/gi, function () { return me; })
-      .replace(/[ \t]+\n/g, '\n').replace(/\n[ \t]+/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+      .replace(/[ \t]+\n/g, '\n').replace(/\n[ \t]+/g, '\n').replace(/\n{3,}/g, '\n\n').trim());
   }
+  /* HD#445: بندے کا نام خالی ہو تو شروع کی «،» اور اکیلے رہ جانے والے فاصلے صاف */
+  function fillTidy(c, s) { if (c.n) return s; return s.replace(/^[\s،,:؛\-]+/, '').replace(/[ \t]+([!،,؟?۔.:])/g, '$1'); }
   function adMsg(ad, c, v) {
     var has = /\{\s*(لنک|link)\s*\}/i.test(v.t), body = fill(v.t, c, [ad], false), lk = absLink(ad.link);
     return (!has && lk) ? body + '\n' + lk : body;
@@ -872,7 +891,7 @@
     if (!D.c.length) { b.innerHTML = '<div class="pmCard pmEmpty">پہلے «📇 کنٹیکٹس» میں VCF فائل اپ لوڈ کریں۔</div>'; return; }
     var ids = {}; D.a.forEach(function (a) { ids[a.id] = 1; }); Object.keys(S.sel).forEach(function (k) { if (!ids[k]) delete S.sel[k]; });
     var gl = grpList(), src = D.g.src || 'ur';
-    var SRC = [['ur', '🇵🇰 اردو (20)'], ['um', '🕌 اردو مدرسہ (6)'], ['en', '🇬🇧 English (10)'], ['ad', '✍️ اشتہار کا اپنا متن']];
+    var SRC = srcl();
     b.innerHTML =
       '<div class="pmCard">' + pickerHtml() +
       '<div class="pmRow"><select class="pmIn" data-pmc="src">' + SRC.map(function (x) { return '<option value="' + x[0] + '"' + (src === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' +
@@ -886,13 +905,20 @@
 
   /* ───── 💬 متن ───── */
   function renderM() {
-    var b = $('#pmBody');
-    function box(title, arr, off, sk) {
-      return '<details><summary>' + title + ' (' + arr.length + ')</summary>' + arr.map(function (m, i) { return '<div class="pmMsg"><b>' + (i + 1 + off) + '.</b> ' + esc(m) + '</div><div class="pmAc"><button class="pmB gry sm" data-pm="usemsg" data-s="' + sk + '" data-i="' + i + '">✔ اگلی بار یہی کھولیں</button></div>'; }).join('') + '</details>';
+    var b = $('#pmBody'), curI = D.g.ri[libKey(D.g.src || 'ur')] || 0;
+    function card(s, i, m, num) {
+      var len = libPool(s).length || 1, chk = D.g.src === s && curI % len === i, n = muN(s, i);
+      return '<div class="pmMsg" style="' + (n ? 'background:#dcfce7;border:1px solid #86efac;border-radius:12px;padding:6px 10px;' : '') + '">' +
+        '<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-pmc="mck" data-s="' + s + '" data-i="' + i + '"' + (chk ? ' checked' : '') + ' style="width:22px;height:22px;flex:none;margin-top:8px"><span><b>' + num + '.</b> ' + esc(m) + '</span></label>' +
+        (n || s === 'cu' ? '<div class="pmM" style="color:#166534">' + (n ? '<b>✅ ' + n + ' بار استعمال</b>' : '') + (s === 'cu' ? ' <button class="pmB gry sm" data-pm="cmdel" data-i="' + i + '">🗑️</button>' : '') + '</div>' : '') + '</div>';
     }
-    b.innerHTML = '<div class="pmCard"><label>میرا نام (اردو میسج)</label><input class="pmIn" data-pmc="me" maxlength="40" value="' + esc(D.g.me) + '">' +
-      '<label>My name (English)</label><input class="pmIn ltr" data-pmc="meE" maxlength="40" value="' + esc(D.g.meE) + '"></div>' +
-      '<div class="pmCard"><div class="pmM">بھیجتے وقت یہ میسج، بندے کا نام اور «میرا نام» سامنے کھلتے ہیں — وہیں بدل بھی سکتے ہیں۔</div>' + box('🇵🇰 اردو — عام', LIB.u.slice(0, 14), 0, 'ur') + box('🕌 اردو — مدرسہ', LIB.u.slice(14), 14, 'um') + box('🇬🇧 English', LIB.e, 0, 'en') + '</div>';
+    function box(title, s, from, to, open) {
+      var pool = libPool(s).slice(from, to);
+      return '<details' + (open ? ' open' : '') + '><summary>' + title + ' (' + pool.length + ')</summary>' + pool.map(function (m, k) { return card(s, from + k, m, from + k + 1); }).join('') + '</details>';
+    }
+    b.innerHTML = '<div class="pmCard"><label>✍️ میرا نام (ہر میسج کے آخر میں)</label><input class="pmIn" data-pmc="me" maxlength="40" value="' + esc(D.g.me) + '"></div>' +
+      '<div class="pmCard"><label>➕ اپنا نیا میسج</label><textarea class="pmIn" id="pmNm" rows="4" maxlength="1500" placeholder="{نام} {ایپ} {لنک} لکھ سکتے ہیں"></textarea><button class="pmB grn" data-pm="cmadd">✅ محفوظ</button></div>' +
+      '<div class="pmCard">' + ((D.g.cm || []).length ? box('➕ میرے اپنے', 'cu', 0, 999, true) : '') + box('🇵🇰 اردو — عام', 'ur', 0, 14, false) + box('🕌 اردو — مدرسہ', 'ur', 14, 20, false) + box('🇬🇧 English', 'en', 0, 999, false) + '</div>';
   }
 
 /* ───── 📜 ریکارڈ ───── */
@@ -984,6 +1010,16 @@
       var s = t.getAttribute('data-s'), i = parseInt(t.getAttribute('data-i'), 10) || 0;
       D.g.src = s; D.g.ri[libKey(s)] = i; saveG(); toast('✅ اگلی بار بھیجتے وقت پہلے یہی میسج کھلے گا');
     },
+    cmadd: function () {
+      var t = $('#pmNm'), v = t ? t.value.trim() : ''; if (!v) { toast('⚠️ میسج خالی ہے'); return; }
+      D.g.cm = D.g.cm || []; D.g.cm.push(v); saveG(); renderM(); toast('✅ محفوظ');
+    },
+    cmdel: function (t) {
+      var i = parseInt(t.getAttribute('data-i'), 10) || 0; if (!confirm('یہ میسج ہٹا دیں؟')) return;
+      D.g.cm.splice(i, 1); var mu = D.g.mu || {}, nm = {};
+      Object.keys(mu).forEach(function (k) { var m = /^c:(\d+)$/.exec(k); if (!m) { nm[k] = mu[k]; return; } var j = +m[1]; if (j === i) return; nm['c:' + (j > i ? j - 1 : j)] = mu[k]; });
+      D.g.mu = nm; if (D.g.src === 'cu') D.g.src = 'ur'; saveG(); renderM();
+    },
     csx: closeSheet,
     csprev: function () { csNav(-1); },
     csnext: function () { csNav(1); },
@@ -998,7 +1034,7 @@
     src: function (el) { D.g.src = el.value; saveG(); },
     sgrp: function (el) { S.sg = el.value; S.sn = 40; S.sl = 40; listS(); },
     sq: function (el) { S.sq = el.value; S.sn = 40; S.sl = 40; listS(); },
-    me: function (el) { D.g.me = el.value.trim(); saveG(); },
+    me: function (el) { D.g.me = D.g.meE = el.value.trim(); saveG(); },
     meE: function (el) { D.g.meE = el.value.trim(); saveG(); },
     lim: function (el) { D.g.lim = Math.max(1, Math.min(500, parseInt(el.value, 10) || 25)); saveG(); refreshBtn(); },
     rq: function (el) { S.rq = el.value; S.rn = 40; listR(currentR()); },
@@ -1036,9 +1072,21 @@
     csSync(); var n = libPool(CS.src).length; CS.idx = ((CS.idx + d) % n + n) % n; CS.edited = false; CS.text = csText(); csShowText();
   }
   var CSH = {
+    cmi: function (el) {
+      csSync();
+      if (CS.edited && !confirm('آپ نے میسج بدلا ہے — دوسرا میسج چننے سے وہ تبدیلی ختم ہو جائے گی۔ جاری رکھیں؟')) { el.value = CS.src + '|' + (CS.idx % libPool(CS.src).length); return; }
+      var q = String(el.value).split('|'); CS.src = q[0]; CS.idx = parseInt(q[1], 10) || 0; CS.edited = false; CS.text = csText(); csShowText();
+    },
+    mck: function (el) {
+      if (!el.checked) { el.checked = true; return; }
+      var s = el.getAttribute('data-s'), i = parseInt(el.getAttribute('data-i'), 10) || 0;
+      D.g.src = s; D.g.ri[libKey(s)] = i; saveG();
+      Array.prototype.forEach.call(document.querySelectorAll('#pmBody input[data-pmc="mck"]'), function (x) { if (x !== el) x.checked = false; });
+      toast('✅ بھیجتے وقت یہی میسج کھلے گا');
+    },
     cwa: function (el) { D.g.wa = el.value === 'n' ? 'n' : 'b'; saveG(); },
     cn: function (el) { CS.name = el.value; if (!CS.edited) { CS.text = csText(); csShowText(); } },
-    cm: function (el) { CS.me = el.value; if (!CS.edited) { CS.text = csText(); csShowText(); } },
+    cm: function (el) { D.g.me = D.g.meE = String(el.value).trim(); saveG(); CS.me = el.value; if (!CS.edited) { CS.text = csText(); csShowText(); } },
     ct: function (el) { CS.edited = true; CS.text = el.value; },
     csrc: function (el) {
       csSync(); var c = cmap()[CS.p] || {}, src = el.value;
@@ -1243,7 +1291,7 @@
       '<div class="pmLn"><h3 style="flex:1;margin:0">' + pf[1] + ' ' + esc(g.n) + '</h3><button class="pmB gry sm" data-pm="csx">✖ بند</button></div>' +
       '<div class="pmM">' + pf[2] + (g.cat ? ' · 🏷️ ' + esc(g.cat) : '') + '</div>' +
       '<div class="pmAtt">' + att + '</div>' + hist +
-      '<label>💬 میسج کی قسم</label><select class="pmIn" data-pmc="gsrc">' + SRCL.map(function (x) { return '<option value="' + x[0] + '"' + (GS.src === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' +
+      '<label>💬 میسج کی قسم</label><select class="pmIn" data-pmc="gsrc">' + srcl().map(function (x) { return '<option value="' + x[0] + '"' + (GS.src === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' +
       (lib ? '<div class="pmRow"><button class="pmB gry sm" data-pm="gsprev">پچھلا میسج</button><div class="pmStat" style="text-align:center;flex:0 0 70px"><b id="pmGi" class="ltr">' + (GS.idx % n + 1) + ' / ' + n + '</b></div><button class="pmB gry sm" data-pm="gsnext">اگلا میسج</button></div>' : '') +
       '<label>📝 میسج — یہیں لکھ کر بدل بھی سکتے ہیں</label><textarea class="pmIn" id="pmGt" data-pmc="gt" rows="9">' + esc(GS.text) + '</textarea>' +
       '<div class="pmRow"><button class="pmB gry sm" data-pm="gsreset">↺ اصل میسج واپس</button></div>' +
@@ -1291,7 +1339,7 @@
       D.q.push({ g: g.id, gn: g.n, pf: g.pf, a: a.app, d: a.id, dt: a.title, k: a.kind, t: now });
       if (GS.src === 'ad') a.rot = (a.rot || 0) + 1;
     });
-    if (GS.src !== 'ad') D.g.ri[libKey(GS.src)] = GS.idx + 1; else saveA();
+    if (GS.src !== 'ad') { D.g.ri[libKey(GS.src)] = GS.idx + 1; muBump(GS.src, GS.idx); } else saveA();
     D.g.src = GS.src; saveG(); saveQ();
     var nm = g.n; closeSheet(); renderG(); toast('✅ ریکارڈ ہو گیا — ' + nm);
   }
