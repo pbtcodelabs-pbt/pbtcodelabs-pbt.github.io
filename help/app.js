@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#453';
+const APP_VERSION = 'HD#454';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -1187,11 +1187,14 @@ function zpgHtml(id) {
 const ZUC = 113.1;
 /* HD#367: پانی کی سطح — پروگریس کے ساتھ اوپر چڑھتی ہے */
 const zWTop = p => (102 - p * 1.08).toFixed(1);
+/* HD#454 (#761): اپلوڈ ہوتی فائل کا سائز (KB / MB) — گول کے اندر ٪ کے نیچے چھوٹے کیپسول میں */
+const ZSZ = {};
+const zSzTxt = n => { n = +n || 0; if (n <= 0) return ''; return n >= 1048576 ? (n / 1048576).toFixed(n >= 10485760 ? 0 : 1).replace(/\.0$/, '') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; };
 function zUpRing(id) {
   const g = ZPG[id]; if (!g) return '';
   const p = Math.max(0, Math.min(100, g.pct | 0));
   if (p >= 100 && ZDN[id] && Date.now() - ZDN[id] > 2500) return '';
-  return `<span class="zUr${p >= 100 ? ' ok' : ''}" data-zr="${esc(id)}"><span class="zWt" aria-hidden="true"><i class="zWa" style="top:${zWTop(p)}%"></i><i class="zWb" style="top:${zWTop(p)}%"></i></span><svg viewBox="0 0 42 42" aria-hidden="true"><circle class="zt0" cx="21" cy="21" r="18"/><circle class="zg0" cx="21" cy="21" r="18" style="stroke-dasharray:${ZUC};stroke-dashoffset:${(ZUC * (1 - p / 100)).toFixed(1)}"/></svg><b>${p >= 100 ? '✓' : p + '%'}</b></span>`;
+  return `<span class="zUr${p >= 100 ? ' ok' : ''}${zSzTxt(ZSZ[id]) ? ' hasSz' : ''}" data-zr="${esc(id)}"><span class="zWt" aria-hidden="true"><i class="zWa" style="top:${zWTop(p)}%"></i><i class="zWb" style="top:${zWTop(p)}%"></i></span><svg viewBox="0 0 42 42" aria-hidden="true"><circle class="zt0" cx="21" cy="21" r="18"/><circle class="zg0" cx="21" cy="21" r="18" style="stroke-dasharray:${ZUC};stroke-dashoffset:${(ZUC * (1 - p / 100)).toFixed(1)}"/></svg><b>${p >= 100 ? '✓' : p + '%'}</b>${zSzTxt(ZSZ[id]) ? `<em class="zSz">${esc(zSzTxt(ZSZ[id]))}</em>` : ''}</span>`;
 }
 function zUpRingUpd(id, pct) {
   const el = document.querySelector(`#sheet [data-zr="${(window.CSS && CSS.escape) ? CSS.escape(id) : id}"]`); if (!el) return;
@@ -2569,8 +2572,10 @@ async function editUpGo(id, f) {
 }
 async function zipUpGo(id, f) {
   zUseBump(id);   /* HD#443: استعمال کی گنتی */
+  ZSZ[id] = f.size;   /* HD#454 (#761) */
   try { if (/\.txt$/i.test(f.name) || zipNames(new Uint8Array(await f.arrayBuffer())).some(n => /(^|\/)EDITS\.txt$/i.test(n))) return editUpGo(id, f); } catch (e) {}   /* HD#398 */
   try { f = await zipTakeSolved(id, f); } catch (e) { console.warn('SOLVED.txt', e); }
+  ZSZ[id] = f.size;   /* HD#454 (#761): SOLVED.txt نکلنے کے بعد اصل اپلوڈ ہونے والی زپ کا سائز */
   const E = true, z = HDZips.ZA[id] || {}, a = id === 'HD' ? { repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io', ur: 'ہیلپ ڈیسک', en: 'PBT Help Desk' } : appOf(id);
   const repo = z.repo || a.repo, pre = HDZips.prefix(id);
   let ver = '';
