@@ -17,7 +17,7 @@
   function defG() { return { lim: 25, last: 0, app: '', ad: '', me: 'عبدالحفیظ', meE: 'Abdul Hafeez', src: 'ur', ri: { u: 0, m: 0, e: 0 }, sel: [], hv: 0 }; }
   var D = { c: [], a: [], l: [], g: defG(), r: [], q: [] };
   var LX = { byPhone: {}, byAd: {} }, CM = null;
-  var S = { ap: '', ak: '', who: '', aw: '', sel: {}, sq: '', sn: 40, fl: false, tab: 's', q: '', f: 'all', g: '', n: 40, edit: '', adEdit: null, aq: '', app: '', ad: '', sg: '', so: 'imp', skip: {}, sl: 40, ra: '', rq: '', rn: 40, imp: '', hist: false, np: null, md: null, back: '', gf: 'all', gpo: null, gc: '', gq: '', gn: false, ge: null, gh: '', vt: '', rv: '', rga: '', rgq: '', rgn: 40 };
+  var S = { ap: '', ak: '', who: '', aw: '', sel: {}, sq: '', sn: 40, fl: false, tab: 's', q: '', f: 'all', g: '', n: 40, edit: '', adEdit: null, aq: '', app: '', ad: '', sg: '', so: 'imp', skip: {}, sl: 40, ra: '', rq: '', rn: 40, imp: '', hist: false, np: null, md: null, back: '', gf: 'all', gpo: null, gc: '', gq: '', gn: false, ge: null, gh: '', vt: '', rv: '', rga: '', rgq: '', rgn: 40, pko: null, nsel: '', flash: '' };
   var root = null, tickT = 0, toastT = 0;
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var KINDS = { msg: '💬 میسج', video: '🎬 ویڈیو', poster: '🖼️ پوسٹر' };
@@ -632,17 +632,13 @@
     var have = {}; (LX.byPhone[c.p] || []).forEach(function (l) { have[l.d] = 1; });
     var dup = ads.filter(function (a) { return have[a.id]; });
     if (dup.length && !confirm('«' + c.n + '» کو یہ اشتہار پہلے جا چکا:\n' + dup.map(function (a) { return a.title; }).join('، ') + '\nپھر بھی بھیجیں؟')) return;
-    var src = D.g.src || 'ur', text = '', vs = {}, now = Date.now();
-    if (src === 'ad') {
-      text = ads.map(function (a) { var v = pickVariant(a); vs[a.id] = v.i; return adMsg(a, c, v); }).join('\n\n━━━━━━\n\n');
-    } else {
-      var pool = libPool(src), k = libKey(src), i = (D.g.ri[k] || 0) % pool.length;
-      text = fill(pool[i], c, ads, src === 'en');
-      ads.forEach(function (a) { vs[a.id] = i; });
-      D.g.ri[k] = (D.g.ri[k] || 0) + 1;
-    }
-    text = dlAdd(text, ads, src === 'en');
-    if (src === 'ad') text = sigAdd(text, D.g.me);
+    /* HD#451 (#758): ایک ٹچ — شیٹ کے بغیر سیدھا واٹس ایپ؛ بندے کا نام خالی (HD#445)، میرا نام آخر میں */
+    var src = D.g.src || 'ur', vs = {}, now = Date.now();
+    if (src === 'um' || src === 'ad' || (src === 'cu' && !(D.g.cm || []).length)) src = 'ur';
+    var en = src === 'en', me = csDefMe(c, src), pool = libPool(src), k = libKey(src), i = (D.g.ri[k] || 0) % pool.length;
+    var text = sigAdd(dlAdd(fill(pool[i], { n: '', s: me }, ads, en), ads, en), me);
+    ads.forEach(function (a) { vs[a.id] = i; });
+    D.g.ri[k] = i; muBump(src, i); D.g.src = src;   /* چنا ہوا میسج ہی رہے — خود آگے نہیں بڑھتا */
     openWa(c.p, text);
     ads.forEach(function (ad) {
       D.l.push({ p: c.p, n: c.n, a: ad.app, d: ad.id, dt: ad.title, k: ad.kind, v: vs[ad.id] || 0, t: now });
@@ -702,6 +698,18 @@
       '#pmRoot details{margin:6px 0;font-size:14px;line-height:2}#pmRoot summary{color:#1e3a8a;min-height:38px}',
       '#pmRoot .pmChip.sm{min-height:30px;font-size:12.5px;line-height:1.5;padding:0 9px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '#pmRoot .pmSel{max-height:104px;overflow-y:auto;margin:0 0 4px}',
+      '#pmRoot .pmPick{background:#eff6ff;border:2px solid #1e3a8a;border-radius:14px;padding:4px 8px;margin:4px 0 6px}',
+      '#pmRoot .pmPi{display:flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #93c5fd;border-radius:12px;padding:2px 4px 2px 8px;margin:4px 0}',
+      '#pmRoot .pmPt{flex:1;font-size:14px;line-height:1.7;overflow-wrap:anywhere}',
+      '#pmRoot .pmPx{flex:none;border:0;background:#fee2e2;color:#b91c1c;border-radius:10px;width:40px;height:38px;font-size:17px;cursor:pointer}',
+      '#pmRoot .pmPop{animation:pmPop .7s ease-out}',
+      '@keyframes pmPop{0%{opacity:0;transform:translateY(60px) scale(.85);background:#dbeafe}60%{opacity:1;transform:translateY(-4px) scale(1.03)}100%{transform:none}}',
+      '#pmRoot .pmSent{background:#ecfdf5;border:2px solid #16a34a;border-radius:14px;padding:4px 8px;margin:0 0 10px}',
+      '#pmRoot .pmMsgP{background:#fffbeb;border:2px solid #f59e0b;border-radius:12px;padding:4px 10px;margin:4px 0;white-space:pre-wrap;max-height:180px;overflow-y:auto;font-size:14px;line-height:1.9}',
+      '#pmRoot .pmSent.pmFlash{box-shadow:0 0 0 4px #bbf7d0}',
+      '#pmRoot .pmSent .pmC>.pmLn{flex-wrap:wrap}#pmRoot .pmSent .pmC .pmNm{flex:1 1 100%}',
+      '#pmRoot .pmC.pmFlash{animation:pmFl 1.6s ease-out}',
+      '@keyframes pmFl{0%{opacity:0;transform:translateY(-30px);background:#bbf7d0}40%{opacity:1;transform:none;background:#bbf7d0}100%{background:#f0fdf4}}',
       '#pmRoot .pmLn{display:flex;align-items:center;gap:6px}',
       '#pmRoot .pmLn .pmNm{flex:1 1 auto;line-height:1.8}',
       '#pmRoot .pmLn .pmB{flex:0 0 auto}',
@@ -744,7 +752,7 @@
     root = document.createElement('div'); root.id = 'pmRoot'; root.setAttribute('dir', 'rtl'); root.innerHTML = shell();
     document.body.appendChild(root);
     try { history.pushState({ pm: 1 }, '', location.href); S.hist = true; } catch (e) { S.hist = false; }
-    S.skip = {}; S.edit = ''; S.adEdit = null; S.imp = ''; S.np = null; S.back = ''; mdClear(); CS = null; GS = null; S.ge = null; S.gh = ''; S.gpo = null;
+    S.skip = {}; S.edit = ''; S.adEdit = null; S.imp = ''; S.np = null; S.back = ''; mdClear(); CS = null; GS = null; S.ge = null; S.gh = ''; S.gpo = null; S.pko = null; S.nsel = ''; S.flash = '';
     S.sel = {}; (D.g.sel || []).forEach(function (id) { S.sel[id] = 1; });
     tab(typeof v === 'string' && /^[casmgvr]$/.test(v) ? v : (D.c.length ? (D.a.length ? 's' : 'a') : 'c'));
   }
@@ -904,6 +912,7 @@
   function puff(p, cb) {
     var row = null;
     try { var b = root && root.querySelector('#pmSl [data-pm="send"][data-p="' + p + '"]'); row = b && b.closest ? b.closest('.pmC') : null; } catch (e) {}
+    S.flash = p; setTimeout(function () { if (S.flash === p) S.flash = ''; }, 2500);   /* HD#451: بھیجے گئے ڈبے میں چمک */
     if (!row) { cb(); return; }
     row.classList.add('pmSmoke');
     setTimeout(function () { if (root && S.tab === 's') cb(); }, 900);
@@ -917,9 +926,10 @@
       tg += '<span class="pmTg">' + ((KINDS[l.k] || '').split(' ')[0]) + ' ' + esc(appName(l.a)) + ' · ' + when(l.t) +
         '<button class="pmTx" data-pm="undo" data-p="' + c.p + '" data-d="' + esc(l.d) + '" data-t="' + l.t + '">×</button></span>';
     });
-    return '<div class="pmC' + (L.length ? ' ok' : '') + '"><div class="pmLn"><div class="pmNm"><b>' + esc(c.n) + '</b> <span class="pmM ltr">' + showNum(c.p) + '</span>' +
+    return '<div class="pmC' + (L.length ? ' ok' : '') + (bx === 'box' && S.flash === c.p ? ' pmFlash' : '') + '"><div class="pmLn"><div class="pmNm"><b>' + esc(c.n) + '</b> <span class="pmM ltr">' + showNum(c.p) + '</span>' +
       (c.g ? ' <span class="pmM">· 🏷️ ' + esc(c.g) + '</span>' : '') + '</div>' +
       '<button class="pmB grn sm pmSb" data-pm="send" data-p="' + c.p + '">📲 بھیجیں</button>' +
+      '<button class="pmB gry sm" data-pm="sendx" data-p="' + c.p + '" title="نام / میسج بدل کر یا فائل کے ساتھ">' + (selAds().some(hasF) ? '📎' : '✍️') + '</button>' +
       (bx === 'box' ? '<button class="pmB gry sm" data-pm="back" data-p="' + c.p + '">↩️ نارمل میں</button>' : '') +
       '<button class="pmB gry sm" data-pm="ed" data-p="' + c.p + '">✏️</button>' +
       '<button class="pmB gry sm" data-pm="cdel" data-p="' + c.p + '">🗑️</button></div>' + (tg ? '<div>' + tg + '</div>' : '') + '</div>';
@@ -942,12 +952,16 @@
     sent.sort(function (a, b) { return lastT(b) - lastT(a); });
     var sentAll = sent.length;
     if (S.fl && sel.length) sent = sent.filter(function (c) { return sel.some(function (a) { return !(LX.byAd[a.id] || {})[c.p]; }); });
+    /* HD#451 (#758): «📦 بھیجے گئے» ڈبہ اوپر اور ہمیشہ نظر آئے — بند ہو تب بھی آخری 3 */
+    var shown = S.sbx ? sent.slice(0, S.sl) : sent.slice(0, 3);
     el.innerHTML =
-      '<h3>🆕 نارمل فہرست (' + fresh.length + ')</h3>' +
-      (fresh.length ? fresh.slice(0, S.sn).map(sRow).join('') + (fresh.length > S.sn ? '<button class="pmB gry pmBig" data-pm="nmore">⬇️ مزید (باقی ' + (fresh.length - S.sn) + ')</button>' : '') : '<div class="pmM">سب کو کچھ نہ کچھ بھیجا جا چکا۔</div>') +
-      '<button class="pmB gry pmBig" data-pm="sbx">📦 بھیجے گئے (' + sentAll + ') — ' + (S.sbx ? 'بند کریں ▲' : 'کھولیں ▼') + '</button>' +
-      (!S.sbx ? '' : (sentAll ? '<div class="pmChips"><button class="pmChip sm' + (S.fl ? ' on' : '') + '" data-pm="fl">🎯 منتخب اشتہار جنہیں نہیں گیا</button></div>' : '') +
-      (sent.length ? sent.slice(0, S.sl).map(sRowBox).join('') + (sent.length > S.sl ? '<button class="pmB gry pmBig" data-pm="smore">⬇️ مزید (باقی ' + (sent.length - S.sl) + ')</button>' : '') : '<div class="pmM">ابھی کوئی نہیں۔</div>'));
+      '<div class="pmSent' + (S.flash ? ' pmFlash' : '') + '"><div class="pmLn"><b style="flex:1;font-size:16.5px">📦 بھیجے گئے (<span id="pmSentN">' + sentAll + '</span>)</b>' +
+      (sentAll > 3 || S.sbx ? '<button class="pmB gry sm" data-pm="sbx">' + (S.sbx ? 'چھوٹا کریں ▲' : 'سب دیکھیں ▼') + '</button>' : '') + '</div>' +
+      (S.sbx && sentAll ? '<div class="pmChips"><button class="pmChip sm' + (S.fl ? ' on' : '') + '" data-pm="fl">🎯 چنے ہوئے اشتہار جنہیں نہیں گئے</button></div>' : '') +
+      (shown.length ? shown.map(sRowBox).join('') + (S.sbx && sent.length > S.sl ? '<button class="pmB gry pmBig" data-pm="smore">⬇️ مزید (باقی ' + (sent.length - S.sl) + ')</button>' : '') + (!S.sbx && sent.length > 3 ? '<div class="pmM">… اور ' + (sent.length - 3) + ' — «سب دیکھیں» دبائیں</div>' : '')
+        : '<div class="pmM">ابھی کسی کو نہیں بھیجا — نیچے کنٹیکٹ پر «📲 بھیجیں» دبائیں، بھیجا گیا بندہ یہاں آ جائے گا۔</div>') + '</div>' +
+      '<h3>🆕 ابھی نہیں بھیجا (' + fresh.length + ')</h3>' +
+      (fresh.length ? fresh.slice(0, S.sn).map(sRow).join('') + (fresh.length > S.sn ? '<button class="pmB gry pmBig" data-pm="nmore">⬇️ مزید (باقی ' + (fresh.length - S.sn) + ')</button>' : '') : '<div class="pmM">سب کو کچھ نہ کچھ بھیجا جا چکا۔</div>');
     if (S.edit) { var i = $('#pmEn'); if (i) i.focus(); }
     refreshBtn();
   }
@@ -962,8 +976,20 @@
       return '<div class="pmM">✔ <b>' + esc(c ? c.n : l.n) + '</b> <span class="ltr">' + showNum(l.p) + '</span> · ' + fullDt(l.t) + '</div>';
     }).join('') + '</div>';
   }
+  /* HD#451 (#758): اوپر صاف «چنا ہوا» ڈبہ — ہر اشتہار پر ✖ اور «سب ہٹائیں» */
+  function selBox() {
+    var sel = selAds();
+    return '<div class="pmPick"><div class="pmLn"><b style="flex:1;font-size:16px">📌 چنا ہوا اشتہار (' + sel.length + ')</b>' +
+      (sel.length ? '<button class="pmB red sm" data-pm="selclr">🧹 سب ہٹائیں</button>' : '') + '</div>' +
+      (sel.length ? sel.map(function (a) {
+        return '<div class="pmPi' + (S.nsel === a.id ? ' pmPop' : '') + '"><span class="pmPt">' + (KINDS[a.kind] || '').split(' ')[0] + ' ' + esc(adLbl(a)) + '</span>' +
+          '<button class="pmPx" data-pm="tg" data-id="' + esc(a.id) + '" aria-label="ہٹائیں">✖</button></div>';
+      }).join('') : '<div class="pmM">ابھی کچھ نہیں چنا — نیچے ایپ ← قسم ← اشتہار پر ٹک کریں، وہ یہاں آ جائے گا۔</div>') + '</div>';
+  }
+  function pickOpen() { return !selAds().length || (S.pko === null ? false : S.pko); }
   function pickerHtml() {
-    var apps = uniq(D.a.map(function (a) { return a.app; })), h = '';
+    var apps = uniq(D.a.map(function (a) { return a.app; })), h = selBox();
+    if (S.tab === 's' && !pickOpen()) return h + '<div class="pmRow"><button class="pmB blue sm" data-pm="pko" data-v="1">➕ اور اشتہار چنیں / بدلیں</button></div>';
     h += '<div class="pmRow"><button class="pmB blue sm" data-pm="aplus" data-id="" data-k="">➕ نیا میسج / پوسٹر / ویڈیو (گیلری سے بھی)</button></div>';
     h += '<div class="pmChips pmSel">' + apps.map(function (id) {
       var n = D.a.filter(function (a) { return a.app === id; }).length, k = D.a.filter(function (a) { return a.app === id && S.sel[a.id]; }).length;
@@ -985,12 +1011,26 @@
         h += '<div class="pmRow"><button class="pmB blue sm" data-pm="aplus" data-id="' + esc(S.ap) + '" data-k="' + S.ak + '">➕ ' + KN[S.ak] + ' میں نیا شامل کریں</button></div>';
       }
     }
-    var sel = selAds();
-    if (sel.length) h += '<div class="pmChips">' + sel.map(function (a) {
-      return '<button class="pmChip sm on" data-pm="tg" data-id="' + esc(a.id) + '">' + (KINDS[a.kind] || '').split(' ')[0] + ' ' + esc(adLbl(a)) + ' ×</button>';
-    }).join('') + '</div>';
+    if (S.tab === 's' && selAds().length) h += '<div class="pmRow"><button class="pmB grn" data-pm="pko" data-v="0">✅ بس — اب نیچے کنٹیکٹ چنیں</button></div>';
     return h;
   }
+  /* HD#451 (#758): بھیجنے والے صفحے پر ہی سب میسج ایک ڈراپ ڈاؤن میں — چنا ہوا فوراً ڈبے میں، وہی جاتا ہے */
+  function sCur() {
+    var src = D.g.src || 'ur'; if (src === 'um' || src === 'ad' || (src === 'cu' && !(D.g.cm || []).length)) src = 'ur';
+    var n = libPool(src).length || 1; return { src: src, i: (D.g.ri[libKey(src)] || 0) % n };
+  }
+  function sOpts() {
+    var cur = sCur(), h = '';
+    [['ur', '🇵🇰 اردو (مدرسہ والے بھی)'], ['en', '🇬🇧 English'], ['cu', '➕ میرے اپنے']].forEach(function (g) {
+      var pool = libPool(g[0]); if (!pool.length) return;
+      h += '<optgroup label="' + g[1] + '">' + pool.map(function (m, k) {
+        var n = muN(g[0], k), txt = String(m).replace(/\{\s*(نام|name)\s*\}[\s،,!]*/gi, '').replace(/\s+/g, ' ').trim().slice(0, 48);
+        return '<option value="' + g[0] + '|' + k + '"' + (cur.src === g[0] && cur.i === k ? ' selected' : '') + '>' + (n ? '✅' + n + '× ' : '') + (k + 1) + '. ' + esc(txt) + '</option>';
+      }).join('') + '</optgroup>';
+    });
+    return h;
+  }
+  function sMsgPrev() { var c = sCur(), pool = libPool(c.src); return fill(pool[c.i], { n: '', s: '' }, selAds(), c.src === 'en'); }
   function renderS() {
     var b = $('#pmBody'), top = b.scrollTop;
     if (!D.a.length) { b.innerHTML = '<div class="pmCard pmEmpty">پہلے «🗂️ اشتہار» میں ایک اشتہار بنائیں۔</div>'; return; }
@@ -999,9 +1039,11 @@
     var gl = grpList(), src = D.g.src || 'ur';
     var SRC = srcl();
     b.innerHTML =
-      '<div class="pmCard">' + pickerHtml() +
-      '<div class="pmRow"><select class="pmIn" data-pmc="src">' + SRC.map(function (x) { return '<option value="' + x[0] + '"' + (src === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' +
-      '<select class="pmIn" data-pmc="sgrp"><option value="">🏷️ سب گروپ</option>' + gl.map(function (g) { return '<option value="' + esc(g) + '"' + (S.sg === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="pmCard"><h3 style="margin:0">① کون سا اشتہار بھیجنا ہے</h3>' + pickerHtml() + '</div>' +
+      '<div class="pmCard"><h3 style="margin:0">② کس کو — «📲 بھیجیں» دبائیں، واٹس ایپ کھلے گا، Send آپ خود دبائیں</h3>' +
+      '<label>💬 کون سا میسج جائے (سب یہیں — چنتے ہی نیچے ڈبے میں لگ جاتا ہے)</label><select class="pmIn" data-pmc="smsg">' + sOpts() + '</select>' +
+      '<div class="pmMsgP" id="pmMsgP">' + esc(sMsgPrev()) + '</div>' +
+      '<div class="pmRow"><select class="pmIn" data-pmc="sgrp"><option value="">🏷️ سب گروپ</option>' + gl.map(function (g) { return '<option value="' + esc(g) + '"' + (S.sg === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select></div>' +
       '<div class="pmRow"><input class="pmIn" data-pmc="sq" placeholder="🔍 نام یا نمبر" value="' + esc(S.sq) + '">' +
       '<div class="pmStat" style="flex:0 0 auto">آج <b id="pmCnt">' + todayN() + ' / ' + lim() + '</b></div>' +
       '<input class="pmIn" type="number" min="1" max="500" inputmode="numeric" data-pmc="lim" value="' + lim() + '" style="flex:0 0 66px"></div></div>' +
@@ -1092,8 +1134,20 @@
       if (/^h[vp]_/.test(id)) { D.g.del = D.g.del || {}; D.g.del[id] = Date.now(); saveG(); }   /* HD#450 */
       saveA(); renderA();
     },
-    send: function (t) { doSend(t.getAttribute('data-p')); },
-    tg: function (t) { var id = t.getAttribute('data-id'); if (S.sel[id]) delete S.sel[id]; else S.sel[id] = 1; D.g.sel = Object.keys(S.sel); saveG(); rSel(); },
+    send: function (t) { doSendDirect(t.getAttribute('data-p')); },   /* HD#451 (#758): ایک ٹچ سیدھا واٹس ایپ */
+    sendx: function (t) { doSend(t.getAttribute('data-p')); },        /* نام / میسج بدل کر یا فائل کے ساتھ */
+    tg: function (t) {
+      var id = t.getAttribute('data-id'), add = !S.sel[id];
+      if (add) S.sel[id] = 1; else delete S.sel[id];
+      D.g.sel = Object.keys(S.sel); saveG();
+      S.nsel = add ? id : '';
+      if (add && S.tab === 's') { S.pko = false; S.ap = ''; S.ak = ''; S.who = ''; }   /* HD#451: ٹک کرتے ہی اوپر ڈبے میں — چننے والا حصہ بند */
+      rSel();
+      if (add && S.tab === 's') { var b = $('#pmBody'); if (b) b.scrollTop = 0; toast('📌 اوپر «چنا ہوا» ڈبے میں آ گیا'); }
+      setTimeout(function () { S.nsel = ''; }, 900);
+    },
+    selclr: function () { S.sel = {}; D.g.sel = []; saveG(); S.pko = null; S.nsel = ''; rSel(); toast('🧹 سب چنے ہوئے ہٹ گئے'); },
+    pko: function (t) { S.pko = t.getAttribute('data-v') === '1'; renderS(); if (!S.pko) { var b = $('#pmBody'); if (b) b.scrollTop = 0; } },
     fl: function () { S.fl = !S.fl; S.sl = 40; listS(); },
     undo: function (t) {
       var p = t.getAttribute('data-p'), d = t.getAttribute('data-d'), tm = +t.getAttribute('data-t');
@@ -1142,6 +1196,7 @@
     g: function (el) { S.g = el.value; S.n = 40; listC(); },
     aq: function (el) { S.aq = el.value; renderA(); },
     src: function (el) { D.g.src = el.value; saveG(); },
+    smsg: function (el) { var q = String(el.value).split('|'); D.g.src = q[0]; D.g.ri[libKey(q[0])] = parseInt(q[1], 10) || 0; saveG(); var p = $('#pmMsgP'); if (p) { p.textContent = sMsgPrev(); p.classList.remove('pmPop'); void p.offsetWidth; p.classList.add('pmPop'); } toast('✅ یہی میسج جائے گا'); },
     sgrp: function (el) { S.sg = el.value; S.sn = 40; S.sl = 40; listS(); },
     sq: function (el) { S.sq = el.value; S.sn = 40; S.sl = 40; listS(); },
     me: function (el) { D.g.me = D.g.meE = el.value.trim(); saveG(); },
@@ -1303,7 +1358,7 @@
     var po = S.gpo === null ? !sel.length : S.gpo; if (!po && !sel.length) po = true;
     h += '<div class="pmCard">';
     if (po) h += pickerHtml() + (sel.length ? '<div class="pmRow"><button class="pmB grn" data-pm="gpk" data-v="0">✅ اشتہار چن لیے — گروپس دیکھیں</button></div>' : '');
-    else h += '<div class="pmM">📢 چنے ہوئے اشتہار:</div><div class="pmChips">' + sel.map(function (a) { return '<button class="pmChip sm on" data-pm="tg" data-id="' + esc(a.id) + '">' + (KINDS[a.kind] || '').split(' ')[0] + ' ' + esc(adLbl(a)) + ' ×</button>'; }).join('') + '</div><div class="pmRow"><button class="pmB blue sm" data-pm="gpk" data-v="1">✏️ اشتہار بدلیں / اور چنیں</button></div>';
+    else h += selBox() + '<div class="pmRow"><button class="pmB blue sm" data-pm="gpk" data-v="1">✏️ اشتہار بدلیں / اور چنیں</button></div>';
     h += '<div class="pmChips"><button class="pmChip sm' + (S.gf === 'all' ? ' on' : '') + '" data-pm="gf" data-v="all">🌐 سب (' + D.r.length + ')</button>' + PF.map(function (x) {
       if (!cnt[x[0]] && S.gf !== x[0]) return '';
       return '<button class="pmChip sm' + (S.gf === x[0] ? ' on' : '') + '" data-pm="gf" data-v="' + x[0] + '">' + x[1] + ' ' + x[2] + ' (' + (cnt[x[0]] || 0) + ')</button>';
