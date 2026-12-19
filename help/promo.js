@@ -183,7 +183,7 @@
     var c = { n: CS.name, s: CS.me }, en = CS.src === 'en';
     if (CS.src === 'ad') {
       var parts = CS.ads.filter(function (a) { return adTexts(a).length || absLink(a.link); }).map(function (a) { return adMsg(a, c, pickVariant(a)); });
-      return (parts.length ? parts : [fill('السلام علیکم {نام}', c, CS.ads, false)]).join('\n\n━━━━━━\n\n');
+      return sigAdd((parts.length ? parts : [fill('السلام علیکم {نام}', c, CS.ads, false)]).join('\n\n━━━━━━\n\n'), c.s);
     }
     var pool = libPool(CS.src); return fill(pool[CS.idx % pool.length], c, CS.ads, en);
   }
@@ -211,7 +211,8 @@
       '<div class="pmAtt">' + att + '</div>' +
       '<label>👤 کس کو — نام (بدل سکتے ہیں)</label><input class="pmIn" id="pmCn" data-pmc="cn" maxlength="60" value="' + esc(CS.name) + '">' +
       '<div class="pmM"><span class="ltr">' + showNum(CS.p) + '</span>' + (c.g ? ' · 🏷️ ' + esc(c.g) : '') + '</div>' +
-      '<label>✍️ میرا نام</label><input class="pmIn" id="pmCm" data-pmc="cm" maxlength="40" value="' + esc(CS.me) + '">' +
+      '<label>✍️ میرا نام (میسج کے آخر میں لگے گا، یاد بھی رہے گا)</label><input class="pmIn" id="pmCm" data-pmc="cm" maxlength="40" value="' + esc(CS.me) + '">' +
+      '<label>📱 کون سا واٹس ایپ</label><select class="pmIn" data-pmc="cwa"><option value="b"' + ((D.g.wa || 'b') !== 'n' ? ' selected' : '') + '>Business WhatsApp</option><option value="n"' + (D.g.wa === 'n' ? ' selected' : '') + '>Normal WhatsApp</option></select>' +
       '<label>💬 میسج کی قسم</label><select class="pmIn" data-pmc="csrc">' + SRCL.map(function (x) { return '<option value="' + x[0] + '"' + (CS.src === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' +
       (lib ? '<div class="pmRow"><button class="pmB gry sm" data-pm="csprev">پچھلا میسج</button><div class="pmStat" style="text-align:center;flex:0 0 70px"><b id="pmCi">' + (CS.idx % n + 1) + ' / ' + n + '</b></div><button class="pmB gry sm" data-pm="csnext">اگلا میسج</button></div>' : '') +
       '<label>📝 میسج — یہیں لکھ کر بدل بھی سکتے ہیں</label><textarea class="pmIn" id="pmCt" data-pmc="ct" rows="9">' + esc(CS.text) + '</textarea>' +
@@ -223,8 +224,11 @@
       '</div>';
     root.appendChild(d); thumbs();
   }
+  /* HD#444 (مالک کا حکم): پیغام بزنس واٹس ایپ (com.whatsapp.w4b) سے؛ نارمل چننا ہو تو شیٹ میں «کون سا واٹس ایپ» سے بدلیں۔ بزنس ایپ نہ ہو تو عام wa.me */
   function openWa(phone, text) {
-    var a = document.createElement('a'); a.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text); a.target = '_blank'; a.rel = 'noopener'; a.style.display = 'none';
+    var web = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text), url = web, biz = (D.g.wa || 'b') !== 'n', tab = true;
+    if (biz && /android/i.test(navigator.userAgent || '')) { url = 'intent://send?phone=' + phone + '&text=' + encodeURIComponent(text) + '#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=' + encodeURIComponent(web) + ';end'; tab = false; }
+    var a = document.createElement('a'); a.href = url; if (tab) { a.target = '_blank'; a.rel = 'noopener'; } a.style.display = 'none';
     document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 800);
   }
   function saveBlob(name, blob) {
@@ -261,6 +265,7 @@
       });
       if (src !== 'ad') D.g.ri[libKey(src)] = idx + 1;
       D.g.last = now; D.g.src = src;
+      try { var _me = String(CS.me || '').trim(); if (_me) { if (src === 'en') D.g.meE = _me; else D.g.me = _me; } } catch (e) {}   /* HD#444: میرا نام یاد رہے */
       saveL(); if (src === 'ad') saveA(); saveG(); closeSheet(); renderS();
     }
     if (!withFile) { openWa(c.p, text); done(); return; }
@@ -281,6 +286,7 @@
     g.ri = { u: +r.u || 0, m: +r.m || 0, e: +r.e || 0 };
     g.me = String(g.me == null ? 'عبدالحفیظ' : g.me); g.meE = String(g.meE == null ? 'Abdul Hafeez' : g.meE);
     g.src = /^(ur|um|en|ad)$/.test(g.src) ? g.src : 'ur';
+    g.wa = g.wa === 'n' ? 'n' : 'b';
     g.sel = Array.isArray(g.sel) ? g.sel.map(String) : [];
   }
   function reindex() {
@@ -473,6 +479,8 @@
     if (L.length === 1 && ads.length === 1) return L[0].l;
     return '\n' + L.map(function (x) { return '• ' + x.n + ': ' + x.l; }).join('\n') + '\n';
   }
+  /* HD#444: اشتہار کے اپنے متن میں {میرا} نہ ہو تو آخر میں «— میرا نام» خود لگ جائے */
+  function sigAdd(t, me) { me = String(me || '').trim(); t = String(t || ''); return (me && t.indexOf(me) < 0) ? t.replace(/\s+$/, '') + '\n\n— ' + me : t; }
   function fill(t, c, ads, en) {
     var me = c.s || (en ? D.g.meE : D.g.me) || '';
     return String(t).replace(/\{\s*(نام|name)\s*\}/gi, function () { return c.n || ''; })
@@ -525,9 +533,8 @@
       ads.forEach(function (a) { vs[a.id] = i; });
       D.g.ri[k] = (D.g.ri[k] || 0) + 1;
     }
-    var url = 'https://wa.me/' + c.p + '?text=' + encodeURIComponent(text);
-    var a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.style.display = 'none';
-    document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 800);
+    if (src === 'ad') text = sigAdd(text, D.g.me);
+    openWa(c.p, text);
     ads.forEach(function (ad) {
       D.l.push({ p: c.p, n: c.n, a: ad.app, d: ad.id, dt: ad.title, k: ad.kind, v: vs[ad.id] || 0, t: now });
       if (src === 'ad') ad.rot = (ad.rot || 0) + 1;
@@ -1029,6 +1036,7 @@
     csSync(); var n = libPool(CS.src).length; CS.idx = ((CS.idx + d) % n + n) % n; CS.edited = false; CS.text = csText(); csShowText();
   }
   var CSH = {
+    cwa: function (el) { D.g.wa = el.value === 'n' ? 'n' : 'b'; saveG(); },
     cn: function (el) { CS.name = el.value; if (!CS.edited) { CS.text = csText(); csShowText(); } },
     cm: function (el) { CS.me = el.value; if (!CS.edited) { CS.text = csText(); csShowText(); } },
     ct: function (el) { CS.edited = true; CS.text = el.value; },
