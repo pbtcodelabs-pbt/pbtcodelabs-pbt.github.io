@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#442';
+const APP_VERSION = 'HD#443';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -695,6 +695,7 @@ function featHTML() {
 }
 function trainHTML() {
   const E = LANG === 'en', own = Store.isOwner(), ALL = VIDEOS.filter(v => !v.own || own);
+  if (own) return '';   /* HD#443 (#751): مالک کے ہوم سے «تربیتی ویڈیوز» ڈبہ ہٹایا — ویڈیوز اب «مشہوری» (میری مشہوری کے اشتہارات) کے اندر */
   const L = ALL;   /* HD#352 (#630): ہوم کے ویڈیو ڈبے میں ہمیشہ ساری ویڈیوز؛ ایپ کے لحاظ سے فلٹر «Videos» ٹیب میں */
   return `<div class="hCard" id="hTrain"><div class="hCH"><span class="hCI">▶️</span><b>${E ? 'Training Videos' : 'تربیتی ویڈیوز'}</b><button type="button" data-act="htab" data-id="videos">${E ? 'All Videos' : 'سب ویڈیوز'} ${E ? '›' : '‹'}</button></div>
   ${L.length ? `<div class="hvR">${L.map(v => `<div class="hv"><button type="button" class="hvT" data-act="vplay" data-id="${v.id}"><img src="${v.poster}" alt="" loading="lazy"><span class="hvP">▶</span><span class="hvD num">${v.dur}</span></button><span class="hvN">${v.own ? '🔒 ' : ''}${esc(E ? v.en : v.ur)}</span></div>`).join('')}</div>`
@@ -1349,7 +1350,18 @@ function arcSheet() {
     ${L.length ? `<div class="arcG">${L.map(a => `<div class="arcC">${appIcon(a, 'appMini')}<b>${esc(AN(a))}</b><button class="tb arcOut" data-act="arcOut" data-id="${esc(a.id)}">↩️ فہرست میں واپس</button></div>`).join('')}</div>` : '<div class="arcHint" style="text-align:center">ARCHIVE خالی ہے — کسی ایپ کو آرکائیو میں رکھنے کے لیے «📦 تازہ زپ» میں اس کے ڈبے پر ARCHIVE کا نشان دبائیں۔</div>'}
     <button class="tb" data-act="zips" style="width:100%;margin-top:10px">📦 تازہ زپ کی فہرست</button></div>`, true);
 }
-function zipOrdered(L) {
+/* HD#443 (#751 کے ساتھ مالک کا حکم): «تازہ زپ» میں جو ایپ سب سے زیادہ استعمال ہو (زپ اپلوڈ / ڈاؤن لوڈ کی گنتی) وہ پلے اسٹور والی تین ایپس کو چھوڑ کر باقی ایپس میں خود بخود سب سے اوپر؛ کوئی بٹن نہیں، باقی ترتیب وہی */
+function zUseBump(id) { try { const u = zlsGet('pbthd_zuse'); u[id] = (+u[id] || 0) + 1; localStorage.setItem('pbthd_zuse', JSON.stringify(u)); } catch (e) {} }
+function zUseTop(R) {
+  try {
+    const u = zlsGet('pbthd_zuse'); let best = -1, bn = 0;
+    R.forEach((a, i) => { if (zIsPlay(a.id)) return; const n = +u[a.id] || 0; if (n > bn) { bn = n; best = i; } });
+    if (best > 0) { R = R.slice(); const x = R.splice(best, 1)[0], first = R.findIndex(a => !zIsPlay(a.id)); R.splice(first < 0 ? 0 : first, 0, x); }
+  } catch (e) {}
+  return R;
+}
+function zipOrdered(L) { return zUseTop(zipOrdered0(L)); }
+function zipOrdered0(L) {
   L = L.filter(a => !isArc(a.id));
   let ord = ZDRAFT || zordLoad();
   try { if (!ZDRAFT && !localStorage.getItem('pbthd_pe_last2')) { ord = ord.filter(x => x !== 'PalmEarn'); if (ord.indexOf('PBT-Portal') < 0 && ord.indexOf('MCS') >= 0) ord.splice(ord.indexOf('MCS') + 1, 0, 'PBT-Portal'); if (ord.length) localStorage.setItem(ZORD_KEY, JSON.stringify(ord)); localStorage.setItem('pbthd_pe_last2', '1'); } } catch (e) {}   /* HD2711FR201: محفوظ ترتیب میں PalmEarn ایک بار آخر میں، ایجنٹ پورٹل MCS کے ساتھ */
@@ -2201,6 +2213,7 @@ async function zipRf(id) {
 async function zipDl(id, noAsk) {
   const c = ZIPC[id]; if (!c || !c.blob) return;
   if (!noAsk && !(await zipAsk(id === 'HD' ? { en: 'PBT Help Desk' } : appOf(id), 'dl', c.ver))) return;
+  zUseBump(id);   /* HD#443: استعمال کی گنتی */
   const u = URL.createObjectURL(c.blob), l = document.createElement('a'); l.href = u; l.download = String(c.ver).replace(/#/g, '') + '.zip'; document.body.appendChild(l); l.click(); l.remove();
   setTimeout(() => URL.revokeObjectURL(u), 60000); toast('⬇️ ' + c.ver + '.zip');
 }
@@ -2545,6 +2558,7 @@ async function editUpGo(id, f) {
   } catch (e) { fail(e && e.message || String(e), false); }
 }
 async function zipUpGo(id, f) {
+  zUseBump(id);   /* HD#443: استعمال کی گنتی */
   try { if (/\.txt$/i.test(f.name) || zipNames(new Uint8Array(await f.arrayBuffer())).some(n => /(^|\/)EDITS\.txt$/i.test(n))) return editUpGo(id, f); } catch (e) {}   /* HD#398 */
   try { f = await zipTakeSolved(id, f); } catch (e) { console.warn('SOLVED.txt', e); }
   const E = true, z = HDZips.ZA[id] || {}, a = id === 'HD' ? { repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io', ur: 'ہیلپ ڈیسک', en: 'PBT Help Desk' } : appOf(id);

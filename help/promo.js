@@ -605,7 +605,7 @@
     document.head.appendChild(s);
   }
   function shell() {
-    return '<div class="pmHd"><button class="pmX" data-pm="close">→ واپس</button><b>📣 مشہوری</b></div>' +
+    return '<div class="pmHd"><button class="pmX" data-pm="close">→ واپس</button><b>📣 میری مشہوری کے اشتہارات</b></div>' +
       '<div class="pmTabs">' +
       '<button data-pm="tab" data-v="c"><i>📇</i>کنٹیکٹس</button>' +
       '<button data-pm="tab" data-v="a"><i>🗂️</i>اشتہار</button>' +
@@ -941,6 +941,7 @@
       if (!confirm('«' + c.n + '» کو کنٹیکٹس سے ہٹائیں؟ (بھیجنے کا ریکارڈ رہے گا)')) return;
       D.c = D.c.filter(function (x) { return x.p !== c.p; }); saveC(); renderC();
     },
+    anewk: function (t) { S.back = ''; mdClear(); S.np = { app: (t && t.getAttribute('data-id')) || '', kind: (t && t.getAttribute('data-k')) || '' }; S.adEdit = ''; tab('a'); },
     anew: function (t) { S.back = ''; mdClear(); S.np = { app: (t && t.getAttribute('data-id')) || '', kind: '' }; S.adEdit = ''; renderA(); var b = $('#pmBody'); if (b) b.scrollTop = 0; },
     aed: function (t) { S.back = ''; S.np = null; mdClear(); S.adEdit = t.getAttribute('data-id'); renderA(); var b = $('#pmBody'); if (b) b.scrollTop = 0; },
     acancel: function () { var back = S.back; S.adEdit = null; S.np = null; S.back = ''; mdClear(); if (back) tab(back === 'g' ? 'g' : 's'); else renderA(); },
@@ -1307,7 +1308,8 @@
       '<div class="pmChips"><button class="pmChip sm' + (S.vt === '' ? ' on' : '') + '" data-pm="vch" data-id="">سب (' + all.length + ')</button>' + tabs.map(function (t) {
         var n = all.filter(function (v) { return vidApps(v).indexOf(t[0]) > -1; }).length;
         return '<button class="pmChip sm' + (S.vt === t[0] ? ' on' : '') + '" data-pm="vch" data-id="' + esc(t[0]) + '">' + esc(t[1]) + ' (' + n + ')</button>';
-      }).join('') + '</div></div>' +
+      }).join('') + '</div>' +
+      '<div class="pmRow"><button class="pmB blue sm" data-pm="anewk" data-id="' + esc(S.vt || '') + '" data-k="video">➕ نئی ویڈیو</button><button class="pmB blue sm" data-pm="anewk" data-id="' + esc(S.vt || '') + '" data-k="poster">➕ نیا پوسٹر</button><button class="pmB blue sm" data-pm="anewk" data-id="' + esc(S.vt || '') + '" data-k="msg">➕ نیا میسج</button></div></div>' +
       (L.length ? L.map(function (v) {
         var ready = !!VF2[v.id], id = esc(v.id);
         return '<div class="pmC"><div class="pmLn"><img class="pmTh" src="' + esc(v.poster || '') + '" alt="" loading="lazy"><div class="pmNm"><b>' + (v.own ? '🔒 ' : '') + esc(v.ur || v.en || v.id) + '</b><div class="pmM">⏱️ ' + esc(v.dur || '') + '</div></div></div>' +
