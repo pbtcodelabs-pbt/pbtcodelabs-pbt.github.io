@@ -184,9 +184,9 @@
     var c = { n: CS.name, s: CS.me }, en = CS.src === 'en';
     if (CS.src === 'ad') {
       var parts = CS.ads.filter(function (a) { return adTexts(a).length || absLink(a.link); }).map(function (a) { return adMsg(a, c, pickVariant(a)); });
-      return sigAdd((parts.length ? parts : [fill('السلام علیکم {نام}', c, CS.ads, false)]).join('\n\n━━━━━━\n\n'), c.s);
+      return sigAdd(dlAdd((parts.length ? parts : [fill('السلام علیکم {نام}', c, CS.ads, false)]).join('\n\n━━━━━━\n\n'), CS.ads, false), c.s);
     }
-    var pool = libPool(CS.src); return sigAdd(fill(pool[CS.idx % pool.length], c, CS.ads, en), c.s);
+    var pool = libPool(CS.src); return sigAdd(dlAdd(fill(pool[CS.idx % pool.length], c, CS.ads, en), CS.ads, en), c.s);
   }
   function csSync() {
     var n = $('#pmCn'), m = $('#pmCm'), t = $('#pmCt');
@@ -512,6 +512,40 @@
     var has = /\{\s*(لنک|link)\s*\}/i.test(v.t), body = fill(v.t, c, [ad], false), lk = absLink(ad.link);
     return (!has && lk) ? body + '\n' + lk : body;
   }
+  /* HD#447 (#755): ہر میسج کے ساتھ ایپ کا ڈاؤن لوڈ لنک (پلے اسٹور والی ایپ کا پلے اسٹور لنک) + «انسٹال کریں، کچھ دن چلائیں، اچھی ریٹنگ دیں / خود استعمال کریں / ضرورت مند کو فارورڈ کریں» */
+  function dlLink(id) {
+    var k = null, p = '';
+    try { k = (typeof APKS !== 'undefined' && APKS && APKS[id]) || null; } catch (e) {}
+    try { p = (typeof PLAY_PKG !== 'undefined' && PLAY_PKG && PLAY_PKG[id]) || ''; } catch (e) {}
+    if (k && k.play) return { l: k.play, p: true };
+    if (k && k.apk) return { l: k.apk, p: false };
+    if (k && k.web) return { l: k.web, p: false };
+    if (p) return { l: 'https://play.google.com/store/apps/details?id=' + p, p: true };
+    return null;
+  }
+  function dlAdd(body, ads, en) {
+    body = String(body || '');
+    var seen = {}, L = [];
+    (ads || []).forEach(function (a) {
+      var id = a && a.app; if (!id || seen[id]) return; seen[id] = 1;
+      var d = dlLink(id); if (d) L.push({ n: appName(id), l: d.l, p: d.p });
+    });
+    if (!L.length) return body;
+    var np = L.filter(function (x) { return x.p; }).length, all = np === L.length, none = np === 0;
+    var show = L.filter(function (x) { return body.indexOf(x.l) < 0; }), parts = [];
+    if (show.length) {
+      if (L.length === 1) parts.push((en ? (all ? '📲 Play Store link:' : '📲 Download link:') : (all ? '📲 پلے اسٹور لنک:' : '📲 ڈاؤن لوڈ لنک:')) + '\n' + show[0].l);
+      else parts.push((en ? '📲 Download links:' : '📲 ڈاؤن لوڈ لنک:') + '\n' + show.map(function (x) { return '• ' + x.n + ': ' + x.l; }).join('\n'));
+    }
+    parts.push(en
+      ? (all ? '✅ Please download and install the app from the Play Store and use it for a few days. After that, kindly give it a good rating, keep using it yourself, or forward it to someone who needs it. Thank you!'
+        : none ? '✅ Please download and install the app from the link above and use it for a few days. After that, keep using it yourself or forward it to someone who needs it. Thank you!'
+        : '✅ Please download and install the app (Play Store apps from the Play Store) and use it for a few days. After that, kindly give a good rating, keep using it yourself, or forward it to someone who needs it. Thank you!')
+      : (all ? '✅ براہِ کرم ایپ کو پلے اسٹور سے ڈاؤن لوڈ کر کے انسٹال کریں اور کچھ دن استعمال کریں۔ اس کے بعد اچھی ریٹنگ سے نوازیں، یا خود استعمال کریں، یا کسی ضرورت مند کو آگے فارورڈ کر دیں۔ جزاک اللہ!'
+        : none ? '✅ براہِ کرم اس لنک سے ایپ ڈاؤن لوڈ کر کے انسٹال کریں اور کچھ دن استعمال کریں۔ اس کے بعد خود استعمال کریں، یا کسی ضرورت مند کو آگے فارورڈ کر دیں۔ جزاک اللہ!'
+        : '✅ براہِ کرم ایپ ڈاؤن لوڈ کر کے انسٹال کریں (پلے اسٹور والی ایپ پلے اسٹور سے) اور کچھ دن استعمال کریں۔ اس کے بعد اچھی ریٹنگ سے نوازیں، یا خود استعمال کریں، یا کسی ضرورت مند کو آگے فارورڈ کر دیں۔ جزاک اللہ!'));
+    return body.replace(/\s+$/, '') + '\n\n' + parts.join('\n\n');
+  }
 
   /* ───── بھیجنا ───── */
   function sendState() {
@@ -552,6 +586,7 @@
       ads.forEach(function (a) { vs[a.id] = i; });
       D.g.ri[k] = (D.g.ri[k] || 0) + 1;
     }
+    text = dlAdd(text, ads, src === 'en');
     if (src === 'ad') text = sigAdd(text, D.g.me);
     openWa(c.p, text);
     ads.forEach(function (ad) {
@@ -1262,9 +1297,9 @@
     var en = GS.src === 'en', c = { n: en ? 'friends' : 'دوستو', s: GS.me };
     if (GS.src === 'ad') {
       var parts = GS.ads.filter(function (a) { return adTexts(a).length || absLink(a.link); }).map(function (a) { return adMsg(a, c, pickVariant(a)); });
-      return (parts.length ? parts : [fill('السلام علیکم {نام}', c, GS.ads, false)]).join('\n\n━━━━━━\n\n');
+      return dlAdd((parts.length ? parts : [fill('السلام علیکم {نام}', c, GS.ads, false)]).join('\n\n━━━━━━\n\n'), GS.ads, false);
     }
-    var pool = libPool(GS.src); return fill(pool[GS.idx % pool.length], c, GS.ads, en);
+    var pool = libPool(GS.src); return dlAdd(fill(pool[GS.idx % pool.length], c, GS.ads, en), GS.ads, en);
   }
   function gsShow() { var t = $('#pmGt'); if (t) t.value = GS.text; var i = $('#pmGi'); if (i && GS.src !== 'ad') i.textContent = (GS.idx % libPool(GS.src).length + 1) + ' / ' + libPool(GS.src).length; }
   function gsOpenSheet(id) {
