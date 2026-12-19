@@ -638,7 +638,7 @@
     var en = src === 'en', me = csDefMe(c, src), pool = libPool(src), k = libKey(src), i = (D.g.ri[k] || 0) % pool.length;
     var text = sigAdd(dlAdd(fill(pool[i], { n: '', s: me }, ads, en), ads, en), me);
     ads.forEach(function (a) { vs[a.id] = i; });
-    D.g.ri[k] = i + 1; muBump(src, i); D.g.src = src;
+    D.g.ri[k] = i; muBump(src, i); D.g.src = src;   /* چنا ہوا میسج ہی رہے — خود آگے نہیں بڑھتا */
     openWa(c.p, text);
     ads.forEach(function (ad) {
       D.l.push({ p: c.p, n: c.n, a: ad.app, d: ad.id, dt: ad.title, k: ad.kind, v: vs[ad.id] || 0, t: now });
@@ -705,6 +705,7 @@
       '#pmRoot .pmPop{animation:pmPop .7s ease-out}',
       '@keyframes pmPop{0%{opacity:0;transform:translateY(60px) scale(.85);background:#dbeafe}60%{opacity:1;transform:translateY(-4px) scale(1.03)}100%{transform:none}}',
       '#pmRoot .pmSent{background:#ecfdf5;border:2px solid #16a34a;border-radius:14px;padding:4px 8px;margin:0 0 10px}',
+      '#pmRoot .pmMsgP{background:#fffbeb;border:2px solid #f59e0b;border-radius:12px;padding:4px 10px;margin:4px 0;white-space:pre-wrap;max-height:180px;overflow-y:auto;font-size:14px;line-height:1.9}',
       '#pmRoot .pmSent.pmFlash{box-shadow:0 0 0 4px #bbf7d0}',
       '#pmRoot .pmSent .pmC>.pmLn{flex-wrap:wrap}#pmRoot .pmSent .pmC .pmNm{flex:1 1 100%}',
       '#pmRoot .pmC.pmFlash{animation:pmFl 1.6s ease-out}',
@@ -1013,6 +1014,23 @@
     if (S.tab === 's' && selAds().length) h += '<div class="pmRow"><button class="pmB grn" data-pm="pko" data-v="0">✅ بس — اب نیچے کنٹیکٹ چنیں</button></div>';
     return h;
   }
+  /* HD#451 (#758): بھیجنے والے صفحے پر ہی سب میسج ایک ڈراپ ڈاؤن میں — چنا ہوا فوراً ڈبے میں، وہی جاتا ہے */
+  function sCur() {
+    var src = D.g.src || 'ur'; if (src === 'um' || src === 'ad' || (src === 'cu' && !(D.g.cm || []).length)) src = 'ur';
+    var n = libPool(src).length || 1; return { src: src, i: (D.g.ri[libKey(src)] || 0) % n };
+  }
+  function sOpts() {
+    var cur = sCur(), h = '';
+    [['ur', '🇵🇰 اردو (مدرسہ والے بھی)'], ['en', '🇬🇧 English'], ['cu', '➕ میرے اپنے']].forEach(function (g) {
+      var pool = libPool(g[0]); if (!pool.length) return;
+      h += '<optgroup label="' + g[1] + '">' + pool.map(function (m, k) {
+        var n = muN(g[0], k), txt = String(m).replace(/\{\s*(نام|name)\s*\}[\s،,!]*/gi, '').replace(/\s+/g, ' ').trim().slice(0, 48);
+        return '<option value="' + g[0] + '|' + k + '"' + (cur.src === g[0] && cur.i === k ? ' selected' : '') + '>' + (n ? '✅' + n + '× ' : '') + (k + 1) + '. ' + esc(txt) + '</option>';
+      }).join('') + '</optgroup>';
+    });
+    return h;
+  }
+  function sMsgPrev() { var c = sCur(), pool = libPool(c.src); return fill(pool[c.i], { n: '', s: '' }, selAds(), c.src === 'en'); }
   function renderS() {
     var b = $('#pmBody'), top = b.scrollTop;
     if (!D.a.length) { b.innerHTML = '<div class="pmCard pmEmpty">پہلے «🗂️ اشتہار» میں ایک اشتہار بنائیں۔</div>'; return; }
@@ -1023,8 +1041,9 @@
     b.innerHTML =
       '<div class="pmCard"><h3 style="margin:0">① کون سا اشتہار بھیجنا ہے</h3>' + pickerHtml() + '</div>' +
       '<div class="pmCard"><h3 style="margin:0">② کس کو — «📲 بھیجیں» دبائیں، واٹس ایپ کھلے گا، Send آپ خود دبائیں</h3>' +
-      '<div class="pmRow"><select class="pmIn" data-pmc="src">' + SRC.map(function (x) { return '<option value="' + x[0] + '"' + (src === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' +
-      '<select class="pmIn" data-pmc="sgrp"><option value="">🏷️ سب گروپ</option>' + gl.map(function (g) { return '<option value="' + esc(g) + '"' + (S.sg === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select></div>' +
+      '<label>💬 کون سا میسج جائے (سب یہیں — چنتے ہی نیچے ڈبے میں لگ جاتا ہے)</label><select class="pmIn" data-pmc="smsg">' + sOpts() + '</select>' +
+      '<div class="pmMsgP" id="pmMsgP">' + esc(sMsgPrev()) + '</div>' +
+      '<div class="pmRow"><select class="pmIn" data-pmc="sgrp"><option value="">🏷️ سب گروپ</option>' + gl.map(function (g) { return '<option value="' + esc(g) + '"' + (S.sg === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select></div>' +
       '<div class="pmRow"><input class="pmIn" data-pmc="sq" placeholder="🔍 نام یا نمبر" value="' + esc(S.sq) + '">' +
       '<div class="pmStat" style="flex:0 0 auto">آج <b id="pmCnt">' + todayN() + ' / ' + lim() + '</b></div>' +
       '<input class="pmIn" type="number" min="1" max="500" inputmode="numeric" data-pmc="lim" value="' + lim() + '" style="flex:0 0 66px"></div></div>' +
@@ -1177,6 +1196,7 @@
     g: function (el) { S.g = el.value; S.n = 40; listC(); },
     aq: function (el) { S.aq = el.value; renderA(); },
     src: function (el) { D.g.src = el.value; saveG(); },
+    smsg: function (el) { var q = String(el.value).split('|'); D.g.src = q[0]; D.g.ri[libKey(q[0])] = parseInt(q[1], 10) || 0; saveG(); var p = $('#pmMsgP'); if (p) { p.textContent = sMsgPrev(); p.classList.remove('pmPop'); void p.offsetWidth; p.classList.add('pmPop'); } toast('✅ یہی میسج جائے گا'); },
     sgrp: function (el) { S.sg = el.value; S.sn = 40; S.sl = 40; listS(); },
     sq: function (el) { S.sq = el.value; S.sn = 40; S.sl = 40; listS(); },
     me: function (el) { D.g.me = D.g.meE = el.value.trim(); saveG(); },
