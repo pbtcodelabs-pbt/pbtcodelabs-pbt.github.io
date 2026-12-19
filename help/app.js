@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#439';
+const APP_VERSION = 'HD#440';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🔴 کریش زپ کا نام اب لال گولے کے ساتھ: 🔴»»ACR»»HD@0326AM.zip (ایپ کا نام + @ + بننے کا وقت)؛ باقی سب پہلے جیسا۔';
+const UPDATE_NOTE = '📦 ہیلپ ڈیسک کی اپنی زپ (GTR) میں اب promo.js سمیت سب لوڈ ہونے والی فائلیں آتی ہیں (promo.js، shotedit.js، faq.js، rec.js، remind.js، remindfix.js) — تاکہ مشہوری کے خانے پر کام ہو سکے۔';
+const UPDATE_NOTE_439 = '🔴 کریش زپ کا نام اب لال گولے کے ساتھ: 🔴»»ACR»»HD@0326AM.zip (ایپ کا نام + @ + بننے کا وقت)؛ باقی سب پہلے جیسا۔';
 const UPDATE_NOTE_438 = '🔴 کریش زپ کا نیا نام: »»ACR»»HD@0326AM.zip (ایپ کا نام + @ + بننے کا وقت)؛ باقی سب پہلے جیسا۔';
 const UPDATE_NOTE_437 = '📣 مشہوری: ایپ دبائیں ← میسجز / پوسٹر / ویڈیوز ← ٹک کریں ← بندے کو بھیجیں؛ ہر اشتہار پر 👥 = کس کس کو، کس تاریخ کو گیا؛ کنٹیکٹس میں کال لاگ فائل / نمبر پیسٹ سے سیو نہ ہوئے اور مس کال والے بھی۔ 🔴 کریش زپ کا نیا نام: AUTO-CRASH🔴HD@0318AM.zip';
 const UPDATE_NOTE_436 = '📣 نیا خانہ «مشہوری» (صرف مالک): ایک بار .vcf فائل سے سب کنٹیکٹس، ایپ وار اشتہار (3 متبادل متن، {نام})، واٹس ایپ پر ترتیب وار بھیجنا — ✅ بھیج دیا + وقت، روزانہ حد 25، ہر میسج کے بعد 20 سیکنڈ؛ سارا ڈیٹا صرف اسی فون میں۔';
