@@ -27,7 +27,7 @@ const ok = (n, c, x) => { res.push((c ? 'PASS ' : 'FAIL ') + n + (x !== undefine
       const n0 = await page.evaluate(() => ISSUES.length);
       await page.fill('#fText', 'TEST465 مالک کا مسئلہ ہیلپ ڈیسک سے');
       await page.screenshot({ path: OUT + '/' + tag + '-3-form.png' });
-      await page.evaluate(() => document.querySelector('[data-act="send"]').click()); await page.waitForTimeout(2500);
+      await page.getByText('مکمل').first().click().catch(()=>{}); await page.waitForTimeout(800); await page.evaluate(() => document.querySelector('[data-act="send"]').click()); await page.waitForTimeout(2500);
       const it = await page.evaluate(() => { const i = ISSUES.find(x => /TEST465/.test(x.text || '')); return i && { app: i.app, no: i.no, status: i.status }; });
       ok(tag + ' issue saved under MCS', it && it.app === 'MCS' && it.no, { it, n0, hash: await page.evaluate(() => location.hash) });
       await page.screenshot({ path: OUT + '/' + tag + '-4-after.png' });
