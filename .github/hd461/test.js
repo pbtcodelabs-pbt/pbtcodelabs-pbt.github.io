@@ -15,6 +15,7 @@ const ok = (name, cond, extra) => { res.push((cond ? 'PASS ' : 'FAIL ') + name +
   const page = await ctx.newPage();
   const errs = [];
   page.on('pageerror', e => errs.push(String(e && e.message || e)));
+  page.on('console', m => { if (m.type() === 'warning' || m.type() === 'error') console.log('CONSOLE', m.type(), m.text().slice(0, 300)); });
   const ready = async () => { await page.waitForFunction(() => typeof ISSUES !== 'undefined' && ISSUES.length >= 7, null, { timeout: 30000 }); await page.waitForTimeout(800); };
   const body = () => page.evaluate(() => document.body.innerText);
   const noHScroll = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
@@ -56,6 +57,8 @@ const ok = (name, cond, extra) => { res.push((cond ? 'PASS ' : 'FAIL ') + name +
   await page.waitForFunction(() => !ISSUES.some(i => /^🔁 REOPEN #/.test(i.text || '')), null, { timeout: 15000 }).catch(() => {});
   const orig = await page.evaluate(id => { const i = ISSUES.find(x => x.id === id); return i && { status: i.status, reopen: i.reopen, note: i.reopenNote, by: i.reopenBy, reply: i.reply, old: i.oldReply }; }, mine.id);
   const left = await page.evaluate(() => ISSUES.filter(i => /^🔁 REOPEN #/.test(i.text || '')).length);
+  if (left) console.log('DEBUG', JSON.stringify(await page.evaluate(async id => { let err = ''; try { await reopenSweep(); } catch (e) { err = String(e); }
+    return { own: Store.isOwner(), err, warns: window.__w || [], req: ISSUES.filter(i => /^🔁 REOPEN/.test(i.text || '')).map(i => ({ no: i.no, app: i.app, uid: i.uid, t: i.text.slice(0, 30) })), orig: ISSUES.filter(i => i.id === id).map(i => ({ no: i.no, app: i.app, uid: i.uid, st: i.status })) }; }, mine.id)));
   ok('owner: same issue back in New, same number', orig && orig.status === 'new' && orig.reopen === 1 && orig.by === 'customer', orig);
   ok('owner: note kept, old reply kept', orig && orig.note === 'اب بھی وہی خرابی' && orig.old === 'ٹھیک ہو گیا', orig);
   ok('owner: reopen request removed', left === 0, left);

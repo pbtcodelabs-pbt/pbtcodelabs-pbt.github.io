@@ -1027,7 +1027,7 @@ async function reopenSweep() {   /* مالک کے فون پر: گاہک کی «�
 }
 
 /* ---- (3) 🟢 فری / 🔴 پیڈ ---- */
-const PAID_RX = /سٹاک|اسٹاک|اسٹوک|stock|بکنگ|بُکنگ|booking|سرور|server|worker|sync|سنک|سینک|حساب|کیلکو|calculat|total|ٹوٹل|جمع|تفریق|منافع|profit|balance|بیلنس|بقایا|کھاتہ|رقم|amount|کریش|crash|error|ایرر|exception|بند ہو|اٹک|\bhang|ڈیٹا|\bdata|backup|بیک ?اپ|ریکارڈ|\brecord|غائب|مٹ گ|ضائع|لاگ ?[اِ]?ن|login|log in|sign ?in|سائن ?اِ?ن|پاس ?ورڈ|password|\bPIN\b|پن کوڈ|فائربیس|firebase|ادائیگی|payment|رپورٹ|\breport|invoice|چالان|آرڈر|\borders?\b|(^|[\s،.,!؟?])بل([\s،.,!؟?]|$)|\bbills?\b/i;
+const PAID_RX = /سٹاک|اسٹاک|اسٹوک|stock|بکنگ|بُکنگ|booking|سرور|server|worker|sync|سنک|سینک|حساب|کیلکو|calculat|total|ٹوٹل|جمع|تفریق|منافع|profit|balance|بیلنس|بقایا|کھاتہ|رقم|amount|کریش|crash|error|ایرر|exception|بند ہو|اٹک|\bhang|ڈیٹا|\bdata|backup|بیک ?اپ|ریکارڈ|\brecord|غائب|مٹ گ|ضائع|لاگ ?ا?ِ?ن|login|log in|sign ?in|سائن ?اِ?ن|پاس ?ورڈ|password|\bPIN\b|پن کوڈ|فائربیس|firebase|ادائیگی|payment|رپورٹ|\breport|invoice|چالان|آرڈر|\borders?\b|(^|[\s،.,!؟?])بل([\s،.,!؟?]|$)|\bbills?\b/i;
 const FC_SRV_HINT = i => typeof BN_SRV_RX !== 'undefined' && BN_SRV_RX.test(String(i.text || ''));
 function fcKind(i) {
   if (!i) return 'free';
