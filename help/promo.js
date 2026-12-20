@@ -82,7 +82,7 @@
   }
   function appList() {
     var A = []; try { A = (typeof APPS !== 'undefined' && APPS) || []; } catch (e) {}
-    var arc = []; try { arc = (typeof arcList === 'function' && arcList().ids) || []; } catch (e) {}
+    var arc = ['AB', 'FFPOS']; try { if (typeof arcList === 'function') { var al = arcList(); arc = arc.concat(Array.isArray(al) ? al : ((al && al.ids) || [])); } } catch (e) {}   /* HD#464 (مالک کا حکم): arcList() فہرست (array) دیتا ہے، .ids نہیں — الماری والی ایپس (آڑھت بک، FFPOS، …) Promo میں کبھی نہیں */
     return A.filter(function (a) { return a && !a.gone && !a.hide && a.id !== 'HD' && NOPROMO.indexOf(a.id) < 0 && arc.indexOf(a.id) < 0; });
   }
   /* HD#450 (مالک کا حکم): فروٹ منڈی (FM) گاہک کی ذاتی ایپ ہے — اس کی پرومو کبھی نہیں؛ ARCHIVE والی ایپس بھی نہیں */

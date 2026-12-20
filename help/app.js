@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#463';
+const APP_VERSION = 'HD#464';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🖼 Promo ← اشتہار: صرف صاف «اپنا پوسٹر خود بنائیں» — «📱 سب ایپس» والا ڈبہ ہٹا؛ پوسٹر بھیجنے پر لمبا فارم نہیں، ایک ٹچ میں ایپ چنیں، اشتہار خود بنے اور سیدھا «📤 بھیجنا» کھلے۔';
+const UPDATE_NOTE = '🗄️ Promo میں الماری (ARCHIVE) والی ایپس — آڑھت بک، FFPOS وغیرہ — اب ایپ کی کسی فہرست میں نظر نہیں آتیں۔';
+const UPDATE_NOTE_463 = '🖼 Promo ← اشتہار: صرف صاف «اپنا پوسٹر خود بنائیں» — «📱 سب ایپس» والا ڈبہ ہٹا؛ پوسٹر بھیجنے پر لمبا فارم نہیں، ایک ٹچ میں ایپ چنیں، اشتہار خود بنے اور سیدھا «📤 بھیجنا» کھلے۔';
 const UPDATE_NOTE_462 = '🖼 «اپنا پوسٹر خود بنائیں» اب سادہ ایڈیٹر — خالی سفید صفحہ، جہاں دبائیں وہیں لکھیں؛ منتخب چیز پر چھوٹی پٹی (فونٹ، سائز، رنگ، بیک گراؤنڈ، حذف)؛ کونے سے چھوٹا بڑا؛ تصویر / اسکرین شاٹ پیسٹ، ✂️ کاٹنا، 🪄 پیچھا ہٹانا؛ 18 بارڈر؛ 📣 Promo کے «اشتہار» میں — بنا پوسٹر وہیں سے کنٹیکٹس / گروپس / واٹس ایپ پر۔';
 const UPDATE_NOTE_461 = '📋 ہر ایپ کا بورڈ (نئے / زیرِ کام / حل شدہ — گاہک کو صرف اپنے)؛ 🔁 «دوبارہ کھولیں» — وہی مسئلہ دوبارہ لکھے بغیر واپس؛ ہر نیا مسئلہ خود 🟢 فری / 🔴 پیڈ Claude کی الگ گٹھڑی میں؛ لائیو ہوتے ہی خود حل (گاہک «🔁» سے واپس کر سکتا ہے)؛ گٹھڑی بنتے / حل ہوتے ہی نیلا بُلبل غائب۔';
 const UPDATE_NOTE_460 = '🖼 پروموشن میں «اپنا پوسٹر خود بنائیں» — خالی صفحے سے عنوان، لکھائیاں، پس منظر (رنگ / اپنی تصویر)، بارڈر خود چنیں، محفوظ کریں، گروپ یا فرد کو بھیجیں۔ فونٹ کی لسٹ میں ہر نام اب اپنے ہی فونٹ میں نظر آتا ہے۔';
