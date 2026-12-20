@@ -14,7 +14,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '📋 ہر ایپ کا بورڈ (نئے / زیرِ کام / حل شدہ — گاہک کو صرف اپنے)؛ 🔁 «دوبارہ کھولیں» — وہی مسئلہ دوبارہ لکھے بغیر واپس؛ ہر نیا مسئلہ خود 🟢 فری / 🔴 پیڈ Claude کی الگ گٹھڑی میں؛ SOLVED.txt والے مسئلے صرف آپ کے ایک ✓ سے «حل»۔';
+const UPDATE_NOTE = '📋 ہر ایپ کا بورڈ (نئے / زیرِ کام / حل شدہ — گاہک کو صرف اپنے)؛ 🔁 «دوبارہ کھولیں» — وہی مسئلہ دوبارہ لکھے بغیر واپس؛ ہر نیا مسئلہ خود 🟢 فری / 🔴 پیڈ Claude کی الگ گٹھڑی میں؛ لائیو ہوتے ہی خود حل (گاہک «🔁» سے واپس کر سکتا ہے)؛ گٹھڑی بنتے / حل ہوتے ہی نیلا بُلبل غائب۔';
 const UPDATE_NOTE_460 = '🖼 پروموشن میں «اپنا پوسٹر خود بنائیں» — خالی صفحے سے عنوان، لکھائیاں، پس منظر (رنگ / اپنی تصویر)، بارڈر خود چنیں، محفوظ کریں، گروپ یا فرد کو بھیجیں۔ فونٹ کی لسٹ میں ہر نام اب اپنے ہی فونٹ میں نظر آتا ہے۔';
 const UPDATE_NOTE_459 = '✏️ پوسٹر ایڈیٹر: ہر پوسٹر (خوش آمدید / ٹرائل / یاد دہانی) میں «✏️ پوسٹر ایڈیٹ» بٹن — فونٹ (نام اسی فونٹ میں)، سائز، رنگ، بیک گراؤنڈ، بارڈر، ہر لائن / ہر لفظ الگ، درمیان کی عبارت بدلنا؛ آخری تبدیلی یاد رہتی ہے۔';
 const UPDATE_NOTE_458 = '🎉 نئے سائن اپ کو «خوش آمدید» کا مکمل پوسٹر (ہر ID پر 🎉 بٹن، ہر وقت تیار)؛ واٹس ایپ کا ٹائمر اور روزانہ حد ختم؛ «پیغام چلا گیا» کا نشان صرف واٹس ایپ سے واپس آ کر آپ کی تصدیق پر لگتا ہے — پوسٹر نہ جائے تو SMS کا آپشن۔';
@@ -730,11 +730,13 @@ function vHome() {
   const own = Store.isOwner();
   const pub = publicList();
   // مالک کو: ہر ایپ پر جب تک حل نہ ہو نمبر (نارنجی)، نیا ان دیکھا ہو تو سرخ «نئے»
-  const open = own ? ISSUES.filter(i => !i.arch && (isOpen(i) || isHeld(i)) && !handled(i)) : myList().filter(isOpen);   /* HD3011MO247 (مالک کا حکم): گاہک کو صرف اپنے مسئلوں کی گنتی — دوسروں کی نہیں */
+  /* HD#461 (مالک کا حکم — «کھلارا ختم»): نیلا بُلبل صرف اُن کا جن پر ابھی کچھ نہیں ہوا — حل / ڈپلیکیٹ (چاہے پرانا «منظوری» کا نشان لگا رہ گیا ہو)،
+     گٹھڑی / کام شروع والے، AWC کی خبریں اور «🔁» درخواستیں کبھی نہیں */
+  const open = own ? ISSUES.filter(i => !i.arch && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done' && !isReopenReq(i) && !(isCrash(i) && i.status !== 'new') && (isOpen(i) || isHeld(i)) && !handled(i)) : myList().filter(isOpen);   /* HD3011MO247 (مالک کا حکم): گاہک کو صرف اپنے مسئلوں کی گنتی — دوسروں کی نہیں */
   const un = unseenMine(), mine = myList().length;
   const hrs = (LANG === 'en' ? CFG.hoursEn : CFG.hoursUr) || T('hoursDef');
   const tiles = (own ? orderedApps(APPS.filter(a => !a.gone && !isArc(a.id))) : APPS.filter(a => !a.hide && !a.gone)).map(a => {
-    const nn = own ? ISSUES.filter(i => !i.arch && i.app === a.id && i.status === 'new' && !handled(i)).length : 0;
+    const nn = own ? ISSUES.filter(i => !i.arch && i.app === a.id && i.status === 'new' && !handled(i) && !isReopenReq(i)).length : 0;
     const n = open.filter(i => i.app === a.id).length - nn; // نیلا = جن پر کام چل رہا ہے (نئے الگ سرخ میں)
     return `<button class="ap" data-act="${own && a.id !== 'HD' ? 'oapp' : 'app'}" data-id="${esc(a.id)}">${nn ? `<span class="bd2">${nn} ${LANG === 'en' ? 'new' : (nn === 1 ? 'نیا' : 'نئے')}</span>` : ''}${appIcon(a)}<span class="n ${/[a-z]/i.test(AN(a)) && LANG !== 'en' ? 'en' : ''}">${esc(AN(a))}</span>${n ? `<span class="bd">${n}</span>` : ''}</button>`;
   }).join('');
@@ -1028,6 +1030,7 @@ const FC_SRV_HINT = i => typeof BN_SRV_RX !== 'undefined' && BN_SRV_RX.test(Stri
 function fcKind(i) {
   if (!i) return 'free';
   if (isCrash(i) || FC_SRV_HINT(i) || (i.zip && i.zip.path && !zipOnly(i))) return 'paid';
+  if ((i.reopen || 0) >= 2) return 'paid';   /* دو بار دوبارہ کھلا = فری Claude سے نہیں بنا — اب پیڈ */
   return PAID_RX.test(String(i.text || '').replace(/^🔁[^\n]*\n/, '').replace(/https?:\/\/\S+/g, ' ')) ? 'paid' : 'free';
 }
 function paidReadme(a, arr, ver, url, withSrv, title) {
@@ -1037,9 +1040,9 @@ function paidReadme(a, arr, ver, url, withSrv, title) {
     `=== WHAT TO DO ===\n1. Add / clone the repo, read its CLAUDE.md and HISTORY.md, and follow every rule there.\n2. Solve EVERY issue (stock / booking / server / calculation / crash / data / login) carefully, at the root.\n` +
     `3. Test with the live Firebase and the live server BLOCKED (Playwright context.route — only localhost). Phone 360 / 412 + desktop 1366.\n` +
     `4. New version (serial +1) everywhere, then commit → PR → squash merge (normal release).\n` +
-    `5. Do NOT mark the issues done. For each issue you really solved run:\n   python3 help/tools/hd.py set <no> stage=live solvedPend=<new version>\n   (${nos.map(n => '#' + n).join(', ')}). The owner confirms with one ✓ in the Help Desk — only then the customer gets the reply.\n` +
+    `5. When the new app version is live the Help Desk closes these issues (${nos.map(n => '#' + n).join(', ')}) by itself and replies to the customer. Only if the fix was server-only (no new app version), run for each solved one:\n   python3 help/tools/hd.py set <no> status=done stage=done reply="…"\n   If a customer says it is still not solved, they press «🔁 Reopen» and it comes back.\n` +
     `6. Talk to the owner ONLY in Urdu.\n\n` +
-    `=== مالک کے لیے ===\nیہ زپ پیڈ Claude (Claude Code) کو دیں: «یہ پیڈ گٹھڑی ہے — سب مسئلے حل کرو»۔ وہ خود ریپو میں کام کر کے لائیو کرے گا؛ پھر ہیلپ ڈیسک میں «🚀 لائیو — ✓» کی پٹی آئے گی، ایک بار ✓ دبائیں تو حل پکا اور گاہک کو جواب۔\n`;
+    `=== مالک کے لیے ===\nیہ زپ پیڈ Claude (Claude Code) کو دیں: «یہ پیڈ گٹھڑی ہے — سب مسئلے حل کرو»۔ وہ خود ریپو میں کام کر کے لائیو کرے گا؛ نیا ورژن لائیو ہوتے ہی ہیلپ ڈیسک یہ مسئلے خود «✅ حل» کر کے گاہک کو جواب دے دے گا۔ حل نہ ہوا ہو تو گاہک «🔁 دوبارہ کھولیں» دبائے گا۔\n`;
 }
 
 /* ---- (4) ✓ سے پکا حل ---- */
@@ -1071,7 +1074,10 @@ async function pendDecide(ok) {
   if (!ok) toast(LANG === 'en' ? '↩️ Back to work: ' + no.length : '↩️ واپس کام میں: ' + no.length, 4000);
   closeSheet(); render(); try { ownerBadge(); } catch (e) {}
 }
-async function fcPend(ids, ver) {
+/* HD#461 (مالک کا دوسرا حکم): ✓ کا انتظار ختم — مالک دور بیٹھے گاہک کا مسئلہ خود چیک نہیں کر سکتے، اس لیے لائیو ہوتے ہی خود «✅ حل» + جواب؛
+   حل نہ ہوا ہو تو گاہک ایک ٹچ سے «🔁 دوبارہ کھولیں» — وہی مسئلہ واپس «نئے» میں اور خود نئی گٹھڑی (دوسری بار سے 🔴 پیڈ)۔ کوئی مسئلہ لٹکتا نہیں */
+async function fcPend(ids, ver) { return fcMarkDone(ids, ver); }
+async function fcPendOld(ids, ver) {
   const L = ISSUES.filter(i => ids.includes(i.id) && i.status !== 'done' && i.status !== 'dup'); if (!L.length) return;
   const now = Date.now(); let n = 0;
   for (const i of L) { const p = { solvedPend: ver || 'live', stage: 'live', stageAt: now, status: i.status === 'new' ? 'work' : i.status }; try { await Store.update(i.id, p); Object.assign(i, p); n++; } catch (e) {} }
@@ -3380,7 +3386,7 @@ function hdCounts(list) {
   list = (list || ISSUES).filter(i => !i.arch);   // HD1511SU089: آرکائیو شدہ کسی گنتی میں نہیں
   const live = i => !['done', 'dup'].includes(i.status);
   const appr = list.filter(i => live(i) && isHeld(i)).length;
-  const nw = list.filter(i => i.status === 'new' && !isHeld(i) && !handled(i)).length;
+  const nw = list.filter(i => i.status === 'new' && !isHeld(i) && !handled(i) && !isReopenReq(i)).length;
   const wk = list.filter(i => (['seen', 'work'].includes(i.status) || (i.status === 'new' && handled(i))) && !isHeld(i)).length;
   return { nw, wk, appr };
 }
@@ -4938,7 +4944,7 @@ async function fcBundles() {
           `3. App changed: return ONE zip named with the NEW app version${ver ? ' (same pattern as ' + ver + ', serial +1)' : ''}. No server folder, no worker.js, no screenshots, no READ-ME.\n${EDFMT}\n` +
           (withSrv ? `4. Server changed: return worker.js ALONE (not zipped, not inside the app zip).\n` : '') +
           `${withSrv ? '5' : '4'}. ${NOASK}LANGUAGE: Talk to the owner ONLY in Urdu (اردو) in the chat — every reply, explanation and question, from the first message to the last. Never write the chat in English (code, file names and version numbers may stay in English). Write everyday, natural spoken Urdu, the way people really talk: keep the common English words Urdu speakers use daily (check, test, update, file, app, version, zip, button, screen, problem, setting, login, backup) exactly as they are, and do NOT swap them for stiff, bookish or machine-translated Urdu words (say «چیک کریں» not «جانچیں»). At the end, tell the owner in Urdu, for EACH issue number: solved or not, what you changed, and exactly which file to upload where.\n` +
-          `${withSrv ? '6' : '5'}. ALSO put a small file SOLVED.txt at the ROOT of the app zip: only the numbers of the issues you really solved, one per line (e.g. ${arr.map(i => i.no).slice(0, 2).join(' / ')}). The Help Desk reads it, removes it before upload, and marks those issues «live»; the owner then confirms them solved with one ✓.\n\n` +
+          `${withSrv ? '6' : '5'}. ALSO put a small file SOLVED.txt at the ROOT of the app zip: only the numbers of the issues you really solved, one per line (e.g. ${arr.map(i => i.no).slice(0, 2).join(' / ')}). The Help Desk reads it, removes it before upload, and closes those issues by itself when the zip is live (the customer can press «🔁 Reopen» if it is still not solved).\n\n` +
           `=== مالک کے لیے ===\nیہ زپ فری Claude کو دیں: «سب مسئلے حل کرو»۔ واپسی: ایپ کی زپ → ہیلپ ڈیسک «📦 تازہ زپ» ← ${nm} ← «⬆️ Upload zip»${withSrv ? '؛ worker.js → اسی قطار میں «⬆️🖥️ Upload new worker.js»' : ''}۔ لائیو ہوتے ہی ہیلپ ڈیسک پوچھے گا کہ (${nos}) میں سے کون سے حل ہوئے — ✓ والے «✅ حل» اور گاہکوں کو جواب؛ باقی Claude کے پاس رہیں گے۔\n` +
           (notes.length ? '\n⚠️ ' + notes.join('\n⚠️ ') + '\n' : '');
         files.unshift({ name: 'issues.txt', data: enc.encode(title + '\n\n' + parts.join('\n\n')) });
@@ -4961,7 +4967,7 @@ async function fcBundles() {
           download(HDZips.zip(files), 'FREE-' + fcZipName(a, arr, ver));
         }
         const now = Date.now();
-        for (const i of arr) { const p = { fcAt: now, ack: now, fcApp: a.id, fcRef: fcTag(a, arr, ver), fcKind: zo ? 'free' : kind, fcVer: ver || LATEST[a.id] || '', status: i.status === 'new' ? 'work' : (i.status || 'work'), stage: 'claude', stageAt: now }; try { try { await Store.update(i.id, p); } catch (e0) { delete p.fcRef; delete p.ack; await Store.update(i.id, p); } Object.assign(i, p); ackMark(i.id); delete AI.sel[i.id]; } catch (e) { notes.push('#' + i.no + ': mark failed'); } }
+        for (const i of arr) { const p = { fcAt: now, ack: now, fcApp: a.id, fcRef: fcTag(a, arr, ver), fcKind: zo ? 'free' : kind, fcVer: ver || LATEST[a.id] || '', status: i.status === 'new' ? 'work' : (i.status || 'work'), stage: 'claude', stageAt: now }; try { try { await Store.update(i.id, p); } catch (e0) { delete p.fcRef; delete p.ack; await Store.update(i.id, p); } Object.assign(i, p); ackMark(i.id); delete AI.sel[i.id]; } catch (e) { ackMark(i.id); Object.assign(i, { fcAt: now, fcApp: a.id, fcKind: p.fcKind }); notes.push('#' + i.no + ': mark failed'); } }   /* HD#461: سرور پر نشان نہ لگے تب بھی اس فون پر بُلبل غائب */
         done.push(`${nm}: ${nos}`);
         if (k < jobs.length - 1) await wait(900);
       } catch (e) { fail.push(nm + ' (' + String(e && e.message || e).slice(0, 50) + ')'); }
@@ -4998,7 +5004,7 @@ function fcAutoSoon() { if ((!fcAutoOn() && !fcCrashWait() && !triDueWait()) || 
 async function fcAutoRun() {
   if (FCA_BUSY || FCA_HOLD || !Store.isOwner() || !window.HDZips || !HDZips.zip) return;
   const since = fcAutoSince(), on = fcAutoOn();
-  const L = ISSUES.filter(i => i.status === 'new' && !i.fcAt && !i.arch && !i.hold && i.type !== 'ask' && i.type !== 'acct' && i.type !== 'password' && !isReq(i) && !isReopenReq(i) && (isCrash(i) || triDueNow(i) || (on && Math.max(i.created || 0, i.reopenAt || 0) > since)) && triOk(i)   /* HD#461: دوبارہ کھلا مسئلہ بھی خود گٹھڑی میں */
+  const L = ISSUES.filter(i => i.status === 'new' && !i.fcAt && !ACKS.has(i.id) && !i.arch && !i.hold && i.type !== 'ask' && i.type !== 'acct' && i.type !== 'password' && !isReq(i) && !isReopenReq(i) && (isCrash(i) || triDueNow(i) || (on && Math.max(i.created || 0, i.reopenAt || 0) > since)) && triOk(i)   /* HD#461: دوبارہ کھلا مسئلہ بھی خود گٹھڑی میں */
     && !FCSK.has(i.id) && !FC_SENS.test(String(i.text || '')) && appOf(i.app).repo && HDZips.has(appOf(i.app).id) && !(FCA_FAIL[i.id] && Date.now() - FCA_FAIL[i.id] < 120000));
   if (!L.length) return;
   FCA_BUSY = true; const keep = Object.assign({}, AI.sel);
@@ -5013,8 +5019,8 @@ async function fcMarkDone(ids, ver) {
   const now = Date.now(); let n = 0;
   for (const i of L) {
     const en = i.lang === 'en';
-    const reply = en ? `✅ Your issue has been solved. Please refresh the app once to get the update${ver && ver !== 'server' ? ' (' + ver + ')' : ''}.`
-      : `✅ آپ کا مسئلہ حل کر دیا گیا ہے۔ ایپ ایک بار تازہ کر لیں تاکہ نئی اپڈیٹ آ جائے${ver && ver !== 'server' ? ' (' + ver + ')' : ''}۔`;
+    const reply = en ? `✅ Your issue has been solved. Please refresh the app once to get the update${ver && ver !== 'server' ? ' (' + ver + ')' : ''}. If it is still not solved, just press «🔁 Reopen» — no need to write it again.`
+      : `✅ آپ کا مسئلہ حل کر دیا گیا ہے۔ ایپ ایک بار تازہ کر لیں تاکہ نئی اپڈیٹ آ جائے${ver && ver !== 'server' ? ' (' + ver + ')' : ''}۔ اگر پھر بھی حل نہ ہو تو بس «🔁 دوبارہ کھولیں» دبا دیں — دوبارہ لکھنے کی ضرورت نہیں۔`;
     const p = { status: 'done', stage: 'done', stageAt: now, doneAt: now, reply: (i.reply && i.hold === 'info') ? reply : reply, replyAt: now, hold: '', urgent: false, solvedPend: '' };
     try { await Store.update(i.id, p); Object.assign(i, p); n++; } catch (e) {}
   }
