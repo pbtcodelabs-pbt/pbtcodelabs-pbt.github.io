@@ -305,6 +305,8 @@
       + '.rckh{overflow-x:auto}.rckh table,.rcpt{width:100%;border-collapse:collapse;background:#fff;margin:6px 0}.rckh th{color:#fff;font-size:12.5px;font-weight:800;line-height:1.5;padding:4px 3px;border:1px solid rgba(255,255,255,.4)}.rckh td,.rcpt td{border:1px solid #e2e8f0;padding:4px;font-size:13.5px;line-height:1.7;vertical-align:top}.rckh td small,.rcpt td small{display:block;color:#64748b;font-size:11px}'
       + '.rckh td.n,.rcpt td.n{text-align:center;direction:ltr;font:800 13.5px/1.5 Arial,sans-serif;white-space:nowrap}.rckh td.rd{background:#fee2e2;color:#991b1b}.rckh td.gr{background:#dcfce7;color:#166534}.rckh td.bl{background:#f8fafc;color:#166534}.rckh td.bl.p{color:#991b1b}'
       + '.rckh tr.now td,.rckh tr.op td{background:#fef9c3;font-weight:800}.rckh tr.tot td{background:#f1f5f9;font-weight:900}.rckh tr.tot td:last-child{background:#1e3a8a;color:#fff}.rckh tr.del td:nth-child(2){background:#faf5ff;border-right:5px solid #9333ea}.rckh tr.res td:nth-child(2){background:#ecfeff;border-right:5px solid #0891b2}.rckh tr.bad td:nth-child(2){outline:2px solid #dc2626}'
+      + '.rcfull{margin-top:4px}.rcfh{font-weight:900;font-size:16px;color:#1e3a8a}.rcfh small{font-weight:400;color:#64748b;font-size:12px}.rcfs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin:6px 0}.rcfs>div{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:4px 8px;display:flex;flex-direction:column}.rcfs span{font-size:12.5px;color:#475569}.rcfs b{font:900 16px/1.5 Arial,sans-serif;direction:ltr;text-align:right}.rcfs .v{background:#faf5ff;border-color:#d8b4fe}.rcfs .bb{background:#eff6ff;border-color:#93c5fd}'
+      + '.rctb .rcsep{flex:0 0 auto;align-self:center;font-size:12px;color:#64748b;padding:0 2px}.rctb button.big{border-color:#1e3a8a;color:#1e3a8a}.rctb button.big.on{background:#1e3a8a;color:#fff}'
       + '.rcpt th{background:#334155;color:#fff;font-size:13px;padding:4px}.rcpt td.g{color:#166534;background:#dcfce7}.rcpt td.r{color:#991b1b;background:#fee2e2}.rcpt tr.del td{background:#faf5ff;color:#7e22ce}'
       + '@media print{body.rcPrint>*{display:none!important}body.rcPrint>#recSh{display:block!important;position:static}body.rcPrint #recSh>*{display:none!important}body.rcPrint #recSh>.rcmd{display:block!important;position:static;background:#fff;padding:0}body.rcPrint #recSh .rcmt{display:none!important}body.rcPrint #recSh .rcpp{max-width:none;border-radius:0}}';
     document.head.appendChild(s);
@@ -332,6 +334,7 @@
       else if (r === 'cu') { F.cu = b.dataset.c; F.ct = ''; F.k = '@'; draw(); $('[data-r="ls"]', o).scrollTop = 0; }
       else if (r === 'cux') { F.cu = ''; draw(); }
       else if (r === 'ct') { F.ct = b.dataset.t; draw(); }
+      else if (r === 'fs') { F.fs = b.dataset.t; draw(); }   /* 📚 HD#472 */
       else if (r === 'cupr') { var cp = $('[data-r="cuv"]', o); if (cp) { modal(cp.innerHTML); var mm = $('.rcmd [data-r="mp"]', o); if (mm) mm.click(); } }
       else if (r === 'ert') { F.erOpen = !F.erOpen; drawErr(o); }
       else if (r === 'out') { tkSet(F.app, null); if (F.app === 'SM') shopSet(null); if (F.app === 'AIO') { aShopSet(null); F.snap = 0; } refresh(true); }
@@ -493,7 +496,7 @@
           if (!r.ok) continue;
           var j = await r.json(), st = j.fields && j.fields.json && j.fields.json.stringValue, A = st ? JSON.parse(st) : [];
           (Array.isArray(A) ? A : []).forEach(function (y) { if (!y || !y.name || y.deleted || y.isDeleted) return;
-            out.push({ k: (x[1] ? 's|' : 'c|') + N(y.name), n: String(y.name).trim(), sup: !!x[1], ph: y.phone || '', sr: +(y.serial_no || (x[1] ? y.supplier_id : y.customer_id)) || 0, bal: x[1] ? (y.total_payable != null ? +y.total_payable : y.balance != null ? +y.balance : null) : (y.total_receivable != null ? +y.total_receivable : null) }); });
+            out.push({ k: (x[1] ? 's|' : 'c|') + N(y.name), n: String(y.name).trim(), sup: !!x[1], ph: y.phone || '', id: x[1] ? y.supplier_id : y.customer_id, ob: +(y.openingBalance || y.opening_balance || 0) || 0, sr: +(y.serial_no || (x[1] ? y.supplier_id : y.customer_id)) || 0, bal: x[1] ? (y.total_payable != null ? +y.total_payable : y.balance != null ? +y.balance : null) : (y.total_receivable != null ? +y.total_receivable : null) }); });
         } catch (e) {}
       }
       C.L = out; C.at = Date.now();
@@ -610,25 +613,120 @@
       + '<tr class="tot"><td colspan="2">کل جوڑ (' + R.length + ' اندراج)</td><td class="n">' + nf(tr) + '</td><td class="n">' + nf(tg) + '</td><td class="n">' + nf(now) + '</td></tr></tbody></table></div>';
     return h;
   }
+
+  /* 📚 HD#472 (مالک کا حکم، 20 دسمبر 2026 — «گاہک دبائیں تو آج تک کا پورا ریکارڈ: کتنے بل، کتنا سامان، بل، وصولی، کھاتے کی تبدیلیاں — سارے کے سارے»):
+     بلیک باکس صرف 3 دن رکھتا ہے، اس لیے یہ حصہ ایپ کے اپنے کلاؤڈ ڈبوں سے صرف پڑھتا ہے (کچھ نہیں بدلتا):
+     بل = پرانا ڈبہ invoices + invoicesIndex کے سب ٹکڑے invoices_<YYYYMMn>؛ وصولی / ادائیگی = payments + paymentsIndex کے سب payments_<…>؛ بکنگ = advanceOrders۔
+     فون سے پرانے بل ہٹ جائیں (invArchived) تب بھی کلاؤڈ کے ٹکڑے رہتے ہیں — یہاں سب۔ 10 منٹ کا عارضی ذخیرہ (صرف اسی کھلے صفحے میں)۔ */
+  var FULL = {};
+  async function jdoc(a, name) {
+    var c = RA[a], tok = await token(a), sp = a === 'SM' ? (shopGet() || {}).p : 'shopData/'; if (!tok || !sp) return null;
+    var r = await fetch('https://firestore.googleapis.com/v1/projects/' + c.project + '/databases/(default)/documents/' + sp.replace(/\/?$/, '/') + name + '?key=' + c.key, { headers: { Authorization: 'Bearer ' + tok }, cache: 'no-store' });
+    if (r.status === 404) return null; if (!r.ok) throw new Error(name + ': HTTP ' + r.status);
+    var j = await r.json(), st = j.fields && j.fields.json && j.fields.json.stringValue; if (!st) return null;
+    try { return JSON.parse(st); } catch (e) { return null; }
+  }
+  async function jmany(a, names) { var out = [], i = 0; async function w() { while (i < names.length) { var n = names[i++]; var d = await jdoc(a, n); if (Array.isArray(d)) out.push(d); } } await Promise.all([w(), w(), w(), w()]); return out; }
+  function mergeBy(lists, id) { var m = {}; lists.forEach(function (L) { L.forEach(function (x) { if (x && x[id] != null) m[x[id]] = x; }); }); return Object.keys(m).map(function (k) { return m[k]; }); }
+  async function fullLoad(a) {
+    var k = cmKey(a), X = FULL[k]; if (X && (X.busy || (X.at && Date.now() - X.at < 6e5))) return X.busy;
+    X = FULL[k] = { };
+    X.busy = (async function () {
+      var ii = await jdoc(a, 'invoicesIndex'), pi = await jdoc(a, 'paymentsIndex');
+      var iv = await jmany(a, ['invoices'].concat(Object.keys((ii && ii.m) || {}).sort().map(function (x) { return 'invoices_' + x; })));
+      var py = await jmany(a, ['payments'].concat(Object.keys((pi && pi.m) || {}).sort().map(function (x) { return 'payments_' + x; })));
+      var ad = await jdoc(a, 'advanceOrders');
+      X.inv = mergeBy(iv, 'invoice_id'); X.pay = mergeBy(py, 'payment_id'); X.adv = Array.isArray(ad) ? ad : []; X.at = Date.now();
+    })();
+    try { await X.busy; } catch (e) { X.err = e.message; X.at = 0; } finally { X.busy = null; }
+  }
+  function tOf(x) { var t = Date.parse(x.created_at || x.createdAt || x.date || ''); return isNaN(t) ? (+x.invoice_id || +x.payment_id || +x.id || 0) : t; }
+  function fullRec(p, CK) {
+    if (RA[F.app].srv) return '<div class="rcem">AIO میں مکمل ریکارڈ دکان کے فون میں ہے</div>';
+    var X = FULL[cmKey(F.app)];
+    if (!X || X.busy || !X.at) {
+      if (!X || (!X.busy && !X.err)) { var my = SEQ, ap = F.app; fullLoad(ap).then(function () { if (my === SEQ && F.app === ap && F.ct === 'full') draw(); }); }
+      if (X && X.err && !X.busy) { var er = X.err; delete FULL[cmKey(F.app)]; return '<div class="rcbad">❌ پورا ریکارڈ نہیں آیا: ' + E(er) + ' — ٹیب دوبارہ دبائیں</div>'; }
+      return '<div class="rcem">⏳ ایپ کے کلاؤڈ سے «' + E(p.n) + '» کا شروع سے پورا ریکارڈ آ رہا ہے… (سب بل اور وصولیاں — پہلی بار چند سیکنڈ)</div>';
+    }
+    var M = cmGet(p.k) || {}, nm = N(p.n), id = M.id, sup = p.sup;
+    var INV = sup ? [] : X.inv.filter(function (i) { return (id != null && String(i.customer_id) === String(id)) || N(i.customer_name) === nm; }).sort(function (a, b) { return tOf(b) - tOf(a); });
+    var PAY = X.pay.filter(function (y) { var isS = y.party_type === 'supplier'; if (isS !== sup) return false; return (id != null && y.party_id != null && String(y.party_id) === String(id)) || (!sup && id != null && y.customer_id != null && String(y.customer_id) === String(id)) || N(y.party_name || y.customer_name || y.name) === nm; }).sort(function (a, b) { return tOf(b) - tOf(a); });
+    var ADV = sup ? [] : X.adv.filter(function (o) { return N(o.customerName || o.customer_name) === nm; }).sort(function (a, b) { return tOf(b) - tOf(a); });
+    var live = INV.filter(function (i) { return !/void|deleted/.test(i.status || ''); }), voided = INV.length - live.length;
+    var tb = live.reduce(function (s, i) { return s + (+i.grand_total || 0); }, 0);
+    var pin = PAY.filter(function (y) { return !y.deleted && !y.isDeleted; }), tin = 0, tout = 0;
+    pin.forEach(function (y) { if (y.direction === 'out') tout += +y.amount || 0; else tin += +y.amount || 0; });
+    var IT = {}; live.forEach(function (i) { (i.items || []).forEach(function (r) { var n0 = String(r.name || '').trim() + (r.label ? ' (' + r.label + ')' : ''); if (!n0) return; var q = +r.qty || 0, rt = +(r.unitPrice != null ? r.unitPrice : r.price) || 0; var z = IT[n0] || (IT[n0] = { q: 0, a: 0, u: r.unit || '' }); z.q += q; z.a += q * rt + q * (+r.labor || +r.labour || 0); }); });
+    var first = INV.concat(PAY).reduce(function (m, x) { var t = tOf(x); return t && t < m ? t : m; }, Infinity);
+    var fs = F.fs || 'sum';
+    var h = '<div class="rcfull"><div class="rcfh">📚 مکمل ریکارڈ — شروع سے آج تک' + (first < Infinity ? ' <small>(پہلا اندراج ' + bdt(first).slice(0, 10) + ')</small>' : '') + ' <small>ایپ کا کلاؤڈ · ' + hm(X.at) + '</small></div>'
+      + '<div class="rcfs">' + (sup ? '' : '<div><span>🧾 کل بل</span><b>' + live.length + '</b></div><div><span>📦 کل مال</span><b>' + rs(tb) + '</b></div>') + '<div><span>' + (sup ? '💸 کل ادائیگی' : '💵 کل وصولی') + '</span><b>' + rs(sup ? tout : tin) + '</b></div>'
+      + (!sup && tout ? '<div><span>↪️ گاہک کو دیا</span><b>' + rs(tout) + '</b></div>' : '') + (voided ? '<div class="v"><span>🗑️ مٹے بل</span><b>' + voided + '</b></div>' : '') + (M.bal != null ? '<div class="bb"><span>📒 ایپ میں بقایا</span><b>' + rs(M.bal) + '</b></div>' : '') + '</div>';
+    var ST = sup ? [['py', '💸 سب ادائیگیاں', PAY.length], ['kh', '📒 پورا کھاتہ', PAY.length]] : [['sum', '📦 سامان کا خلاصہ', Object.keys(IT).length], ['bl', '🧾 سب بل', INV.length], ['py', '💵 سب وصولیاں', PAY.length], ['bk', '📋 سب بکنگ', ADV.length], ['kh', '📒 پورا کھاتہ', INV.length + PAY.length]];
+    if (!ST.some(function (x) { return x[0] === fs; })) fs = ST[0][0];
+    h += '<div class="rctb">' + ST.map(function (x) { return '<button data-r="fs" data-t="' + x[0] + '" class="' + (x[0] === fs ? 'on' : '') + '">' + x[1] + ' <small>' + x[2] + '</small></button>'; }).join('') + '</div>';
+    if (fs === 'sum') {
+      var ks = Object.keys(IT).sort(function (a, b) { return IT[b].a - IT[a].a; });
+      h += ks.length ? '<table class="rcpt"><tr><th>چیز</th><th>کل مقدار</th><th>کل رقم</th></tr>' + ks.map(function (k2) { return '<tr><td>' + E(k2) + '</td><td class="n">' + nf(IT[k2].q) + (IT[k2].u ? ' <small style="display:inline">' + E(IT[k2].u) + '</small>' : '') + '</td><td class="n">' + nf(IT[k2].a) + '</td></tr>'; }).join('') + '<tr style="font-weight:900"><td>کل</td><td></td><td class="n">' + nf(ks.reduce(function (s2, k2) { return s2 + IT[k2].a; }, 0)) + '</td></tr></table>' : '<div class="rcem">کوئی سامان نہیں</div>';
+    } else if (fs === 'bl') h += INV.length ? INV.slice(0, 300).map(function (i) { return invCard(i, CK, p); }).join('') + (INV.length > 300 ? '<div class="rcem">… پہلے 300 بل (نئے سے پرانے)</div>' : '') : '<div class="rcem">کوئی بل نہیں</div>';
+    else if (fs === 'py') h += PAY.length ? '<table class="rcpt"><tr><th></th><th>تاریخ</th><th>تفصیل</th><th>رقم</th></tr>' + PAY.map(function (y) { var dl = y.deleted || y.isDeleted, out = y.direction === 'out';
+        return '<tr class="' + (dl ? 'del' : '') + '"><td>' + ckBox('p' + y.payment_id, CK).replace(' دیکھ لیا', '') + '</td><td class="n">' + bdt(tOf(y)) + '</td><td>' + (out ? (sup ? '💸 ادائیگی' : '↪️ گاہک کو دیا') : (sup ? '↩️ بیوپاری سے آیا' : '💵 وصولی')) + (y.method ? ' <small style="display:inline">(' + E(y.method) + ')</small>' : '') + (y.balance_before != null && y.balance_after != null ? '<small>بقایا ' + nf(y.balance_before) + ' → ' + nf(y.balance_after) + '</small>' : '') + (y.note ? '<small>' + E(y.note) + '</small>' : '') + (y.received_by || y.by ? '<small>👤 ' + E(y.received_by || y.by) + '</small>' : '') + '</td><td class="n ' + (dl ? '' : out === sup ? 'g' : 'r') + '">' + (dl ? '<s>' + nf(y.amount) + '</s>' : nf(y.amount)) + (+y.discount ? '<small>رعایت ' + nf(y.discount) + '</small>' : '') + '</td></tr>'; }).join('') + '</table>' : '<div class="rcem">کوئی وصولی / ادائیگی نہیں</div>';
+    else if (fs === 'bk') h += ADV.length ? ADV.slice(0, 300).map(function (o) { var it = (o.items || []), s0 = o.status === 'fulfilled' ? ['✅ پوری (بل بن گیا)', 'ok'] : o.status === 'cancelled' || o.deleted ? ['🗑️ ختم / حذف', 'del'] : ['⏳ ' + E(o.status || 'کھلی'), 'op'];
+        return '<div class="rcbill bk ' + s0[1] + '">' + ckBox('o' + o.id, CK) + '<div class="tbh"><b>📋 بکنگ #' + E(o.id) + '</b><div class="bks ' + s0[1] + '">' + s0[0] + '</div></div><div class="tbk"><span>📅 <bdi dir="ltr">' + bdt(tOf(o)) + '</bdi></span>' + (o.employeeName ? '<span>✍️ ' + E(o.employeeName) + '</span>' : '') + '</div>'
+          + '<table class="tbt"><tr><th>چیز</th><th>مقدار</th></tr>' + it.map(function (r) { return '<tr><td>' + E(r.name || '') + '</td><td class="n">' + nf(r.qty) + '</td></tr>'; }).join('') + '</table></div>'; }).join('') : '<div class="rcem">کوئی بکنگ نہیں</div>';
+    else {   /* 📒 پورا کھاتہ — بل (گیا) اور وصولی (آیا)، چلتا بقایا: شروع کا بقایا + بل − وصولی؛ نئی سے پرانی */
+      var EV = [];
+      live.forEach(function (i) { EV.push({ t: tOf(i), d: '🧾 بل' + (i.cust_bill_no || i.bill_no ? ' #' + (i.cust_bill_no || i.bill_no) : '') + ' — ' + (i.items || []).map(function (r) { return (r.name || '') + ' ' + nf(r.qty); }).join('، '), red: +i.grand_total || 0, grn: 0 }); });
+      INV.filter(function (i) { return live.indexOf(i) < 0; }).forEach(function (i) { EV.push({ t: tOf(i), d: '🗑️ بل مٹایا' + (i.cust_bill_no ? ' #' + i.cust_bill_no : '') + ' — Rs ' + nf(i.grand_total) + ' (حساب میں نہیں)', red: 0, grn: 0, del: 1 }); });
+      pin.forEach(function (y) { var out = y.direction === 'out', am = +y.amount || 0, dc = +y.discount || 0;
+        EV.push({ t: tOf(y), d: (out ? (sup ? '💸 ادائیگی' : '↪️ گاہک کو دیا') : (sup ? '↩️ بیوپاری سے آیا' : '💵 وصولی')) + (y.method ? ' (' + y.method + ')' : '') + (dc ? ' + رعایت ' + nf(dc) : '') + (y.note ? ' — ' + y.note : ''), red: sup ? (out ? am + dc : 0) : (out ? am : 0), grn: sup ? (out ? 0 : am) : (out ? 0 : am + dc), ba: y.balance_after }); });
+      EV.sort(function (a, b) { return a.t - b.t; });
+      var run = M.ob || 0, tr = 0, tg = 0;
+      EV.forEach(function (e) { if (sup) run += e.grn - e.red; else run += e.red - e.grn; tr += e.red; tg += e.grn; e.bal = run; });
+      h += '<div class="rckh"><table><thead><tr><th style="background:#334155;width:78px">تاریخ</th><th style="background:#334155">تفصیل</th><th style="background:#dc2626">🟥 ' + (sup ? 'ادائیگی' : 'مال / رقم دی') + '<br><small>(گیا)</small></th><th style="background:#16a34a">🟩 ' + (sup ? 'مال / رقم آئی' : 'وصولی / واپسی') + '<br><small>(آیا)</small></th><th style="background:#1e3a8a">بقایا</th></tr></thead><tbody>'
+        + (M.bal != null ? '<tr class="now"><td colspan="4">💼 ایپ میں اس وقت بقایا</td><td class="n">' + nf(M.bal) + '</td></tr>' : '')
+        + EV.slice().reverse().map(function (e) { return '<tr class="' + (e.del ? 'del' : '') + '"><td class="n">' + bdt(e.t).slice(0, 10) + '<small>' + bdt(e.t).slice(11) + '</small></td><td>' + E(e.d) + (e.ba != null ? '<small>ایپ میں بقایا اس وقت: ' + nf(e.ba) + '</small>' : '') + '</td><td class="n rd">' + (e.red ? nf(e.red) : '') + '</td><td class="n gr">' + (e.grn ? nf(e.grn) : '') + '</td><td class="n bl' + (e.bal > 0.5 ? ' p' : '') + '">' + nf(e.bal) + '</td></tr>'; }).join('')
+        + '<tr class="op"><td colspan="4">💼 شروع کا بقایا (اوپننگ)</td><td class="n">' + nf(M.ob || 0) + '</td></tr>'
+        + '<tr class="tot"><td colspan="2">کل جوڑ (' + EV.length + ' اندراج)</td><td class="n">' + nf(tr) + '</td><td class="n">' + nf(tg) + '</td><td class="n">' + nf(run) + '</td></tr></tbody></table></div>'
+        + (M.bal != null && Math.abs(run - M.bal) > 1 ? '<div class="rcbad" style="margin-top:6px">⚠️ اس حساب (' + rs(run) + ') اور ایپ کے بقایا (' + rs(M.bal) + ') میں فرق ' + rs(M.bal - run) + ' — والٹ / ایڈوانس / ہاتھ سے بقایا بدلنا یا پرانے بل اس فہرست میں نہ ہوں تو ایسا ہوتا ہے</div>' : '');
+    }
+    return h + '</div>';
+  }
+  function invCard(i, CK, p) {   /* 🧾 کلاؤڈ والا اصل بل — تھرمل شکل (billCard جیسی) */
+    var dl = /void|deleted/.test(i.status || ''), it = i.items || [], lab = it.some(function (r) { return +r.labor || +r.labour; }), sum = 0, no = i.cust_bill_no || i.bill_no || i.invoice_no || '';
+    var h = '<div class="rcbill' + (dl ? ' del' : '') + '">' + (dl ? '<div class="rcband del">🗑️ بل مٹایا' + (i.voided_at || i.voidedAt ? ' — ' + E(when(i.voided_at || i.voidedAt)) : '') + (i.voided_by || i.voidedBy ? ' · 👤 ' + E(i.voided_by || i.voidedBy) : '') + '</div>' : '') + ckBox('b' + i.invoice_id, CK)
+      + '<div class="tbh"><b>' + E(RA[F.app].name) + '</b><div>🧾 بل' + (no ? ' نمبر <b dir="ltr">' + E(no) + '</b>' : '') + '</div></div>'
+      + '<div class="tbk"><span>📅 <bdi dir="ltr">' + bdt(tOf(i)) + '</bdi></span><span>👤 ' + E(i.customer_name || p.n) + '</span>' + (i.sold_by ? '<span>✍️ ' + E(i.sold_by) + '</span>' : '') + '</div>'
+      + '<table class="tbt"><tr><th>چیز</th><th>مقدار</th><th>ریٹ</th>' + (lab ? '<th>مزدوری</th>' : '') + '<th>رقم</th></tr>';
+    it.forEach(function (r) { var q = +r.qty || 0, rt = +(r.unitPrice != null ? r.unitPrice : r.price) || 0, lb = +r.labor || +r.labour || 0, am = q * rt + (lab ? q * lb : 0); sum += am;
+      h += '<tr><td>' + E(r.name || '') + (r.label ? ' (' + E(r.label) + ')' : '') + '</td><td class="n">' + nf(q) + (r.unit ? ' <small>' + E(r.unit) + '</small>' : '') + '</td><td class="n">' + nf(rt) + '</td>' + (lab ? '<td class="n">' + nf(lb) + '</td>' : '') + '<td class="n">' + nf(am) + '</td></tr>'; });
+    h += '</table><div class="tbs"><div><span>جوڑ</span><b>' + nf(sum) + '</b></div>' + (+i.discount ? '<div><span>اضافی / رعایت</span><b>' + nf(i.discount) + '</b></div>' : '') + (+i.tax_amount ? '<div><span>ٹیکس</span><b>' + nf(i.tax_amount) + '</b></div>' : '')
+      + '<div class="gt"><span>کل بل</span><b>' + rs(i.grand_total) + '</b></div>' + (i.previous_balance != null ? '<div><span>پچھلا بقایا</span><b>' + rs(i.previous_balance) + '</b></div><div class="gt"><span>کل واجب</span><b>' + rs((+i.previous_balance || 0) + (+i.grand_total || 0)) + '</b></div>' : '')
+      + (i.payment_method ? '<div><span>طریقہ</span><b>' + E(i.payment_method) + '</b></div>' : '') + '</div>';
+    return h + '</div>';
+  }
   function cuPage(k) {
     var p = parties().filter(function (x) { return x.k === k; })[0], CK = ckAll();
     var top = '<div class="rccp"><button data-r="cux" class="rccx">→ سب گاہک</button><button data-r="cupr" class="rccx">🖨️ پرنٹ</button></div>';
     var M = cmGet(k);
     if (!p) { if (!M) return top + '<div class="rcem">اس دن کے ریکارڈ میں یہ گاہک نہیں — دن بدل کر یا «تینوں دن» میں دیکھیں</div>';
       return top + '<div class="rccn"><div class="nm">' + (M.sup ? '🚚 ' : '👤 ') + E(M.n) + '</div>' + (M.bal != null ? '<div class="bl' + (M.bal > 0.5 ? ' r' : '') + '">ایپ میں بقایا: <b dir="ltr">' + rs(M.bal) + '</b></div>' : '') + (M.ph ? '<div class="sb" dir="ltr" style="text-align:right">📞 ' + E(M.ph) + '</div>' : '') + '</div>'
-        + '<div class="rcem">' + ({ 0: 'آج', 1: 'کل', 2: 'پرسوں', 9: 'آج، کل اور پرسوں' })[F.day] + ' اس گاہک کی کوئی حرکت (بل / بکنگ / وصولی) بلیک باکس میں نہیں' + (F.day !== 9 ? ' — اوپر دن «تینوں دن» کر کے دیکھیں' : '') + '</div>'; }
+        + '<div class="rcem" style="padding:10px">' + ({ 0: 'آج', 1: 'کل', 2: 'پرسوں', 9: 'آج، کل اور پرسوں' })[F.day] + ' اس گاہک کی کوئی حرکت بلیک باکس میں نہیں — نیچے شروع سے پورا ریکارڈ:</div>'
+        + '<div data-r="cuv">' + fullRec({ k: k, n: M.n, sup: M.sup, L: [], bal: M.bal }, CK) + '</div>'; }
     if (p.bal == null && M && M.bal != null) { p.bal = M.bal; p.balApp = 1; }
     var BL = grpBy(p.L, function (e) { return e.k === 'bl' || e.k === 'pb'; }), BK = grpBy(p.L, function (e) { return e.k === 'bk'; }), PY = p.L.filter(function (e) { return e.k === 'py' || e.k === 'rc'; }), KB = p.L.filter(function (e) { return balOf(e); }).length;
-    var T = [['bl', '🧾 بل', BL.length], ['bk', '📋 بکنگ', BK.length], ['py', p.sup ? '💸 ادائیگی' : '💵 وصولی', PY.length], ['kh', '📒 کھاتہ', KB], ['all', '📜 سب حرکتیں', p.L.length]];
-    var ct = F.ct || (BL.length ? 'bl' : KB ? 'kh' : PY.length ? 'py' : BK.length ? 'bk' : 'all'); F.ct = ct;
+    var T = [['full', '📚 مکمل ریکارڈ (شروع سے)', ''], ['bl', '🧾 بل', BL.length], ['bk', '📋 بکنگ', BK.length], ['py', p.sup ? '💸 ادائیگی' : '💵 وصولی', PY.length], ['kh', '📒 کھاتہ', KB], ['all', '📜 سب حرکتیں', p.L.length]];
+    var ct = F.ct || (RA[F.app].srv ? (BL.length ? 'bl' : 'all') : 'full'); F.ct = ct;   /* 📚 HD#472: گاہک دبائیں تو پہلے شروع سے پورا ریکارڈ */
     var h = top + '<div data-r="cuv"><div class="rccn"><div class="nm">' + (p.sup ? '🚚 ' : '👤 ') + E(p.n) + '</div>'
       + (p.bal != null ? '<div class="bl' + (p.bal > 0.5 ? ' r' : '') + '">' + (p.balApp ? 'ایپ میں بقایا' : 'اس وقت بقایا') + ': <b dir="ltr">' + rs(p.bal) + '</b></div>' : '<div class="bl">اس دن بقایا نہیں بدلا</div>')
       + '<div class="sb">' + E(RA[F.app].name) + ' · ' + ({ 0: 'آج', 1: 'کل', 2: 'پرسوں', 9: 'تینوں دن' })[F.day] + ' · آخری حرکت ' + tt(p.t) + (p.del ? ' · <b class="cdl">🗑️ ' + p.del + ' بل مٹا</b>' : '') + (p.res ? ' · <b class="crs">↩️ ' + p.res + ' بل واپس</b>' : '') + '</div></div>'
-      + '<div class="rctb">' + T.map(function (x) { return '<button data-r="ct" data-t="' + x[0] + '" class="' + (x[0] === ct ? 'on' : '') + '">' + x[1] + ' <small>' + x[2] + '</small></button>'; }).join('') + '</div>';
+      + '<div class="rctb">' + T.filter(function (x) { return x[0] !== 'full' || !RA[F.app].srv; }).map(function (x, n) { return (n === 1 ? '<span class="rcsep">⏱️ بلیک باکس (' + ({ 0: 'آج', 1: 'کل', 2: 'پرسوں', 9: '3 دن' })[F.day] + '):</span>' : '') + '<button data-r="ct" data-t="' + x[0] + '" class="' + (x[0] === ct ? 'on' : '') + (x[0] === 'full' ? ' big' : '') + '">' + x[1] + ' <small>' + x[2] + '</small></button>'; }).join('') + '</div>';
     if (ct === 'bl') h += BL.length ? BL.map(function (G) { return billCard(G, CK, p); }).join('') : '<div class="rcem">اس دن کوئی بل نہیں</div>';
     else if (ct === 'bk') h += BK.length ? BK.map(function (G) { return bookCard(G, CK); }).join('') : '<div class="rcem">اس دن کوئی بکنگ نہیں</div>';
     else if (ct === 'py') h += PY.length ? payTable(PY, CK) : '<div class="rcem">اس دن کوئی وصولی / ادائیگی نہیں</div>';
     else if (ct === 'kh') h += khata(p);
+    else if (ct === 'full') h += fullRec(p, CK);
     else h += p.L.map(lineHTML).join('');
     return h + '</div>';
   }
