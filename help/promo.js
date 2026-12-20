@@ -862,35 +862,46 @@
     var L = LX.byPhone[c.p] || [], n = L.length, last = 0; L.forEach(function (l) { if (l.t > last) last = l.t; });
     if (S.edit === c.p) return editBox(c);
     return '<div class="pmC' + (n ? ' sent' : '') + (c.x ? ' no' : '') + '"><div><b>' + esc(c.n) + '</b>' + (c.o && c.o !== c.n ? ' <small>(' + esc(c.o) + ')</small>' : '') + '</div>' +
-      '<div class="pmM"><span class="ltr">' + showNum(c.p) + '</span>' + (c.g ? ' · 🏷️ ' + esc(c.g) : '') + (c.s ? ' · ✍️ ' + esc(c.s) : '') + (n ? ' · 📤 ' + n + ' بار، آخری ' + when(last) : '') + (c.x ? ' · 🚫 دوبارہ نہ بھیجیں' : '') + '</div>' +
+      '<div class="pmM"><span class="ltr">' + showNum(c.p) + '</span>' + (c.g ? ' · 🏷️ ' + esc(c.g) : '') + (c.s ? ' · ✍️ ' + esc(c.s) : '') + (n ? ' · <button class="pmB gry sm" data-pm="chist" data-p="' + c.p + '">📜 ' + n + ' بار · آخری ' + when(last) + '</button>' : '') + (c.x ? ' · 🚫 دوبارہ نہ بھیجیں' : '') + '</div>' +
       '<div class="pmAc"><button class="pmB gry sm" data-pm="ed" data-p="' + c.p + '">✏️ نام بدلیں</button>' +
       '<button class="pmB gry sm" data-pm="nx" data-p="' + c.p + '">' + (c.x ? '↩️ بھیجنا کھولیں' : '🚫 دوبارہ نہ بھیجیں') + '</button>' +
-      '<button class="pmB gry sm" data-pm="cdel" data-p="' + c.p + '">🗑️</button></div></div>';
+      '<button class="pmB gry sm" data-pm="cdel" data-p="' + c.p + '">🗑️</button></div>' + (S.ch === c.p ? hList(LX.byPhone[c.p] || [], 'اس نمبر پر ابھی کچھ نہیں بھیجا گیا۔') : '') + '</div>';
   }
 
   /* ───── 🗂️ اشتہار ───── */
   function renderA() { renderA0(); thumbs(); mkMount(); }
   /* HD#462 (مالک کا حکم): «🖼 اپنا پوسٹر خود بنائیں» Promo کے اندر — بنا پوسٹر یہیں اشتہار بن کر کنٹیکٹس / گروپس / واٹس ایپ کے اسی نظام سے جاتا ہے */
   function mkMount() { try { var h = $('#pmMkHost'); if (h && window.PBTPosterMake && !h.querySelector('#pbtMkBar')) window.PBTPosterMake.mount(h); } catch (e) {} }
+  /* HD#463 (مالک کا حکم): پوسٹر کے لیے لمبا «➕ نیا اشتہار» فارم نہیں — ایک ٹچ میں ایپ چنیں، اشتہار خود بنے، سیدھا «📤 بھیجنا» */
   function addPoster(blob, title) {
     if (!blob) return false;
     if (!root) open('a'); if (!root) return false;
     var f = blob instanceof File ? blob : new File([blob], (String(title || 'poster').replace(/[\\/:*?"<>|\s]+/g, '-').slice(0, 30) || 'poster') + (/png/.test(blob.type) ? '.png' : '.jpg'), { type: blob.type || 'image/png' });
-    S.back = ''; mdClear(); S.np = { app: S.aq || D.g.app || '', kind: 'poster' }; S.adEdit = ''; tab('a');
-    S.md = { blob: f, n: f.name, t: f.type, s: f.size, u: URL.createObjectURL(f) };
-    var bx = $('#pmMedBox'); if (bx) { bx.innerHTML = medBox(); thumbs(); }
-    var t = $('#pmAtitle'); if (t && !t.value.trim()) t.value = String(title || '').slice(0, 80);
-    var k = $('#pmAkind'); if (k) k.value = 'poster';
-    var bd = $('#pmBody'); if (bd) bd.scrollTop = 0;
-    toast('🖼️ پوسٹر لگ گیا — ایپ چنیں، میسج لکھیں اور «✅ محفوظ» دبائیں؛ پھر «📤 بھیجنا» یا «👥 گروپس» سے بھیجیں');
+    var old = root.querySelector('#pmMkApp'); if (old) old.remove();
+    var apps = appList(), d = document.createElement('div'); d.id = 'pmMkApp';
+    d.style.cssText = 'position:absolute;inset:0;z-index:50;background:rgba(15,23,42,.6);display:flex;align-items:flex-end;justify-content:center';
+    d.innerHTML = '<div style="background:#fff;border-radius:18px 18px 0 0;width:100%;max-width:560px;max-height:80vh;overflow:auto;padding:14px;box-sizing:border-box">' +
+      '<div class="pmLn"><b style="flex:1;font-size:18px">🖼️ یہ پوسٹر کس ایپ کا ہے؟</b><button class="pmB gry sm" data-mkapp="">✖</button></div>' +
+      '<div class="pmM" style="margin:4px 0 10px">ایپ دبائیں — اشتہار خود بن جائے گا اور «📤 بھیجنا» کھل جائے گا</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px">' + apps.map(function (a) { return '<button class="pmB ' + (a.id === (D.g.app || '') ? 'grn' : 'blue') + '" data-mkapp="' + esc(a.id) + '">' + esc(a.ur || a.en) + '</button>'; }).join('') + '</div></div>';
+    root.appendChild(d);
+    d.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mkapp]'); if (!b && e.target !== d) return; d.remove();
+      var app = b ? b.getAttribute('data-mkapp') : ''; if (!app) return;
+      var id = uid(), tt = String(title || '').trim().slice(0, 80) || ('پوسٹر — ' + appName(app));
+      mPut(id, f).then(function () {
+        D.a.push({ id: id, app: app, kind: 'poster', title: tt, link: '', tx: ['', '', ''], rot: 0, m: { n: f.name, t: f.type, s: f.size }, pu: '' });
+        saveA(); D.g.app = app; S.ap = app; S.ak = 'poster'; S.sel = {}; S.sel[id] = 1; D.g.sel = [id]; saveG();
+        tab('s'); toast('✅ پوسٹر اشتہار بن گیا — اب بندہ چن کر بھیجیں (یا «👥 گروپس»)');
+      }).catch(function () { toast('⚠️ پوسٹر محفوظ نہیں ہو سکا — فون میں جگہ کم ہو سکتی ہے'); });
+    });
     return true;
   }
   window.PBTPromoAddPoster = function (blob, title) { try { if (!(typeof Store !== 'undefined' && Store.isOwner && Store.isOwner())) return false; } catch (e) { return false; } return addPoster(blob, title); };
   function renderA0() {
-    var b = $('#pmBody'), apps = appList(), shown = D.a.filter(function (a) { return !S.aq || a.app === S.aq; });
+    var b = $('#pmBody'), apps = appList(); S.aq = ''; var shown = D.a;
     var html = '<div id="pmMkHost"></div><div class="pmCard"><div class="pmRow"><button class="pmB blue" data-pm="anew">➕ نیا اشتہار (گیلری سے بھی)</button><button class="pmB gry" data-pm="hvimp">📥 ہیلپ ڈیسک کی ویڈیوز' + (hvNew().length ? ' (' + hvNew().length + ' نئی)' : '') + '</button></div>' +
-      '<select class="pmIn" data-pmc="aq"><option value="">📱 سب ایپس</option>' + apps.map(function (a) { return '<option value="' + esc(a.id) + '"' + (S.aq === a.id ? ' selected' : '') + '>' + esc(a.ur || a.en) + '</option>'; }).join('') + '</select>' +
-      '<div class="pmM">ہر اشتہار میں 3 متبادل متن رکھ سکتے ہیں — باری باری استعمال ہوں گے؛ متن میں <span class="ltr">{نام}</span> کی جگہ بندے کا نام آئے گا۔</div></div>';
+      '</div>';   /* HD#463 (مالک کا حکم): «📱 سب ایپس» والا ڈبہ اور نوٹ ہٹا — صرف صاف پوسٹر / اشتہار */
     if (S.adEdit !== null) html += adForm();
     if (!shown.length && S.adEdit === null) html += '<div class="pmCard pmEmpty">ابھی کوئی اشتہار نہیں — «➕ نیا اشتہار» دبائیں۔</div>';
     var byApp = {}; shown.forEach(function (a) { (byApp[a.app] = byApp[a.app] || []).push(a); });
@@ -978,7 +989,8 @@
       '<button class="pmB gry sm" data-pm="sendx" data-p="' + c.p + '" title="نام / میسج بدل کر یا فائل کے ساتھ">' + (selAds().some(hasF) ? '📎' : '✍️') + '</button>' +
       (bx === 'box' ? '<button class="pmB gry sm" data-pm="back" data-p="' + c.p + '">↩️ نارمل میں</button>' : '') +
       '<button class="pmB gry sm" data-pm="ed" data-p="' + c.p + '">✏️</button>' +
-      '<button class="pmB gry sm" data-pm="cdel" data-p="' + c.p + '">🗑️</button></div>' + (tg ? '<div>' + tg + '</div>' : '') + '</div>';
+      '<button class="pmB gry sm" data-pm="cdel" data-p="' + c.p + '">🗑️</button></div>' + (tg ? '<div>' + tg + '</div>' : '') +
+      (L.length ? '<button class="pmB gry sm" data-pm="chist" data-p="' + c.p + '">📜 ' + L.length + ' بار بھیجا — تفصیل</button>' : '') + (S.ch === c.p ? hList(L, '') : '') + '</div>';
   }
   function listS() {
     var el = $('#pmSl'); if (!el) return;
@@ -1338,6 +1350,22 @@
   function normGroup(x) { return { id: String(x.id || uid()), pf: PFM[x.pf] ? x.pf : 'ot', n: String(x.n || '').slice(0, 100), u: String(x.u || '').slice(0, 400), cat: String(x.cat || '').slice(0, 60), t: +x.t || Date.now() }; }
   function normQ(x) { return { g: String(x.g), gn: String(x.gn || ''), pf: PFM[x.pf] ? x.pf : 'ot', a: String(x.a || ''), d: String(x.d || ''), dt: String(x.dt || ''), k: String(x.k || ''), t: +x.t }; }
   function saveR() { return sv(K_R, D.r); }
+  /* HD#463 (مالک کا حکم): ہر کنٹیکٹ / ہر گروپ کی پوری تفصیل — کس ایپ کے کتنے، کون سا اشتہار / میسج / پوسٹر / ویڈیو کتنی بار، آخری کب */
+  function hList(L0, empty, undoG) {
+    var L = L0.slice().sort(function (a, b) { return b.t - a.t; });
+    if (!L.length) return '<div class="pmWho pmM">' + empty + '</div>';
+    var byA = {}, by = {}, ord = [], kc = {};
+    L.forEach(function (q) { byA[q.a] = (byA[q.a] || 0) + 1; kc[q.k] = (kc[q.k] || 0) + 1; if (!by[q.d]) { by[q.d] = []; ord.push(q.d); } by[q.d].push(q); });
+    return '<div class="pmWho pmHist"><div class="pmM"><b>📊 کل ' + L.length + ' بار</b> · ' + Object.keys(byA).map(function (a) { return '📱 ' + esc(appName(a)) + ': ' + byA[a]; }).join(' · ') + '<br>' +
+      Object.keys(kc).map(function (k) { return (KINDS[k] || k) + ': ' + kc[k]; }).join(' · ') + '<br>🕒 آخری بار: ' + fullDt(L[0].t) + '</div>' +
+      ord.map(function (d) {
+        var l = by[d], f = l[0];
+        return '<div class="pmM" style="border-top:1px solid #e2e8f0;padding-top:6px;margin-top:6px"><b>' + (KINDS[f.k] || '').split(' ')[0] + ' ' + esc(f.dt || '(بغیر عنوان)') + '</b> · 📱 ' + esc(appName(f.a)) + '<br>' +
+          (l.length > 1 ? '⚠️ <b>' + l.length + ' بار</b> ایک جیسا بھیجا' : '1 بار') + ' · آخری: ' + fullDt(f.t) +
+          (l.length > 1 ? '<br>اس سے پہلے: ' + l.slice(1, 6).map(function (x) { return fullDt(x.t); }).join(' · ') + (l.length > 6 ? ' …' : '') : '') +
+          (undoG ? '<br><button class="pmB gry sm" data-pm="gundo" data-g="' + esc(undoG) + '" data-d="' + esc(d) + '">↩️ آخری ریکارڈ ہٹائیں</button>' : '') + '</div>';
+      }).join('') + '</div>';
+  }
   function reindexQ() {
     var tk = dayKey(Date.now());
     QX = { k: {}, g: {} };
@@ -1453,22 +1481,12 @@
     });
     var id = esc(g.id);
     return '<div class="pmC' + (anyToday ? ' sent' : (allNew ? ' ok' : '')) + '"><div class="pmLn"><div class="pmNm"><b>' + pfIc(g.pf) + ' ' + esc(g.n) + '</b>' + (g.cat ? ' <span class="pmTg">' + esc(g.cat) + '</span>' : '') + '</div></div>' +
-      st + '<div class="pmM">📤 اس گروپ میں کل ' + tot + ' پوسٹ' + (g.u ? ' · 🔗 اصل لنک محفوظ' : '') + '</div>' +
+      st + '<div class="pmM">' + (tot ? '<button class="pmB gry sm" data-pm="ghist" data-id="' + id + '">📜 اس گروپ میں کل ' + tot + ' — تفصیل</button>' : '📤 اس گروپ میں ابھی کچھ نہیں') + (g.u ? ' · 🔗 اصل لنک محفوظ' : '') + '</div>' +
       '<div class="pmAc"><button class="pmB grn sm" data-pm="gopen" data-id="' + id + '">📂 کھولیں اور بھیجیں</button><button class="pmB gry sm" data-pm="ghist" data-id="' + id + '">📜 ریکارڈ</button><button class="pmB gry sm" data-pm="ged" data-id="' + id + '">✏️</button><button class="pmB gry sm" data-pm="gdel" data-id="' + id + '">🗑️</button></div>' +
       (S.gh === g.id ? gHist(g) : '') + '</div>';
   }
-  function gHist(g) {
-    var L = (QX.g[g.id] || []).slice().sort(function (a, b) { return b.t - a.t; });
-    if (!L.length) return '<div class="pmWho pmM">اس گروپ میں ابھی کچھ نہیں بھیجا گیا۔</div>';
-    var by = {}, ord = [];
-    L.forEach(function (q) { if (!by[q.d]) { by[q.d] = []; ord.push(q.d); } by[q.d].push(q); });
-    return '<div class="pmWho">' + ord.map(function (d) {
-      var l = by[d], f = l[0];
-      return '<div class="pmM"><b>' + (KINDS[f.k] || '').split(' ')[0] + ' ' + esc(f.dt) + '</b> · 📱 ' + esc(appName(f.a)) + '<br>' + l.length + ' بار · آخری: ' + fullDt(f.t) +
-        (l.length > 1 ? '<br>اس سے پہلے: ' + l.slice(1, 5).map(function (x) { return fullDt(x.t); }).join(' · ') : '') +
-        '<br><button class="pmB gry sm" data-pm="gundo" data-g="' + esc(g.id) + '" data-d="' + esc(d) + '">↩️ آخری ریکارڈ ہٹائیں</button></div>';
-    }).join('') + '</div>';
-  }
+  function gHist(g) { return hList(QX.g[g.id] || [], 'اس گروپ میں ابھی کچھ نہیں بھیجا گیا۔', g.id); }   /* HD#463: ایپ وار گنتی کے ساتھ */
+
 
   /* میسج + گروپ کھولنے کی شیٹ */
   function gsText() {
@@ -1668,6 +1686,7 @@
       if (!confirm('گروپ «' + g.n + '» ہٹائیں؟ (بھیجنے کا ریکارڈ رہے گا)')) return;
       D.r = D.r.filter(function (x) { return x.id !== g.id; }); saveR(); renderG();
     },
+    chist: function (t) { var p = t.getAttribute('data-p'); S.ch = S.ch === p ? '' : p; refList(); },   /* HD#463 */
     ghist: function (t) { var id = t.getAttribute('data-id'); S.gh = S.gh === id ? '' : id; renderG(); },
     gundo: function (t) {
       var g = t.getAttribute('data-g'), d = t.getAttribute('data-d'), bi = -1, bt = 0;
