@@ -313,11 +313,11 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   function chip(s) {
     switch (s.k) {
       case 'life': return ['u', '✅ ♾️ لائف ٹائم'];
-      case 'act': return [s.left <= 7 ? 'r' : s.left <= 15 ? 'd' : 'u', (s.left <= 15 ? '⚠️ ' : '✅ ') + s.left + ' دن باقی'];   /* HD2211SU163: 15 دن سے کم پیلا، 7 سے کم لال */
+      case 'act': return [s.left <= 3 ? 'r' : 'u', (s.left <= 3 ? '⚠️ ' : '✅ ') + s.left + ' دن باقی'];   /* HD2211SU163: 15 دن سے کم پیلا، 7 سے کم لال */
       case 'rev': return ['r', '⛔ معطل'];
       case 'exp': return ['d', '⌛ ختم ' + dmy(s.exp)];
       case 'trial': return ['t', '🎁 ٹرائل ' + s.left + ' دن باقی'];
-      case 'app': return [s.left <= 7 ? 'r' : s.left <= 15 ? 'd' : 'u', (s.left <= 15 ? '⚠️ ' : '✅ ') + s.left + ' دن باقی (ایپ میں پرانا پیکج)'];
+      case 'app': return [s.left <= 3 ? 'r' : 'u', (s.left <= 3 ? '⚠️ ' : '✅ ') + s.left + ' دن باقی (ایپ میں پرانا پیکج)'];
       default: return s.extra ? ['d', '🗂️ فالتو — ٹرائل ختم'] : ['r', '🚫 ٹرائل ختم'];
     }
   }
@@ -438,17 +438,17 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       if (s.k === 'rev') { cls = 'r'; head = '⛔ اس ID کا پیکج معطل ہے'; }
       else if (s.k === 'exp') { cls = 'd'; head = '⌛ پیکج ختم ہو چکا'; }
       else { cls = 'u'; head = '✅ پیکج چل رہا ہے'; }
-      if (s.k === 'exp' || (s.k === 'act' && s.left <= 15)) btn = '<div class="aRow" style="margin-top:8px"><button class="aBtn grn" data-a="trialmsg" data-v="' + esc(w.aio) + '">💬 پیکج کی یاد دہانی (پوسٹر)</button></div>';
+      if (s.k === 'exp' || (s.k === 'act' && s.left <= 3)) btn = '<div class="aRow" style="margin-top:8px"><button class="aBtn grn" data-a="trialmsg" data-v="' + esc(w.aio) + '">💬 پیکج کی یاد دہانی (پوسٹر)</button></div>';
       rows.push('📦 پیکج: <b>' + nm + '</b> · 📱 ' + (e.devices || 1) + ' فون');
       rows.push('📅 ایکٹیویٹ ہوا: <b>' + dmy(at) + '</b>' + (at ? ' ' + hm(at) : ''));
       if (e.life) rows.push('♾️ ایکسپائری: <b>لائف ٹائم</b>');
       else rows.push('⏳ ایکسپائری: <b>' + dmy(e.exp) + '</b> · ' + (s.k === 'act' ? 'باقی <b>' + s.left + ' دن</b>' : 'ختم ہوئے <b>' + Math.abs(dayLeft(e.exp)) + ' دن</b> ہو گئے'));
       if (!own1) rows.push('ℹ️ یہ پیکج اس بندے کی جی میل / موبائل کی چابی سے ہے');
     } else if (s.k === 'app') {
-      cls = s.left <= 7 ? 'r' : s.left <= 15 ? 'd' : 'u'; head = '✅ ایپ میں پرانا پیکج چل رہا ہے — ' + s.left + ' دن باقی';
+      cls = s.left <= 3 ? 'r' : 'u'; head = '✅ ایپ میں پرانا پیکج چل رہا ہے — ' + s.left + ' دن باقی';
       rows.push('⏳ ایکسپائری: <b>' + dmy(s.exp) + '</b> · باقی <b>' + s.left + ' دن</b> <small>(ایپ کا اپنا پرانا کوڈ والا پیکج — یہاں سے نیا پیکج لگائیں تو آگے سے جڑے گا، پرانا کم نہیں ہو گا)</small>');
       rows.push('📥 ' + IDN() + ' بنی: <b>' + dmy(w.made) + '</b>');
-      if (s.left <= 15) btn = '<div class="aRow" style="margin-top:8px"><button class="aBtn grn" data-a="trialmsg" data-v="' + esc(w.aio) + '">💬 پیکج کی یاد دہانی (پوسٹر)</button></div>';
+      if (s.left <= 3) btn = '<div class="aRow" style="margin-top:8px"><button class="aBtn grn" data-a="trialmsg" data-v="' + esc(w.aio) + '">💬 پیکج کی یاد دہانی (پوسٹر)</button></div>';
     } else if (s.k === 'trial') {
       cls = 't'; head = '🎁 ٹرائل چل رہا ہے — ' + s.left + ' دن باقی';
       rows.push('📥 ڈاؤن لوڈ (ID بنی): <b>' + dmy(w.made) + '</b> · ٹرائل ختم ہو گا: <b>' + dmy(s.exp) + '</b> <small>(ٹرائل ' + TD() + ' دن)</small>');
@@ -542,9 +542,9 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       e = s.ent; const pi = pkInfo(e), at = actAt(e);
       cls = s.k === 'rev' ? 'r' : s.k === 'exp' ? 'd' : 'u';
       txt = '📦 <b>' + esc(pi.name || '—') + '</b>' + (pi.price ? ' · 💰 Rs ' + esc(pi.price) : '') + ' · ' + (s.k === 'life' ? '♾️ لائف ٹائم' : s.k === 'act' ? '✅ ' + s.left + ' دن باقی' : s.k === 'rev' ? '⛔ معطل' : '⌛ ختم') + (at ? ' · 📅 ' + dmy(at) : '') + (e.life ? '' : ' → ' + dmy(e.exp));
-      if (s.k === 'exp' || (s.k === 'act' && s.left <= 15)) btn = bt('trialmsg', '💬', 'grn');
+      if (s.k === 'exp' || (s.k === 'act' && s.left <= 3)) btn = bt('trialmsg', '💬', 'grn');
       if (s.k === 'exp' || s.k === 'rev') btn += bt('adel', '🗑️', 'red');
-    } else if (s.k === 'app') { cls = s.left <= 7 ? 'r' : s.left <= 15 ? 'd' : 'u'; txt = (s.left <= 15 ? '⚠️ ' : '✅ ') + s.left + ' دن باقی (ایپ میں پرانا پیکج) · ختم ' + dmy(s.exp); if (s.left <= 15) btn = bt('trialmsg', '💬', 'grn'); }
+    } else if (s.k === 'app') { cls = s.left <= 3 ? 'r' : 'u'; txt = (s.left <= 3 ? '⚠️ ' : '✅ ') + s.left + ' دن باقی (ایپ میں پرانا پیکج) · ختم ' + dmy(s.exp); if (s.left <= 3) btn = bt('trialmsg', '💬', 'grn'); }
     else if (s.k === 'trial') { cls = 't'; txt = '🎁 ٹرائل ' + s.left + ' دن باقی · ختم ' + dmy(s.exp); btn = bt('trialmsg', '💬', 'grn') + bt('adel', '🗑️', 'red'); }
     else if (s.extra) { cls = 'd'; txt = '🗂️ فالتو ID'; btn = bt('adel', '🗑️', 'red'); }
     else { cls = 'r'; txt = '🚫 ٹرائل ختم ' + dmy(s.exp); btn = bt('trialmsg', '💬', 'grn') + bt('adel', '🗑️', 'red'); }
@@ -979,7 +979,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
           ENTS = l.list || []; AIDS = n.list || []; buildGroups();
           AIDS.forEach(a => { const s = idState(a); if (!s || s.extra) return;
             const base = { ap, nm, aio: a.aio, name: a.name || a.aio, mob: a.mobile || '' };
-            if ((s.k === 'act' || s.k === 'app') && s.left <= 7) out.pk.push(Object.assign({ left: s.left, pkg: (s.ent && s.ent.pkgName) || (s.k === 'app' ? 'ایپ کا پیکج' : 'پیکج') }, base));
+            if ((s.k === 'act' || s.k === 'app') && s.left <= 3) out.pk.push(Object.assign({ left: s.left, st: s, idn: IDN(), pname: a.name || '', pkg: (s.ent && s.ent.pkgName) || (s.k === 'app' ? 'ایپ کا پیکج' : 'پیکج') }, base));
             else if (s.k === 'trial' && s.left <= 2) out.tr.push(Object.assign({ left: s.left, pkg: 'ٹرائل' }, base));   /* HD#377 (#676): سبز پٹی میں صرف ٹرائل ختم یا 1–2 دن باقی */
             else if (s.k === 'tend' && s.exp && now - s.exp <= 7 * 864e5) out.tr.push(Object.assign({ left: dayLeft(s.exp), pkg: ap === 'FM' && a.exp0 ? 'پیکج ختم' : 'ٹرائل ختم', end: true }, base));
             if ((a.made || 0) > now - 7 * 864e5) out.su.push(Object.assign({ left: -Math.floor((now - a.made) / 864e5), pkg: 'سائن اپ ' + dmy(a.made), made: a.made }, base));
@@ -1026,6 +1026,29 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     document.body.appendChild(m);
     setTimeout(() => { const off = e => { if (!m.contains(e.target) && !e.target.closest('.tkL')) { m.remove(); document.removeEventListener('click', off, true); } }; document.addEventListener('click', off, true); }, 0);
   }
+  /* HD#456 (#787، عبدالحفیظ): پیکج کی لال پٹی — 7 / 15 دن والا نظام ختم۔ صرف 3 اور 2 دن باقی ہوں تو دن میں ایک بار (ایپ کھلنے پر، ~1 منٹ) نظر آئے اور پھر ہٹ جائے؛
+     آخری دن (1 دن یا کم) پٹی سارا دن مستقل چلے۔ ایک بار دکھ چکی اطلاع (ایپ + ID + باقی دن) اسی دن دوبارہ ایپ کھولنے پر نہیں آتی۔ */
+  const TKSHOW = 60e3, TKSS = {};
+  function tkSeenGet() { const d = new Date(), t = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); try { const o = JSON.parse(localStorage.getItem('pbthd_tkseen') || '{}') || {}; return o.d === t && Array.isArray(o.k) ? { d: t, k: o.k } : { d: t, k: [] }; } catch (e) { return { d: t, k: [] }; } }
+  const TKPREV = tkSeenGet().k;
+  function tkPkShow(x, mark) {
+    if (x.left <= 1) return true;
+    const key = x.ap + '|' + x.aio + '|' + x.left;
+    if (TKPREV.indexOf(key) >= 0) return false;
+    const now = Date.now();
+    if (!TKSS[key]) {
+      if (!mark) return true;
+      TKSS[key] = now;
+      try { const s = tkSeenGet(); if (s.k.indexOf(key) < 0) s.k.push(key); localStorage.setItem('pbthd_tkseen', JSON.stringify(s)); } catch (e) {}
+      setTimeout(() => { try { const b = document.getElementById('tkBar'); if (b) b.dataset.h = ''; tkDraw(); } catch (e) {} }, TKSHOW + 500);
+    }
+    return now - TKSS[key] < TKSHOW;
+  }
+  /* 3 دن والے کا تیار پوسٹر + پیغام (ہر ایپ کی اپنی زبان: اردو ایپ اردو، AIO / FFPOS / Direct انگلش) */
+  function tkMsg(key) {
+    const x = (TK.pk || []).find(p => p.ap + '|' + p.aio === key); if (!x || !window.PBTRemind) return;
+    try { window.PBTRemind.open({ app: x.ap, name: x.pname || '', aio: x.aio, idn: x.idn, st: x.st, mobile: waNum(x.mob) || x.mob }); } catch (e) {}
+  }
   function tkDraw() {
     let b = document.getElementById('tkBar');
     if (!window.Store || !Store.isOwner || !Store.isOwner()) { if (b) { b.remove(); document.body.style.paddingTop = ''; } document.documentElement.style.setProperty('--tkH', '0px'); return; }
@@ -1035,6 +1058,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       b = document.createElement('div'); b.id = 'tkBar'; b.dir = 'rtl';
       b.addEventListener('click', ev => {
         const rvi = ev.target.closest('[data-rv]'); if (rvi) { const [ra, rr] = rvi.dataset.rv.split('|'); try { window.hdRevOpen(ra, rr); } catch (e) {} return; }   /* ⭐ HD#425 */
+        const mgi = ev.target.closest('[data-tkmsg]'); if (mgi) { tkMsg(mgi.dataset.tkmsg); return; }   /* HD#456: 3 دن والے کا تیار پوسٹر */
         const awi = ev.target.closest('[data-awi]'); if (awi) { try { openDetail(awi.dataset.awi); } catch (e) {} return; }   /* HD#385 */
         if (ev.target.closest('[data-aw]')) { try { O.tab = 'awc'; O.app = ''; go('#/owner'); } catch (e) {} return; }
         if (ev.target.closest('.tkE')) { try { localStorage.setItem('pbthd_tkhide', tkHidden() ? '0' : '1'); } catch (e) {} b.dataset.h = ''; tkDraw(); return; }
@@ -1045,16 +1069,16 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       document.body.appendChild(b);
     }
     /* HD0312TH284 (مالک کا مشورہ #535): پٹیاں ایپ کے حساب سے — اوپر «📱 ایپ ▾» سے ایک ایپ چنیں (یا ہیلپ ڈیسک کی «All apps» فہرست میں جو ایپ چنی ہو وہی خود)؛ «سب ایپس» ہوں تو بھی ہر ایپ کے گاہک الگ گروپ میں، ایپ کا نام آگے */
-    const selAp = tkSel(), TKF = {}; TK_ROWS.forEach(r => { const L = (TK[r[0]] || []).filter(x => !selAp || x.ap === selAp); TKF[r[0]] = selAp ? L : TK_APPS.flatMap(([a]) => L.filter(x => x.ap === a)); });
+    const selAp = tkSel(), TKF = {}, hide0 = tkHidden(); let pkHid = 0; TK_ROWS.forEach(r => { let L = (TK[r[0]] || []).filter(x => !selAp || x.ap === selAp); if (r[0] === 'pk') { const n0 = L.length; L = L.filter(x => tkPkShow(x, !hide0)); pkHid = n0 - L.length; } TKF[r[0]] = selAp ? L : TK_APPS.flatMap(([a]) => L.filter(x => x.ap === a)); });
     const hide = tkHidden(), rows = TK_ROWS.filter(r => TKF[r[0]].length);
     b.classList.toggle('min', hide);
     const apNm = selAp ? (TK_APPS.find(x => x[0] === selAp) || [0, selAp])[1] : 'سب ایپس', chip = '<span class="tkA">📱 ' + esc(apNm) + ' ▾</span>';
-    const it = x => '<span class="tkI" data-tk="' + esc(x.ap + '|' + x.aio) + '">' + (selAp ? '' : '<b style="background:rgba(255,255,255,.22);border-radius:6px;padding:1px 5px">' + esc(x.nm) + '</b> ') + esc(x.name) + (x.mob ? ' · <b>' + esc(aPh(x.mob)) + '</b>' : '') + ' · ' + esc(x.pkg || '') + (x.made ? '' : ' — ' + (x.end ? (x.left === 0 ? 'آج ختم' : Math.abs(x.left) + ' دن پہلے ختم') : x.left <= 0 ? 'آج ختم' : x.left + ' دن')) + '</span>';
+    const it = x => '<span class="tkI" data-tk="' + esc(x.ap + '|' + x.aio) + '">' + (selAp ? '' : '<b style="background:rgba(255,255,255,.22);border-radius:6px;padding:1px 5px">' + esc(x.nm) + '</b> ') + esc(x.name) + (x.mob ? ' · <b>' + esc(aPh(x.mob)) + '</b>' : '') + ' · ' + esc(x.pkg || '') + (x.made ? '' : ' — ' + (x.end ? (x.left === 0 ? 'آج ختم' : Math.abs(x.left) + ' دن پہلے ختم') : x.left <= 0 ? 'آج ختم' : x.left === 1 && x.st ? '⚠️ آخری دن' : x.left + ' دن')) + (x.st ? ' <b data-tkmsg="' + esc(x.ap + '|' + x.aio) + '" title="پوسٹر" style="background:rgba(255,255,255,.25);border-radius:6px;padding:1px 6px">💬</b>' : '') + '</span>';
     /* HD#385 (مالک کا حکم): 🛰️ AWC کی پٹی بھی انہی باریک پٹیوں کے ساتھ — ہیلپ ڈیسک کھلتے ہی سامنے؛ سب ایپس کی خبریں اکٹھی (ایپ چننے سے نہیں بدلتی)؛ خبر دبائیں تو وہی مسئلہ، نام دبائیں تو AWC ٹیب */
     const AW = tkAw(), cf = tkCfg(); let R2 = [];
     if (!hide) {
       R2 = rows.map(r => { const L = TKF[r[0]], c = cf[r[0]]; return ['<div class="tkR" style="background:' + r[2] + '">', '<span class="tkL" data-k="' + r[0] + '">' + r[1] + ' ' + L.length + ' ⚙️</span><div class="tkW"><span class="tkT" style="color:' + r[3] + ';animation-name:' + (c.dir === 'rl' ? 'tkM' : 'tkMr') + ';animation-duration:' + Math.round(Math.max(16, L.length * 6) / c.sp) + 's">' + L.map(it).join('·') + '</span></div>']; });
-      if (!rows.length && selAp) R2.push(['<div class="tkR" style="background:#334155">', '<div class="tkW" style="direction:rtl;padding:0 8px;color:#e2e8f0">✅ اس ایپ میں 7 دن والا کوئی گاہک نہیں</div>']);
+      if (!rows.length && selAp) R2.push(['<div class="tkR" style="background:#334155">', '<div class="tkW" style="direction:rtl;padding:0 8px;color:#e2e8f0">' + (pkHid ? '✅ اس ایپ کے پیکج کی آج کی اطلاع ایک بار دکھائی جا چکی' : '✅ اس ایپ میں 3 دن یا کم والا کوئی پیکج نہیں') + '</div>']);
       if (AW) R2.push(AW.row);
       /* ⭐ HD#425 (مالک کا حکم): ریویو کی پٹی — پلے اسٹور ایپس کے تازہ ریویو (app.js hdRevRow)؛ ٹچ = وہی ریویو */
       /* HD#431: الگ ریویو پٹی ختم — ریویو اب tkAw کی پٹی کے اندر */

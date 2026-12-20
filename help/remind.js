@@ -48,10 +48,12 @@
         : 'آپ کا مفت ٹرائل ختم ہو چکا ہے';
       const date = k.exp ? (k.t === 'trial' || k.t === 'soon' ? 'آخری تاریخ: ' : 'ختم ہوا: ') + dmy(k.exp) : '';
       const lead = k.t === 'trial' ? 'امید ہے ' + a.n + ' ایپ آپ کو پسند آ رہی ہے۔ اپنا کام اور سروسز بغیر رکاوٹ جاری رکھنے کے لیے:'
+        : k.t === 'soon' ? 'اگر آپ ' + a.n + ' ایپ کو پسند کر رہے ہیں تو اپنی سروسز بغیر کسی رکاوٹ اور تعطل کے جاری رکھنے کے لیے اپنا پیکج رینیو کر لیں:'
         : 'اپنا کام اور سروسز بغیر رکاوٹ جاری رکھنے کے لیے:';
-      const steps = [a.play ? (a.pst || 'ایپ میں Google Play سے اپنا پیکج چنیں') : a.rq ? 'ایپ میں «' + a.rq + '» دبا کر پیکج کی درخواست بھیجیں' : 'پیکج لگوانے کے لیے اسی پیغام کا جواب دیں',
-        'یا ایپ کے «Help Desk» میں ہم سے بات کریں'];
-      const tail = a.play ? (a.ptl || 'Google Play سے پیکج لیتے ہی ایپ آپ کے موبائل پر خود چالو ہو جائے گی — آپ کا سارا ریکارڈ محفوظ رہے گا۔') : 'پیکج منگوانے پر ہمارے سسٹم سے آپ کی ' + o.idn + ' پر سبسکرپشن پیکج خود لگا دیا جائے گا اور آپ کے موبائل پر خود چالو ہو جائے گا۔';
+      const steps = [a.play ? (k.t === 'soon' ? 'گوگل پلے اسٹور سے اپنا پیکج رینیو کر لیں' : a.pst || 'ایپ میں Google Play سے اپنا پیکج چنیں') : a.rq ? 'ایپ میں «' + a.rq + '» دبا کر پیکج کی درخواست بھیجیں' : 'پیکج لگوانے کے لیے اسی پیغام کا جواب دیں',
+        a.play ? 'گوگل پلے سے پیکج لینے میں کوئی مشکل ہو تو اپنا مسئلہ ایپ کے «Help Desk» میں لکھ کر پوچھ لیں' : 'یا ایپ کے «Help Desk» میں ہم سے بات کریں'];
+      const tail0 = a.play ? (a.ptl || 'Google Play سے پیکج لیتے ہی ایپ آپ کے موبائل پر خود چالو ہو جائے گی — آپ کا سارا ریکارڈ محفوظ رہے گا۔') : 'پیکج منگوانے پر ہمارے سسٹم سے آپ کی ' + o.idn + ' پر سبسکرپشن پیکج خود لگا دیا جائے گا اور آپ کے موبائل پر خود چالو ہو جائے گا۔';
+      const tail = k.t === 'soon' && a.play ? '🎁 پریشان نہ ہوں: Google Play سے پیکج رینیو کریں گے تو آپ کے پچھلے بچے ہوئے ' + k.left + ' دن بھی ساتھ جمع ہو جائیں گے — آپ کا کوئی دن ضائع نہیں ہوگا۔ آپ کا سارا ریکارڈ محفوظ رہے گا۔' : k.t === 'soon' ? '🎁 اچھی خبر: ابھی نیا پیکج منگوا لیں گے تو آپ کے موجودہ پیکج کے بچے ہوئے ' + k.left + ' دن ضائع نہیں ہوں گے — نئے پیکج میں جمع ہو جائیں گے (مثلاً 30 دن کا پیکج + ' + k.left + ' دن = ' + (30 + k.left) + ' دن)۔ ' + tail0 : tail0;
       return { ur, a, k, hi: honor(o.name, 1), status, date, lead, steps, tail, idl: '🆔 ' + o.idn + ': ' + o.aio, thanks: 'شکریہ 🌹',
         text: ['السلام علیکم 🌹', honor(o.name, 1) + '،', '', '📱 ' + a.n, '⏳ ' + status + '۔' + (date ? '\n📅 ' + date : ''), '', lead, '✅ ' + steps[0], '💬 ' + steps[1], '', tail, '🆔 ' + o.idn + ': ' + o.aio, '', 'شکریہ 🌹 — PBT CodeLabs'].join('\n') };
     }
@@ -59,9 +61,10 @@
       : k.t === 'soon' ? 'Your package expires ' + (k.left <= 1 ? 'tomorrow' : 'in ' + k.left + ' days')
       : k.t === 'exp' ? 'Your package has expired' : 'Your free trial has ended';
     const date = k.exp ? (k.t === 'trial' || k.t === 'soon' ? 'Last date: ' : 'Ended on: ') + dmy(k.exp) : '';
-    const lead = 'To keep your work and services running without interruption:';
-    const steps = a.play ? ['Choose a package in the app (Google Play)', 'Need help? Tap «Help Desk» in the app'] : ['Request a package from the app or reply to this message', 'Need help? Tap «Help Desk» in the app'];
-    const tail = a.play ? 'Your data stays safe — the app continues as soon as the package is active.' : 'Our system will switch it on for your ' + o.idn + ' — it starts on your phone automatically.';
+    const lead = k.t === 'soon' ? 'If you like using ' + a.n + ', please renew your package so your services keep running without any interruption:' : 'To keep your work and services running without interruption:';
+    const steps = a.play ? [k.t === 'soon' ? 'Renew your package from the Google Play Store' : 'Choose a package in the app (Google Play)', 'Need help with Google Play? Write your question in the app «Help Desk»'] : ['Request a package from the app or reply to this message', 'Need help? Tap «Help Desk» in the app'];
+    const tail0 = a.play ? 'Your data stays safe — the app continues as soon as the package is active.' : 'Our system will switch it on for your ' + o.idn + ' — it starts on your phone automatically.';
+    const tail = k.t === 'soon' && a.play ? '🎁 Do not worry: when you renew through Google Play, your remaining ' + k.left + ' day' + (k.left === 1 ? '' : 's') + ' are added too — no day is lost. Your data stays safe.' : k.t === 'soon' ? '🎁 Good news: if you renew now, the remaining ' + k.left + ' day' + (k.left === 1 ? '' : 's') + ' of your current package are NOT lost — they are added to your new package (e.g. 30-day package + ' + k.left + ' = ' + (30 + k.left) + ' days). ' + tail0 : tail0;
     return { ur, a, k, hi: honor(o.name, 0), status, date, lead, steps, tail, idl: '🆔 ' + o.idn + ': ' + o.aio, thanks: 'Thank you 🙏',
       text: ['Hello 👋', honor(o.name, 0) + ',', '', '📱 ' + a.n, '⏳ ' + status + '.' + (date ? '\n📅 ' + date : ''), '', lead, '✅ ' + steps[0], '💬 ' + steps[1], '', tail, '🆔 ' + o.idn + ': ' + o.aio, '', 'Thank you 🙏 — PBT CodeLabs'].join('\n') };
   }
@@ -71,9 +74,11 @@
   function wrap(x, t, w) { const out = []; let line = ''; String(t).split(/\s+/).forEach(wd => { const s = line ? line + ' ' + wd : wd; if (x.measureText(s).width > w && line) { out.push(line); line = wd; } else line = s; }); if (line) out.push(line); return out; }
 
   async function poster(o) {
-    const C = content(o), a = C.a, W = 1080, UR = '"Jameel Noori Nastaleeq",Noori,serif', UK = 'NooriK,"Jameel Noori Nastaleeq Kasheeda",Noori,serif', EN = 'system-ui,"Segoe UI",Roboto,Arial,sans-serif';
+    const C = content(o), a = C.a, W = 1080, UR = '"Jameel Noori Nastaleeq",Noori,serif', UK = '"PBTDig",NooriK,"Jameel Noori Nastaleeq Kasheeda",Noori,serif', EN = 'Arial,"Liberation Sans",Arimo,Helvetica,sans-serif';
+    /* HD#456: پوسٹر میں سارے ہندسے (اردو کے اندر بھی) انگلش Arial میں — صرف 0-9 اور + - / : = کے لیے الگ فونٹ، باقی اردو کشیدہ نوری نستعلیق */
+    try { if (!window.__pbtDig) { const ff = new FontFace('PBTDig', 'local("Arial"), local("Arimo"), local("Liberation Sans"), local("Helvetica"), local("Roboto")', { unicodeRange: 'U+0030-0039, U+002B, U+002D, U+002F, U+003A, U+003D' }); await ff.load(); document.fonts.add(ff); window.__pbtDig = 1; } } catch (e) {}
     try { await Promise.all([document.fonts.load('60px NooriK', 'ابج'), document.fonts.load('60px Noori', 'ابج')]); } catch (e) {}
-    const F = (sz, k) => (C.ur ? '' : 'bold ') + sz + 'px ' + (C.ur ? (k ? UK : UR) : EN), cx = W / 2, cy = 380;
+    const F = (sz, k) => (C.ur ? '' : 'bold ') + sz + 'px ' + (C.ur ? UK : EN), cx = W / 2, cy = 380;
     /* کارڈ کا متن — پہلے ناپ (dry)، پھر اصل؛ کارڈ اور تصویر خود اتنی لمبی کہ کچھ باہر نہ جائے */
     function body(x, dry) {
       const T = (t, X, Y) => { if (!dry) x.fillText(t, X, Y); };
@@ -97,6 +102,8 @@
     /* پس منظر */
     const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, a.c1); g.addColorStop(1, a.c2); x.fillStyle = g; x.fillRect(0, 0, W, H);
     x.globalAlpha = .09; x.fillStyle = '#fff'; [[90, 120, 180], [990, 260, 240], [140, H - 100, 260], [1000, H - 170, 150]].forEach(c => { x.beginPath(); x.arc(c[0], c[1], c[2], 0, 7); x.fill(); }); x.globalAlpha = 1;
+    { const rg = x.createRadialGradient(cx, 260, 40, cx, 260, 760); rg.addColorStop(0, 'rgba(255,255,255,.22)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = rg; x.fillRect(0, 0, W, H);
+      x.save(); x.globalAlpha = .06; x.strokeStyle = '#fff'; x.lineWidth = 2; for (let d = -H; d < W; d += 46) { x.beginPath(); x.moveTo(d, 0); x.lineTo(d + H, H); x.stroke(); } x.restore(); }
     /* آئیکن + نام */
     const ic = await img(a.ic);
     x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 30; rr(x, '#fff', cx - 95, 44, 190, 190, 44); x.restore();

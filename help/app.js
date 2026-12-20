@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#455';
+const APP_VERSION = 'HD#456';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '💼 Promotional Ads: سافٹ ویئر / ایپ بنوانے والی اردو لائن اب صاف اردو میں — انگلش لفظ ہٹا دیا تاکہ واٹس ایپ میں الفاظ آگے پیچھے نہ ہوں۔';
+const UPDATE_NOTE = '✅ «منظور» دبانے یا گٹھڑی ڈاؤن لوڈ کرتے ہی مسئلہ فوراً بُلبل / AWC / نئے سے غائب، صرف «کام جاری» میں؛ 3 دن والے پوسٹر میں «بچے ہوئے دن ضائع نہیں ہوں گے»۔ 🔔 پیکج کی لال پٹی: اب صرف 3 اور 2 دن باقی ہوں تو دن میں ایک بار (صبح ایپ کھلنے پر) آئے گی، آخری دن سارا دن مستقل چلے گی؛ 7 / 15 دن والا نظام ختم۔ 3 دن والے کے لیے تیار اردو / انگلش پوسٹر + پیغام (پٹی پر 💬)۔';
+const UPDATE_NOTE_455 = '💼 Promotional Ads: سافٹ ویئر / ایپ بنوانے والی اردو لائن اب صاف اردو میں — انگلش لفظ ہٹا دیا تاکہ واٹس ایپ میں الفاظ آگے پیچھے نہ ہوں۔';
 const UPDATE_NOTE_452 = '💼 Promotional Ads: اب ہر میسج (اردو، مدرسہ، مکتبہ، English، اپنے میسج اور گروپس) کے آخر میں خود یہ لائن لگتی ہے کہ اپنی ضرورت کے مطابق سافٹ ویئر یا اینڈرائیڈ ایپ (APK) بنوانے کے لیے بھی رابطہ کریں۔';
 const UPDATE_NOTE_451 = '📤 Promotional Ads ← بھیجنا آسان: اوپر «📌 چنا ہوا اشتہار» ڈبہ — ہر اشتہار پر ✖ اور «🧹 سب ہٹائیں»؛ اشتہار ٹک کرتے ہی اسی ڈبے میں آ جاتا ہے؛ کنٹیکٹ پر «📲 بھیجیں» ایک ٹچ سے سیدھا واٹس ایپ کھولتا ہے (Send آپ خود دبائیں؛ ✍️ / 📎 سے نام / میسج بدل کر یا فائل کے ساتھ)؛ بھیجا گیا بندہ فوراً اوپر نمایاں «📦 بھیجے گئے» ڈبے میں؛ سارے میسج (اردو، مدرسہ، English، اپنے) اسی صفحے کے ایک ڈراپ ڈاؤن میں — جو چنیں وہی پیلے ڈبے میں لگ کر جاتا ہے۔';
 const UPDATE_NOTE_450 ='📣 Promotional Ads: ہیلپ ڈیسک کی ہر نئی ویڈیو / پوسٹر خود اپنی ایپ کے نام کے نیچے آ جاتا ہے؛ یہ ویڈیو بھی «📎 فائل کے ساتھ» جاتی ہے (پہلی بار دبانے پر فائل تیار، دوسری بار بھیجیں)؛ بیک اپ میں گیلری کی تصویریں / ویڈیوز بھی؛ 7 دن بیک اپ نہ ہو تو یاد دہانی؛ فروٹ منڈی اور الماری والی ایپس پرومو سے باہر؛ سبزی منڈی وغیرہ کے میسج میں ویب لنک۔';
@@ -388,6 +389,14 @@ let LIVE_OK = false, LIVE_T = 0;   /* HD0212WE263 (#522): سرور کی اصل �
 const keepDays = () => +CFG.keepDays || 7;
 const KEEP_MS = 30 * 36e5;   /* HD2811SA218 (مالک کا حکم): حل شدہ 30 گھنٹے (HD0512SA320: 72 سے گھٹا کر؛ پہلے HD2811SA222: 24 سے بڑھا کر 72)، پھر مین ہیلپ ڈیسک سے حذف؛ گاہک کے فون میں اس کی محفوظ نقل رہتی ہے */
 const isOpen = i => ['new', 'seen', 'work'].includes(i.status);
+/* HD#456 (#787 کا دوسرا حصہ، مالک کا حکم): ✅ منظور دبانے یا فری Claude کی گٹھڑی ڈاؤن لوڈ کرتے ہی مسئلہ فوراً بُلبل، AWC پٹی اور نئے / کھلے / AWC فہرستوں سے غائب —
+   صرف «🔵 کام جاری» میں؛ ریپو میں push کا انتظار نہیں۔ نشان `ack` (مسئلے میں) + اس فون کی اپنی یادداشت (اگر سرور نیا خانہ نہ لے) */
+const ACK_K = 'pbthd_ack';
+let ACKS = new Set(); try { ACKS = new Set(JSON.parse(localStorage.getItem(ACK_K) || '[]')); } catch (e) {}
+const handled = i => !!i && (!!i.ack || ACKS.has(i.id));
+function ackSave() { try { localStorage.setItem(ACK_K, JSON.stringify([...ACKS].slice(-800))); } catch (e) {} }
+function ackMark(id) { ACKS.add(id); ackSave(); }
+function ackUnmark(id) { ACKS.delete(id); ackSave(); }
 const fresh = i => !(i.status === 'done' || i.status === 'dup') || (Date.now() - (i.doneAt || i.upd) < KEEP_MS);
 const publicList = () => ISSUES.filter(i => i.pub && fresh(i) && !i.arch);
 /* HD2811SA222: گاہک کے مسائل کی محفوظ نقل اسی فون میں (متن + ہمارا جواب + تاریخیں، بغیر تصویر)۔ مین ہیلپ ڈیسک سے حذف ہو جائے تو بھی گاہک کی ایپ میں نظر آتے رہیں؛ صرف گاہک خود حذف کرے تو ہٹتے ہیں */
@@ -715,11 +724,11 @@ function vHome() {
   const own = Store.isOwner();
   const pub = publicList();
   // مالک کو: ہر ایپ پر جب تک حل نہ ہو نمبر (نارنجی)، نیا ان دیکھا ہو تو سرخ «نئے»
-  const open = own ? ISSUES.filter(i => !i.arch && (isOpen(i) || isHeld(i))) : myList().filter(isOpen);   /* HD3011MO247 (مالک کا حکم): گاہک کو صرف اپنے مسئلوں کی گنتی — دوسروں کی نہیں */
+  const open = own ? ISSUES.filter(i => !i.arch && (isOpen(i) || isHeld(i)) && !handled(i)) : myList().filter(isOpen);   /* HD3011MO247 (مالک کا حکم): گاہک کو صرف اپنے مسئلوں کی گنتی — دوسروں کی نہیں */
   const un = unseenMine(), mine = myList().length;
   const hrs = (LANG === 'en' ? CFG.hoursEn : CFG.hoursUr) || T('hoursDef');
   const tiles = (own ? orderedApps(APPS.filter(a => !a.gone && !isArc(a.id))) : APPS.filter(a => !a.hide && !a.gone)).map(a => {
-    const nn = own ? ISSUES.filter(i => !i.arch && i.app === a.id && i.status === 'new').length : 0;
+    const nn = own ? ISSUES.filter(i => !i.arch && i.app === a.id && i.status === 'new' && !handled(i)).length : 0;
     const n = open.filter(i => i.app === a.id).length - nn; // نیلا = جن پر کام چل رہا ہے (نئے الگ سرخ میں)
     return `<button class="ap" data-act="${own && a.id !== 'HD' ? 'oapp' : 'app'}" data-id="${esc(a.id)}">${nn ? `<span class="bd2">${nn} ${LANG === 'en' ? 'new' : (nn === 1 ? 'نیا' : 'نئے')}</span>` : ''}${appIcon(a)}<span class="n ${/[a-z]/i.test(AN(a)) && LANG !== 'en' ? 'en' : ''}">${esc(AN(a))}</span>${n ? `<span class="bd">${n}</span>` : ''}</button>`;
   }).join('');
@@ -3214,7 +3223,7 @@ function hdCounts(list) {
   list = (list || ISSUES).filter(i => !i.arch);   // HD1511SU089: آرکائیو شدہ کسی گنتی میں نہیں
   const live = i => !['done', 'dup'].includes(i.status);
   const appr = list.filter(i => live(i) && isHeld(i)).length;
-  const nw = list.filter(i => i.status === 'new' && !isHeld(i)).length;
+  const nw = list.filter(i => i.status === 'new' && !isHeld(i) && !handled(i)).length;
   const wk = list.filter(i => ['seen', 'work'].includes(i.status) && !isHeld(i)).length;
   return { nw, wk, appr };
 }
@@ -3460,18 +3469,18 @@ function tabOk(i, t) {
   const fin = i.status === 'done' || i.status === 'dup' || i.stage === 'done';
   if (t === 'done') return i.status === 'done' || (i.stage === 'done' && i.status !== 'dup');
   if (t === 'wk7') return i.status === 'done' && i.doneAt > Date.now() - 7 * 864e5;   /* HD0412FR308: پرانا «اس ہفتے حل» ڈبہ */
-  if (t === 'awc') return isCrash(i) && !fin;   /* 🛰️ HD#381: AWC — سب خودکار خبریں (کریش، ڈبہ، رکا بل، ڈیٹا جانچ…) */
-  if (t === 'crash') return isCrash(i) && !isBox(i) && !fin;
-  if (t === 'box') return isBox(i) && !fin;
+  if (t === 'awc') return isCrash(i) && !fin && !handled(i);   /* 🛰️ HD#381: AWC — سب خودکار خبریں (کریش، ڈبہ، رکا بل، ڈیٹا جانچ…) */
+  if (t === 'crash') return isCrash(i) && !isBox(i) && !fin && !handled(i);
+  if (t === 'box') return isBox(i) && !fin && !handled(i);
   if (t === 'dup') return i.status === 'dup';
   if (t === 'send') return needsSend(i);
-  if (isCrash(i)) return t === 'all';   /* HD#381 (مالک کا حکم): AWC کی خبریں عام مسائل (نئے / کام جاری / فوری…) میں نہیں — صرف 🛰️ AWC میں */
+  if (isCrash(i)) return t === 'all' || (t === 'wip' && handled(i) && ['seen', 'work'].includes(i.status));   /* HD#381 (مالک کا حکم): AWC کی خبریں عام مسائل (نئے / کام جاری / فوری…) میں نہیں — صرف 🛰️ AWC میں */
   if (t === 'park') return !fin && (i.hold === 'later' || i.hold === 'info' || i.hold === 'draft');
   if (fin) return false;
   if (i.hold === 'later' || i.hold === 'info' || i.hold === 'draft') return false;   // HD0511TH046: ایک طرف رکھے / تفصیل کے منتظر صرف «⏸️ رکے» ٹیب میں
-  if (t === 'new') return i.status === 'new' && !isHeld(i);   /* HD0412FR308: پرانے «نئے» ڈبے جیسی گنتی */
+  if (t === 'new') return i.status === 'new' && !isHeld(i) && !handled(i);   /* HD0412FR308: پرانے «نئے» ڈبے جیسی گنتی */
   if (t === 'wip') return ['seen', 'work'].includes(i.status) && !isHeld(i);
-  return t === 'all' ? true : t === 'urg' ? isUrg(i) : t === 'open' ? (isOpen(i) || isHeld(i)) : t === 'hold' ? isHeld(i) : i.status === t;
+  return t === 'all' ? true : t === 'urg' ? isUrg(i) : t === 'open' ? ((isOpen(i) || isHeld(i)) && !handled(i)) : t === 'hold' ? isHeld(i) : i.status === t;
 }
 const bulkTodo = i => i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done';
 const isCrash = i => /^\[AUTO-CRASH\]/.test(String(i.text || ''));   /* HD0412FR308: widget.js → crash.html سے آیا خودکار کریش */
@@ -3507,7 +3516,7 @@ function awShort(i) {
   if (ur) return ur[1].slice(0, 300);
   return String(i.text || '').split('\n')[0].replace(/^\[AUTO-CRASH\]\s*/, '').replace(/^(🧾 BILL-BLOCK|🩺 DATA-CHECK|📼 REC-ALERT|⚠️ APP-ALERT:|🐞 CONSOLE-ERROR:|⬆️ ZIP-UPLOAD-FAIL:)\s*/, '').slice(0, 110);
 }
-const awOpen = () => ISSUES.filter(i => isCrash(i) && !i.arch && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done');
+const awOpen = () => ISSUES.filter(i => isCrash(i) && !i.arch && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done' && !handled(i));
 function awTicker() {
   const L = awOpen().sort((a, b) => (b.created || 0) - (a.created || 0)).slice(0, 12);
   if (!L.length) return `<div class="awTick awOk" data-act="otab" data-id="awc"><b>🛰️ AWC</b><span>🟢 ${E_() ? 'All clear — no warnings' : 'سب صاف — کوئی خطرہ نہیں'}</span></div>`;
@@ -3521,7 +3530,7 @@ function awPanel() {
     <div class="awApps">${AW_APPS.map(id => { const n = O2.filter(i => i.app === id).length; return `<button class="awApp ${n ? 'bad' : 'ok'}" data-act="awApp" data-id="${esc(id)}">${n ? '🔴' : '🟢'} ${esc(AN(appOf(id)))}${n ? ` <b>${n}</b>` : ''}</button>`; }).join('')}</div></div>`;
 }
 function boxTicker() {
-  const L = ISSUES.filter(i => isBox(i) && !i.arch && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done');
+  const L = ISSUES.filter(i => isBox(i) && !i.arch && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done' && !handled(i));
   if (!L.length) return '';
   const txt = L.map(i => boxHead(i) + ' — ' + boxLine(i)).join('   •   ');
   return `<div class="boxTick" data-act="otab" data-id="box"><div class="boxTickIn"><span>${esc(txt)}</span><span>${esc(txt)}</span></div></div>`;
@@ -3550,7 +3559,7 @@ function vOwner() {
   const tabs = [['awc', '🛰️ AWC'], ['new', '🔴 ' + (E8 ? 'New' : 'نئے')], ['wip', '🔵 ' + (E8 ? 'In progress' : 'کام جاری')], ['hold', '⏳ ' + (E8 ? 'Approval' : 'منظوری')], ['wk7', '✅ ' + (E8 ? 'Solved this week' : 'اس ہفتے حل')], ['urg', '⚡ ' + (E8 ? 'Urgent' : 'فوری')], ['open', '🔓 ' + (E8 ? 'Open' : 'کھلے')], ['req', '🔑 ' + (E8 ? 'Account / Ad requests' : 'اکاؤنٹ / اشتہار درخواستیں')], ['park', '⏸️ ' + (E8 ? 'Parked' : 'رکے')], ['send', '📨 ' + (E8 ? 'To send' : 'بھیجنا باقی')], ['done', '✅ ' + T('s_done')], ['dup', '🔗 ' + T('s_dup')], ['all', E8 ? 'All' : 'سب']];
   const list = ownFiltered();
   const opts = `<option value="">${LANG === 'en' ? 'All apps' : 'سب ایپس'}</option>` + APPS.filter(a => O.app === a.id || !isArc(a.id)).map(a => {   /* HD0412FR307: ARCHIVE والی ایپ فہرست میں نہیں */
-    const n = ISSUES.filter(i => !i.arch && i.app === a.id && isOpen(i)).length;
+    const n = ISSUES.filter(i => !i.arch && i.app === a.id && isOpen(i) && !handled(i)).length;
     return `<option value="${esc(a.id)}" ${O.app === a.id ? 'selected' : ''}>${esc(AN(a))}${n ? ' (' + n + ')' : ''}</option>`;
   }).join('');
   const cards = list.map(i => {
@@ -4472,10 +4481,10 @@ const rbTxt = i => `#${i.no} — ${AN(appOf(i.app))}\n${String(i.text || '').tri
 async function rbClip(t) { try { await navigator.clipboard.writeText(t); toast('✅ ' + (LANG === 'en' ? 'Copied' : 'کاپی ہو گیا — کہیں بھی پیسٹ کریں'), 2500); } catch (e) { toast('⚠️ ' + (e.message || e), 4000); } }
 function rbRefresh() { try { if ($('#sheet [data-api]')) apprSheet(); else if ($('#sheet .aiBar')) aiRedraw(); render(); ownerBadge(); } catch (e) {} }
 async function rbUpd(i, p, msg) {
-  const old = {}; Object.keys(p).forEach(k => { old[k] = i[k]; }); Object.assign(i, p); rbRefresh(); if (msg) toast(msg, 3000);
-  try { await Store.update(i.id, p); } catch (e) { Object.assign(i, old); rbRefresh(); toast('⚠️ ' + (e.message || e), 4500); }
+  const old = {}; Object.keys(p).forEach(k => { old[k] = i[k]; }); Object.assign(i, p); if (p.ack) ackMark(i.id); rbRefresh(); if (msg) toast(msg, 3000);
+  try { try { await Store.update(i.id, p); } catch (e0) { if (!p.ack) throw e0; const p2 = Object.assign({}, p); delete p2.ack; await Store.update(i.id, p2); } } catch (e) { Object.assign(i, old); if (p.ack) ackUnmark(i.id); rbRefresh(); toast('⚠️ ' + (e.message || e), 4500); }
 }
-const rbOkPatch = i => i.hold === 'approve' ? { hold: 'merge' } : { hold: '', status: i.status === 'new' ? 'seen' : i.status };
+const rbOkPatch = i => i.hold === 'approve' ? { hold: 'merge' } : { hold: '', status: i.status === 'new' ? 'seen' : i.status, ack: Date.now() };
 function aiOpen(tab) {
   AI.tab = tab || 'view';
   if (window.HDZips && !Object.keys(LATEST).length) { try { zipLatestAll(true); } catch (e) {} }
@@ -4789,7 +4798,7 @@ async function fcBundles() {
           download(HDZips.zip(files), fcZipName(a, arr, ver));
         }
         const now = Date.now();
-        for (const i of arr) { const p = { fcAt: now, fcApp: a.id, fcRef: fcTag(a, arr, ver), fcVer: ver || LATEST[a.id] || '', status: i.status === 'new' ? 'work' : (i.status || 'work'), stage: 'claude', stageAt: now }; try { try { await Store.update(i.id, p); } catch (e0) { delete p.fcRef; await Store.update(i.id, p); } Object.assign(i, p); delete AI.sel[i.id]; } catch (e) { notes.push('#' + i.no + ': mark failed'); } }
+        for (const i of arr) { const p = { fcAt: now, ack: now, fcApp: a.id, fcRef: fcTag(a, arr, ver), fcVer: ver || LATEST[a.id] || '', status: i.status === 'new' ? 'work' : (i.status || 'work'), stage: 'claude', stageAt: now }; try { try { await Store.update(i.id, p); } catch (e0) { delete p.fcRef; delete p.ack; await Store.update(i.id, p); } Object.assign(i, p); ackMark(i.id); delete AI.sel[i.id]; } catch (e) { notes.push('#' + i.no + ': mark failed'); } }
         done.push(`${nm}: ${nos}`);
         if (k < jobs.length - 1) await wait(900);
       } catch (e) { fail.push(nm + ' (' + String(e && e.message || e).slice(0, 50) + ')'); }
@@ -4853,7 +4862,7 @@ setInterval(() => { try { if (!document.hidden && Store.isOwner()) { fcAutoSoon(
 document.addEventListener('visibilitychange', () => { try { if (!document.hidden && Store.isOwner()) fcAutoSoon(); } catch (e) {} });
 window.addEventListener('online', () => { try { if (Store.isOwner()) fcAutoSoon(); } catch (e) {} });
 /* Claude کے پاس گیا مسئلہ واپس کھڑی فہرست میں */
-async function fcBack(id) { const i = ISSUES.find(x => x.id === id); if (!i) return; const p = { fcAt: 0, fcApp: '', fcRef: '' }; try { await Store.update(i.id, p); Object.assign(i, p); aiRedraw(); } catch (e) { toast('⚠️ ' + (e.message || e), 4000); } }
+async function fcBack(id) { const i = ISSUES.find(x => x.id === id); if (!i) return; const p = { fcAt: 0, fcApp: '', fcRef: '', ack: 0 }; ackUnmark(i.id); try { try { await Store.update(i.id, p); } catch (e0) { delete p.ack; await Store.update(i.id, p); } Object.assign(i, p); i.ack = 0; aiRedraw(); } catch (e) { toast('⚠️ ' + (e.message || e), 4000); } }
 async function fcBundlesOld() {
   const picks = aiPicked(); if (!picks.length) return;
   if (!window.HDZips || !HDZips.zip) { toast('⚠️ zip'); return; }
