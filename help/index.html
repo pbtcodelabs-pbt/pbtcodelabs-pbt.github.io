@@ -662,6 +662,18 @@ html[lang=en] .dNew b{font-family:var(--en);font-weight:700;font-size:21px}
 .dNi{font-size:30px;line-height:1}.dCh{font-size:34px;line-height:1;opacity:.9}
 .dCols{display:grid;grid-template-columns:1fr 1fr;gap:12px;direction:ltr;align-items:start;margin-bottom:16px}
 .dCol{direction:rtl;min-width:0}
+/* HD#461: مالک کا ایپ بورڈ (نئے / زیرِ کام / حل شدہ)، ✓ والی پٹی، فری / پیڈ نشان */
+.dCols.b3{grid-template-columns:1fr;direction:rtl}
+@media (min-width:700px){.dCols.b3{grid-template-columns:1fr 1fr 1fr;direction:ltr}}
+.dCol.new .dColH{background:linear-gradient(135deg,#b91c1c,#e11d48)}.dCol.sent .dColH{background:linear-gradient(135deg,#1d4ed8,#2563eb)}
+.dCard[data-act=open]{cursor:pointer}
+.boardBar,.pendStrip{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;width:100%;border:0;border-radius:14px;padding:9px 12px;margin:8px 0;font:inherit;font-size:15px;cursor:pointer;text-align:start}
+.boardBar{background:#eef6ff;color:#0f3a7a;border:1.5px solid #bcd6fb}.boardBar span{white-space:nowrap}
+.pendStrip{background:linear-gradient(135deg,#065f46,#16a34a);color:#fff;box-shadow:0 3px 10px rgba(6,95,70,.3)}
+.pendTick{margin-inline-start:auto;background:#fff;color:#15803d;border-radius:50%;width:34px;height:34px;font:900 22px/34px var(--en);text-align:center}
+.pendL{display:flex;flex-direction:column;gap:6px}.pendI{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#f6fef8;border:1px solid #bfe9cb;border-radius:12px;padding:6px 8px}
+.pendI input{width:22px;height:22px}.pendT{flex-basis:100%;font-size:14px;line-height:1.8;overflow-wrap:anywhere}
+.fcK{display:inline-block;border-radius:20px;padding:0 8px;font-size:12px;line-height:1.9;white-space:nowrap}.fcK.paid{background:#fee2e2;color:#b91c1c}.fcK.free{background:#dcfce7;color:#15803d}
 html[lang=en] .dCol{direction:ltr}
 .dColH{display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#075e1f,#12902f);color:#fff;border-radius:16px;padding:6px 10px;margin-bottom:10px;box-shadow:0 3px 8px rgba(6,85,29,.25)}
 .dColH b{flex:1;font-size:17px;font-weight:normal;font-family:NooriK,Noori,serif;line-height:1.7;text-align:center}
