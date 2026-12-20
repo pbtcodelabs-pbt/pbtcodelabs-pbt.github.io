@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#460';
+const APP_VERSION = 'HD#461';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🖼 پروموشن میں «اپنا پوسٹر خود بنائیں» — خالی صفحے سے عنوان، لکھائیاں، پس منظر (رنگ / اپنی تصویر)، بارڈر خود چنیں، محفوظ کریں، گروپ یا فرد کو بھیجیں۔ فونٹ کی لسٹ میں ہر نام اب اپنے ہی فونٹ میں نظر آتا ہے۔';
+const UPDATE_NOTE = '📋 ہر ایپ کا بورڈ (نئے / زیرِ کام / حل شدہ — گاہک کو صرف اپنے)؛ 🔁 «دوبارہ کھولیں» — وہی مسئلہ دوبارہ لکھے بغیر واپس؛ ہر نیا مسئلہ خود 🟢 فری / 🔴 پیڈ Claude کی الگ گٹھڑی میں؛ لائیو ہوتے ہی خود حل (گاہک «🔁» سے واپس کر سکتا ہے)؛ گٹھڑی بنتے / حل ہوتے ہی نیلا بُلبل غائب۔';
+const UPDATE_NOTE_460 = '🖼 پروموشن میں «اپنا پوسٹر خود بنائیں» — خالی صفحے سے عنوان، لکھائیاں، پس منظر (رنگ / اپنی تصویر)، بارڈر خود چنیں، محفوظ کریں، گروپ یا فرد کو بھیجیں۔ فونٹ کی لسٹ میں ہر نام اب اپنے ہی فونٹ میں نظر آتا ہے۔';
 const UPDATE_NOTE_459 = '✏️ پوسٹر ایڈیٹر: ہر پوسٹر (خوش آمدید / ٹرائل / یاد دہانی) میں «✏️ پوسٹر ایڈیٹ» بٹن — فونٹ (نام اسی فونٹ میں)، سائز، رنگ، بیک گراؤنڈ، بارڈر، ہر لائن / ہر لفظ الگ، درمیان کی عبارت بدلنا؛ آخری تبدیلی یاد رہتی ہے۔';
 const UPDATE_NOTE_458 = '🎉 نئے سائن اپ کو «خوش آمدید» کا مکمل پوسٹر (ہر ID پر 🎉 بٹن، ہر وقت تیار)؛ واٹس ایپ کا ٹائمر اور روزانہ حد ختم؛ «پیغام چلا گیا» کا نشان صرف واٹس ایپ سے واپس آ کر آپ کی تصدیق پر لگتا ہے — پوسٹر نہ جائے تو SMS کا آپشن۔';
 const UPDATE_NOTE_457 = '🔵 جن مسئلوں کی گٹھڑی پہلے سے بن چکی یا جن پر کام شروع ہے (پرانے بھی) ان کا بُلبل / AWC / نئے کی گنتی سے فوراً غائب — صرف «کام جاری» میں۔';
@@ -402,7 +403,7 @@ function ackSave() { try { localStorage.setItem(ACK_K, JSON.stringify([...ACKS].
 function ackMark(id) { ACKS.add(id); ackSave(); }
 function ackUnmark(id) { ACKS.delete(id); ackSave(); }
 const fresh = i => !(i.status === 'done' || i.status === 'dup') || (Date.now() - (i.doneAt || i.upd) < KEEP_MS);
-const publicList = () => ISSUES.filter(i => i.pub && fresh(i) && !i.arch);
+const publicList = () => Store.isOwner() ? ISSUES.filter(i => i.pub && fresh(i) && !i.arch) : [];   /* HD#461 (مالک کا پکا حکم): گاہک کو دوسروں کا کوئی مسئلہ نہیں */
 /* HD2811SA222: گاہک کے مسائل کی محفوظ نقل اسی فون میں (متن + ہمارا جواب + تاریخیں، بغیر تصویر)۔ مین ہیلپ ڈیسک سے حذف ہو جائے تو بھی گاہک کی ایپ میں نظر آتے رہیں؛ صرف گاہک خود حذف کرے تو ہٹتے ہیں */
 const archGet = () => { try { return ls.get('mineArch', {}) || {}; } catch (e) { return {}; } };
 function archSync() {
@@ -428,7 +429,7 @@ const shareOk = i => !isCrash(i) && !isReq(i) && !i.arch;
 const SHARE_DONE = new Set();
 function shareSweep() {
   try {
-    if (!Store.isOwner()) return;
+    if (!Store.isOwner() || true) return;   /* HD#461: گاہک کو صرف اپنے — مسئلے خود 🌐 (pub) کرنا بند */
     ISSUES.filter(i => isShared(i.app) && !i.pub && shareOk(i) && i.status !== 'dup' && !SHARE_DONE.has(i.id)).slice(0, 40).forEach(i => { SHARE_DONE.add(i.id); Store.update(i.id, { pub: true }).catch(() => {}); });
   } catch (e) {}
 }
@@ -442,7 +443,8 @@ function shareToggle(a) {
 }
 const myList = () => {
   const cur = embApp();
-  const own = ISSUES.filter(i => i.dev === DEV || (cur && i.app === cur && (Store.isOwner() ? !isReq(i) : (isShared(cur) && i.pub && shareOk(i))))), have = new Set(ISSUES.map(i => i.id));
+  /* HD#461 (مالک کا پکا حکم): گاہک کو صرف اپنے — FM / SM والا «سب کو دکھائیں» (HD#379) گاہک کے لیے ختم؛ مالک کو ایپ کے سب */
+  const own = ISSUES.filter(i => !isReopenReq(i) && (i.dev === DEV || (cur && i.app === cur && Store.isOwner() && !isReq(i)))), have = new Set(ISSUES.map(i => i.id));
   /* HD0212WE263 (#522 — «حل شدہ مسئلے پینڈنگ شو ہوتے ہیں»): فون کی محفوظ نقل صرف اسی وقت بدلتی ہے جب مسئلہ سرور کی فہرست میں ہو۔ حل ہونے کے بعد مالک اسے مین ہیلپ ڈیسک سے
      حذف کر دے (30 گھنٹے بعد صفائی) تو نقل میں آخری حالت «نیا / Pending» ہی اٹکی رہ جاتی تھی۔ اب: سرور کی فہرست آ چکی ہو اور مسئلہ اس میں نہ ہو (حل ہو کر صاف ہو چکا) تو نقل «✅ حل» دکھے۔ */
   const loc = Object.values(archGet()).filter(o => o && o.id && !have.has(o.id)).map(o => {
@@ -728,11 +730,13 @@ function vHome() {
   const own = Store.isOwner();
   const pub = publicList();
   // مالک کو: ہر ایپ پر جب تک حل نہ ہو نمبر (نارنجی)، نیا ان دیکھا ہو تو سرخ «نئے»
-  const open = own ? ISSUES.filter(i => !i.arch && (isOpen(i) || isHeld(i)) && !handled(i)) : myList().filter(isOpen);   /* HD3011MO247 (مالک کا حکم): گاہک کو صرف اپنے مسئلوں کی گنتی — دوسروں کی نہیں */
+  /* HD#461 (مالک کا حکم — «کھلارا ختم»): نیلا بُلبل صرف اُن کا جن پر ابھی کچھ نہیں ہوا — حل / ڈپلیکیٹ (چاہے پرانا «منظوری» کا نشان لگا رہ گیا ہو)،
+     گٹھڑی / کام شروع والے، AWC کی خبریں اور «🔁» درخواستیں کبھی نہیں */
+  const open = own ? ISSUES.filter(i => !i.arch && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done' && !isReopenReq(i) && !(isCrash(i) && i.status !== 'new') && (isOpen(i) || isHeld(i)) && !handled(i)) : myList().filter(isOpen);   /* HD3011MO247 (مالک کا حکم): گاہک کو صرف اپنے مسئلوں کی گنتی — دوسروں کی نہیں */
   const un = unseenMine(), mine = myList().length;
   const hrs = (LANG === 'en' ? CFG.hoursEn : CFG.hoursUr) || T('hoursDef');
   const tiles = (own ? orderedApps(APPS.filter(a => !a.gone && !isArc(a.id))) : APPS.filter(a => !a.hide && !a.gone)).map(a => {
-    const nn = own ? ISSUES.filter(i => !i.arch && i.app === a.id && i.status === 'new' && !handled(i)).length : 0;
+    const nn = own ? ISSUES.filter(i => !i.arch && i.app === a.id && i.status === 'new' && !handled(i) && !isReopenReq(i)).length : 0;
     const n = open.filter(i => i.app === a.id).length - nn; // نیلا = جن پر کام چل رہا ہے (نئے الگ سرخ میں)
     return `<button class="ap" data-act="${own && a.id !== 'HD' ? 'oapp' : 'app'}" data-id="${esc(a.id)}">${nn ? `<span class="bd2">${nn} ${LANG === 'en' ? 'new' : (nn === 1 ? 'نیا' : 'نئے')}</span>` : ''}${appIcon(a)}<span class="n ${/[a-z]/i.test(AN(a)) && LANG !== 'en' ? 'en' : ''}">${esc(AN(a))}</span>${n ? `<span class="bd">${n}</span>` : ''}</button>`;
   }).join('');
@@ -758,7 +762,7 @@ function vHome() {
   ${own ? homeSearch() : ''}
   <div class="htabs">${hDef.map(t => `<button class="htab${hOn(t[0])}" data-act="htab" data-id="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('')}</div>
   <div class="hTab${hOn('home')}" data-t="home">
-  ${own ? apprStrip() : ''}
+  ${own ? pendStrip('') + apprStrip() : ''}
   ${own ? issHomeBtns() : ''}
   ${mine && !own ? `<button class="mineBtn" data-act="mine"><span class="i">📋</span><span class="t"><b>${T('mine')} <span class="num">(${mine})</span></b><small>${T('mineSub')}</small></span>${un ? `<span class="dot">${un}</span>` : ''}<span>${LANG === 'en' ? '›' : '‹'}</span></button>` : ''}
   ${featHTML()}
@@ -869,7 +873,7 @@ function dCard(i, n, kind) {
   const q = kind === 'q';
   let acts = '';
   if (done) acts = `<div class="dAct"><button class="dB g" data-act="oneSheet" data-id="${i.id}">${E ? 'View reply' : 'جواب دیکھیں'}</button><button class="dB r" data-act="delMine" data-id="${i.id}">🗑 ${E ? 'Delete' : 'حذف کریں'}</button></div>
-      <button class="dB o wide" data-act="resend" data-id="${i.id}">🔁 ${E ? 'Send again' : 'دوبارہ بھیجیں'}</button>`;
+      ${roPending(i) ? `<div class="rsNote">🔁 ${E ? 'Reopened — back with our team' : 'دوبارہ کھول دیا — ٹیم کے پاس واپس'}</div>` : `<button class="dB o wide" data-act="reopen" data-id="${i.id}">🔁 ${E ? 'Reopen' : 'دوبارہ کھولیں'}</button>`}`;   /* HD#461 */
   else acts = `<div class="dAct">${i.reply ? `<button class="dB g" data-act="oneSheet" data-id="${i.id}">${E ? 'View reply' : 'جواب دیکھیں'}</button>` : `<button class="dB g" data-act="oneSheet" data-id="${i.id}">🔎 ${E ? 'Details' : 'تفصیل'}</button>`}${i.status === 'new' && !i._loc ? `<button class="dB r" data-act="withdraw" data-id="${i.id}">↩ ${E ? 'Withdraw' : 'واپس لیں'}</button>` : ''}<button class="dB r" data-act="delMine" data-id="${i.id}">🗑 ${E ? 'Delete' : 'حذف'}</button></div>`;   /* HD#372 (#654): حذف ہر حالت میں نظر آئے */
   return `<div class="dCard ${q ? 'q' : ''} s-${i.status}"><div class="dTop"><span class="dNo">${n}</span><span class="dChip ${c[0]}">${c[2]} ${c[1]}</span></div>
     <div class="dTx clamp" dir="auto" data-act="oneSheet" data-id="${i.id}">${richOf(i) || esc(i.text || '')}</div>
@@ -905,8 +909,9 @@ async function delMine(id) {
 function vApp() {
   const a = appOf(R.a); chatMineOn(); const E = LANG === 'en';
   /* HD0112TU257 (مالک کا حکم): ہیلپ ڈیسک کا اپنا صفحہ بالکل باقی ایپس جیسا — مالک کو ہیلپ ڈیسک کے سب اپنے مسئلے (کسی بھی فون / چیٹ سے لکھے) */
-  const hdOwn = a.id === 'HD' && Store.isOwner();
-  const mineAll = hdOwn ? ISSUES.filter(i => i.app === 'HD' && !i.arch) : [...ghostSent(a.id), ...myList().filter(i => i.app === a.id)];
+  if (Store.isOwner()) return vAppBoard(a);   /* HD#461 (مالک کا حکم): مالک کو اس ایپ کے سب گاہکوں کے مسئلے — نئے / زیرِ کام / حل شدہ */
+  const hdOwn = false;
+  const mineAll = [...ghostSent(a.id), ...myList().filter(i => i.app === a.id)];
   const probs = mineAll.filter(i => i.type !== 'ask'), asks = mineAll.filter(i => i.type === 'ask');
   const sent = probs.filter(i => i.status !== 'done').sort((x, y) => y.created - x.created);
   const sol = probs.filter(i => i.status === 'done').sort((x, y) => (y.doneAt || y.upd || 0) - (x.doneAt || x.upd || 0));
@@ -925,6 +930,160 @@ function vApp() {
     <button class="dQDone" data-act="qDone" data-id="${esc(a.id)}"><span class="dQi">?</span><b>${E ? 'Answered questions' : 'حل شدہ سوالات'}</b><span class="dCh">${E ? '›' : '‹'}</span></button>
     <div class="dFoot"><i></i><span>🌿 ${E ? 'Your problems matter to us' : 'آپ کے مسائل ہمارے لیے اہم ہیں'}</span><i></i></div>
   </div>${foot()}`;
+}
+
+/* ================= HD#461 (مالک کا حکم، 20 دسمبر 2026) =================
+   (1) مالک کا ایپ بورڈ — اس ایپ کے سب گاہکوں کے مسئلے: 🆕 نئے · 🔧 زیرِ کام · ✅ حل شدہ (گاہک کو صرف اپنے — myList / store.js)
+   (2) 🔁 دوبارہ کھولیں — وہی مسئلہ، وہی نمبر، دوبارہ لکھے بغیر «نئے» میں۔ گاہک کی طرف سے فائربیس کے اصول نہیں بدلے: گاہک ایک چھوٹی
+       درخواست (متن «🔁 REOPEN #<نمبر>») بھیجتا ہے، مالک کا ہیلپ ڈیسک (reopenSweep) اسے اصل مسئلے میں ملا کر درخواست مٹا دیتا ہے
+   (3) ہر گٹھڑی دو حصوں میں — 🟢 فری Claude (ڈیزائن، لکھائی، رنگ، چھوٹا بٹن) · 🔴 پیڈ Claude (سٹاک، بکنگ، سرور، حساب، کریش، ڈیٹا، لاگ اِن) — fcKind
+   (4) SOLVED.txt / زپ لائیو = خود «✅ حل» + گاہک کو جواب (مالک کا دوسرا حکم — ✓ کا انتظار نہیں، fcPend → fcMarkDone)؛ حل نہ ہو تو گاہک «🔁»۔
+       پرانی ✓ والی پٹی (pendStrip / pendSheet) صرف اس صورت میں دکھتی ہے جب کسی مسئلے پر پرانا solvedPend لگا ہو */
+const isReopenReq = i => /^🔁 REOPEN #\d+/.test(String((i && i.text) || ''));
+const isPend = i => !!(i && i.solvedPend) && i.status !== 'done' && i.status !== 'dup';
+function boardCols(appId) {
+  const L = ISSUES.filter(i => i.app === appId && !i.arch && !isReq(i) && !isReopenReq(i) && i.status !== 'dup');
+  const nw = L.filter(i => i.status === 'new' && !handled(i) && !isPend(i)).sort((x, y) => (y.reopenAt || y.created) - (x.reopenAt || x.created));
+  const sol = L.filter(i => i.status === 'done').sort((x, y) => (y.doneAt || y.upd || 0) - (x.doneAt || x.upd || 0));
+  const ids = new Set([...nw, ...sol].map(i => i.id));
+  const wk = L.filter(i => !ids.has(i.id)).sort((x, y) => (y.upd || y.created) - (x.upd || x.created));
+  return { nw, wk, sol };
+}
+function oCard(i, n) {
+  const E = LANG === 'en', done = i.status === 'done', pend = isPend(i);
+  const tag = pend ? ['blue', E ? 'Live — waiting for your ✓' : 'لائیو — آپ کے ✓ کا انتظار', '🚀'] : i.reopen && !done ? ['amb', E ? 'Reopened' : 'دوبارہ کھولا گیا', '🔁'] : dChip(i);
+  const kd = i.fcKind ? `<span class="fcK ${i.fcKind}">${i.fcKind === 'paid' ? '🔴 ' + (E ? 'Paid' : 'پیڈ') : '🟢 ' + (E ? 'Free' : 'فری')}</span>` : '';
+  return `<div class="dCard s-${i.status}" data-act="open" data-id="${i.id}"><div class="dTop"><span class="dNo">${n}</span><span class="dChip ${tag[0]}">${tag[2]} ${tag[1]}</span>${kd}<span class="num" style="margin-inline-start:auto;color:var(--mut);font-size:12px">#${i.no}</span></div>
+    <div class="whoTop" dir="auto" style="font-size:12.5px">👤 <b>${esc(i.name || (E ? 'unknown' : 'نامعلوم'))}</b>${i.phone ? ` · <b class="num">${esc(i.phone)}</b>` : ''}</div>
+    <div class="dTx clamp" dir="auto">${richOf(i) || esc(i.text || (i.audio ? '🎤' : ''))}</div>
+    <div class="dSep"></div>${done ? `<button class="dB o wide" data-act="oReopen" data-id="${i.id}">🔁 ${E ? 'Reopen' : 'دوبارہ کھولیں'}</button>` : ''}
+    <div class="dDate">📅 ${dmy(done ? (i.doneAt || i.upd) : i.created)}${i.reopen ? ` · 🔁 <span class="num">${i.reopen}</span>` : ''}</div></div>`;
+}
+function vAppBoard(a) {
+  const E = LANG === 'en', B = boardCols(a.id);
+  const col = (cls, ic, ttl, L) => `<section class="dCol ${cls}"><div class="dColH"><span class="dIc">${ic}</span><b>${ttl}</b><span class="dBadge">${L.length}</span></div>
+      ${L.length ? L.slice(0, 60).map((i, k) => oCard(i, k + 1)).join('') : `<div class="dEmpty">${E ? 'Nothing here' : 'یہاں کچھ نہیں'}</div>`}${L.length > 60 ? `<div class="dEmpty">+${L.length - 60}</div>` : ''}</section>`;
+  return `<div class="dApp">
+    <div class="dApp0">${appIcon(a, 'appMini')}<b>${esc(AN(a))}</b><span class="chip lock" style="margin-inline-start:8px">🛠️ ${E ? 'All customers' : 'سب گاہک'}</span></div>
+    ${pendStrip(a.id)}
+    <button class="dNew" data-act="new" data-id="${esc(a.id)}"><span class="dNi">✏️</span><b>${T('tellBtn')}</b><span class="dCh">${E ? '›' : '‹'}</span></button>
+    <div class="dCols b3">${col('new', '🆕', E ? 'New' : 'نئے', B.nw)}${col('sent', '🔧', E ? 'In progress' : 'زیرِ کام', B.wk)}${col('sol', '✅', E ? 'Solved' : 'حل شدہ', B.sol)}</div>
+    <button class="dQDone" data-act="oapp" data-id="${esc(a.id)}"><span class="dQi">🛠️</span><b>${E ? 'Developer panel for this app' : 'اس ایپ کا ڈویلپر پینل'}</b><span class="dCh">${E ? '›' : '‹'}</span></button>
+  </div>${foot()}`;
+}
+function boardBar(appId) {   /* ڈویلپر پینل میں ایپ چنی ہو تو اوپر تین گنتیاں + بورڈ */
+  const E = LANG === 'en', B = boardCols(appId);
+  return `<button class="boardBar" data-act="board" data-id="${esc(appId)}">📋 <b>${E ? 'Board' : 'بورڈ'}</b><span>🆕 ${E ? 'New' : 'نئے'} <b class="num">${B.nw.length}</b></span><span>🔧 ${E ? 'In progress' : 'زیرِ کام'} <b class="num">${B.wk.length}</b></span><span>✅ ${E ? 'Solved' : 'حل شدہ'} <b class="num">${B.sol.length}</b></span></button>`;
+}
+
+/* ---- (2) 🔁 دوبارہ کھولیں ---- */
+const reopenedGet = () => ls.get('reopened', {}) || {};
+const roPending = i => (reopenedGet()[i.id] || 0) > (i.doneAt || 0);   /* درخواست اس «حل» کے بعد کی ہے — دوبارہ حل ہو تو بٹن پھر آ جائے */
+function reopenAsk(id) {
+  const i = issueById(id); if (!i) return; const E = LANG === 'en';
+  try { const o = document.getElementById('mhdOv'); if (o) o.remove(); } catch (e) {}   /* hdapp.js کی تفصیل والی کھڑکی اوپر نہ رہے */
+  sheet(`<h2>🔁 ${E ? 'Reopen' : 'دوبارہ کھولیں'} <span class="num">#${i.no}</span><button class="x" data-act="close">✕</button></h2>
+    <p style="font-size:16px;font-weight:700;text-align:center;line-height:2">${E ? 'The same problem goes back to our team — you do not need to write it again.' : 'یہی مسئلہ دوبارہ ہماری ٹیم کے پاس چلا جائے گا — دوبارہ لکھنے کی ضرورت نہیں۔'}</p>
+    <label class="lbl">✍️ ${E ? 'Anything to add? (optional)' : 'کچھ مزید بتانا ہو تو (اختیاری)'}</label>
+    <textarea class="big" id="roNote" dir="auto" style="min-height:70px" placeholder="${E ? 'e.g. it still happens when…' : 'مثلاً: اب بھی ایسا ہوتا ہے جب…'}"></textarea>
+    <button type="button" class="bigBtn green" style="margin-top:12px" data-act="reopenGo" data-id="${esc(id)}">🔁 ${E ? 'Reopen now' : 'ابھی دوبارہ کھولیں'}</button><div style="height:80px"></div>`);
+}
+async function reopenGo(id) {
+  const i = issueById(id); if (!i) return; const E = LANG === 'en';
+  const note = (($('#roNote') && $('#roNote').value) || '').trim().slice(0, 1500);
+  if (Store.isOwner()) { closeSheet(); return ownerReopen(id, note); }
+  const me = ls.get('me', {});
+  const text = `🔁 REOPEN #${i.no}\n${E ? '❗ Not solved yet — the customer reopened it.' : '❗ ابھی حل نہیں ہوا — گاہک نے دوبارہ کھولا۔'}${note ? '\n✍️ ' + note : ''}\n──────\n${String(i.text || '').slice(0, 4000)}`;
+  closeSheet(); busy(true, T('sending'));
+  try {
+    await Store.add({ app: i.app, type: i.type === 'ask' ? 'ask' : i.type || 'bug', text, name: me.name || i.name || '', phone: me.phone || i.phone || '', ver: i.ver || '', dev: DEV, shots: 0, audio: false, lang: LANG, hold: i.type === 'idea' ? 'decide' : '' }, []);
+    const R0 = reopenedGet(); R0[i.id] = Date.now(); ls.set('reopened', R0);
+    toast(E ? '🔁 Reopened — it is back with our team' : '🔁 دوبارہ کھول دیا — مسئلہ دوبارہ ہماری ٹیم کے پاس چلا گیا', 6000);
+    render();
+  } catch (e) { toast('⚠️ ' + (e.message || e), 4000); }
+  finally { busy(false); }
+}
+async function ownerReopen(id, note, by) {
+  const i = ISSUES.find(x => x.id === id); if (!i) return false;
+  const now = Date.now();
+  const p = { status: 'new', stage: '', stageAt: now, doneAt: 0, hold: '', ack: 0, fcAt: 0, fcApp: '', fcRef: '', fcKind: '', solvedPend: '', urgent: false,
+    reopen: (i.reopen || 0) + 1, reopenAt: now, reopenBy: by || 'owner', reopenNote: note || '', oldReply: i.reply || i.oldReply || '', reply: '', replyAt: 0 };
+  try { await Store.update(id, p); Object.assign(i, p); ackUnmark(id); if (!by) toast(LANG === 'en' ? '🔁 Reopened — back in New' : '🔁 دوبارہ کھل گیا — واپس «نئے» میں', 4000); try { render(); ownerBadge(); fcAutoSoon(); } catch (e) {} return true; }
+  catch (e) { toast('⚠️ ' + (e.message || e), 4000); return false; }
+}
+const RO_DONE = new Set();
+async function reopenSweep() {   /* مالک کے فون پر: گاہک کی «🔁 REOPEN» درخواست → اصل مسئلہ دوبارہ کھلا، درخواست مٹ */
+  if (!Store.isOwner()) return;
+  for (const r of ISSUES.filter(x => isReopenReq(x) && !RO_DONE.has(x.id))) {
+    RO_DONE.add(r.id);
+    const no = +(/^🔁 REOPEN #(\d+)/.exec(r.text) || [])[1];
+    const o = ISSUES.find(x => x.id !== r.id && +x.no === no && x.app === r.app && !isReopenReq(x));
+    const note = (String(r.text).split('\n──────')[0].split('\n').find(l => /^✍️ /.test(l)) || '').replace(/^✍️ /, '');
+    try {
+      if (o && (!o.uid || !r.uid || o.uid === r.uid)) { if (await ownerReopen(o.id, note, 'customer')) await Store.remove(r.id); }
+      else await Store.update(r.id, { text: String(r.text).replace(/^🔁 REOPEN #(\d+)/, '🔁 دوبارہ کھولا گیا (پرانا #$1)') });   /* اصل مسئلہ مٹ چکا — یہی عام نیا مسئلہ (پورا پرانا متن ساتھ) */
+    } catch (e) { RO_DONE.delete(r.id); console.warn('reopen', e); }
+  }
+}
+
+/* ---- (3) 🟢 فری / 🔴 پیڈ ---- */
+const PAID_RX = /سٹاک|اسٹاک|اسٹوک|stock|بکنگ|بُکنگ|booking|سرور|server|worker|sync|سنک|سینک|حساب|کیلکو|calculat|total|ٹوٹل|جمع|تفریق|منافع|profit|balance|بیلنس|بقایا|کھاتہ|رقم|amount|کریش|crash|error|ایرر|exception|بند ہو|اٹک|\bhang|ڈیٹا|\bdata|backup|بیک ?اپ|ریکارڈ|\brecord|غائب|مٹ گ|ضائع|لاگ ?ا?ِ?ن|login|log in|sign ?in|سائن ?اِ?ن|پاس ?ورڈ|password|\bPIN\b|پن کوڈ|فائربیس|firebase|ادائیگی|payment|رپورٹ|\breport|invoice|چالان|آرڈر|\borders?\b|(^|[\s،.,!؟?])بل([\s،.,!؟?]|$)|\bbills?\b/i;
+const FC_SRV_HINT = i => typeof BN_SRV_RX !== 'undefined' && BN_SRV_RX.test(String(i.text || ''));
+function fcKind(i) {
+  if (!i) return 'free';
+  if (isCrash(i) || FC_SRV_HINT(i) || (i.zip && i.zip.path && !zipOnly(i))) return 'paid';
+  if ((i.reopen || 0) >= 2) return 'paid';   /* دو بار دوبارہ کھلا = فری Claude سے نہیں بنا — اب پیڈ */
+  return PAID_RX.test(String(i.text || '').replace(/^🔁[^\n]*\n/, '').replace(/https?:\/\/\S+/g, ' ')) ? 'paid' : 'free';
+}
+function paidReadme(a, arr, ver, url, withSrv, title) {
+  const nos = arr.map(i => i.no);
+  return `${title}\n${'='.repeat(70)}\n\n🔴 FOR PAID CLAUDE (Claude Code with the repository) — NOT for free Claude.\nApp: ${a.en}${ver ? '   |   Current live version: ' + ver : ''}\n${url ? 'Repo: ' + url + '\n' : ''}${withSrv ? 'Server: repo pbtcodelabs-pbt/AIO → cloudflare-worker/worker.js (server/worker.js here is only a copy).\n' : ''}\n` +
+    `=== FILES ===\n- issues.txt = every issue exactly as the customer wrote it; screenshots/, voice/ by issue number.\n- Root files = the app as live now (for reading only — work in the real repo).\n\n` +
+    `=== WHAT TO DO ===\n1. Add / clone the repo, read its CLAUDE.md and HISTORY.md, and follow every rule there.\n2. Solve EVERY issue (stock / booking / server / calculation / crash / data / login) carefully, at the root.\n` +
+    `3. Test with the live Firebase and the live server BLOCKED (Playwright context.route — only localhost). Phone 360 / 412 + desktop 1366.\n` +
+    `4. New version (serial +1) everywhere, then commit → PR → squash merge (normal release).\n` +
+    `5. When the new app version is live the Help Desk closes these issues (${nos.map(n => '#' + n).join(', ')}) by itself and replies to the customer. Only if the fix was server-only (no new app version), run for each solved one:\n   python3 help/tools/hd.py set <no> status=done stage=done reply="…"\n   If a customer says it is still not solved, they press «🔁 Reopen» and it comes back.\n` +
+    `6. Talk to the owner ONLY in Urdu.\n\n` +
+    `=== مالک کے لیے ===\nیہ زپ پیڈ Claude (Claude Code) کو دیں: «یہ پیڈ گٹھڑی ہے — سب مسئلے حل کرو»۔ وہ خود ریپو میں کام کر کے لائیو کرے گا؛ نیا ورژن لائیو ہوتے ہی ہیلپ ڈیسک یہ مسئلے خود «✅ حل» کر کے گاہک کو جواب دے دے گا۔ حل نہ ہوا ہو تو گاہک «🔁 دوبارہ کھولیں» دبائے گا۔\n`;
+}
+
+/* ---- (4) ✓ سے پکا حل ---- */
+const pendList = appId => ISSUES.filter(i => isPend(i) && !i.arch && (!appId || i.app === appId));
+function pendStrip(appId) {
+  if (!Store.isOwner()) return '';
+  const L = pendList(appId); if (!L.length) return '';
+  const E = LANG === 'en';
+  return `<button class="pendStrip" data-act="pendSheet" data-id="${esc(appId || '')}">🚀 <b class="num">${L.length}</b> ${E ? 'issue(s) live (SOLVED.txt) — tap ✓ to confirm solved' : 'مسئلے لائیو (SOLVED.txt) — ✓ کر کے حل پکا کریں'} <span class="pendTick">✓</span></button>`;
+}
+let PEND_APP = '';
+function pendSheet(appId) {
+  PEND_APP = appId || ''; const L = pendList(PEND_APP), E = LANG === 'en';
+  if (!L.length) { closeSheet(); render(); return; }
+  sheet(`<h2>🚀 ${E ? 'Live — confirm solved' : 'لائیو — حل پکا کریں'}<button class="x" data-act="close">✕</button></h2>
+    <p style="font-size:13.5px;color:var(--mut);margin:0 0 8px">${E ? 'These came back in SOLVED.txt and are live. Untick any that is not really solved, then press ✓ once.' : 'یہ مسئلے SOLVED.txt میں آئے اور لائیو ہو گئے۔ جو اصل میں حل نہ ہوا ہو اس کا نشان ہٹا دیں، پھر ایک بار ✓ دبائیں۔'}</p>
+    <div class="pendL">${L.map(i => `<label class="pendI"><input type="checkbox" class="pendC" value="${i.id}" checked> ${appIcon(appOf(i.app), 'appMini')} <b class="num">#${i.no}</b> <span class="num" style="color:var(--mut)">${esc(i.solvedPend)}</span><span class="pendT" dir="auto">${esc(String(i.text || '').replace(/^🔁[^\n]*\n/, '').slice(0, 140))}</span></label>`).join('')}</div>
+    <button type="button" class="bigBtn green" style="margin-top:12px;font-size:22px" data-act="pendOk">✓ ${E ? 'Confirm solved' : 'حل پکا — گاہکوں کو جواب'}</button>
+    <button type="button" class="bigBtn" style="margin-top:8px;background:#fff7ed;color:#c2410c" data-act="pendNo">↩️ ${E ? 'Not solved — back to work (unticked ones)' : 'جن کا نشان ہٹایا — ابھی حل نہیں، واپس کام میں'}</button><div style="height:80px"></div>`);
+}
+async function pendDecide(ok) {
+  const on = new Set([...document.querySelectorAll('#sheet .pendC')].filter(c => c.checked).map(c => c.value));
+  const L = pendList(PEND_APP), yes = L.filter(i => on.has(i.id)), no = L.filter(i => !on.has(i.id));
+  busy(true, '…');
+  try {
+    if (ok && yes.length) { const byVer = {}; yes.forEach(i => (byVer[i.solvedPend] = byVer[i.solvedPend] || []).push(i.id)); for (const v of Object.keys(byVer)) await fcMarkDone(byVer[v], v, true); }
+    for (const i of (ok ? [] : no)) { const p = { solvedPend: '', stage: 'claude', stageAt: Date.now(), status: 'work' }; try { await Store.update(i.id, p); Object.assign(i, p); } catch (e) {} }
+  } finally { busy(false); }
+  if (!ok) toast(LANG === 'en' ? '↩️ Back to work: ' + no.length : '↩️ واپس کام میں: ' + no.length, 4000);
+  closeSheet(); render(); try { ownerBadge(); } catch (e) {}
+}
+/* HD#461 (مالک کا دوسرا حکم): ✓ کا انتظار ختم — مالک دور بیٹھے گاہک کا مسئلہ خود چیک نہیں کر سکتے، اس لیے لائیو ہوتے ہی خود «✅ حل» + جواب؛
+   حل نہ ہوا ہو تو گاہک ایک ٹچ سے «🔁 دوبارہ کھولیں» — وہی مسئلہ واپس «نئے» میں اور خود نئی گٹھڑی (دوسری بار سے 🔴 پیڈ)۔ کوئی مسئلہ لٹکتا نہیں */
+async function fcPend(ids, ver) { return fcMarkDone(ids, ver); }
+async function fcPendOld(ids, ver) {
+  const L = ISSUES.filter(i => ids.includes(i.id) && i.status !== 'done' && i.status !== 'dup'); if (!L.length) return;
+  const now = Date.now(); let n = 0;
+  for (const i of L) { const p = { solvedPend: ver || 'live', stage: 'live', stageAt: now, status: i.status === 'new' ? 'work' : i.status }; try { await Store.update(i.id, p); Object.assign(i, p); n++; } catch (e) {} }
+  if (n) { toast('🚀 ' + n + (LANG === 'en' ? ' issue(s) live — press ✓ to confirm solved' : ' مسئلے لائیو — ✓ دبا کر حل پکا کریں'), 7000); try { render(); ownerBadge(); } catch (e) {} }
 }
 
 
@@ -1027,7 +1186,9 @@ async function edSave(id) {
    گاہک «حل نہیں ہوا» دبائے تو پرانا مسئلہ + ہمارا جواب + تاریخیں + پرانے اسکرین شاٹس خود نئے مسئلے کے ساتھ آ جاتے ہیں؛ دوبارہ لکھنا / تصویر لگانا نہیں پڑتا۔
    سرور میں کوئی نیا خانہ نہیں — ساری وجہ مسئلے کے متن میں لکھی جاتی ہے۔ */
 const shortDate = t => new Date(t).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-const nsBtn = i => `<button type="button" class="rsBtn nsBig" data-act="resend" data-id="${esc(i.id)}">${LANG === 'en' ? 'Do you think this problem is still not solved?<b>🔁 Send again</b>' : 'کیا یہ مسئلہ آپ کے خیال میں ابھی تک حل نہیں ہوا؟<b>🔁 دوبارہ بھیجیں</b>'}</button>`;
+/* HD#461: «🔁 دوبارہ بھیجیں» (نیا مسئلہ) کی جگہ «🔁 دوبارہ کھولیں» — وہی مسئلہ، وہی نمبر، دوبارہ لکھے بغیر */
+const nsBtn = i => (!Store.isOwner() && roPending(i) && i.status === 'done') ? `<div class="rsNote">🔁 ${LANG === 'en' ? 'Reopened — it is back with our team' : 'دوبارہ کھول دیا گیا — مسئلہ ہماری ٹیم کے پاس واپس چلا گیا'}</div>`
+  : `<button type="button" class="rsBtn nsBig" data-act="${Store.isOwner() ? 'oReopen' : 'reopen'}" data-id="${esc(i.id)}">${LANG === 'en' ? 'Is this problem still not solved?<b>🔁 Reopen</b>' : 'کیا یہ مسئلہ ابھی تک حل نہیں ہوا؟<b>🔁 دوبارہ کھولیں</b>'}</button>`;
 /* HD#368 (#651): پہلے پوچھیں — ترمیم کرنی ہے یا فوراً بھیجیں */
 function resendAsk(id) {
   const E = LANG === 'en';
@@ -1294,11 +1455,11 @@ async function zipLatestOne(id, repo, force) {
 function fcSweep(id) {
   try {
     const v = LATEST[id]; if (!v || !Store.isOwner()) return;
-    const L = ISSUES.filter(i => i.fcAt && i.fcApp === id && !zipOnly(i) && i.status !== 'done' && i.status !== 'dup'); if (!L.length) return;   /* HD#331: «صرف زپ» والا کام ایپ کی زپ سے خود حل نہیں */
+    const L = ISSUES.filter(i => i.fcAt && i.fcApp === id && !zipOnly(i) && !isPend(i) && i.status !== 'done' && i.status !== 'dup'); if (!L.length) return;   /* HD#331: «صرف زپ» والا کام ایپ کی زپ سے خود حل نہیں */
     const done = [], fix = [];
     L.forEach(i => { if (!i.fcVer) fix.push(i); else if (i.fcVer !== v && HDZips.serial(v) > HDZips.serial(i.fcVer)) done.push(i.id); });
     fix.forEach(i => { i.fcVer = v; Store.update(i.id, { fcVer: v }).catch(() => {}); });   /* پرانی گٹھڑی: آج کا لائیو ورژن یاد — اگلی زپ پر خود حل */
-    if (done.length) fcMarkDone(done, v);
+    if (done.length) fcPend(done, v);   /* HD#461: نیا ورژن لائیو = «🚀 ✓ کا انتظار»، حل صرف مالک کے ✓ سے */
   } catch (e) {}
 }
 function zipLatestAll(quiet) {
@@ -3227,7 +3388,7 @@ function hdCounts(list) {
   list = (list || ISSUES).filter(i => !i.arch);   // HD1511SU089: آرکائیو شدہ کسی گنتی میں نہیں
   const live = i => !['done', 'dup'].includes(i.status);
   const appr = list.filter(i => live(i) && isHeld(i)).length;
-  const nw = list.filter(i => i.status === 'new' && !isHeld(i) && !handled(i)).length;
+  const nw = list.filter(i => i.status === 'new' && !isHeld(i) && !handled(i) && !isReopenReq(i)).length;
   const wk = list.filter(i => (['seen', 'work'].includes(i.status) || (i.status === 'new' && handled(i))) && !isHeld(i)).length;
   return { nw, wk, appr };
 }
@@ -3589,12 +3750,13 @@ function vOwner() {
       <b style="font-size:19px;flex:1;white-space:nowrap">🛠️ ${LANG === 'en' ? 'Developer panel' : 'ڈویلپر پینل'}</b>
       <button class="tb ${chatUnreadO() ? 'grn' : ''}" data-act="chats">💬 ${LANG === 'en' ? 'Questions' : 'سوالات'}${chatUnreadO() ? ` <b>(${chatUnreadO()})</b>` : ''}</button><button class="tb ${pushOn() ? 'grn' : 'pri'}" data-act="push" title="Notifications">🔔${pushOn() ? ' ✓' : ` ${LANG === 'en' ? 'Turn on alerts' : 'اطلاعات چالو کریں'}`}</button><button class="tb" data-act="settings">⚙️</button><button class="tb" data-act="logout">🚪</button><button class="arcBtn" data-act="arcOpen">${ARC_ICO(22)}<span>ARCHIVE <b>${arcList().length}</b></span></button></div>
     ${O.tab === 'awc' ? awPanel() : ''}
+    ${pendStrip(O.app || '')}${O.app ? boardBar(O.app) : ''}
     ${triCardHTML()}
     <div class="oTabs oT308">${tabs.map(([k, l]) => `<button class="${O.tab === k ? 'on' : ''} t-${k}" data-act="otab" data-id="${k}">${l}${k !== 'all' ? `<i>${C(k)}</i>` : ''}</button>`).join('')}</div>
     <div class="row"><select class="inp" data-oin="app">${opts}</select>
       <select class="inp" data-oin="sort"><option value="old" ${O.sort === 'old' ? 'selected' : ''}>⏳ ${LANG === 'en' ? 'Oldest first' : 'پرانے پہلے'}</option><option value="new" ${O.sort === 'new' ? 'selected' : ''}>🕒 ${LANG === 'en' ? 'Newest' : 'نئے پہلے'}</option><option value="votes" ${O.sort === 'votes' ? 'selected' : ''}>👋 ${LANG === 'en' ? 'Most voted' : 'زیادہ لوگ پہلے'}</option></select>
       <input class="inp" data-oin="q" value="${esc(O.q)}" placeholder="🔍 ${LANG === 'en' ? 'HD no, name, phone, text' : 'HD نمبر، نام، موبائل، متن'}"></div>
-    ${O.app && O.app !== 'HD' ? `<div class="arcBar"><button class="tb ${isShared(O.app) ? 'grn' : ''}" data-act="shareTog" data-id="${esc(O.app)}">👥 ${isShared(O.app) ? (LANG === 'en' ? 'Everyone in this app sees all its issues: ON' : 'اس ایپ کے سب مسئلے سب کو: آن') : (LANG === 'en' ? 'Each user sees only own: tap to share' : 'ہر صارف کو صرف اپنے — سب کو دکھانے کے لیے دبائیں')}</button>${isArc(O.app) ? `<button class="tb" data-act="arcOut" data-id="${esc(O.app)}">${ARC_ICO(22)} ↩️ ${LANG === 'en' ? 'Back to list' : 'فہرست میں واپس'}</button>` : `<button class="tb" data-act="arcIn" data-id="${esc(O.app)}">${ARC_ICO(22)} ${LANG === 'en' ? 'Move to ARCHIVE' : 'ARCHIVE میں رکھیں'}</button>`}</div>` : ''}
+    ${O.app && O.app !== 'HD' ? `<div class="arcBar"><span class="chip lock">🔒 ${LANG === 'en' ? 'Each customer sees only own' : 'ہر گاہک کو صرف اپنے'}</span>${isArc(O.app) ? `<button class="tb" data-act="arcOut" data-id="${esc(O.app)}">${ARC_ICO(22)} ↩️ ${LANG === 'en' ? 'Back to list' : 'فہرست میں واپس'}</button>` : `<button class="tb" data-act="arcIn" data-id="${esc(O.app)}">${ARC_ICO(22)} ${LANG === 'en' ? 'Move to ARCHIVE' : 'ARCHIVE میں رکھیں'}</button>`}</div>` : ''}
     <div class="ownGrid">${cards || `<div class="card empty"><span class="e">🎉</span>${LANG === 'en' ? 'Nothing here' : 'یہاں کچھ نہیں'}</div>`}</div>
   </div>${foot()}`;
 }
@@ -3626,6 +3788,9 @@ function detailHTML() {
     ${i.status === 'done' && i.type !== 'ask' && !isReq(i) ? nsBtn(i) : ''}
     ${i.status === 'done' && !isReq(i) ? swBig(i) : ''}
     ${holdBox(i)}
+    ${isPend(i) ? `<button class="pendStrip" data-act="pendSheet" data-id="${esc(i.app)}">🚀 ${E ? 'Live' : 'لائیو'} <span class="num">${esc(i.solvedPend)}</span> — ${E ? 'tap ✓ to confirm solved' : '✓ کر کے حل پکا کریں'} <span class="pendTick">✓</span></button>` : ''}
+    ${i.reopen && i.status !== 'done' ? `<div class="hold">🔁 <b>${E ? 'Reopened' : 'دوبارہ کھولا گیا'} (<span class="num">${i.reopen}</span>) — ${i.reopenBy === 'customer' ? (E ? 'by the customer' : 'گاہک نے') : (E ? 'by you' : 'آپ نے')}</b>${i.reopenNote ? `<div dir="auto" style="margin-top:4px">✍️ ${esc(i.reopenNote)}</div>` : ''}${i.oldReply ? `<div dir="auto" style="margin-top:4px;color:var(--mut)">${E ? 'Old reply' : 'پرانا جواب'}: ${esc(i.oldReply)}</div>` : ''}</div>` : ''}
+    ${i.fcKind ? `<div class="fcK ${i.fcKind}" style="margin:4px 0">${i.fcKind === 'paid' ? '🔴 ' + (E ? 'Paid Claude bundle' : 'پیڈ Claude کی گٹھڑی') : '🟢 ' + (E ? 'Free Claude bundle' : 'فری Claude کی گٹھڑی')}</div>` : ''}
     ${isAcctReq(i.text) ? `<div class="acctReq">🔑 <b>${/Ad request/.test(i.text) ? (E ? '📢 Ad request' : '📢 اشتہار کی درخواست') : (E ? 'Account sign-in request' : 'اکاؤنٹ سائن اِن کی درخواست')}</b><br><pre class="acctPre" dir="ltr">${esc(i.text || '')}</pre><button class="tb pri" data-act="copyAcct">📋 ${E ? 'Copy & paste in Developer Panel' : 'کاپی کریں — ڈویلپر پینل میں پیسٹ کے لیے'}</button><button class="tb grn acctDone" data-act="acctDone">✅ ${E ? 'Done (given) — close this request' : 'دے دیا — یہ درخواست بند کریں'}</button><div class="acctHow">${/Ad request/.test(i.text) ? (E ? 'MCS → admin → 📢 Ads → «paste message» → fields fill → save' : 'سٹی شائنز ← ایڈمن ← 📢 اشتہار ← «پیغام پیسٹ» ← خانے خود ← محفوظ') : i.app === 'MCS' ? (E ? 'MCS → admin login → Control panel → 👤 Account Access → paste → duration → Give' : 'سٹی شائنز ← ایڈمن لاگ اِن ← کنٹرول پینل ← 👤 Account Access ← پیسٹ ← مدت ← Give') : i.app === 'AIO-POS-DIRECT' ? (E ? 'Direct app → Developer panel → 🎁 Generate Code → paste in the yellow box → package & days → Generate → send the code' : 'Direct ایپ ← ڈویلپر پینل ← 🎁 Generate Code ← پیلے خانے میں پیسٹ ← پیکج اور مدت ← Generate ← کوڈ گاہک کو') : (E ? 'App → Developer panel → 👤 Account Access → paste → package → Give' : 'ایپ ← ڈویلپر پینل ← 👤 Account Access ← پیسٹ ← پیکج اور مدت ← Give')}</div></div>` : ''}
     <div class="whoTop" dir="auto">👤 <b>${esc(i.name)}</b> · <a class="num" href="tel:${esc(i.phone)}"><b>${esc(i.phone)}</b></a></div>
     ${isAcctReq(i.text) ? '' : `<div class="tx dcTx" dir="auto">${richOf(i) || phoneLinks(i.text) || '<i style="color:var(--mut)">—</i>'}</div>`}
@@ -3651,8 +3816,6 @@ function detailHTML() {
       <button class="tb grn" data-act="poster" data-id="${i.id}">🖼️ ${E ? 'Post' : 'پوسٹ'}</button></div>
     <details class="dcMore"><summary>➕ ${E ? 'More — duplicate, public list, Claude' : 'مزید — ڈپلیکیٹ، عام فہرست، Claude'}</summary>
       <div class="tools"><button class="tb" data-act="dup">🔗 ${E ? 'Mark duplicate of #…' : 'ڈپلیکیٹ — اصل نمبر لکھیں'}</button></div>
-      <label class="sw"><input type="checkbox" id="pubSw" ${i.pub ? 'checked' : ''} data-act="pub"><i></i>🌐 ${E ? 'Show to everyone (name & phone stay hidden)' : 'سب کو دکھائیں (نام اور نمبر چھپے رہیں گے)'}</label>
-      <div class="inpRow"><input class="inp" id="pText" value="${esc(i.ptext || '')}" placeholder="${E ? 'Public wording (optional)' : 'سب کے لیے الفاظ (اختیاری)'}"><button class="tb" data-act="savePtext">💾</button></div>
       <div class="tools"><b>🤖 Claude</b><button class="tb pri" data-act="cCopy">📋 ${E ? 'Text + image' : 'متن + تصویر'}</button>
         <button class="tb" data-act="cShare">📤</button><button class="tb" data-act="cText">📝</button><button class="tb" data-act="cImg">🖼️</button></div>
     </details></div>`;
@@ -4738,11 +4901,12 @@ async function fcBundles() {
   const picks = aiPicked(); if (!picks.length) return;
   if (!window.HDZips || !HDZips.zip) { toast('⚠️ zip'); return; }
   const E = LANG === 'en', enc = new TextEncoder(), done = [], fail = [], wait = ms => new Promise(r => setTimeout(r, ms)), wks = {};
-  const grp = new Map(); picks.forEach(p => { const k = appOf(p.i.app).id + (zipOnly(p.i) ? '|zip|' + p.i.id : ''); if (!grp.has(k)) grp.set(k, []); grp.get(k).push(p.i); });   /* HD#331: «صرف زپ» والا مسئلہ اپنی الگ گٹھڑی */
+  /* HD#461: ہر ایپ کی دو گٹھڑیاں — 🟢 فری Claude (ڈیزائن / لکھائی / رنگ / چھوٹا بٹن) اور 🔴 پیڈ Claude (سٹاک / بکنگ / سرور / حساب / کریش / ڈیٹا / لاگ اِن) */
+  const grp = new Map(); picks.forEach(p => { const k = appOf(p.i.app).id + (zipOnly(p.i) ? '|zip|' + p.i.id : '|' + fcKind(p.i)); if (!grp.has(k)) grp.set(k, []); grp.get(k).push(p.i); });   /* HD#331: «صرف زپ» والا مسئلہ اپنی الگ گٹھڑی */
   const jobs = [...grp.entries()];
   try {
     for (let k = 0; k < jobs.length; k++) {
-      const [gk, arr] = jobs[k], aid = gk.split('|')[0], zo = gk.includes('|zip|'), a = appOf(aid), nm = ZN(a), step = `(${k + 1}/${jobs.length})`;
+      const [gk, arr] = jobs[k], aid = gk.split('|')[0], zo = gk.includes('|zip|'), kind = zo ? 'free' : (gk.endsWith('|paid') ? 'paid' : 'free'), a = appOf(aid), nm = ZN(a) + (zo ? '' : kind === 'paid' ? ' 🔴' : ' 🟢'), step = `(${k + 1}/${jobs.length})`;
       busy(true, `🎒 ${nm} ${step}`);
       try {
         const files = [], notes = []; let ver = '';
@@ -4782,7 +4946,7 @@ async function fcBundles() {
           `3. App changed: return ONE zip named with the NEW app version${ver ? ' (same pattern as ' + ver + ', serial +1)' : ''}. No server folder, no worker.js, no screenshots, no READ-ME.\n${EDFMT}\n` +
           (withSrv ? `4. Server changed: return worker.js ALONE (not zipped, not inside the app zip).\n` : '') +
           `${withSrv ? '5' : '4'}. ${NOASK}LANGUAGE: Talk to the owner ONLY in Urdu (اردو) in the chat — every reply, explanation and question, from the first message to the last. Never write the chat in English (code, file names and version numbers may stay in English). Write everyday, natural spoken Urdu, the way people really talk: keep the common English words Urdu speakers use daily (check, test, update, file, app, version, zip, button, screen, problem, setting, login, backup) exactly as they are, and do NOT swap them for stiff, bookish or machine-translated Urdu words (say «چیک کریں» not «جانچیں»). At the end, tell the owner in Urdu, for EACH issue number: solved or not, what you changed, and exactly which file to upload where.\n` +
-          `${withSrv ? '6' : '5'}. ALSO put a small file SOLVED.txt at the ROOT of the app zip: only the numbers of the issues you really solved, one per line (e.g. ${arr.map(i => i.no).slice(0, 2).join(' / ')}). The Help Desk reads it, removes it before upload, and closes those issues by itself.\n\n` +
+          `${withSrv ? '6' : '5'}. ALSO put a small file SOLVED.txt at the ROOT of the app zip: only the numbers of the issues you really solved, one per line (e.g. ${arr.map(i => i.no).slice(0, 2).join(' / ')}). The Help Desk reads it, removes it before upload, and closes those issues by itself when the zip is live (the customer can press «🔁 Reopen» if it is still not solved).\n\n` +
           `=== مالک کے لیے ===\nیہ زپ فری Claude کو دیں: «سب مسئلے حل کرو»۔ واپسی: ایپ کی زپ → ہیلپ ڈیسک «📦 تازہ زپ» ← ${nm} ← «⬆️ Upload zip»${withSrv ? '؛ worker.js → اسی قطار میں «⬆️🖥️ Upload new worker.js»' : ''}۔ لائیو ہوتے ہی ہیلپ ڈیسک پوچھے گا کہ (${nos}) میں سے کون سے حل ہوئے — ✓ والے «✅ حل» اور گاہکوں کو جواب؛ باقی Claude کے پاس رہیں گے۔\n` +
           (notes.length ? '\n⚠️ ' + notes.join('\n⚠️ ') + '\n' : '');
         files.unshift({ name: 'issues.txt', data: enc.encode(title + '\n\n' + parts.join('\n\n')) });
@@ -4796,13 +4960,16 @@ async function fcBundles() {
             `=== مالک کے لیے ===\nیہ گٹھڑی فری Claude کو دیں: «START-HERE.md پڑھ کر کام کرو»۔ واپسی والی زپ: ہیلپ ڈیسک ← نیا مسئلہ ← «📎 Zip» ← «🧠 پیڈ Claude کے لیے» ← بھیج دیں؛ پھر پیڈ Claude کو چیٹ میں صرف مسئلے کا نمبر بتائیں۔\n` +
             (notes.length ? '\n⚠️ ' + notes.join('\n⚠️ ') + '\n' : '')) });
           download(HDZips.zip(files), 'ZIP-' + fcZipName(a, arr, ver));
+        } else if (kind === 'paid') {   /* HD#461: 🔴 پیڈ Claude کی گٹھڑی — اپنی ہدایت، الگ نام */
+          files.unshift({ name: '00-READ-ME-PAID-CLAUDE.txt', data: enc.encode(paidReadme(a, arr, ver, url, withSrv, title) + (notes.length ? '\n⚠️ ' + notes.join('\n⚠️ ') + '\n' : '')) });
+          download(HDZips.zip(files), 'PAID-' + fcZipName(a, arr, ver).replace(/^🔴/, ''));
         } else {
           files.unshift({ name: 'PROMPT.txt', data: enc.encode(promptTxt(a, arr, ver, url, withSrv)) });   /* HD0412FR308 */
           files.unshift({ name: '00-READ-ME-FREE-CLAUDE.txt', data: enc.encode(readme) });
-          download(HDZips.zip(files), fcZipName(a, arr, ver));
+          download(HDZips.zip(files), 'FREE-' + fcZipName(a, arr, ver));
         }
         const now = Date.now();
-        for (const i of arr) { const p = { fcAt: now, ack: now, fcApp: a.id, fcRef: fcTag(a, arr, ver), fcVer: ver || LATEST[a.id] || '', status: i.status === 'new' ? 'work' : (i.status || 'work'), stage: 'claude', stageAt: now }; try { try { await Store.update(i.id, p); } catch (e0) { delete p.fcRef; delete p.ack; await Store.update(i.id, p); } Object.assign(i, p); ackMark(i.id); delete AI.sel[i.id]; } catch (e) { notes.push('#' + i.no + ': mark failed'); } }
+        for (const i of arr) { const p = { fcAt: now, ack: now, fcApp: a.id, fcRef: fcTag(a, arr, ver), fcKind: zo ? 'free' : kind, fcVer: ver || LATEST[a.id] || '', status: i.status === 'new' ? 'work' : (i.status || 'work'), stage: 'claude', stageAt: now }; try { try { await Store.update(i.id, p); } catch (e0) { delete p.fcRef; delete p.ack; await Store.update(i.id, p); } Object.assign(i, p); ackMark(i.id); delete AI.sel[i.id]; } catch (e) { ackMark(i.id); Object.assign(i, { fcAt: now, fcApp: a.id, fcKind: p.fcKind }); notes.push('#' + i.no + ': mark failed'); } }   /* HD#461: سرور پر نشان نہ لگے تب بھی اس فون پر بُلبل غائب */
         done.push(`${nm}: ${nos}`);
         if (k < jobs.length - 1) await wait(900);
       } catch (e) { fail.push(nm + ' (' + String(e && e.message || e).slice(0, 50) + ')'); }
@@ -4820,11 +4987,11 @@ function fcAutoDone(appId, ver) {
   try { const sv = zlsGet(FCSOLVED)[appId];
     if (sv && sv.ver === ver && Array.isArray(sv.nos)) { zlsSet(FCSOLVED, appId, null);
       const ids = ISSUES.filter(i => sv.nos.includes(+i.no) && appOf(i.app).id === appId && i.status !== 'done' && i.status !== 'dup').map(i => i.id);
-      if (ids.length) fcMarkDone(ids, ver); else toast(LANG === 'en' ? 'Zip live — no open issue numbers in SOLVED.txt' : 'زپ لائیو — SOLVED.txt کے نمبروں میں کوئی کھلا مسئلہ نہیں', 5000);
+      if (ids.length) fcPend(ids, ver); else toast(   /* HD#461: خود «حل» نہیں — مالک کے ایک ✓ کا انتظار */LANG === 'en' ? 'Zip live — no open issue numbers in SOLVED.txt' : 'زپ لائیو — SOLVED.txt کے نمبروں میں کوئی کھلا مسئلہ نہیں', 5000);
       return; } } catch (e) {}
   /* HD0212WE262 (مالک کا حکم — «ٹک کا امتحان نہیں»): اسی ایپ کی نئی زپ لائیو = اس کی سب گٹھڑی والے مسئلے خود «✅ حل» + گاہک کو جواب؛ کوئی سوال / ٹک نہیں — حل نہ ہوا ہو تو گاہک دوبارہ لکھ دے گا */
-  const L = ISSUES.filter(i => i.fcAt && i.fcApp === appId && !zipOnly(i) && i.status !== 'done' && i.status !== 'dup'); if (!L.length) return;   /* HD#331 */
-  fcMarkDone(L.map(i => i.id), ver);
+  const L = ISSUES.filter(i => i.fcAt && i.fcApp === appId && !zipOnly(i) && !isPend(i) && i.status !== 'done' && i.status !== 'dup'); if (!L.length) return;   /* HD#331 */
+  fcPend(L.map(i => i.id), ver);   /* HD#461: یہاں بھی صرف «🚀 لائیو — ✓ کا انتظار» */
 }
 /* HD0112TU259 (مالک کا حکم): نیا مسئلہ آتے ہی (مالک کے فون پر ہیلپ ڈیسک کھلا ہو) اسی ایپ کی گٹھڑی خود بن کر ڈاؤن لوڈ — بٹن / ٹک نہیں؛
    صرف 🐞 مسئلہ / 💡 مشورہ جو ابھی «نیا» ہو؛ ادائیگی / لائسنس / اکاؤنٹ / حذف / ڈویلپر پینل کبھی خود نہیں (مالک کی منظوری)؛ HD0112TU260 (مالک کی اجازت): ایڈمن 2 (عمران صاحب) کے مسئلے بھی خود گٹھڑی میں؛
@@ -4839,7 +5006,7 @@ function fcAutoSoon() { if ((!fcAutoOn() && !fcCrashWait() && !triDueWait()) || 
 async function fcAutoRun() {
   if (FCA_BUSY || FCA_HOLD || !Store.isOwner() || !window.HDZips || !HDZips.zip) return;
   const since = fcAutoSince(), on = fcAutoOn();
-  const L = ISSUES.filter(i => i.status === 'new' && !i.fcAt && !i.arch && !i.hold && i.type !== 'ask' && i.type !== 'acct' && i.type !== 'password' && !isReq(i) && (isCrash(i) || triDueNow(i) || (on && (i.created || 0) > since)) && triOk(i)
+  const L = ISSUES.filter(i => i.status === 'new' && !i.fcAt && !ACKS.has(i.id) && !i.arch && !i.hold && i.type !== 'ask' && i.type !== 'acct' && i.type !== 'password' && !isReq(i) && !isReopenReq(i) && (isCrash(i) || triDueNow(i) || (on && Math.max(i.created || 0, i.reopenAt || 0) > since)) && triOk(i)   /* HD#461: دوبارہ کھلا مسئلہ بھی خود گٹھڑی میں */
     && !FCSK.has(i.id) && !FC_SENS.test(String(i.text || '')) && appOf(i.app).repo && HDZips.has(appOf(i.app).id) && !(FCA_FAIL[i.id] && Date.now() - FCA_FAIL[i.id] < 120000));
   if (!L.length) return;
   FCA_BUSY = true; const keep = Object.assign({}, AI.sel);
@@ -4854,15 +5021,16 @@ async function fcMarkDone(ids, ver) {
   const now = Date.now(); let n = 0;
   for (const i of L) {
     const en = i.lang === 'en';
-    const reply = en ? `✅ Your issue has been solved. Please refresh the app once to get the update${ver && ver !== 'server' ? ' (' + ver + ')' : ''}.`
-      : `✅ آپ کا مسئلہ حل کر دیا گیا ہے۔ ایپ ایک بار تازہ کر لیں تاکہ نئی اپڈیٹ آ جائے${ver && ver !== 'server' ? ' (' + ver + ')' : ''}۔`;
-    const p = { status: 'done', stage: 'done', stageAt: now, doneAt: now, reply: (i.reply && i.hold === 'info') ? reply : reply, replyAt: now, hold: '', urgent: false };
+    const reply = en ? `✅ Your issue has been solved. Please refresh the app once to get the update${ver && ver !== 'server' ? ' (' + ver + ')' : ''}. If it is still not solved, just press «🔁 Reopen» — no need to write it again.`
+      : `✅ آپ کا مسئلہ حل کر دیا گیا ہے۔ ایپ ایک بار تازہ کر لیں تاکہ نئی اپڈیٹ آ جائے${ver && ver !== 'server' ? ' (' + ver + ')' : ''}۔ اگر پھر بھی حل نہ ہو تو بس «🔁 دوبارہ کھولیں» دبا دیں — دوبارہ لکھنے کی ضرورت نہیں۔`;
+    const p = { status: 'done', stage: 'done', stageAt: now, doneAt: now, reply: (i.reply && i.hold === 'info') ? reply : reply, replyAt: now, hold: '', urgent: false, solvedPend: '' };
     try { await Store.update(i.id, p); Object.assign(i, p); n++; } catch (e) {}
   }
   if (n) { toast('✅ ' + n + (LANG === 'en' ? ' bundle issue(s) marked solved — customers can see the reply' : ' گٹھڑی والے مسئلے حل — گاہکوں کو جواب نظر آ گیا'), 6000); try { render(); ownerBadge(); } catch (e) {} }
 }
 /* HD0312TH278 (#532): ایپ کھلی رہے، فون میں واپس آئے یا نیٹ لوٹے — فوراً جانچ؛ آئیکن بار بار کھولنے بند کرنے کی ضرورت نہیں */
-setInterval(() => { try { if (!document.hidden && Store.isOwner()) { fcAutoSoon(); triWatch(); } } catch (e) {} }, 15000);
+setInterval(() => { try { if (!document.hidden && Store.isOwner()) { reopenSweep(); fcAutoSoon(); triWatch(); } } catch (e) {} }, 15000);   /* HD#461: 🔁 درخواستیں بھی */
+setTimeout(() => { try { if (Store.isOwner()) reopenSweep(); } catch (e) {} }, 3000);
 document.addEventListener('visibilitychange', () => { try { if (!document.hidden && Store.isOwner()) fcAutoSoon(); } catch (e) {} });
 window.addEventListener('online', () => { try { if (Store.isOwner()) fcAutoSoon(); } catch (e) {} });
 /* Claude کے پاس گیا مسئلہ واپس کھڑی فہرست میں */
@@ -5082,6 +5250,13 @@ document.addEventListener('click', async e => {
     case 'edRec': edToggleRec(); break;
     case 'edRmAud': ED.audio = null; ED.audioMs = 0; ED.rmAud = true; edRedraw(); break;
     case 'resend': resendAsk(id); break;
+    case 'reopen': reopenAsk(id); break;   /* HD#461 */
+    case 'reopenGo': reopenGo(id); break;
+    case 'oReopen': if (confirm(LANG === 'en' ? 'Reopen this issue? It goes back to New.' : 'یہ مسئلہ دوبارہ کھولیں؟ واپس «نئے» میں چلا جائے گا۔')) { closeSheet(); ownerReopen(id); } break;
+    case 'board': go('#/app/' + encodeURIComponent(id)); break;
+    case 'pendSheet': pendSheet(id); break;
+    case 'pendOk': pendDecide(true); break;
+    case 'pendNo': pendDecide(false); break;
     case 'resendEdit': resendEdit(id); break;
     case 'resendNow': resendNow(id); break;
     case 'micAdj': micAdj(id); break;
@@ -5279,7 +5454,7 @@ document.addEventListener('click', async e => {
     case 'aiCopy': aiCopy(); break;
     case 'aiZip': aiExportZip(); break;
     case 'setSt': {
-      const p = { status: id }; if (id === 'done') p.doneAt = Date.now(); else p.doneAt = 0;
+      const p = { status: id }; if (id === 'done') { p.doneAt = Date.now(); p.solvedPend = ''; } else p.doneAt = 0;
       await Store.update(DET.id, p); break;
     }
     case 'dup': {
@@ -5391,7 +5566,7 @@ $('#vclose').addEventListener('click', () => $('#viewer').classList.remove('on')
   busy(false);
   let first = true;
   Store.watch((list, cfg) => {
-    ISSUES = list; CFG = cfg || {}; try { shareSweep(); } catch (e) {} if (list && list.length && !LIVE_T) LIVE_T = setTimeout(() => { LIVE_OK = true; try { softRender(); } catch (e) {} }, 5000); ordAdopt(); try { archSync(); } catch (e) {}
+    ISSUES = list; CFG = cfg || {}; try { shareSweep(); reopenSweep(); } catch (e) {} if (list && list.length && !LIVE_T) LIVE_T = setTimeout(() => { LIVE_OK = true; try { softRender(); } catch (e) {} }, 5000); ordAdopt(); try { archSync(); } catch (e) {}
     if (first) { first = false; render(); const u = unseenMine(); if (u && R.v !== 'mine') setTimeout(() => toast(T('updatedMine'), 4000), 600); try { if (Store.isOwner()) { fcAutoSoon(); setTimeout(triWatch, 1200); } } catch (e) {} return; }
     softRender();
     try { if (Store.isOwner()) setTimeout(triWatch, 500); } catch (e) {}

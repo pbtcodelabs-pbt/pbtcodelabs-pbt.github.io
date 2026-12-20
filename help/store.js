@@ -37,7 +37,7 @@
         });
       }, err));
     } else {
-      offs.push(F.onSnapshot(F.query(F.collection(db, 'issues'), F.where('pub', '==', true)), s => { docs(s, pub); emit(); }, err));
+      /* HD#461 (مالک کا پکا حکم): گاہک کو صرف اپنے مسئلے — دوسروں کے (pub) مسئلے گاہک کے فون پر آتے ہی نہیں، تاکہ کسی کا نام / نمبر / متن کبھی نہ دکھے */
       offs.push(F.onSnapshot(F.query(F.collection(db, 'issues'), F.where('uid', '==', user.uid)), s => { docs(s, mine); emit(); }, err));
     }
     emit();

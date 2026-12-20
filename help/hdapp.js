@@ -216,7 +216,7 @@
   function card(i) {
     const st = stOf(i), g = grp(i), A = (k, t, c) => `<button type="button" class="ab ${c || ''}" data-act="${k}" data-id="${esc(i.id)}">${t}</button>`;
     const acts = g === 'done'
-      ? A('resend', '🔁 ' + L('دوبارہ بھیجیں — حل نہیں ہوا', 'Send again — not solved'), 'o') + A('cpIssue', '📋 ' + L('کاپی', 'Copy')) + A('delMine', '🗑 ' + L('حذف', 'Delete'), 'r')
+      ? ((typeof roPending === 'function' && roPending(i)) ? `<span class="ab o">🔁 ${L('دوبارہ کھول دیا — ٹیم کے پاس واپس', 'Reopened — back with our team')}</span>` : A(typeof reopenAsk === 'function' ? 'reopen' : 'resend', '🔁 ' + L('دوبارہ کھولیں — حل نہیں ہوا', 'Reopen — not solved'), 'o')) + A('cpIssue',   /* HD#461 */ '📋 ' + L('کاپی', 'Copy')) + A('delMine', '🗑 ' + L('حذف', 'Delete'), 'r')
       : (g === 'sent' && !i._loc ? A('withdraw', '↩ ' + L('واپس لیں', 'Withdraw'), 'r') : '') + (!i._loc ? A('edIssue', '✏️ ' + L('ایڈٹ / مزید لگائیں', 'Edit / add')) : '') + A('cpIssue', '📋 ' + L('کاپی', 'Copy')) + A('delMine', '🗑 ' + L('حذف', 'Delete'), 'r');   /* HD#372 (#654): حذف کا لال بٹن ہر کارڈ پر — نیا، بھیجے گئے، کام جاری، حل شدہ */
     const body = bodyOf(i);
     return `<div class="it2 ${st.split(' ')[0]}">
@@ -320,7 +320,7 @@
       <tr><td>${L('جواب', 'Reply')}</td><td class="tx${hasUr(i.reply) ? ' urt' : ''}" dir="auto">${i.reply ? esc(i.reply) : '⏳ ' + L('ابھی جواب نہیں آیا', 'No reply yet')}</td></tr></table>
       ${!i._loc && !done && typeof custProgress === 'function' ? `<div class="pg">${custProgress(i)}</div>` : ''}
       ${M.det.shots.length ? `<div class="shots">${M.det.shots.map((d, k) => `<img src="${d}" alt="" data-m="shotView" data-k="${k}">`).join('')}</div>` : ''}
-      <div class="fb f3 ac">${A('cpIssue', '📋 ' + L('کاپی', 'Copy'), 'b3')}${!i._loc && !done ? A('edIssue', '✏️ ' + L('ایڈٹ / مزید لگائیں', 'Edit / add'), 'b3') : ''}${i.status === 'new' && !i._loc ? A('withdraw', '↩ ' + L('واپس لیں', 'Withdraw'), 'b4') : ''}${A('delMine', '🗑 ' + L('حذف کریں', 'Delete'), 'b4')}${done ? A('resend', '🔁 ' + L('دوبارہ بھیجیں — حل نہیں ہوا', 'Send again — not solved'), 'b5') : ''}</div>
+      <div class="fb f3 ac">${A('cpIssue', '📋 ' + L('کاپی', 'Copy'), 'b3')}${!i._loc && !done ? A('edIssue', '✏️ ' + L('ایڈٹ / مزید لگائیں', 'Edit / add'), 'b3') : ''}${i.status === 'new' && !i._loc ? A('withdraw', '↩ ' + L('واپس لیں', 'Withdraw'), 'b4') : ''}${A('delMine', '🗑 ' + L('حذف کریں', 'Delete'), 'b4')}${done && !(typeof roPending === 'function' && roPending(i)) ? A(typeof reopenAsk === 'function' ? 'reopen' : 'resend', '🔁 ' + L('دوبارہ کھولیں — حل نہیں ہوا', 'Reopen — not solved'), 'b5') : ''}</div>
       <div class="fb f3"><button type="button" class="b1" data-m="pdf">📄 ${L('PDF شیئر کریں', 'Share as PDF')}</button><button type="button" class="b2" data-m="img">🖼️ ${L('تصویر شیئر کریں', 'Share as Image')}</button><button type="button" class="b3" data-m="close">${L('واپس', 'Cancel')}</button></div>`); };
     draw();
     if (i.shots && !i._loc) { try { const b = await Store.blobs(i.id); M.det.shots = b.filter(x => x.kind === 'shot').map(x => x.data); if (M.det && M.det.i === i) draw(); } catch (e) {} }
@@ -1022,7 +1022,7 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
   }
 
   const orig = vApp;
-  vApp = function () { let a = null; try { a = appOf(R.a); } catch (e) {} if (!a || !a.id) return orig.apply(this, arguments);
+  vApp = function () { let a = null; try { a = appOf(R.a); } catch (e) {} if (!a || !a.id || Store.isOwner()) return orig.apply(this, arguments);   /* HD#461: مالک کو ایپ بورڈ (سب گاہک) — app.js کا vAppBoard */
     if (APPID !== a.id) { Object.assign(M, { type: '', subj: '', text: '', shots: [], err: {}, name: '', phone: '', q: '' }); APPID = a.id; } else sync();
     if (document.activeElement && document.activeElement.id === 'mhdQ') setTimeout(() => { const n = document.getElementById('mhdQ'); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch (e) {} } }, 0);
     return view(); };
