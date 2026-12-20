@@ -767,7 +767,7 @@ function vHome() {
   <div class="htabs">${hDef.map(t => `<button class="htab${hOn(t[0])}" data-act="htab" data-id="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('')}</div>
   <div class="hTab${hOn('home')}" data-t="home">
   ${own ? pendStrip('') + apprStrip() : ''}
-  ${own ? `<button class="dNew" data-act="ownPick"><span class="dNi">✏️</span><b>${E ? 'Report an issue for any app' : 'کسی بھی ایپ کا مسئلہ لکھیں'}</b><span class="dCh">${E ? '›' : '‹'}</span></button>` : ''}
+  ${own ? `<button class="dNew" data-act="ownAnyApp"><span class="dNi">✏️</span><b>${E ? 'Report an issue for any app' : 'کسی بھی ایپ کا مسئلہ لکھیں'}</b><span class="dCh">${E ? '›' : '‹'}</span></button>` : ''}
   ${own ? issHomeBtns() : ''}
   ${mine && !own ? `<button class="mineBtn" data-act="mine"><span class="i">📋</span><span class="t"><b>${T('mine')} <span class="num">(${mine})</span></b><small>${T('mineSub')}</small></span>${un ? `<span class="dot">${un}</span>` : ''}<span>${LANG === 'en' ? '›' : '‹'}</span></button>` : ''}
   ${featHTML()}
@@ -5232,7 +5232,7 @@ document.addEventListener('click', async e => {
     case 'party': PF = 'all'; go('#/party/' + encodeURIComponent(id)); break;
     case 'pfilt': PF = id || 'all'; render(); window.scrollTo(0, 0); break;
     case 'new': if (F && F.rsFrom) { F = RS_KEEP; RS_KEEP = null; } go('#/new/' + encodeURIComponent(id)); break;
-    case 'ownPick': {   /* HD#465 (مالک کا حکم): مالک ہیلپ ڈیسک میں رہتے ہوئے کسی بھی ایپ کا مسئلہ لکھیں — ایپ کا آئیکن چنیں، اسی ایپ کا فارم (وہی نمبر، وہی دو گٹھڑیاں) */
+    case 'ownAnyApp': {   /* HD#465 (مالک کا حکم): مالک ہیلپ ڈیسک میں رہتے ہوئے کسی بھی ایپ کا مسئلہ لکھیں — ایپ کا آئیکن چنیں، اسی ایپ کا فارم (وہی نمبر، وہی دو گٹھڑیاں) */
       const E2 = LANG === 'en', L2 = orderedApps(APPS.filter(a => !a.gone && !isArc(a.id)));
       sheet(`<h2>✏️ ${E2 ? 'Which app is the issue in?' : 'مسئلہ کس ایپ میں ہے؟'}<button class="x" data-act="close">✕</button></h2>
         <div class="apps">${L2.map(a => `<button class="ap" data-act="ownNew" data-id="${esc(a.id)}">${appIcon(a)}<span class="n ${/[a-z]/i.test(AN(a)) && !E2 ? 'en' : ''}">${esc(AN(a))}</span></button>`).join('')}</div>`);

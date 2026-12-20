@@ -16,9 +16,9 @@ const ok = (n, c, x) => { res.push((c ? 'PASS ' : 'FAIL ') + n + (x !== undefine
       await page.goto('http://127.0.0.1:8123/help/index.html?demo=1#/');
       await page.waitForFunction(() => typeof ISSUES !== 'undefined' && ISSUES.length >= 3, null, { timeout: 30000 }); await page.waitForTimeout(800);
       ok(tag + ' version HD#465', await page.evaluate(() => APP_VERSION) === 'HD#465');
-      ok(tag + ' owner home button', await page.locator('[data-act="ownPick"]').count() === 1);
+      ok(tag + ' owner home button', await page.locator('[data-act="ownAnyApp"]').count() === 1);
       await page.screenshot({ path: OUT + '/' + tag + '-1-home.png' });
-      await page.click('[data-act="ownPick"]'); await page.waitForTimeout(600);
+      await page.click('[data-act="ownAnyApp"]'); await page.waitForTimeout(600);
       const ids = await page.evaluate(() => Array.from(document.querySelectorAll('#sheet [data-act="ownNew"]')).map(b => b.dataset.id));
       ok(tag + ' app picker (no archived)', ids.length > 5 && !ids.includes('AB') && !ids.includes('FFPOS') && ids.includes('MCS'), ids);
       await page.screenshot({ path: OUT + '/' + tag + '-2-picker.png' });
