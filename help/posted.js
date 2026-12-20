@@ -341,7 +341,7 @@
       const sz = wmode ? (wd.s || I.sz) : I.sz, col = wmode ? (wd.c || I.col) : I.col, bgv = wmode ? (wd.nb ? null : (wd.bg || null)) : I.bg, fk = (wmode ? (wd.f || I.f) : I.f) || I.defF;
       let h = '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="font-size:17px">منتخب: ' + esc(I.label) + '</b>' + chip('scope:line', 'پوری لائن', !wmode) + (sel.tw != null || wmode ? chip('scope:word', 'صرف لفظ «' + esc((winfo || I.words.find(z => z.i === (sel.tw != null ? sel.tw : sel.w)) || { t: '' }).t) + '»', wmode) : '') + '</div>';
       if (!wmode) h += lab('📝 عبارت (جو لکھنا ہو لکھیں)') + '<textarea data-keep="1" data-f="text" rows="3" style="' + inpS + '">' + esc(I.hidden ? '' : I.text) + '</textarea><div style="display:flex;gap:6px;margin-top:4px">' + chip('act:deftext', '↩ اصل عبارت', 0) + chip('act:hide', I.hidden ? '👁 لائن دکھائیں' : '🙈 لائن چھپائیں', I.hidden) + '</div>';
-      h += lab('🔤 فونٹ') + '<button data-c="act:font" style="' + inpS + ';text-align:right;background:#fff;font-family:' + (FM[fk] ? FM[fk].fam : 'inherit') + ';font-size:22px">' + esc((FM[fk] || { n: fk }).n) + ' ▾</button>';
+      h += lab('🔤 فونٹ') + '<button data-c="act:font" style="' + inpS + ';text-align:right;background:#fff;font-family:' + esc(FM[fk] ? FM[fk].fam : 'inherit') + ';font-size:22px">' + esc((FM[fk] || { n: fk }).n) + ' ▾</button>';
       h += lab('🔠 سائز: <b id="pedSzV">' + sz + '</b>') + '<div style="display:flex;gap:6px;align-items:center"><button data-c="act:szm" style="' + sq() + '">−</button><input data-f="size" type="range" min="14" max="170" step="1" value="' + sz + '" style="flex:1"><button data-c="act:szp" style="' + sq() + '">+</button></div>';
       h += lab('🎨 لکھائی کا رنگ') + '<input data-f="col" type="color" value="' + toHex(col) + '" style="width:100%;height:38px;border:0;border-radius:10px;background:none">';
       h += lab('🟦 لکھائی کا بیک گراؤنڈ') + '<div style="display:flex;gap:8px;align-items:center"><label style="display:flex;gap:6px;align-items:center;font-size:16px"><input data-f="bgon" type="checkbox" ' + (bgv ? 'checked' : '') + '> لگائیں</label><input data-f="bg" type="color" value="' + toHex(bgv || I.defBg || '#fef3c7') + '" style="flex:1;height:38px;border:0;border-radius:10px;background:none"></div>';
@@ -366,7 +366,7 @@
     async function pickFont(cur, done) {
       msg('⏳ فونٹ لوڈ ہو رہے ہیں…'); await loadAllFonts(); msg('');
       const L = document.createElement('div'); L.style.cssText = 'position:absolute;inset:0;z-index:5;background:rgba(15,23,42,.6);display:flex;align-items:flex-end;justify-content:center';
-      const row = f => '<div data-k="' + f.k + '" style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-family:' + f.fam + ';font-size:' + (f.en ? 22 : 28) + 'px;direction:' + (f.en ? 'ltr;text-align:left' : 'rtl') + ';background:' + (f.k === cur ? '#dbeafe' : '#fff') + '">' + (f.k === cur ? '✔ ' : '') + esc(f.n) + '</div>';
+      const row = f => '<div data-k="' + f.k + '" style="padding:10px 16px;border-bottom:1px solid #e2e8f0;font-family:' + esc(f.fam) + ';font-size:' + (f.en ? 22 : 28) + 'px;direction:' + (f.en ? 'ltr;text-align:left' : 'rtl') + ';background:' + (f.k === cur ? '#dbeafe' : '#fff') + '">' + (f.k === cur ? '✔ ' : '') + esc(f.n) + '</div>';
       L.innerHTML = '<div style="background:#fff;border-radius:18px 18px 0 0;width:100%;max-width:520px;max-height:72vh;overflow:auto"><div style="padding:10px 16px;font:bold 17px Noori,system-ui;background:#f1f5f9">🔤 فونٹ چنیں — نام اسی فونٹ میں لکھا ہے</div><div style="padding:6px 16px;font:14px Noori,system-ui;color:#64748b">اردو فونٹ</div>'
         + FONTS.filter(f => !f.en).map(row).join('') + '<div style="padding:6px 16px;font:14px Noori,system-ui;color:#64748b">انگلش / ہندسے</div>' + FONTS.filter(f => f.en).map(row).join('') + '<div data-k="" style="padding:12px;text-align:center;font:17px Noori,system-ui;color:#b91c1c">✕ بند</div></div>';
       ov.appendChild(L);
@@ -418,5 +418,5 @@
     loadAllFonts().then(() => {}); redraw();
     return ov;
   }
-  window.PBTPosterEd = { poster, edit, load, render, FONTS };
+  window.PBTPosterEd = { poster, edit, load, render, FONTS, loadFont, loadAllFonts };   /* HD#460: فونٹ لسٹ کی کوٹیشن غلطی ٹھیک؛ پوسٹر اسٹوڈیو کے لیے فونٹ لوڈر */
 })();
