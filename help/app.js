@@ -937,7 +937,8 @@ function vApp() {
    (2) 🔁 دوبارہ کھولیں — وہی مسئلہ، وہی نمبر، دوبارہ لکھے بغیر «نئے» میں۔ گاہک کی طرف سے فائربیس کے اصول نہیں بدلے: گاہک ایک چھوٹی
        درخواست (متن «🔁 REOPEN #<نمبر>») بھیجتا ہے، مالک کا ہیلپ ڈیسک (reopenSweep) اسے اصل مسئلے میں ملا کر درخواست مٹا دیتا ہے
    (3) ہر گٹھڑی دو حصوں میں — 🟢 فری Claude (ڈیزائن، لکھائی، رنگ، چھوٹا بٹن) · 🔴 پیڈ Claude (سٹاک، بکنگ، سرور، حساب، کریش، ڈیٹا، لاگ اِن) — fcKind
-   (4) SOLVED.txt / زپ لائیو = صرف «🚀 لائیو — ✓ کا انتظار» (solvedPend)؛ «✅ حل» + گاہک کو جواب تب جب مالک ایک بار ✓ کرے (pendSheet) */
+   (4) SOLVED.txt / زپ لائیو = خود «✅ حل» + گاہک کو جواب (مالک کا دوسرا حکم — ✓ کا انتظار نہیں، fcPend → fcMarkDone)؛ حل نہ ہو تو گاہک «🔁»۔
+       پرانی ✓ والی پٹی (pendStrip / pendSheet) صرف اس صورت میں دکھتی ہے جب کسی مسئلے پر پرانا solvedPend لگا ہو */
 const isReopenReq = i => /^🔁 REOPEN #\d+/.test(String((i && i.text) || ''));
 const isPend = i => !!(i && i.solvedPend) && i.status !== 'done' && i.status !== 'dup';
 function boardCols(appId) {
@@ -1025,7 +1026,7 @@ async function reopenSweep() {   /* مالک کے فون پر: گاہک کی «�
 }
 
 /* ---- (3) 🟢 فری / 🔴 پیڈ ---- */
-const PAID_RX = /سٹاک|اسٹاک|اسٹوک|stock|بکنگ|بُکنگ|booking|سرور|server|worker|sync|سنک|سینک|حساب|کیلکو|calculat|total|ٹوٹل|جمع|تفریق|منافع|profit|balance|بیلنس|بقایا|کھاتہ|رقم|amount|کریش|crash|error|ایرر|exception|بند ہو|اٹک|hang|ڈیٹا|data|backup|بیک ?اپ|ریکارڈ|record|غائب|مٹ گ|ضائع|لاگ ?[اِ]?ن|login|log in|sign ?in|سائن ?اِ?ن|پاس ?ورڈ|password|\bPIN\b|پن کوڈ|فائربیس|firebase|ادائیگی|payment|رپورٹ|report|invoice|چالان|آرڈر|order|(^|[\s،.,!؟?])بل([\s،.,!؟?]|$)|\bbills?\b/i;
+const PAID_RX = /سٹاک|اسٹاک|اسٹوک|stock|بکنگ|بُکنگ|booking|سرور|server|worker|sync|سنک|سینک|حساب|کیلکو|calculat|total|ٹوٹل|جمع|تفریق|منافع|profit|balance|بیلنس|بقایا|کھاتہ|رقم|amount|کریش|crash|error|ایرر|exception|بند ہو|اٹک|\bhang|ڈیٹا|\bdata|backup|بیک ?اپ|ریکارڈ|\brecord|غائب|مٹ گ|ضائع|لاگ ?[اِ]?ن|login|log in|sign ?in|سائن ?اِ?ن|پاس ?ورڈ|password|\bPIN\b|پن کوڈ|فائربیس|firebase|ادائیگی|payment|رپورٹ|\breport|invoice|چالان|آرڈر|\borders?\b|(^|[\s،.,!؟?])بل([\s،.,!؟?]|$)|\bbills?\b/i;
 const FC_SRV_HINT = i => typeof BN_SRV_RX !== 'undefined' && BN_SRV_RX.test(String(i.text || ''));
 function fcKind(i) {
   if (!i) return 'free';
