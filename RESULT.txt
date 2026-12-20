@@ -1,0 +1,83 @@
+PASS p360: version HD#462
+PASS p360: blank: no text, white bg, hint shown  → {"n":0,"bg":"solid#ffffff","hint":"flex"}
+PASS p360: no old long-form panel
+PASS p360: tap → textarea on poster
+PASS p360: text placed where tapped  → [{"t":"سلام دوستو","x":0.3,"y":0.25,"s":64}]
+PASS p360: second empty tap → new text editor
+PASS p360: empty text removed
+PASS p360: select shows toolbar
+PASS p360: A+ bigger
+PASS p360: color + text background  → {"c":"#dc2626","bg":"#fef3c7"}
+PASS p360: corner resize bigger
+PASS p360: font list, each name in its own font  → 17
+PASS p360: font changed
+PASS p360: second tap on selected → edit
+PASS p360: paste screenshot → image added & selected
+PASS p360: image toolbar (crop / bg remove)
+PASS p360: background removed (corner transparent, circle kept)  → {"corner":0,"mid":255}
+PASS p360: crop applied  → {"x":0,"y":0,"w":0.7801204819277109,"h":0.7871485943775101}
+PASS p360: gradient background
+PASS p360: 18 borders + none  → 19
+PASS p360: border set
+PASS p360: no horizontal scroll
+PASS p360: saved message
+PASS p360: share sheet: promo + share + copy + save
+PASS p360: poster → Promotional Ads ad form (file attached)  → {"ed":false,"root":true,"img":true,"kind":"poster","title":"سلام دوستو"}
+PASS p360: poster maker inside Promo ads tab
+PASS p360: no page errors  → []
+PASS p412: version HD#462
+PASS p412: blank: no text, white bg, hint shown  → {"n":0,"bg":"solid#ffffff","hint":"flex"}
+PASS p412: no old long-form panel
+PASS p412: tap → textarea on poster
+PASS p412: text placed where tapped  → [{"t":"سلام دوستو","x":0.3,"y":0.25,"s":64}]
+PASS p412: second empty tap → new text editor
+PASS p412: empty text removed
+PASS p412: select shows toolbar
+PASS p412: A+ bigger
+PASS p412: color + text background  → {"c":"#dc2626","bg":"#fef3c7"}
+PASS p412: corner resize bigger
+PASS p412: font list, each name in its own font  → 17
+PASS p412: font changed
+PASS p412: second tap on selected → edit
+PASS p412: paste screenshot → image added & selected
+PASS p412: image toolbar (crop / bg remove)
+PASS p412: background removed (corner transparent, circle kept)  → {"corner":0,"mid":255}
+PASS p412: crop applied  → {"x":0,"y":0,"w":0.8098958333333334,"h":0.8159722222222222}
+PASS p412: gradient background
+PASS p412: 18 borders + none  → 19
+PASS p412: border set
+PASS p412: no horizontal scroll
+PASS p412: saved message
+PASS p412: share sheet: promo + share + copy + save
+PASS p412: poster → Promotional Ads ad form (file attached)  → {"ed":false,"root":true,"img":true,"kind":"poster","title":"سلام دوستو"}
+PASS p412: poster maker inside Promo ads tab
+PASS p412: no page errors  → []
+PASS d1366: version HD#462
+PASS d1366: blank: no text, white bg, hint shown  → {"n":0,"bg":"solid#ffffff","hint":"flex"}
+PASS d1366: no old long-form panel
+PASS d1366: tap → textarea on poster
+PASS d1366: text placed where tapped  → [{"t":"سلام دوستو","x":0.3,"y":0.25,"s":64}]
+PASS d1366: second empty tap → new text editor
+PASS d1366: empty text removed
+PASS d1366: select shows toolbar
+PASS d1366: A+ bigger
+PASS d1366: color + text background  → {"c":"#dc2626","bg":"#fef3c7"}
+PASS d1366: corner resize bigger
+PASS d1366: font list, each name in its own font  → 17
+PASS d1366: font changed
+PASS d1366: second tap on selected → edit
+PASS d1366: paste screenshot → image added & selected
+PASS d1366: image toolbar (crop / bg remove)
+PASS d1366: background removed (corner transparent, circle kept)  → {"corner":0,"mid":255}
+PASS d1366: crop applied  → {"x":0,"y":0,"w":0.9177927927927928,"h":0.9204204204204204}
+PASS d1366: gradient background
+PASS d1366: 18 borders + none  → 19
+PASS d1366: border set
+PASS d1366: no horizontal scroll
+PASS d1366: saved message
+PASS d1366: share sheet: promo + share + copy + save
+PASS d1366: poster → Promotional Ads ad form (file attached)  → {"ed":false,"root":true,"img":true,"kind":"poster","title":"سلام دوستو"}
+PASS d1366: poster maker inside Promo ads tab
+PASS d1366: no page errors  → []
+
+ALL PASS
