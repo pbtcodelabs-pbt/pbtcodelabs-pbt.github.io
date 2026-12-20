@@ -1,0 +1,16 @@
+PASS p360 version HD#465
+PASS p360 owner home button
+PASS p360 app picker (no archived)  → ["AIO","AIO-POS-DIRECT","SM","FM","DG","DDL","Hifz-progress","hafiz-musab-app","MA","MS","Stylish-listing-","MT","MCS","PBT-Portal","PalmEarn","urdu-fonts-studio","HD"]
+PASS p360 form for MCS  → "#/new/MCS"
+PASS p360 issue saved under MCS  → {"it":{"app":"MCS","no":8,"status":"new","tag":true},"n0":7,"hash":"#/thanks/8/MCS"}
+PASS p360 no horizontal scroll
+PASS p360 no page errors  → []
+PASS d1366 version HD#465
+PASS d1366 owner home button
+PASS d1366 app picker (no archived)  → ["AIO","AIO-POS-DIRECT","SM","FM","DG","DDL","Hifz-progress","hafiz-musab-app","MA","MS","Stylish-listing-","MT","MCS","PBT-Portal","PalmEarn","urdu-fonts-studio","HD"]
+PASS d1366 form for MCS  → "#/new/MCS"
+PASS d1366 issue saved under MCS  → {"it":{"app":"MCS","no":8,"status":"new","tag":true},"n0":7,"hash":"#/thanks/8/MCS"}
+PASS d1366 no horizontal scroll
+PASS d1366 no page errors  → []
+
+ALL PASS
