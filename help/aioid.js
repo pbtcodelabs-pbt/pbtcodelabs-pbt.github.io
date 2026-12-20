@@ -63,19 +63,24 @@
     const a = SLOG[APP + '|' + aio] || [];
     if (!a.length) return '<div class="aSub" style="margin-top:3px;color:#64748b">📭 ابھی تک پیغام نہیں بھیجا</div>';
     const last = a[a.length - 1], d = Math.round((d0(Date.now()) - d0(last)) / 864e5);
-    return '<div class="aSub" style="margin-top:3px;font-weight:800;color:' + (d <= 2 ? '#b45309' : '#15803d') + '">📨 پیغام بھیجا جا چکا: <b>' + dmy(last) + '</b> ' + hm(last) + ' (' + (d <= 0 ? 'آج' : d + ' دن پہلے') + ')' + (a.length > 1 ? ' · کل ' + a.length + ' بار' : '') + (a.filter(t => d0(t) === d0(Date.now())).length ? ' · <b style="color:#b91c1c">آج ' + a.filter(t => d0(t) === d0(Date.now())).length + ' بار</b>' : '') + '</div>'
+    return '<div class="aSub" style="margin-top:3px;font-weight:800;color:' + (d <= 2 ? '#b45309' : '#15803d') + '">✅ 📨 پیغام بھیجا جا چکا: <b>' + dmy(last) + '</b> ' + hm(last) + ' (' + (d <= 0 ? 'آج' : d + ' دن پہلے') + ')' + (a.length > 1 ? ' · کل ' + a.length + ' بار' : '') + (d <= 0 ? ' · ✅ آج کا پیغام چلا گیا' : '') + (a.filter(t => d0(t) === d0(Date.now())).length ? ' · <b style="color:#b91c1c">آج ' + a.filter(t => d0(t) === d0(Date.now())).length + ' بار</b>' : '') + '</div>'
       + (full && a.length > 1 ? '<div class="aSub">' + a.slice().reverse().slice(0, 6).map((t, i) => (a.length - i) + '. ' + dmy(t) + ' ' + hm(t)).join(' · ') + '</div>' : '');
   }
   /* HD2211SU167 (مالک کا حکم — واٹس ایپ نمبر بند نہ ہو): ہر پیغام میں کم از کم ڈھائی منٹ کا وقفہ، اس فون سے روزانہ زیادہ سے زیادہ 5 —
      My City Shines کی دعوتی فہرست کے ساتھ ایک ہی گنتی (pbtWaSafeLog، اسی ویب سائٹ پر) */
-  function waSafe() {
-    let a = []; try { a = (JSON.parse(localStorage.getItem('pbtWaSafeLog') || '[]') || []).filter(t => t > Date.now() - 3 * 864e5); } catch (e) {}
-    const last = a.length ? a[a.length - 1] : 0, w = last + 150e3 - Date.now(), t0 = new Date(); t0.setHours(0, 0, 0, 0);
-    if (w > 0) { const s = Math.ceil(w / 1000); alert('⏳ احتیاط: اگلا پیغام ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' منٹ بعد بھیجیں — واٹس ایپ نمبر محفوظ رہے'); return false; }
-    if (a.filter(t => t >= t0.getTime()).length >= 5) { alert('✋ آج اس فون سے 5 پیغام پورے — باقی کل ان شاء اللہ'); return false; }
-    a.push(Date.now()); try { localStorage.setItem('pbtWaSafeLog', JSON.stringify(a)); } catch (e) {}
-    return true;
+  /* HD#458 (#789، مالک کا حکم): واٹس ایپ کا ٹائمر (ڈھائی منٹ) اور روزانہ 5 کی حد ختم — جب چاہیں بھیجیں۔
+     «پیغام بھیجا گیا» کا نشان بٹن دبانے پر نہیں، واٹس ایپ سے واپس آ کر مالک کی تصدیق («ہاں، چلا گیا») پر لگتا ہے؛ پوسٹر نہ جائے تو SMS کا آپشن */
+  function waSafe() { return true; }
+  let PEND = null, PENDHID = false;
+  function armSent(k, n, txt) { PEND = { k: k, n: n || '', txt: txt || '', t: Date.now(), sms: false }; PENDHID = false; }
+  function armHref(k, href) { let n = '', t = ''; try { const m = String(href || '').match(/wa\.me\/(\d+)\?text=([^&]*)/); if (m) { n = m[1]; t = decodeURIComponent(m[2]); } } catch (e) {} armSent(k, n, t); }
+  function askSent() {
+    const p = PEND; if (!p) return; PEND = null; PENDHID = false;
+    if (Date.now() - p.t > 30 * 60e3) return;
+    if (confirm((p.sms ? '✉️ کیا SMS چلا گیا؟' : '💬 کیا واٹس ایپ پر پوسٹر / پیغام چلا گیا؟') + '\n\nOK = ہاں، چلا گیا ✅ (نشان لگ جائے گا)\nCancel = نہیں گیا')) { slAdd(p.k); say('✅ آج کا پیغام چلا گیا — اب اگلے بندے کو بھیجیں', true); setTimeout(draw, 300); return; }
+    if (!p.sms && p.n && confirm('⚠️ اگر پوسٹر واٹس ایپ پر نہیں گیا تو صرف پیغام SMS سے بھیج دیں۔\n\nOK = SMS کھولیں\nCancel = ابھی نہیں')) { PEND = { k: p.k, n: p.n, txt: p.txt, t: Date.now(), sms: true }; PENDHID = false; try { location.href = 'sms:+' + p.n + '?body=' + encodeURIComponent(p.txt || ''); } catch (e) {} }
   }
+  document.addEventListener('visibilitychange', () => { if (!PEND) return; if (document.hidden) { PENDHID = true; return; } if (PENDHID) setTimeout(askSent, 700); });
   function loadLocal() {
     slLoad();
     try { PRICE = JSON.parse(localStorage.getItem('lic_price') || '{}') || {}; } catch (e) { PRICE = {}; }
@@ -452,7 +457,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     } else if (s.k === 'trial') {
       cls = 't'; head = '🎁 ٹرائل چل رہا ہے — ' + s.left + ' دن باقی';
       rows.push('📥 ڈاؤن لوڈ (ID بنی): <b>' + dmy(w.made) + '</b> · ٹرائل ختم ہو گا: <b>' + dmy(s.exp) + '</b> <small>(ٹرائل ' + TD() + ' دن)</small>');
-      btn = '<div class="aRow" style="margin-top:8px"><button class="aBtn grn" data-a="trialmsg" data-v="' + esc(w.aio) + '">💬 ٹرائل کا پیغام بنائیں</button>' + (fuKind(s) === 'soon' ? '<button class="aBtn grn" data-a="fuwa" data-v="' + esc(w.aio) + '">💌 سبسکرائب کی دعوت (واٹس ایپ)</button>' : '') + '</div>';
+      btn = '<div class="aRow" style="margin-top:8px"><button class="aBtn grn" data-a="trialmsg" data-v="' + esc(w.aio) + '">💬 ٹرائل کا پیغام بنائیں</button><button class="aBtn grn" data-a="welcomemsg" data-v="' + esc(w.aio) + '">🎉 خوش آمدید پوسٹر</button>' + (fuKind(s) === 'soon' ? '<button class="aBtn grn" data-a="fuwa" data-v="' + esc(w.aio) + '">💌 سبسکرائب کی دعوت (واٹس ایپ)</button>' : '') + '</div>';
     } else if (s.extra) {
       cls = 'd'; head = '🗂️ فالتو ID — اس بندے کا پیکج دوسری ID پر چل رہا ہے';
       rows.push('📥 ڈاؤن لوڈ: <b>' + dmy(w.made) + '</b> · ٹرائل ختم ہوا: <b>' + dmy(s.exp) + '</b>');
@@ -460,7 +465,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     } else {
       cls = 'r'; head = '🚫 ٹرائل ختم — پیکج نہیں';
       rows.push('📥 ڈاؤن لوڈ: <b>' + dmy(w.made) + '</b> · ٹرائل ختم ہوا: <b>' + dmy(s.exp) + '</b>');
-      btn = '<div class="aRow" style="margin-top:8px"><button class="aBtn grn" data-a="trialmsg" data-v="' + esc(w.aio) + '">💬 واٹس ایپ پر پیغام</button>' + (fuKind(s) === 'gone' ? '<button class="aBtn grn" data-a="fuwa" data-v="' + esc(w.aio) + '">💌 سبسکرائب کی دعوت (واٹس ایپ)</button>' : '') + '<button class="aBtn red" data-a="adel" data-v="' + esc(w.aio) + '">🗑️ ہٹائیں</button></div>';
+      btn = '<div class="aRow" style="margin-top:8px"><button class="aBtn grn" data-a="trialmsg" data-v="' + esc(w.aio) + '">💬 واٹس ایپ پر پیغام</button><button class="aBtn grn" data-a="welcomemsg" data-v="' + esc(w.aio) + '">🎉 خوش آمدید پوسٹر</button>' + (fuKind(s) === 'gone' ? '<button class="aBtn grn" data-a="fuwa" data-v="' + esc(w.aio) + '">💌 سبسکرائب کی دعوت (واٹس ایپ)</button>' : '') + '<button class="aBtn red" data-a="adel" data-v="' + esc(w.aio) + '">🗑️ ہٹائیں</button></div>';
     }
     return '<div class="aBan ' + cls + '"><b class="big">' + head + '</b>' + rows.join('<br>') + btn + '</div>';
   }
@@ -663,7 +668,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       const ib = (act, ic, tt, cl) => '<button class="aIc ' + (cl || '') + '" data-a="' + act + '" data-v="' + esc(a.aio) + '" title="' + tt + '">' + ic + '</button>';
       const nw = a.made > 1e12 && Date.now() - a.made < 30 * 36e5, nwH = nw ? Math.max(0, Math.floor((Date.now() - a.made) / 36e5)) : 0;   /* HD#377 (#676): پچھلے 30 گھنٹے کا سائن اپ — لال بارڈر */
       const fk = fuKind(st), fu = ph ? '<span class="aFu"><b>' + (FU_LBL[fk] || FU_LBL.hi) + '</b>' + ib('fuwa', '💬', 'تیار پیغام — واٹس ایپ', 'g') + ib('fusms', '✉️', 'تیار پیغام — SMS', '') + '</span>' : '';   /* HD0412FR308 */
-      const tools = (ph ? '<a class="aIc" data-a="tel" href="tel:' + esc(ph) + '" title="کال">📞</a>' + (FIL === 'fu' ? '' : ib('wamsg', '💬', 'واٹس ایپ پیغام', 'g')) : '') + ib('trialmsg', '🖼️', 'پوسٹر', 'g')
+      const tools = (ph ? '<a class="aIc" data-a="tel" href="tel:' + esc(ph) + '" title="کال">📞</a>' + (FIL === 'fu' ? '' : ib('wamsg', '💬', 'واٹس ایپ پیغام', 'g')) : '') + ib('trialmsg', '🖼️', 'پوسٹر', 'g') + ib('welcomemsg', '🎉', 'خوش آمدید پوسٹر', 'g')
         + (!live(st) ? ib('adel', '🗑️', 'ہٹائیں', 'r') : '')
         + (live(st) ? (x => x && x.id ? '<button class="aIc r" data-a="xend" data-id="' + esc(x.id) + '" title="پیکج ختم کریں" ' + (BUSY ? 'disabled' : '') + '>🗑️</button>' : '')(ENTS.find(z => z.active && z.aio === a.aio) || st.ent) : '');
       /* مالک کا حکم: چالو پیکج والا کارڈ دور سے پہچانا جائے — سبز پس منظر + بائیں کونے پر ربن (ACTIVE · پیکج · دن باقی) */
@@ -819,25 +824,34 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     if (a === 'send') { try { if (navigator.share) { await navigator.share({ text: v }); } else { window.open('https://wa.me/?text=' + encodeURIComponent(v), '_blank'); } } catch (e) {} return; }
     if (a === 'wamsg') {   /* HD0412FR296: سیدھا واٹس ایپ پیغام (وہی متن جو پوسٹر کے ساتھ) */
       const x = AIDS.find(z => z.aio === v) || (SEL && SEL.who.aio === v ? SEL.who : null); if (!x || !window.PBTRemind) return;
-      { const k = APP + '|' + x.aio, a0 = (slLoad(), SLOG[k] || []); if (a0.length && d0(a0[a0.length - 1]) === d0(Date.now()) && !confirm('اس بندے کو آج ہی پیغام بھیجا جا چکا ہے (' + hm(a0[a0.length - 1]) + ')۔ کیا دوبارہ بھیجنا ہے؟')) return; if (!waSafe()) return; slAdd(k); setTimeout(draw, 600); }
+      { const k = APP + '|' + x.aio, a0 = (slLoad(), SLOG[k] || []); if (a0.length && d0(a0[a0.length - 1]) === d0(Date.now()) && !confirm('اس بندے کو آج ہی پیغام بھیجا جا چکا ہے (' + hm(a0[a0.length - 1]) + ')۔ کیا دوبارہ بھیجنا ہے؟')) return; }
       const c = PBTRemind.content({ app: APP, name: x.name, aio: x.aio, idn: IDN(), st: ST[x.aio] || idState(x, x.dev) }), n = waNum(x.mobile);
-      waGo(n, c.text);
+      waGo(n, c.text); armSent(APP + '|' + x.aio, n, c.text);
       return;
     }
     if (a === 'fuwa' || a === 'fusms') {   /* HD0412FR308: ⏰ فالو اپ — حالت کے مطابق تیار پیغام */
       const x = AIDS.find(z => z.aio === v); if (!x) return;
       const st0 = ST[x.aio] || idState(x, x.dev), txt = fuText(x, st0, fuKind(st0)), n = waNum(x.mobile);
-      { const k = APP + '|' + x.aio, a0 = (slLoad(), SLOG[k] || []); if (a0.length && d0(a0[a0.length - 1]) === d0(Date.now()) && !confirm('اس بندے کو آج ہی پیغام بھیجا جا چکا ہے (' + hm(a0[a0.length - 1]) + ')۔ کیا دوبارہ بھیجنا ہے؟')) return; if (a === 'fuwa' && !waSafe()) return; slAdd(k); setTimeout(draw, 600); }
+      { const k = APP + '|' + x.aio, a0 = (slLoad(), SLOG[k] || []); if (a0.length && d0(a0[a0.length - 1]) === d0(Date.now()) && !confirm('اس بندے کو آج ہی پیغام بھیجا جا چکا ہے (' + hm(a0[a0.length - 1]) + ')۔ کیا دوبارہ بھیجنا ہے؟')) return; }
+      armSent(APP + '|' + x.aio, n, txt); if (a === 'fusms' && PEND) PEND.sms = true;
       try { if (a === 'fuwa') waGo(n, txt); else location.href = 'sms:' + (n ? '+' + n : '') + '?body=' + encodeURIComponent(txt); } catch (e) {}
+      return;
+    }
+    if (a === 'welcomemsg') {   /* HD#458 (#789): نئے سائن اپ کا «خوش آمدید» پوسٹر — ہر وقت تیار (ٹرائل چل رہا ہو، ختم ہو یا پیکج ہو) */
+      const x = AIDS.find(z => z.aio === v) || (SEL && SEL.who.aio === v ? SEL.who : null); if (!x) return;
+      { const k = APP + '|' + x.aio, a0 = (slLoad(), SLOG[k] || []); if (a0.length && d0(a0[a0.length - 1]) === d0(Date.now()) && !confirm('اس بندے کو آج ہی پیغام بھیجا جا چکا ہے (' + hm(a0[a0.length - 1]) + ')۔ کیا دوبارہ بھیجنا ہے؟')) return; }
+      if (window.PBTRemind) { const st0 = ST[x.aio] || idState(x, x.dev), n = waNum(x.mobile); window.PBTRemind.open({ app: APP, name: x.name, aio: x.aio, idn: IDN(), st: st0, welcome: true, mobile: n || x.mobile, onSend: t => armSent(APP + '|' + x.aio, n, t) }); return; }
+      const n2 = waNum(x.mobile), m2 = 'السلام علیکم! ' + (x.name ? x.name + ' صاحب، ' : '') + 'خوش آمدید 🌹';
+      waGo(n2, m2); armSent(APP + '|' + x.aio, n2, m2);
       return;
     }
     if (a === 'trialmsg') {
       const x = AIDS.find(z => z.aio === v) || (SEL && SEL.who.aio === v ? SEL.who : null); if (!x) return;
-      { const k = APP + '|' + x.aio, a0 = (slLoad(), SLOG[k] || []); if (a0.length && d0(a0[a0.length - 1]) === d0(Date.now()) && !confirm('اس بندے کو آج ہی پیغام بھیجا جا چکا ہے (' + hm(a0[a0.length - 1]) + ')۔ کیا دوبارہ بھیجنا ہے؟')) return; if (!waSafe()) return; slAdd(k); setTimeout(draw, 600); }
+      { const k = APP + '|' + x.aio, a0 = (slLoad(), SLOG[k] || []); if (a0.length && d0(a0[a0.length - 1]) === d0(Date.now()) && !confirm('اس بندے کو آج ہی پیغام بھیجا جا چکا ہے (' + hm(a0[a0.length - 1]) + ')۔ کیا دوبارہ بھیجنا ہے؟')) return; }
       /* HD0412FR292: ہر ایپ کا اپنا نام / آئیکن / اردو پوسٹر (remind.js) */
-      if (window.PBTRemind) { const st0 = ST[x.aio] || idState(x, x.dev); window.PBTRemind.open({ app: APP, name: x.name, aio: x.aio, idn: IDN(), st: st0, mobile: waNum(x.mobile) || x.mobile }); return; }
+      if (window.PBTRemind) { const st0 = ST[x.aio] || idState(x, x.dev); window.PBTRemind.open({ app: APP, name: x.name, aio: x.aio, idn: IDN(), st: st0, mobile: waNum(x.mobile) || x.mobile, onSend: t => armSent(APP + '|' + x.aio, waNum(x.mobile), t) }); return; }
       const msg = trialMsg(x), n = waNum(x.mobile);
-      waGo(n, msg);
+      waGo(n, msg); armSent(APP + '|' + x.aio, n, msg);
       return;
     }
     if (a === 'bulkdel') {   /* HD0512SA312 (#550): ٹرائل / پیکج ختم والی سب IDs ایک ساتھ ہٹانا — چلتے پیکج والی کو سرور بھی نہیں ہٹاتا */

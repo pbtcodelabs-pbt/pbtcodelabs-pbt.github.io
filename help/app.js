@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#457';
+const APP_VERSION = 'HD#458';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🔵 جن مسئلوں کی گٹھڑی پہلے سے بن چکی یا جن پر کام شروع ہے (پرانے بھی) ان کا بُلبل / AWC / نئے کی گنتی سے فوراً غائب — صرف «کام جاری» میں۔';
+const UPDATE_NOTE = '🎉 نئے سائن اپ کو «خوش آمدید» کا مکمل پوسٹر (ہر ID پر 🎉 بٹن، ہر وقت تیار)؛ واٹس ایپ کا ٹائمر اور روزانہ حد ختم؛ «پیغام چلا گیا» کا نشان صرف واٹس ایپ سے واپس آ کر آپ کی تصدیق پر لگتا ہے — پوسٹر نہ جائے تو SMS کا آپشن۔';
+const UPDATE_NOTE_457 = '🔵 جن مسئلوں کی گٹھڑی پہلے سے بن چکی یا جن پر کام شروع ہے (پرانے بھی) ان کا بُلبل / AWC / نئے کی گنتی سے فوراً غائب — صرف «کام جاری» میں۔';
 const UPDATE_NOTE_456 = '✅ «منظور» دبانے یا گٹھڑی ڈاؤن لوڈ کرتے ہی مسئلہ فوراً بُلبل / AWC / نئے سے غائب، صرف «کام جاری» میں؛ 3 دن والے پوسٹر میں «بچے ہوئے دن ضائع نہیں ہوں گے»۔ 🔔 پیکج کی لال پٹی: اب صرف 3 اور 2 دن باقی ہوں تو دن میں ایک بار (صبح ایپ کھلنے پر) آئے گی، آخری دن سارا دن مستقل چلے گی؛ 7 / 15 دن والا نظام ختم۔ 3 دن والے کے لیے تیار اردو / انگلش پوسٹر + پیغام (پٹی پر 💬)۔';
 const UPDATE_NOTE_455 = '💼 Promotional Ads: سافٹ ویئر / ایپ بنوانے والی اردو لائن اب صاف اردو میں — انگلش لفظ ہٹا دیا تاکہ واٹس ایپ میں الفاظ آگے پیچھے نہ ہوں۔';
 const UPDATE_NOTE_452 = '💼 Promotional Ads: اب ہر میسج (اردو، مدرسہ، مکتبہ، English، اپنے میسج اور گروپس) کے آخر میں خود یہ لائن لگتی ہے کہ اپنی ضرورت کے مطابق سافٹ ویئر یا اینڈرائیڈ ایپ (APK) بنوانے کے لیے بھی رابطہ کریں۔';

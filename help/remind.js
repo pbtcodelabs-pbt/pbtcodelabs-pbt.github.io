@@ -25,7 +25,8 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   /* حالت → کیا کہنا ہے */
-  function kind(st) {
+  function kind(st, o) {
+    if (o && o.welcome) return { t: 'hi', left: st && st.left, exp: st && st.exp, tr: !!(st && st.k === 'trial') };   /* HD#458 (#789): خوش آمدید */
     const k = st && st.k;
     if (k === 'trial') return { t: 'trial', left: st.left, exp: st.exp };
     if (k === 'act' || k === 'app') return { t: 'soon', left: st.left, exp: st.exp || (st.ent && st.ent.exp) };
@@ -40,7 +41,23 @@
   }
   /* پوسٹر اور پیغام دونوں ایک ہی متن سے */
   function content(o) {
-    const a = A[o.app] || A.AIO, k = kind(o.st), ur = !!a.ur;
+    const a = A[o.app] || A.AIO, k = kind(o.st, o), ur = !!a.ur;
+    if (ur && k.t === 'hi') {   /* HD#458 (#789): نئے سائن اپ کا خوش آمدید پوسٹر / پیغام */
+      const status = 'خوش آمدید! ' + a.n + ' میں آپ کا استقبال ہے', date = k.tr && k.exp ? 'مفت ٹرائل کی آخری تاریخ: ' + dmy(k.exp) : '';
+      const lead = 'ہماری ' + a.n + ' ایپ منتخب کرنے کا بہت شکریہ۔' + (k.tr && k.left > 0 ? ' آپ کا مفت ٹرائل ' + k.left + ' دن کا ہے — سارے فیچرز آزما کر دیکھیں۔' : '');
+      const steps = ['ایپ کے سارے فیچرز بے فکر ہو کر استعمال کریں', 'کوئی مشکل یا مشورہ ہو تو ایپ کے «Help Desk» میں ہمیں لکھیں'];
+      const tail = 'ہماری ٹیم ہر قدم پر آپ کے ساتھ ہے۔ آپ کا سارا ریکارڈ محفوظ رہے گا۔';
+      return { ur, a, k, hi: honor(o.name, 1), status, date, lead, steps, tail, idl: '🆔 ' + o.idn + ': ' + o.aio, thanks: 'شکریہ 🌹',
+        text: ['السلام علیکم 🌹', honor(o.name, 1) + '،', '', '📱 ' + a.n, '🎉 ' + status + '۔' + (date ? '\n📅 ' + date : ''), '', lead, '✅ ' + steps[0], '💬 ' + steps[1], '', tail, '🆔 ' + o.idn + ': ' + o.aio, '', 'شکریہ 🌹 — PBT CodeLabs'].join('\n') };
+    }
+    if (!ur && k.t === 'hi') {
+      const status = 'Welcome to ' + a.n + '!', date = k.tr && k.exp ? 'Free trial ends: ' + dmy(k.exp) : '';
+      const lead = 'Thank you for choosing ' + a.n + '.' + (k.tr && k.left > 0 ? ' Your free trial is ' + k.left + ' day' + (k.left === 1 ? '' : 's') + ' — explore every feature.' : '');
+      const steps = ['Use all the features with confidence', 'Need help or have a suggestion? Tap «Help Desk» in the app'];
+      const tail = 'Our team is with you every step of the way. Your data stays safe.';
+      return { ur, a, k, hi: honor(o.name, 0), status, date, lead, steps, tail, idl: '🆔 ' + o.idn + ': ' + o.aio, thanks: 'Thank you 🙏',
+        text: ['Hello 👋', honor(o.name, 0) + ',', '', '📱 ' + a.n, '🎉 ' + status + (date ? '\n📅 ' + date : ''), '', lead, '✅ ' + steps[0], '💬 ' + steps[1], '', tail, '🆔 ' + o.idn + ': ' + o.aio, '', 'Thank you 🙏 — PBT CodeLabs'].join('\n') };
+    }
     if (ur) {
       const status = k.t === 'trial' ? 'آپ کے مفت ٹرائل کے ' + k.left + ' دن باقی ہیں'
         : k.t === 'soon' ? 'آپ کا پیکج ' + (k.left <= 1 ? 'کل' : k.left + ' دن میں') + ' ختم ہو رہا ہے'
@@ -84,9 +101,9 @@
       const T = (t, X, Y) => { if (!dry) x.fillText(t, X, Y); };
       x.direction = C.ur ? 'rtl' : 'ltr'; x.textAlign = 'center'; x.textBaseline = 'middle';
       let y = cy + 72; x.fillStyle = a.c2; let hs = C.ur ? 58 : 46; x.font = F(hs, 1); while (x.measureText(C.hi).width > W - 220 && hs > 28) { hs -= 2; x.font = F(hs, 1); } T(C.hi, cx, y);
-      y += 85; const red = C.k.t !== 'trial'; x.font = F(C.ur ? 48 : 38);
+      y += 85; const red = C.k.t !== 'trial' && C.k.t !== 'hi', wel = C.k.t === 'hi'; x.font = F(C.ur ? 48 : 38);
       const sw = Math.min(W - 200, x.measureText(C.status).width + 90);
-      if (!dry) rr(x, red ? '#fee2e2' : '#fef3c7', cx - sw / 2, y - 48, sw, 96, 48); x.fillStyle = red ? '#b91c1c' : '#92400e'; T(C.status, cx, y + (C.ur ? 4 : 0));
+      if (!dry) rr(x, red ? '#fee2e2' : wel ? '#dcfce7' : '#fef3c7', cx - sw / 2, y - 48, sw, 96, 48); x.fillStyle = red ? '#b91c1c' : wel ? '#166534' : '#92400e'; T(C.status, cx, y + (C.ur ? 4 : 0));
       if (!C.date) y += 22; if (C.date) { y += 76; x.fillStyle = '#475569'; x.font = F(C.ur ? 36 : 30); T(C.date, cx, y); }
       y += 74; x.fillStyle = '#0f172a'; x.font = F(C.ur ? 40 : 32);
       wrap(x, C.lead, W - 240).forEach(l => { T(l, cx, y); y += C.ur ? 62 : 46; });
@@ -130,7 +147,7 @@
     ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
     const P = await poster(o), fn = (o.app || 'APP') + '-' + o.aio + '.png', file = new File([P.blob], fn, { type: 'image/png' }), n = waNum(o.mobile);
     const box = ov.firstChild, B = (id, lbl, bg) => '<button data-r="' + id + '" style="flex:1;min-width:120px;border:0;border-radius:12px;padding:11px 8px;font:16px Noori,system-ui,sans-serif;color:#fff;background:' + bg + '">' + lbl + '</button>';
-    box.innerHTML = '<b style="font-size:19px;display:block;margin-bottom:6px">💬 ' + esc(P.C.a.n) + ' — یاد دہانی کا پوسٹر</b>'
+    box.innerHTML = '<b style="font-size:19px;display:block;margin-bottom:6px">💬 ' + esc(P.C.a.n) + ' — ' + (o.welcome ? 'خوش آمدید کا پوسٹر' : 'یاد دہانی کا پوسٹر') + '</b>'
       + '<img src="' + P.url + '" style="width:100%;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.2)">'
       + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">' + B('share', '📤 پوسٹر + پیغام بھیجیں', '#16a34a') + B('wa', '💬 صرف پیغام (واٹس ایپ)', '#0e7490') + B('save', '⬇️ تصویر محفوظ', '#475569') + B('close', '✕ بند', '#94a3b8') + '</div>'
       + '<details style="margin-top:8px;text-align:right"><summary style="cursor:pointer">📝 پیغام کا متن</summary><pre style="white-space:pre-wrap;font:15px Noori,system-ui;direction:' + (P.C.ur ? 'rtl' : 'ltr') + ';text-align:' + (P.C.ur ? 'right' : 'left') + '">' + esc(P.C.text) + '</pre></details>'
@@ -139,8 +156,9 @@
       const b = e.target.closest('[data-r]'); if (!b) return; const r = b.dataset.r;
       if (r === 'close') { ov.remove(); return; }
       if (r === 'save') { const l = document.createElement('a'); l.href = P.url; l.download = fn; document.body.appendChild(l); l.click(); l.remove(); return; }
-      if (r === 'wa') { window.open('https://wa.me/' + (n || '') + '?text=' + encodeURIComponent(P.C.text), '_blank'); return; }
+      if (r === 'wa') { try { if (o.onSend) o.onSend(P.C.text); } catch (er) {} window.open('https://wa.me/' + (n || '') + '?text=' + encodeURIComponent(P.C.text), '_blank'); return; }
       if (r === 'share') {
+        try { if (o.onSend) o.onSend(P.C.text); } catch (er) {}
         try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: P.C.text }); return; } } catch (er) { if (er && er.name === 'AbortError') return; }
         const l = document.createElement('a'); l.href = P.url; l.download = fn; document.body.appendChild(l); l.click(); l.remove();
         window.open('https://wa.me/' + (n || '') + '?text=' + encodeURIComponent(P.C.text), '_blank');

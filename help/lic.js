@@ -49,14 +49,19 @@
   }
   /* HD2211SU167 (مالک کا حکم — واٹس ایپ نمبر بند نہ ہو): ہر پیغام میں کم از کم ڈھائی منٹ کا وقفہ، اس فون سے روزانہ زیادہ سے زیادہ 5 —
      My City Shines کی دعوتی فہرست کے ساتھ ایک ہی گنتی (pbtWaSafeLog، اسی ویب سائٹ پر) */
-  function waSafe() {
-    let a = []; try { a = (JSON.parse(localStorage.getItem('pbtWaSafeLog') || '[]') || []).filter(t => t > Date.now() - 3 * 864e5); } catch (e) {}
-    const last = a.length ? a[a.length - 1] : 0, w = last + 150e3 - Date.now(), t0 = new Date(); t0.setHours(0, 0, 0, 0);
-    if (w > 0) { const s = Math.ceil(w / 1000); alert('⏳ احتیاط: اگلا پیغام ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' منٹ بعد بھیجیں — واٹس ایپ نمبر محفوظ رہے'); return false; }
-    if (a.filter(t => t >= t0.getTime()).length >= 5) { alert('✋ آج اس فون سے 5 پیغام پورے — باقی کل ان شاء اللہ'); return false; }
-    a.push(Date.now()); try { localStorage.setItem('pbtWaSafeLog', JSON.stringify(a)); } catch (e) {}
-    return true;
+  /* HD#458 (#789، مالک کا حکم): واٹس ایپ کا ٹائمر (ڈھائی منٹ) اور روزانہ 5 کی حد ختم — جب چاہیں بھیجیں۔
+     «پیغام بھیجا گیا» کا نشان بٹن دبانے پر نہیں، واٹس ایپ سے واپس آ کر مالک کی تصدیق («ہاں، چلا گیا») پر لگتا ہے؛ پوسٹر نہ جائے تو SMS کا آپشن */
+  function waSafe() { return true; }
+  let PEND = null, PENDHID = false;
+  function armSent(k, n, txt) { PEND = { k: k, n: n || '', txt: txt || '', t: Date.now(), sms: false }; PENDHID = false; }
+  function armHref(k, href) { let n = '', t = ''; try { const m = String(href || '').match(/wa\.me\/(\d+)\?text=([^&]*)/); if (m) { n = m[1]; t = decodeURIComponent(m[2]); } } catch (e) {} armSent(k, n, t); }
+  function askSent() {
+    const p = PEND; if (!p) return; PEND = null; PENDHID = false;
+    if (Date.now() - p.t > 30 * 60e3) return;
+    if (confirm((p.sms ? '✉️ کیا SMS چلا گیا؟' : '💬 کیا واٹس ایپ پر پوسٹر / پیغام چلا گیا؟') + '\n\nOK = ہاں، چلا گیا ✅ (نشان لگ جائے گا)\nCancel = نہیں گیا')) { slAdd(p.k); say('✅ آج کا پیغام چلا گیا — اب اگلے بندے کو بھیجیں', true); setTimeout(draw, 300); return; }
+    if (!p.sms && p.n && confirm('⚠️ اگر پوسٹر واٹس ایپ پر نہیں گیا تو صرف پیغام SMS سے بھیج دیں۔\n\nOK = SMS کھولیں\nCancel = ابھی نہیں')) { PEND = { k: p.k, n: p.n, txt: p.txt, t: Date.now(), sms: true }; PENDHID = false; try { location.href = 'sms:+' + p.n + '?body=' + encodeURIComponent(p.txt || ''); } catch (e) {} }
   }
+  document.addEventListener('visibilitychange', () => { if (!PEND) return; if (document.hidden) { PENDHID = true; return; } if (PENDHID) setTimeout(askSent, 700); });
   function loadLocal() {
     slLoad();
     try { PRICE = JSON.parse(localStorage.getItem('lic_price') || '{}') || {}; } catch (e) { PRICE = {}; }
@@ -351,7 +356,7 @@ ${list.length > ASHOW ? `<button class="lcBtn" data-l="amore" style="width:100%;
     if (lg && !waSafe()) { ev.preventDefault(); return; }
     if (lg) { const k = lg.dataset.lg, a0 = SLOG[k] || [];
       if (a0.length && day0(a0[a0.length - 1]) === day0(Date.now()) && !confirm(L('A message was already sent to this person today. Send again?', 'اس بندے کو آج ہی پیغام بھیجا جا چکا ہے۔ کیا دوبارہ بھیجنا ہے؟'))) { ev.preventDefault(); return; }
-      slAdd(k); setTimeout(draw, 700); return; }
+      armHref(k, lg.href); return; }
     { const pb = ev.target.closest('[data-mpost]'); if (pb && window.PBTRemind) { const lf = +pb.dataset.left || 0;   /* HD0412FR294: My City Shines کا یاد دہانی پوسٹر */
       window.PBTRemind.open({ app: 'MCS', name: pb.dataset.nm, aio: pb.dataset.mpost, idn: 'MCS ID', st: pb.dataset.reg ? { k: 'act', left: +pb.dataset.reg, exp: +pb.dataset.exp } : lf > 0 ? { k: 'trial', left: lf } : { k: 'tend' }, mobile: pb.dataset.mob }); return; } }
     if (ev.target.closest('.lcCw')) return;   /* HD2111SA148: کال / پیغام کے بٹن — فہرست کی تفصیل نہ کھلے، بس لنک چلے */
@@ -480,9 +485,9 @@ ${list.length > ASHOW ? `<button class="lcBtn" data-l="amore" style="width:100%;
       return;
     }
     if (a === 'app') { if (v === APP) return; APP = v; try { localStorage.setItem('lic_app', v); } catch (e) {} NEW = []; CODES = []; MSG = ''; EDIT = null; LOOK = null; SHOWPK = false; loadLocal(); draw(); loadAll(); return; }
-    if (a === 'copy' && APP !== 'MCS' && ALOOK && ALOOK.who && ASHARE && v === ASHARE) slAdd(APP + '|' + ALOOK.who.aio);   /* HD2111SA148: AIO پیغام کاپی = بھیجا شمار */
+    if (a === 'copy' && APP !== 'MCS' && ALOOK && ALOOK.who && ASHARE && v === ASHARE) armSent(APP + '|' + ALOOK.who.aio, '', '');   /* HD2111SA148: AIO پیغام کاپی = بھیجا شمار */
     if (a === 'copy') { let ok = false; try { await navigator.clipboard.writeText(v); ok = true; } catch (e) { try { const ta = document.createElement('textarea'); ta.value = v; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e2) {} } say((ok ? '📋 ' + L('Copied', 'کاپی ہو گیا') + ': ' : '⚠️ ') + v, ok); return; }
-    if (a === 'send' && APP !== 'MCS' && ALOOK && ALOOK.who && ASHARE && v === ASHARE) { slAdd(APP + '|' + ALOOK.who.aio); setTimeout(draw, 700); }   /* HD2111SA148 */
+    if (a === 'send' && APP !== 'MCS' && ALOOK && ALOOK.who && ASHARE && v === ASHARE) { armSent(APP + '|' + ALOOK.who.aio, '', ''); }   /* HD2111SA148 */
     if (a === 'send') { try { if (navigator.share) { await navigator.share({ text: v }); } else { window.open('https://wa.me/?text=' + encodeURIComponent(v), '_blank'); } } catch (e) {} return; }
     if (a === 'copyall') { try { await navigator.clipboard.writeText(NEW.map(c => sendText(c.code)).join('\n')); say('📋 ' + NEW.length, true); } catch (e) { say('⚠️', false); } return; }
     if (a === 'pkToggle') { SHOWPK = !SHOWPK; draw(); return; }
