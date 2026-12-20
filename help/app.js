@@ -981,6 +981,7 @@ const reopenedGet = () => ls.get('reopened', {}) || {};
 const roPending = i => (reopenedGet()[i.id] || 0) > (i.doneAt || 0);   /* درخواست اس «حل» کے بعد کی ہے — دوبارہ حل ہو تو بٹن پھر آ جائے */
 function reopenAsk(id) {
   const i = issueById(id); if (!i) return; const E = LANG === 'en';
+  try { const o = document.getElementById('mhdOv'); if (o) o.remove(); } catch (e) {}   /* hdapp.js کی تفصیل والی کھڑکی اوپر نہ رہے */
   sheet(`<h2>🔁 ${E ? 'Reopen' : 'دوبارہ کھولیں'} <span class="num">#${i.no}</span><button class="x" data-act="close">✕</button></h2>
     <p style="font-size:16px;font-weight:700;text-align:center;line-height:2">${E ? 'The same problem goes back to our team — you do not need to write it again.' : 'یہی مسئلہ دوبارہ ہماری ٹیم کے پاس چلا جائے گا — دوبارہ لکھنے کی ضرورت نہیں۔'}</p>
     <label class="lbl">✍️ ${E ? 'Anything to add? (optional)' : 'کچھ مزید بتانا ہو تو (اختیاری)'}</label>
