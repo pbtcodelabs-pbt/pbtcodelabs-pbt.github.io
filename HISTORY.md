@@ -337,3 +337,4 @@
 
 - **20 دسمبر 2026 — HD#466 / AIO#314 / MCS#816 (مالک کے احکام 6️⃣، 7️⃣):** `help/widget.js` میں ہر ایپ کے Help Desk بٹن کے ساتھ 🔗 شیئر (اینڈرائیڈ نشان) + 📱 «Other Apps» (`xtra()`، فہرست `OA`، شیئر لنک `shareUrl()`؛ `data-share` / `data-noxtra`)؛ Help Desk بٹن نظر نہ آئے تو دائیں کنارے کی پٹی `.pbthd-edge`؛ فروٹ منڈی میں صرف شیئر (`OA_OK`)؛ AIO / MCS میں اپنا پینل `pbtMoreOpen` ہی کھلتا ہے، عنوان «Other Apps»۔
 - **20 دسمبر 2026 — HD#467 (مالک کا حکم):** فروٹ منڈی میں شیئر بٹن ہٹایا (`SH_OK`)، «Other Apps» لگایا (`OA_OK`)۔
+- **HD#468** (20 دسمبر 2026، مالک کا حکم): «منظور» (rbOk / سب منظور) = `rbOkPatch` اب status work + stage claude (+ okAt)؛ `okGone` سے کھڑی فہرست (aiLive / aiStanding) سے باہر، کارڈ `aiSmoke` سے دھواں — «کام جاری» میں؛ گاہک دوبارہ کھولے تو واپس۔ خودکار ٹکٹ کی گٹھڑی کا عنوان `fcAutoBrief` (FC_AUTO: STOCK≠CHALAN → «سٹاک ≠ چالان «چیز»» وغیرہ) — پہلے پورے متن سے «ادائیگی اٹکنا» بنتا تھا۔

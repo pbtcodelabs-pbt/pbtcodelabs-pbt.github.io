@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#467';
+const APP_VERSION = 'HD#468';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🍎 فروٹ منڈی میں شیئر بٹن ہٹا دیا گیا (گاہک کی ذاتی ایپ)؛ اس کی جگہ «📱 Other Apps» — ہماری باقی ایپس کی فہرست۔';
+const UPDATE_NOTE = '✅ «منظور» دبائیں تو مسئلہ کھڑی فہرست سے دھواں بن کر «کام جاری» میں چلا جاتا ہے · 🏷️ خودکار ٹکٹ کی گٹھڑی کا عنوان اب اصل مسئلے کا (مثلاً «سٹاک ≠ چالان «ساگ»») — «ادائیگی اٹکنا» جیسا غلط نہیں۔';
+const UPDATE_NOTE_467 = '🍎 فروٹ منڈی میں شیئر بٹن ہٹا دیا گیا (گاہک کی ذاتی ایپ)؛ اس کی جگہ «📱 Other Apps» — ہماری باقی ایپس کی فہرست۔';
 const UPDATE_NOTE_466 = '🔗 ہر ایپ میں Help Desk بٹن کے ساتھ اینڈرائیڈ والا شیئر بٹن اور «📱 Other Apps» — ایک ٹچ سے ایپ کا لنک واٹس ایپ / کہیں بھی؛ ہماری باقی ایپس کی فہرست (Google Play یا ویب لنک)۔ جس اسکرین (سائن اپ / لاگ اِن) پر Help Desk بٹن نہیں وہاں دائیں کنارے پر چھوٹی پٹی۔';
 const UPDATE_NOTE_465 = '✏️ ہوم پر «کسی بھی ایپ کا مسئلہ لکھیں» — مالک ہیلپ ڈیسک میں رہتے ہوئے ایپ کا آئیکن چنیں اور اسی ایپ کا مسئلہ لکھیں؛ اسی ایپ کا نمبر، اسی کی دونوں گٹھڑیاں (فری / پیڈ) خود۔';
 const UPDATE_NOTE_464 = '🗄️ Promo میں الماری (ARCHIVE) والی ایپس — آڑھت بک، FFPOS وغیرہ — اب ایپ کی کسی فہرست میں نظر نہیں آتیں۔';
@@ -4567,8 +4568,8 @@ async function fcOne(id) {
   catch (e) { toast('⚠️ ' + (e && e.message || e), 4500); }
   finally { AI.sel = keep; delete AI.sel[i.id]; FCA_BUSY = false; }
 }
-const aiStanding = i => !isReq(i) && !i.arch && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done' && !i.fcAt;   // HD2211SU159: گٹھڑی میں Claude کے پاس گئے مسئلے کھڑی فہرست / گنتی سے باہر
-const aiLive = i => !isReq(i) && !i.arch && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done';   // کل کھڑے (فری Claude کے پاس والے بھی)
+const aiStanding = i => !isReq(i) && !i.arch && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done' && !i.fcAt && !okGone(i);   // HD2211SU159: گٹھڑی میں Claude کے پاس گئے مسئلے کھڑی فہرست / گنتی سے باہر
+const aiLive = i => !isReq(i) && !i.arch && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done' && !okGone(i);   // کل کھڑے (فری Claude کے پاس والے بھی)؛ HD#468: منظور شدہ باہر
 const aiArchOf = i => !isReq(i) && !!i.arch;
 const aiBase = () => AI.tab === 'arch' ? aiArchOf : AI.tab === 'exp' ? aiStanding : aiLive;
 function aiList() {
@@ -4660,7 +4661,9 @@ async function rbUpd(i, p, msg) {
   const old = {}; Object.keys(p).forEach(k => { old[k] = i[k]; }); Object.assign(i, p); if (p.ack) ackMark(i.id); rbRefresh(); if (msg) toast(msg, 3000);
   try { try { await Store.update(i.id, p); } catch (e0) { if (!p.ack) throw e0; const p2 = Object.assign({}, p); delete p2.ack; await Store.update(i.id, p2); } } catch (e) { Object.assign(i, old); if (p.ack) ackUnmark(i.id); rbRefresh(); toast('⚠️ ' + (e.message || e), 4500); }
 }
-const rbOkPatch = i => i.hold === 'approve' ? { hold: 'merge' } : { hold: '', status: i.status === 'new' ? 'seen' : i.status, ack: Date.now() };
+/* HD#468 (مالک کا حکم): «منظور» = فیصلہ ہو گیا — مسئلہ کھڑی فہرست سے دھواں بن کر «کام جاری» میں (Claude کی باری)؛ پہلے یہیں کھڑا رہتا تھا */
+const rbOkPatch = i => { const now = Date.now(); return i.hold === 'approve' ? { hold: 'merge', status: 'work', okAt: now } : { hold: '', status: 'work', stage: 'claude', stageAt: now, cAt: i.cAt || now, urgent: true, okAt: now, ack: now }; };
+const okGone = i => !!i.okAt && i.status === 'work' && !['done', 'dup'].includes(i.status);   // منظور شدہ — کھڑی فہرست میں نہیں، «کام جاری» میں
 function aiOpen(tab) {
   AI.tab = tab || 'view';
   if (window.HDZips && !Object.keys(LATEST).length) { try { zipLatestAll(true); } catch (e) {} }
@@ -4845,8 +4848,20 @@ const FC_WHAT = [
   [/چاہیے|چاہئے|چاہتے|کر دیں|کریں|بنائیں|شامل|add|please|feature|فیچر|نیا|مشورہ|suggest/i, 'درخواست']
 ];
 const FC_STOP = new Set('بھائی یہ وہ ہماری ہمارا ہمارے میری میرا میرے آپ اپ اس اسے ان کا کی کے کو سے میں پر نے ہے ہیں ہو ہوں تھا تھی تھے رہا رہی رہے گا گی گے اور بھی تو جو جی سلام اسلام علیکم برائے بہت زیادہ ایک کوئی کچھ کیا کہ ہی نہ نہیں پھر ابھی جب تب اگر لیکن مگر ورنہ بس صرف سب ہم ہمیں تم آج کل دفعہ بار کرنا کرنی کریں کر دیں دیں دیکھیں اپنا اپنی اپنے'.split(' '));
+/* HD#468 (مالک کا حکم): خودکار ٹکٹ ([AUTO-CRASH]) کا عنوان اس کے اصل کوڈ سے — پہلے پورے متن (ڈیوائس، «قیمت»، «ALERT»…) کے الفاظ سے «ادائیگی اٹکنا» / «نوٹیفکیشن اٹکنا» جیسا غلط بنتا تھا */
+const FC_AUTO = { 'STOCK≠CHALAN': 'سٹاک ≠ چالان', 'NEG-STOCK': 'منفی سٹاک', 'BOOKED>STOCK': 'بکنگ > سٹاک', 'UNEXPLAINED': 'بے وجہ سٹاک بدلا', 'NIGHT': 'رات کا ملاپ', 'REC-FLUSH': 'بلیک باکس کلاؤڈ نہیں',
+  'BILL-BLOCK': 'بل رکا', 'ZIP-UPLOAD-FAIL': 'زپ اپلوڈ ناکام', 'STK-REVERT': 'سرور سٹاک واپس', 'STK-NEG': 'سرور سٹاک منفی', 'STK-UNK': 'سرور سٹاک بے نام', 'BOX': 'کلاؤڈ ڈبہ بھر رہا', 'WHITE': 'سفید اسکرین' };
+function fcAutoBrief(raw) {
+  if (!/^\s*\[AUTO-CRASH\]/.test(raw)) return '';
+  const head = raw.split('\n')[0].replace(/^\s*\[AUTO-CRASH\]/, '');
+  const m = /REC-ALERT\s+(\S+)\s*([^\[\n]*)/.exec(head) || /\b([A-Z][A-Z0-9]*(?:[-≠>][A-Z0-9]+)+)\b\s*:?\s*([^\[\n(]*)/.exec(head);
+  if (m) { const k = m[1].replace(/:$/, ''), nm = String(m[2] || '').trim().split(/\s+/).slice(0, 3).join(' '); const ur = FC_AUTO[k] || (/^STK-/.test(k) ? 'سرور سٹاک' : k); return (ur + (nm && FC_AUTO[k] && !/ZIP/.test(k) ? ' «' + nm + '»' : '')).slice(0, 40); }
+  const note = /📝\s*([^\n]+)/.exec(raw);
+  return note ? note[1].replace(/[^؀-ۿA-Za-z0-9«»≠>\s]/g, ' ').split(/\s+/).filter(z => z && !FC_STOP.has(z)).slice(0, 4).join(' ') : 'خودکار ٹکٹ';
+}
 function fcBrief(i) {
   const raw = String((i && i.text) || '').replace(/\nScreenshots:[^\n]*/g, '').replace(/https?:\/\/\S+/g, ' ');
+  const ab = fcAutoBrief(raw); if (ab) return ab.trim().slice(0, 40);
   const t = raw.slice(0, 700);
   const w = (FC_WHERE.find(r => r[0].test(t)) || [])[1], x = (FC_WHAT.find(r => r[0].test(t)) || [])[1];
   let b = '';
@@ -5454,7 +5469,10 @@ document.addEventListener('click', async e => {
     case 'purgeOld': purgeOld(); break;
     case 'appClear': appClearSheet(); break;
     case 'appClearDo': appClearDo(id); break;
-    case 'rbOk': { const i = ISSUES.find(x => x.id === id); if (i) rbUpd(i, rbOkPatch(i), LANG === 'en' ? '✅ Accepted — stands in the list, no work started' : '✅ منظور — فہرست میں کھڑا ہے، کام شروع نہیں'); break; }
+    case 'rbOk': { const i = ISSUES.find(x => x.id === id); if (!i) break; const msg = LANG === 'en' ? '✅ #' + i.no + ' approved — moved to «In progress»' : '✅ #' + i.no + ' منظور — «کام جاری» میں چلا گیا'; const p = rbOkPatch(i);
+      if (document.querySelector(`.aiCard[data-cid="${i.id}"]`)) { const old = {}; Object.keys(p).forEach(k => { old[k] = i[k]; }); Object.assign(i, p); delete AI.sel[i.id]; ackMark(i.id); aiSmoke(i.id); toast(msg, 2500); try { render(); ownerBadge(); } catch (er) {}
+        Store.update(i.id, p).catch(er => { Object.assign(i, old); toast('⚠️ ' + (er.message || er), 4500); aiRedraw(); try { render(); ownerBadge(); } catch (e2) {} }); }   /* HD#468: دھواں بن کر غائب */
+      else rbUpd(i, p, msg); break; }
     case 'rbNo': { const i = ISSUES.find(x => x.id === id); if (!i) break; if (!confirm(LANG === 'en' ? 'Reject and archive #' + i.no + '?' : 'مسئلہ ' + i.no + ' نامنظور — آرکائیو کر دیں؟')) break; rbUpd(i, { arch: true, archAt: Date.now(), urgent: false, hold: '' }, '🗄️ ✅ #' + i.no); break; }
     case 'rbReply': { const i = ISSUES.find(x => x.id === (id || (DET && DET.id))); if (!i) break; const t = prompt(LANG === 'en' ? 'Reply to customer:' : 'گاہک کو جواب لکھیں:', i.reply || ''); if (t == null || !t.trim()) break;
       rbUpd(i, { reply: t.trim(), replyAt: Date.now(), status: i.status === 'new' ? 'seen' : i.status }, LANG === 'en' ? '💬 Reply saved — customer can see it' : '💬 جواب محفوظ — گاہک کو نظر آئے گا'); break; }
