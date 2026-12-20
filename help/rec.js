@@ -283,7 +283,7 @@
       + '#recSh .rcbx{margin:6px 10px 0;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:6px 0;overflow:hidden;white-space:nowrap;cursor:pointer;font-size:14px;line-height:1.6}#recSh .rcbx .bxin{padding:0 10px}#recSh .rcbx.bxm{direction:ltr}#recSh .rcbx .bxrun{display:inline-block;direction:rtl;animation:bxRun 45s linear infinite}#recSh .rcbx:active .bxrun{animation-play-state:paused}#recSh .rcbx b{font-weight:900}#recSh .rcbx .bxhot{color:#fde68a}@keyframes bxRun{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}'
       /* 👥 HD#470: گاہک بنیاد — قسم کے بٹن، گاہکوں کی فہرست، تھرمل بل، کھاتہ، 🗑️ مٹا / ↩️ واپس */
       + '#recSh .rckt{display:flex;gap:6px;padding:8px 10px 0;overflow-x:auto;scrollbar-width:thin}#recSh .rckt button{flex:0 0 auto;border:1.5px solid #cbd5e1;background:#fff;color:#334155;border-radius:999px;padding:4px 12px;font:inherit;font-size:14px!important;font-weight:700;cursor:pointer;white-space:nowrap}#recSh .rckt button.on{background:#1e3a8a;border-color:#1e3a8a;color:#fff}'
-      + '#recSh.rccu .rcnc{display:none}#recSh .rcfl{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}#recSh.rccu .rcfl{grid-template-columns:92px 1fr auto}#recSh.rccu .rcfl input[data-f=q]{font-size:16px;border:2px solid #1e3a8a}'
+      + '#recSh.rccu .rcnc{display:none}#recSh .rcfl{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}#recSh .rcfl .rccs{display:none}#recSh.rccu .rcfl .rccs{display:block;grid-column:1/-1;order:-1;font-size:16px;font-weight:800;border:2px solid #1e3a8a;background:#eff6ff;color:#1e3a8a;padding:9px 8px}#recSh.rccu .rcfl{grid-template-columns:92px 1fr auto}'
       + '#recSh .rcerb{margin:4px 10px 0;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:8px;padding:2px 10px;font-size:13px;font-weight:800;line-height:1.8;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#recSh .rcerb .ar{float:left;font-weight:700}'
       + '#recSh .rcerd{margin:4px 10px 0;background:#fff1f2;border:1px solid #fecaca;border-radius:8px;padding:4px 6px;max-height:30vh;overflow-y:auto}#recSh .rcerd .ec{display:inline-block;background:#dc2626;color:#fff;border-radius:999px;padding:1px 10px;margin:3px;font-size:12.5px;font-weight:800;cursor:pointer}'
       + '#recSh.rcbadH .rchd{background:linear-gradient(135deg,#166534,#14532d)}'
@@ -318,6 +318,7 @@
       /* 👥 HD#470 (مالک کا حکم): قسم کے الگ بٹن — گاہک (پہلا)، سب، بل، بکنگ، وصولی، سبزی، سٹاک، چالان… */
       + '<div class="rckt">' + KT.map(function (x) { return '<button data-r="kt" data-k="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>'
       + '<div class="rcfl"><select data-f="day"><option value="0">آج</option><option value="1">کل</option><option value="2">پرسوں</option><option value="9">تینوں دن</option></select>'   /* 🗑️ HD#426 (مالک کا حکم): بلیک باکس صرف آج، کل، پرسوں (FM#630 / SM#377 پرانا خود صاف کرتے ہیں) — HD#470: «تینوں دن» اکٹھے */
+      + '<select data-f="cs" class="rccs"><option value="">👥 گاہک چنیں (پوری فہرست)…</option></select>'   /* 👥 HD#471 (مالک کا حکم): اصل نام ڈراپ ڈاؤن میں — لکھنا نہ پڑے */
       + '<input data-f="q" type="search" placeholder="🔍 گاہک / چیز / بل نمبر"><input data-f="from" class="rcnc" type="time" title="سے"><input data-f="to" class="rcnc" type="time" title="تک">'
       + '<input data-f="who" class="rcnc" type="search" placeholder="👤 بندہ / فون"><button data-r="led" class="ldbtn">📊 چیز وار کھاتہ</button></div>'
       + '<div class="rcst" data-r="st"></div><div data-r="er"></div><div class="rcob" data-r="ob" style="display:none"></div><div class="rcls" data-r="ls"></div>';
@@ -364,7 +365,8 @@
     });
     o.addEventListener('input', function (e) { var f = e.target.dataset.f; if (!f || f === 'day') return; F[f] = e.target.value; if (f === 'q' && F.k === '@') F.cu = ''; draw(); });
     o.addEventListener('change', function (e) { var lg = e.target.dataset.lg; if (lg) { LG[lg] = e.target.value; if (lg === 'rng') ledOpen(); else { var m1 = $('.rcpp', o); if (m1) m1.innerHTML = ldHTML(); } return; } var ck = e.target.dataset.ck; if (ck) { ckSet(ck, e.target.checked); var cb = e.target.closest('.rcck'); if (cb) cb.classList.toggle('on', e.target.checked); return; }
-      var f = e.target.dataset.f; if (f === 'day') { F.day = +e.target.value; refresh(true); } });
+      var f = e.target.dataset.f; if (f === 'day') { F.day = +e.target.value; refresh(true); }
+      else if (f === 'cs') { if (e.target.value) { F.cu = e.target.value; F.ct = ''; F.k = '@'; F.q = ''; var qi = $('[data-f="q"]', o); if (qi) qi.value = ''; draw(); $('[data-r="ls"]', o).scrollTop = 0; } else { F.cu = ''; draw(); } } });
     document.body.appendChild(o); return o;
   }
   /* HD#414 (مالک: «کوئی پاس ورڈ نہیں مانتا»): ای میل کا خانہ ختم — دونوں ایپس کا فائربیس ڈویلپر اکاؤنٹ وہی ہے جو ایپ کے اپنے کوڈ میں FB_DEV_EMAIL
@@ -397,6 +399,7 @@
     DATA = []; F.bad = { lines: [], items: [] }; F.badSet = {}; F.at = 0; F.err = '';
     $('[data-r="er"]', o).innerHTML = ''; o.classList.remove('rcbadH'); $('[data-r="st"]', o).textContent = '';
     $('[data-r="ls"]', o).innerHTML = '<div class="rcem">⏳ ' + (msg || 'بلیک باکس سے ریکارڈ آ رہا ہے…') + '</div>';
+    csFill();
   }
   async function refresh(full) {
     var o = shell(), ls = $('[data-r="ls"]', o);
@@ -420,6 +423,7 @@
     if (d === null) { DATA = []; ls.innerHTML = c.srv ? noLogin() : loginBox(); return; }
     if (d === 'shop') { DATA = []; return c.srv ? aioPick(my) : shopPick(my); }
     DATA = d; F.at = Date.now(); F.err = ''; scan(); draw();
+    if (!c.srv) cmLoad(F.app).then(function () { if (my === SEQ) { csFill(); if (F.k === '@') draw(); } });   /* 👥 HD#471 */
   }
   async function shopPick(my) {
     var o = shell(), ls = $('[data-r="ls"]', o); $('[data-r="st"]', o).textContent = '';
@@ -470,7 +474,45 @@
     var ls = $('[data-r="ls"]', o), vk = F.app + F.day + F.k + F.cu + F.ct + F.o, sc = ls.dataset.vk === vk ? ls.scrollTop : 0;
     if (CU) ls.innerHTML = F.cu ? cuPage(F.cu) : cuList(q);
     else ls.innerHTML = L.length ? L.slice(0, 1000).map(lineHTML).join('') : '<div class="rcem">' + (DATA.length ? 'اس چھانٹی میں کوئی لائن نہیں' : F.err ? '❌ ریکارڈ نہیں آیا — اوپر وجہ دیکھیں' : 'اس دن کا کوئی ریکارڈ نہیں — بلیک باکس صرف آج، کل اور پرسوں رکھتا ہے') + '</div>';
-    ls.dataset.vk = vk; ls.scrollTop = sc;
+    ls.dataset.vk = vk; ls.scrollTop = sc; csFill();
+  }
+  /* 👥 HD#471 (مالک کا حکم، 20 دسمبر 2026): «تمام گاہک اصل ناموں کے ساتھ ڈراپ ڈاؤن میں — نام خود ٹائپ نہ کرنا پڑے»۔
+     ایپ کی اپنی کلاؤڈ فہرست صرف پڑھنا (FM: shopData/customers + shopData/suppliers، خانہ json؛ SM: چنی دکان کا data/customers + data/suppliers) — کچھ نہیں بدلتا۔
+     ساتھ بلیک باکس میں آئے وہ نام بھی جو فہرست میں نہ ہوں۔ 10 منٹ بعد دوبارہ۔ */
+  var CM = {};
+  function cmKey(a) { return a + '|' + (a === 'SM' ? ((shopGet() || {}).p || '') : 'shopData/'); }
+  async function cmLoad(a) {
+    var k = cmKey(a), C = CM[k]; if (C && (C.busy || Date.now() - C.at < 6e5)) return C.busy || null;
+    C = CM[k] = CM[k] || { L: [] };
+    C.busy = (async function () {
+      var c = RA[a], tok = await token(a), sp = a === 'SM' ? (shopGet() || {}).p : 'shopData/'; if (!tok || !sp) return;
+      var out = [];
+      for (var x of [['customers', 0], ['suppliers', 1]]) {
+        try {
+          var r = await fetch('https://firestore.googleapis.com/v1/projects/' + c.project + '/databases/(default)/documents/' + sp.replace(/\/?$/, '/') + x[0] + '?key=' + c.key, { headers: { Authorization: 'Bearer ' + tok }, cache: 'no-store' });
+          if (!r.ok) continue;
+          var j = await r.json(), st = j.fields && j.fields.json && j.fields.json.stringValue, A = st ? JSON.parse(st) : [];
+          (Array.isArray(A) ? A : []).forEach(function (y) { if (!y || !y.name || y.deleted || y.isDeleted) return;
+            out.push({ k: (x[1] ? 's|' : 'c|') + N(y.name), n: String(y.name).trim(), sup: !!x[1], ph: y.phone || '', sr: +(y.serial_no || (x[1] ? y.supplier_id : y.customer_id)) || 0, bal: x[1] ? (y.total_payable != null ? +y.total_payable : y.balance != null ? +y.balance : null) : (y.total_receivable != null ? +y.total_receivable : null) }); });
+        } catch (e) {}
+      }
+      C.L = out; C.at = Date.now();
+    })();
+    try { await C.busy; } finally { C.busy = null; }
+  }
+  function cmGet(k) { var C = CM[cmKey(F.app)]; return C ? C.L.filter(function (x) { return x.k === k; })[0] || null : null; }
+  function csFill() {
+    var o = $('#recSh'), s0 = o && $('[data-f="cs"]', o); if (!s0) return;
+    var C = CM[cmKey(F.app)], M = (C && C.L) || [], seen = {}, cu = [], su = [];
+    M.forEach(function (x) { if (seen[x.k]) return; seen[x.k] = 1; (x.sup ? su : cu).push(x); });
+    (RA[F.app].srv ? [] : parties()).forEach(function (p) { if (seen[p.k]) return; seen[p.k] = 1; (p.sup ? su : cu).push({ k: p.k, n: p.n, sup: p.sup, sr: 0, bal: p.bal }); });
+    var srt = function (a, b) { return (a.sr || 1e9) - (b.sr || 1e9) || a.n.localeCompare(b.n); }; cu.sort(srt); su.sort(srt);
+    var op = function (x) { return '<option value="' + E(x.k) + '"' + (x.k === F.cu ? ' selected' : '') + '>' + (x.sr ? x.sr + '. ' : '') + E(x.n) + (x.bal != null && Math.abs(x.bal) > 0.5 ? ' — Rs ' + nf(x.bal) : '') + '</option>'; };
+    var sig = F.app + F.cu + cu.length + '|' + su.length + (C ? C.at : 0);
+    if (s0.dataset.sig === sig) return; s0.dataset.sig = sig;
+    s0.innerHTML = '<option value="">👥 گاہک چنیں — ' + cu.length + ' گاہک' + (su.length ? '، ' + su.length + ' بیوپاری' : '') + (C && C.at ? '' : ' (پوری فہرست آ رہی ہے…)') + '</option>'
+      + (cu.length ? '<optgroup label="👤 گاہک">' + cu.map(op).join('') + '</optgroup>' : '') + (su.length ? '<optgroup label="🚚 بیوپاری">' + su.map(op).join('') + '</optgroup>' : '');
+    s0.value = F.cu || '';
   }
   /* ================= 👥 HD#470: گاہک کی بنیاد پر — فہرست، پھر اسی کے بل / بکنگ / وصولی / کھاتہ ایپ والی شکل میں ================= */
   var KT = [['@', '👥 گاہک'], ['', '📜 سب'], ['bl', '🧾 بل'], ['bk', '📋 بکنگ'], ['py', '💵 وصولی'], ['pr', '🥬 سبزی'], ['st', '📦 سٹاک'], ['ch', '📥 چالان'], ['sp', '🚚 بیوپاری'], ['cp', '🛒 خریداری'], ['ex', '💸 خرچہ'], ['us', '🔑 ملازم'], ['!', '⚠️ مشکوک'], ['~', '⚙️ ایپ خود']];
@@ -497,7 +539,7 @@
   function cuList(q) {
     var P = parties(), A = P.filter(function (p) { return !q || N(p.n).indexOf(N(q)) >= 0; });
     if (!DATA.length) return '<div class="rcem">' + (F.err ? '❌ ریکارڈ نہیں آیا — اوپر وجہ دیکھیں' : 'اس دن کا کوئی ریکارڈ نہیں — بلیک باکس صرف آج، کل اور پرسوں رکھتا ہے') + '</div>';
-    var h = '<div class="rccuh">👥 ' + (q ? '«' + E(q) + '» — ' + A.length + ' ملے' : P.length + ' گاہک / بیوپاری') + ' <small>(آخری حرکت والا سب سے اوپر · اوپر 🔍 میں نام لکھ کر ڈھونڈیں)</small></div>';
+    var h = '<div class="rccuh">👥 ' + (q ? '«' + E(q) + '» — ' + A.length + ' ملے' : P.length + ' گاہک / بیوپاری') + ' <small>(آخری حرکت والا سب سے اوپر · ہر گاہک اوپر ڈراپ ڈاؤن «👥 گاہک چنیں» میں — لکھنا نہیں پڑتا)</small></div>';
     if (!A.length) return h + '<div class="rcem">اس نام کا کوئی گاہک اس دن کے ریکارڈ میں نہیں — دن «تینوں دن» کر کے دیکھیں</div>';
     return h + A.map(function (p) { var nb = Object.keys(p.bl).length, nk = Object.keys(p.bk).length;
       return '<button class="rccu' + (p.w ? ' w' : '') + '" data-r="cu" data-c="' + E(p.k) + '"><span class="cn">' + (p.sup ? '🚚 ' : '👤 ') + E(p.n) + '</span>'
@@ -571,12 +613,16 @@
   function cuPage(k) {
     var p = parties().filter(function (x) { return x.k === k; })[0], CK = ckAll();
     var top = '<div class="rccp"><button data-r="cux" class="rccx">→ سب گاہک</button><button data-r="cupr" class="rccx">🖨️ پرنٹ</button></div>';
-    if (!p) return top + '<div class="rcem">اس دن کے ریکارڈ میں یہ گاہک نہیں — دن بدل کر یا «تینوں دن» میں دیکھیں</div>';
+    var M = cmGet(k);
+    if (!p) { if (!M) return top + '<div class="rcem">اس دن کے ریکارڈ میں یہ گاہک نہیں — دن بدل کر یا «تینوں دن» میں دیکھیں</div>';
+      return top + '<div class="rccn"><div class="nm">' + (M.sup ? '🚚 ' : '👤 ') + E(M.n) + '</div>' + (M.bal != null ? '<div class="bl' + (M.bal > 0.5 ? ' r' : '') + '">ایپ میں بقایا: <b dir="ltr">' + rs(M.bal) + '</b></div>' : '') + (M.ph ? '<div class="sb" dir="ltr" style="text-align:right">📞 ' + E(M.ph) + '</div>' : '') + '</div>'
+        + '<div class="rcem">' + ({ 0: 'آج', 1: 'کل', 2: 'پرسوں', 9: 'آج، کل اور پرسوں' })[F.day] + ' اس گاہک کی کوئی حرکت (بل / بکنگ / وصولی) بلیک باکس میں نہیں' + (F.day !== 9 ? ' — اوپر دن «تینوں دن» کر کے دیکھیں' : '') + '</div>'; }
+    if (p.bal == null && M && M.bal != null) { p.bal = M.bal; p.balApp = 1; }
     var BL = grpBy(p.L, function (e) { return e.k === 'bl' || e.k === 'pb'; }), BK = grpBy(p.L, function (e) { return e.k === 'bk'; }), PY = p.L.filter(function (e) { return e.k === 'py' || e.k === 'rc'; }), KB = p.L.filter(function (e) { return balOf(e); }).length;
     var T = [['bl', '🧾 بل', BL.length], ['bk', '📋 بکنگ', BK.length], ['py', p.sup ? '💸 ادائیگی' : '💵 وصولی', PY.length], ['kh', '📒 کھاتہ', KB], ['all', '📜 سب حرکتیں', p.L.length]];
     var ct = F.ct || (BL.length ? 'bl' : KB ? 'kh' : PY.length ? 'py' : BK.length ? 'bk' : 'all'); F.ct = ct;
     var h = top + '<div data-r="cuv"><div class="rccn"><div class="nm">' + (p.sup ? '🚚 ' : '👤 ') + E(p.n) + '</div>'
-      + (p.bal != null ? '<div class="bl' + (p.bal > 0.5 ? ' r' : '') + '">اس وقت بقایا: <b dir="ltr">' + rs(p.bal) + '</b></div>' : '<div class="bl">اس دن بقایا نہیں بدلا</div>')
+      + (p.bal != null ? '<div class="bl' + (p.bal > 0.5 ? ' r' : '') + '">' + (p.balApp ? 'ایپ میں بقایا' : 'اس وقت بقایا') + ': <b dir="ltr">' + rs(p.bal) + '</b></div>' : '<div class="bl">اس دن بقایا نہیں بدلا</div>')
       + '<div class="sb">' + E(RA[F.app].name) + ' · ' + ({ 0: 'آج', 1: 'کل', 2: 'پرسوں', 9: 'تینوں دن' })[F.day] + ' · آخری حرکت ' + tt(p.t) + (p.del ? ' · <b class="cdl">🗑️ ' + p.del + ' بل مٹا</b>' : '') + (p.res ? ' · <b class="crs">↩️ ' + p.res + ' بل واپس</b>' : '') + '</div></div>'
       + '<div class="rctb">' + T.map(function (x) { return '<button data-r="ct" data-t="' + x[0] + '" class="' + (x[0] === ct ? 'on' : '') + '">' + x[1] + ' <small>' + x[2] + '</small></button>'; }).join('') + '</div>';
     if (ct === 'bl') h += BL.length ? BL.map(function (G) { return billCard(G, CK, p); }).join('') : '<div class="rcem">اس دن کوئی بل نہیں</div>';
