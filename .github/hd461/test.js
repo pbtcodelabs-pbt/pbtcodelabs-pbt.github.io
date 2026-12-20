@@ -30,7 +30,7 @@ const ok = (name, cond, extra) => { res.push((cond ? 'PASS ' : 'FAIL ') + name +
   });
   await page.goto(BASE + '#/app/SM'); await page.waitForTimeout(1200);
   let t = await body();
-  ok('customer sees own issue', t.includes('TEST461'));
+  ok('customer sees own issue', t.includes('TEST461'), t.includes('TEST461') ? undefined : await page.evaluate(() => ({ hash: location.hash, R, dev: DEV, mineN: myList().length, own: ISSUES.filter(i => /TEST461/.test(i.text)).map(i => ({ dev: i.dev, app: i.app, st: i.status })), txt: document.body.innerText.slice(0, 600) })));
   ok('customer does NOT see other SM issues (#3, #7)', !t.includes('رات بارہ بجے') && !t.includes('رپورٹ میں مہینے'));
   ok('customer does NOT see other names / numbers', !/یوسف|سلیم|احمد|0300123456/.test(t));
   ok('customer: no horizontal scroll 360', await noHScroll());
