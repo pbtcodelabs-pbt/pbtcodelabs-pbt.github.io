@@ -28,8 +28,8 @@ const ok = (n, c, x) => { res.push((c ? 'PASS ' : 'FAIL ') + n + (x !== undefine
       await page.fill('#fText', 'TEST465 مالک کا مسئلہ ہیلپ ڈیسک سے');
       await page.screenshot({ path: OUT + '/' + tag + '-3-form.png' });
       await page.getByText('مکمل').first().click().catch(()=>{}); await page.waitForTimeout(800); await page.evaluate(() => { F.name = 'Test'; F.phone = '03001234567'; const n = document.querySelector('[data-in="name"]'), p = document.querySelector('[data-in="phone"]'); if (n) n.value = 'Test'; if (p) p.value = '03001234567'; }); await page.evaluate(() => document.querySelector('[data-act="send"]').click()); await page.waitForTimeout(2500);
-      const it = await page.evaluate(() => { const i = ISSUES.find(x => /TEST465/.test(x.text || '')); return i && { app: i.app, no: i.no, status: i.status }; });
-      ok(tag + ' issue saved under MCS', it && it.app === 'MCS' && it.no, { it, n0, hash: await page.evaluate(() => location.hash) });
+      const it = await page.evaluate(() => { const i = ISSUES.find(x => /TEST465/.test(x.text || '')); return i && { app: i.app, no: i.no, status: i.status, tag: (i.text||'').startsWith('👑 سپر ایڈمن عبدالحفیظ صاحب کا بھیجا گیا مسئلہ') }; });
+      ok(tag + ' issue saved under MCS', it && it.app === 'MCS' && it.no && it.tag, { it, n0, hash: await page.evaluate(() => location.hash) });
       await page.screenshot({ path: OUT + '/' + tag + '-4-after.png' });
       ok(tag + ' no horizontal scroll', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       ok(tag + ' no page errors', errs.length === 0, errs.slice(0, 5));

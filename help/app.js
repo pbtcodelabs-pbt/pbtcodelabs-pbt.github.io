@@ -3182,6 +3182,7 @@ function mdBox() {
     ${MD.map((d, k) => `<div class="mdIt"><span class="mdNo">${mdN(k + 1)}</span><div class="mdMid"><div class="mdTx" dir="auto">${TY[d.type] || '🐞'} ${esc(d.text.replace(/\s+/g, ' ').slice(0, 80))}</div><small>${esc(AN(appOf(d.app)))}${d.shots.length ? ' · 🖼️ ' + mdN(d.shots.length) : ''}${d.audio ? ' · 🎤' : ''}</small></div>
       <button type="button" class="tb" data-act="mdEdit" data-id="${k}" aria-label="edit">✏️</button><button type="button" class="tb red" data-act="mdRm" data-id="${k}" aria-label="remove">🗑️</button></div>`).join('')}</div>`;
 }
+const SA_TAG = '👑 سپر ایڈمن عبدالحفیظ صاحب کا بھیجا گیا مسئلہ';   /* HD#465 */
 async function send() {
   const P = normPhone(F.phone);
   const hasCur = F.text.trim().length >= 3;
@@ -3200,6 +3201,7 @@ async function send() {
       busy(true, T('sending') + (items.length > 1 ? ' (' + mdN(k + 1) + '/' + mdN(items.length) + ')' : ''));
       const blobs = it.shots.map(d => ({ kind: 'shot', data: d }));
       if (it.audio) blobs.push({ kind: 'audio', data: it.audio });
+      if (Store.isOwner() && !String(it.text || '').startsWith(SA_TAG)) it.text = SA_TAG + '\n' + (it.text || '');   /* HD#465 (مالک کا حکم): مالک کے اپنے مسئلوں کے شروع میں یہی عنوان */
       const r = await Store.add({ app: it.app, type: it.type, text: it.text, name: nm, phone: P, ver: vr, dev: DEV, shots: it.shots.length, audio: !!it.audio, lang: LANG, hold: it.type === 'idea' && !Store.isOwner() ? 'decide' : '' }, blobs);
       rememberMine(r.id, 'new|0');
       addGhost({ id: r.id, no: r.no, app: it.app, type: it.type, text: it.text, created: Date.now() });
