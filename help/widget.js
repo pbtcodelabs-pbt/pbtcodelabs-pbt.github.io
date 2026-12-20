@@ -160,6 +160,7 @@
       added = 1; watch(h.parentElement); watch(h.parentElement && h.parentElement.parentElement);
     }
     if (added) fit();
+    try { xtra(); } catch (e) {}
   }
   // صفحہ دائیں بائیں سرکنے لگے (پٹی میں جگہ کم) تو بٹن خود چھوٹا
   function fit() {
@@ -186,6 +187,145 @@
   try { new MutationObserver(function () { clearTimeout(sosT); sosT = setTimeout(sos, 120); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
   // ایپ کی اپنی پٹی میں رکھا بٹن: <button onclick="openHelpDesk()">🆘</button> — یہ خود گول SOS بن جاتا ہے اور ہیلپ ڈیسک کھولتا ہے
   if (typeof window.openHelpDesk !== 'function') window.openHelpDesk = function (o) { open(o); };
+  /* ===== HD#466 (مالک کے احکام 6️⃣ اور 7️⃣، 20 دسمبر 2026): ہر ایپ کے Help Desk بٹن کے ساتھ 🔗 شیئر (اینڈرائیڈ والا نشان) + 📱 «Other Apps» =====
+     ہر ایپ میں یہی widget.js لگا ہے — اس لیے ہر ایپ کے ہوم / سائن اپ پر (جہاں Help Desk بٹن ہے) دونوں خود۔ عنوان صرف «Other Apps» (کمپنی کا نام نہیں)۔
+     لنک صرف Google Play (پلے اسٹور ایپس) یا ویب پتہ — APK اور قیمت کبھی نہیں (گوگل پالیسی)۔ فروٹ منڈی (گاہک کی ذاتی ایپ) اور ARCHIVE والی ایپس فہرست میں نہیں۔
+     جس ایپ کا اپنا «Other Apps» پینل ہے (window.pbtMoreOpen — AIO، MCS) وہاں وہی کھلتا ہے۔ ایپ چاہے تو data-share="url" سے اپنا شیئر لنک دے، data-noxtra="1" سے دونوں بٹن بند۔ */
+  var PLAYU = 'https://play.google.com/store/apps/details?id=', GH = 'https://pbtcodelabs-pbt.github.io/', IMG = GH + 'img/';
+  var OA = [
+    { id: 'AIO', n: 'AIO POS', d: 'Billing & POS for every shop', i: 'aio.webp', u: PLAYU + 'com.pbtcodelabs.aiopos', p: 1 },
+    { id: 'MCS', n: 'My City Shines', d: 'Your city — businesses, places & people', i: 'mcs.webp', u: PLAYU + 'com.pbtcodelabs.mycityshines', p: 1 },
+    { id: 'hafiz-musab-app', n: 'Hifz Pro', d: 'Quran hifz — listen, repeat, revise', i: 'hifzpro.webp', u: PLAYU + 'io.github.pbtcodelabs_pbt.twa', p: 1 },
+    { id: 'SM', n: 'Sabzi Mandi', d: 'Billing & khata for vegetable-market traders', i: 'sm.webp', u: 'https://pbt-sabzi-mandi.pages.dev/' },
+    { id: 'MA', n: 'Maktaba', d: 'Library — books, issue & return', i: 'ma.webp', u: 'https://pbt-maktaba.pages.dev/' },
+    { id: 'Hifz-progress', n: 'Madrasa', d: 'Students, hifz progress & attendance', i: 'hifz.webp', u: GH + 'Hifz-progress/' },
+    { id: 'DG', n: 'GG Khatabook', d: 'Simple khata — who owes whom', i: 'dg.webp', u: GH + 'DG/' },
+    { id: 'DDL', n: 'Doodh Diary', d: 'Daily milk record & monthly bill', i: 'ddl.webp', u: GH + 'DDL/' },
+    { id: 'MS', n: 'Medicine Record', d: 'Medicines & reminders for the family', i: 'ms.svg', u: GH + 'MR/' },
+    { id: 'Stylish-listing-', n: 'Shopping List', d: 'Make & share your shopping list', i: 'list.webp', u: GH + 'Stylish-listing-/' },
+    { id: 'MT', n: 'Meter Tracker', d: 'Electricity & gas meter readings', i: 'mt.webp', u: GH + 'MT/' },
+    { id: 'urdu-fonts-studio', n: 'Urdu Fonts', d: 'Write in beautiful Urdu fonts', i: 'fonts.webp', u: GH + 'urdu-fonts-studio/' }
+  ];
+  var SHARE_U = { FM: 'https://fm-saddam-mandi.web.app/' };
+  var OA_OK = CFG.app !== 'FM';   /* فروٹ منڈی (صدام کی ذاتی ایپ) میں «Other Apps» نہیں جب تک مالک خود نہ کہیں (CLAUDE.md 7️⃣) — شیئر رہتا ہے */
+  var XSV_SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/></g><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
+  var XSV_APPS = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="9" height="9" rx="2.5" fill="#ef4444"/><rect x="13" y="2" width="9" height="9" rx="2.5" fill="#facc15"/><rect x="2" y="13" width="9" height="9" rx="2.5" fill="#22c55e"/><rect x="13" y="13" width="9" height="9" rx="2.5" fill="#3b82f6"/></svg>';
+  CSS += '.pbthd-xtra{display:inline-flex !important;align-items:center;gap:5px;margin-inline-start:5px;vertical-align:middle;flex:none;direction:ltr}'
+    + '.pbthd-xb{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:30px;min-width:30px;padding:0;border-radius:15px;border:1px solid rgba(0,0,0,.18);box-sizing:border-box;cursor:pointer;'
+    + 'background:#fff;color:#0f766e;box-shadow:0 2px 0 rgba(0,0,0,.18),0 3px 6px rgba(0,0,0,.18);font:800 9px/1.05 Arial,Helvetica,sans-serif;-webkit-tap-highlight-color:transparent}'
+    + '.pbthd-xb:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}'
+    + '.pbthd-xb svg{width:17px;height:17px;flex:none}.pbthd-xb.oa{padding:0 7px 0 5px;color:#10154d}.pbthd-xb.oa svg{width:18px;height:18px}.pbthd-xb.oa i{font-style:normal;text-align:left}'
+    + '.pbthd-xtra.xs .pbthd-xb.oa{padding:0;width:30px}.pbthd-xtra.xs .pbthd-xb.oa i{display:none}'
+    + '.pbthd-sh{position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center;animation:pbthdF .2s;direction:ltr}'
+    + '.pbthd-shb{width:100%;max-width:480px;max-height:86vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom,0px));box-sizing:border-box;font:14px/1.35 "Segoe UI",system-ui,Arial,sans-serif;color:#0f172a;animation:pbthdU .25s ease;text-align:left}'
+    + '@media (min-width:700px){.pbthd-sh{align-items:center}.pbthd-shb{border-radius:20px}}'
+    + '.pbthd-shh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.pbthd-shh b{font-size:17px}'
+    + '.pbthd-shh button{border:0;background:#f1f5f9;border-radius:10px;width:36px;height:36px;font-size:15px;cursor:pointer;flex:none}'
+    + '.pbthd-oa{display:flex;align-items:center;gap:10px;padding:9px;border:1.5px solid #e2e8f0;border-radius:14px;margin-top:8px}'
+    + '.pbthd-oa img{width:44px;height:44px;border-radius:11px;flex:none;object-fit:cover;background:#f1f5f9}'
+    + '.pbthd-oa span{flex:1;min-width:0;display:flex;flex-direction:column}.pbthd-oa span b{font-size:15px}.pbthd-oa span small{font-size:12px;color:#475569}'
+    + '.pbthd-oa a,.pbthd-sha{flex:none;padding:9px 10px;border-radius:10px;background:#2563eb;color:#fff !important;font:800 12.5px Arial,sans-serif;text-decoration:none;white-space:nowrap;border:0;cursor:pointer}'
+    + '.pbthd-oa a.p{background:#16a34a}'
+    + '.pbthd-shr{display:flex;gap:8px;margin-top:10px}.pbthd-shr .pbthd-sha{flex:1;text-align:center;padding:12px 8px;font-size:14px}.pbthd-sha.w{background:#16a34a}'
+    + '.pbthd-shu{margin-top:6px;padding:9px 10px;background:#f1f5f9;border-radius:10px;font:12.5px/1.3 monospace;word-break:break-all;color:#334155}'
+    + '.pbthd-edge{position:fixed;right:0;top:62%;z-index:2147483647;display:flex;flex-direction:column;gap:6px;padding:6px 4px 6px 6px;border-radius:16px 0 0 16px;background:rgba(255,255,255,.92);box-shadow:-2px 3px 12px rgba(0,0,0,.25);direction:ltr}'
+    + '.pbthd-edge .pbthd-xb{box-shadow:0 1px 0 rgba(0,0,0,.15)}.pbthd-edge .pbthd-xb.oa{padding:0;width:30px}'
+    + '@media print{.pbthd-xtra,.pbthd-sh,.pbthd-edge{display:none !important}}';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function sameApp(a) { var c = String(CFG.app || '').toLowerCase(); return a.id.toLowerCase() === c || (c === 'ms' && a.id === 'MS'); }
+  function myEntry() { for (var i = 0; i < OA.length; i++) if (sameApp(OA[i])) return OA[i]; return null; }
+  function shareUrl() {
+    var a = S && S.getAttribute('data-share'); if (a) return a;
+    var m = myEntry(); if (m) return m.u;
+    if (SHARE_U[CFG.app]) return SHARE_U[CFG.app];
+    try { return location.origin + location.pathname.replace(/index\.html$/i, ''); } catch (e) { return location.href; }
+  }
+  function sheet(html) {
+    var o = document.createElement('div'); o.className = 'pbthd-sh'; o.setAttribute('data-noen', ''); o.setAttribute('translate', 'no');
+    o.innerHTML = '<div class="pbthd-shb">' + html + '</div>';
+    o.addEventListener('click', function (e) { if (e.target === o || (e.target.closest && e.target.closest('[data-x]'))) o.remove(); });
+    css(); document.body.appendChild(o); return o;
+  }
+  function others() {
+    if (typeof window.pbtMoreOpen === 'function') { try { window.pbtMoreOpen(); return; } catch (e) {} }
+    var L = OA.filter(function (a) { return !sameApp(a); });
+    sheet('<div class="pbthd-shh"><b>📱 Other Apps</b><button type="button" data-x aria-label="Close">✖</button></div>'
+      + L.map(function (a) {
+        return '<div class="pbthd-oa"><img src="' + IMG + a.i + '" alt="" loading="lazy"><span><b>' + esc(a.n) + '</b><small>' + esc(a.d) + '</small></span>'
+          + '<a class="' + (a.p ? 'p' : '') + '" href="' + a.u + '" target="_blank" rel="noopener">' + (a.p ? '▶ Google Play' : '🌐 Open') + '</a></div>';
+      }).join(''));
+  }
+  function appName() { var m = myEntry(); if (m) return m.n; var t = String(document.title || '').split(/[|—–-]/)[0].trim(); return t || 'App'; }
+  function share() {
+    var u = shareUrl(), n = appName(), txt = n + ' — ' + u;
+    if (navigator.share) { navigator.share({ title: n, text: n, url: u }).catch(function (e) { if (!e || e.name !== 'AbortError') fallback(); }); return; }
+    fallback();
+    function fallback() {
+      var o = sheet('<div class="pbthd-shh"><b>' + XSV_SHARE.replace('<svg', '<svg width="18" height="18" style="vertical-align:-3px"') + ' Share</b><button type="button" data-x aria-label="Close">✖</button></div>'
+        + '<div class="pbthd-shu">' + esc(u) + '</div><div class="pbthd-shr"><a class="pbthd-sha w" href="https://api.whatsapp.com/send?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">WhatsApp</a>'
+        + '<button type="button" class="pbthd-sha" data-cp>Copy link</button></div>');
+      var cp = o.querySelector('[data-cp]');
+      cp.onclick = function () {
+        var ok = function () { cp.textContent = '✓ Copied'; };
+        try { navigator.clipboard.writeText(u).then(ok, function () { old(); }); } catch (e) { old(); }
+        function old() { try { var ta = document.createElement('textarea'); ta.value = u; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); ok(); } catch (x) {} }
+      };
+    }
+  }
+  function xtra() {
+    if (S && S.getAttribute('data-noxtra') === '1') return;
+    var all = document.querySelectorAll('.pbthd-sos[data-ok]');
+    for (var i = 0; i < all.length; i++) {
+      var sp = all[i];
+      if (sp.closest('.pbthd-tab,.pbthd-sh,[data-pbthd-noxtra]')) continue;
+      var hh = sp.closest('button,a,[onclick],[data-nav-id="22"],.pbthd-host') || sp;
+      if (hh === document.body || hh.pbthdX) continue;
+      var nx = hh.nextElementSibling; if (nx && nx.classList.contains('pbthd-xtra')) { hh.pbthdX = 1; continue; }
+      hh.pbthdX = 1;
+      var x = document.createElement('span'); x.className = 'pbthd-xtra'; x.setAttribute('data-noen', ''); x.setAttribute('translate', 'no');
+      x.innerHTML = '<button type="button" class="pbthd-xb sh" title="Share" aria-label="Share">' + XSV_SHARE + '</button>'
+        + '<button type="button" class="pbthd-xb oa" title="Other Apps" aria-label="Other Apps">' + XSV_APPS + '<i>Other<br>Apps</i></button>';
+      x.querySelector('.sh').onclick = function (e) { e.stopPropagation(); e.preventDefault(); share(); };
+      x.querySelector('.oa').onclick = function (e) { e.stopPropagation(); e.preventDefault(); others(); };
+      hh.insertAdjacentElement('afterend', x);
+      if (!OA_OK) x.querySelector('.oa').remove();
+      xsFit(x); setTimeout(xsFit.bind(null, x), 400); setTimeout(xsFit.bind(null, x), 2000);
+    }
+    edgeSoon();
+  }
+  // جگہ کم ہو (پٹی / صفحہ دائیں بائیں سرکے) تو «Other Apps» صرف نشان؛ پھر بھی نہ سمائے تو وہاں صرف شیئر (Other Apps کنارے کی پٹی میں)
+  function xsFit(x) {
+    if (!x.isConnected) return;
+    var de = document.documentElement, over = function () { var pe = x.parentElement; return (pe && pe.clientWidth && pe.scrollWidth > pe.clientWidth + 1) || de.scrollWidth > de.clientWidth + 1; };
+    if (!over()) return; x.classList.add('xs');
+    if (over()) { var oa = x.querySelector('.oa'); if (oa) oa.style.display = 'none'; }
+  }
+  /* سائن اپ / لاگ اِن جیسی اسکرین جہاں Help Desk بٹن نہیں — دائیں کنارے پر چھوٹی پٹی (🔗 + 📱)؛ اسکرین پر بٹن نظر آئیں تو پٹی خود غائب */
+  var edge = null, edgeT = 0;
+  function edgeSoon() { clearTimeout(edgeT); edgeT = setTimeout(edgeChk, 700); }
+  function inView(el) {
+    if (!el.offsetParent || el.style.display === 'none') return false;
+    var r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if (!(r.width > 0 && cy > 0 && cy < innerHeight && cx > 0 && cx < innerWidth)) return false;
+    var t = document.elementFromPoint(cx, cy); return !!t && (t === el || el.contains(t));   // کسی پردے / سائن اپ کے نیچے چھپا ہو تو «نظر نہیں»
+  }
+  function edgeChk() {
+    if (S && S.getAttribute('data-noxtra') === '1') return;
+    if (!document.body) return;
+    var sh = false, oa = !OA_OK, b = document.querySelectorAll('.pbthd-xtra .pbthd-xb');
+    for (var i = 0; i < b.length; i++) if (inView(b[i])) { if (b[i].classList.contains('sh')) sh = true; else oa = true; }
+    if (!edge) {
+      css(); edge = document.createElement('div'); edge.className = 'pbthd-edge'; edge.setAttribute('data-noen', ''); edge.setAttribute('translate', 'no');
+      edge.innerHTML = '<button type="button" class="pbthd-xb sh" title="Share" aria-label="Share">' + XSV_SHARE + '</button>'
+        + (OA_OK ? '<button type="button" class="pbthd-xb oa" title="Other Apps" aria-label="Other Apps">' + XSV_APPS + '</button>' : '');
+      edge.querySelector('.sh').onclick = share; if (OA_OK) edge.querySelector('.oa').onclick = others;
+      document.body.appendChild(edge);
+    }
+    var need = !(sh && oa) && !document.querySelector('.pbthd-ov,.pbthd-sh');
+    edge.style.display = need ? '' : 'none';
+  }
+  try { window.addEventListener('scroll', edgeSoon, { passive: true }); window.addEventListener('resize', edgeSoon); window.addEventListener('hashchange', edgeSoon); setInterval(edgeChk, 2500); } catch (e) {}
+  try { window.PBTHelp_share = share; window.PBTHelp_others = others; } catch (e) {}
   /* ===== HD0412FR308 (مالک کا حکم): 🐞 خودکار کریش لاگر + 🎛️ ریموٹ کنٹرول (Maintenance / Force Update) =====
      ہر ایپ میں یہی widget.js لگا ہے — اس لیے کسی ایپ میں الگ کوڈ نہیں چاہیے۔
      کریش: window.onerror + unhandledrejection → چھپا iframe help/crash.html → «نئے مسائل» میں [AUTO-CRASH]۔
