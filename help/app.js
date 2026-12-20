@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#464';
+const APP_VERSION = 'HD#465';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🗄️ Promo میں الماری (ARCHIVE) والی ایپس — آڑھت بک، FFPOS وغیرہ — اب ایپ کی کسی فہرست میں نظر نہیں آتیں۔';
+const UPDATE_NOTE = '✏️ ہوم پر «کسی بھی ایپ کا مسئلہ لکھیں» — مالک ہیلپ ڈیسک میں رہتے ہوئے ایپ کا آئیکن چنیں اور اسی ایپ کا مسئلہ لکھیں؛ اسی ایپ کا نمبر، اسی کی دونوں گٹھڑیاں (فری / پیڈ) خود۔';
+const UPDATE_NOTE_464 = '🗄️ Promo میں الماری (ARCHIVE) والی ایپس — آڑھت بک، FFPOS وغیرہ — اب ایپ کی کسی فہرست میں نظر نہیں آتیں۔';
 const UPDATE_NOTE_463 = '🖼 Promo ← اشتہار: صرف صاف «اپنا پوسٹر خود بنائیں» — «📱 سب ایپس» والا ڈبہ ہٹا؛ پوسٹر بھیجنے پر لمبا فارم نہیں، ایک ٹچ میں ایپ چنیں، اشتہار خود بنے اور سیدھا «📤 بھیجنا» کھلے۔';
 const UPDATE_NOTE_462 = '🖼 «اپنا پوسٹر خود بنائیں» اب سادہ ایڈیٹر — خالی سفید صفحہ، جہاں دبائیں وہیں لکھیں؛ منتخب چیز پر چھوٹی پٹی (فونٹ، سائز، رنگ، بیک گراؤنڈ، حذف)؛ کونے سے چھوٹا بڑا؛ تصویر / اسکرین شاٹ پیسٹ، ✂️ کاٹنا، 🪄 پیچھا ہٹانا؛ 18 بارڈر؛ 📣 Promo کے «اشتہار» میں — بنا پوسٹر وہیں سے کنٹیکٹس / گروپس / واٹس ایپ پر۔';
 const UPDATE_NOTE_461 = '📋 ہر ایپ کا بورڈ (نئے / زیرِ کام / حل شدہ — گاہک کو صرف اپنے)؛ 🔁 «دوبارہ کھولیں» — وہی مسئلہ دوبارہ لکھے بغیر واپس؛ ہر نیا مسئلہ خود 🟢 فری / 🔴 پیڈ Claude کی الگ گٹھڑی میں؛ لائیو ہوتے ہی خود حل (گاہک «🔁» سے واپس کر سکتا ہے)؛ گٹھڑی بنتے / حل ہوتے ہی نیلا بُلبل غائب۔';
@@ -766,6 +767,7 @@ function vHome() {
   <div class="htabs">${hDef.map(t => `<button class="htab${hOn(t[0])}" data-act="htab" data-id="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('')}</div>
   <div class="hTab${hOn('home')}" data-t="home">
   ${own ? pendStrip('') + apprStrip() : ''}
+  ${own ? `<button class="dNew" data-act="ownAnyApp"><span class="dNi">✏️</span><b>${E ? 'Report an issue for any app' : 'کسی بھی ایپ کا مسئلہ لکھیں'}</b><span class="dCh">${E ? '›' : '‹'}</span></button>` : ''}
   ${own ? issHomeBtns() : ''}
   ${mine && !own ? `<button class="mineBtn" data-act="mine"><span class="i">📋</span><span class="t"><b>${T('mine')} <span class="num">(${mine})</span></b><small>${T('mineSub')}</small></span>${un ? `<span class="dot">${un}</span>` : ''}<span>${LANG === 'en' ? '›' : '‹'}</span></button>` : ''}
   ${featHTML()}
@@ -3180,6 +3182,7 @@ function mdBox() {
     ${MD.map((d, k) => `<div class="mdIt"><span class="mdNo">${mdN(k + 1)}</span><div class="mdMid"><div class="mdTx" dir="auto">${TY[d.type] || '🐞'} ${esc(d.text.replace(/\s+/g, ' ').slice(0, 80))}</div><small>${esc(AN(appOf(d.app)))}${d.shots.length ? ' · 🖼️ ' + mdN(d.shots.length) : ''}${d.audio ? ' · 🎤' : ''}</small></div>
       <button type="button" class="tb" data-act="mdEdit" data-id="${k}" aria-label="edit">✏️</button><button type="button" class="tb red" data-act="mdRm" data-id="${k}" aria-label="remove">🗑️</button></div>`).join('')}</div>`;
 }
+const SA_TAG = '👑 سپر ایڈمن عبدالحفیظ صاحب کا بھیجا گیا مسئلہ';   /* HD#465 */
 async function send() {
   const P = normPhone(F.phone);
   const hasCur = F.text.trim().length >= 3;
@@ -3198,6 +3201,7 @@ async function send() {
       busy(true, T('sending') + (items.length > 1 ? ' (' + mdN(k + 1) + '/' + mdN(items.length) + ')' : ''));
       const blobs = it.shots.map(d => ({ kind: 'shot', data: d }));
       if (it.audio) blobs.push({ kind: 'audio', data: it.audio });
+      if (Store.isOwner() && !String(it.text || '').startsWith(SA_TAG)) it.text = SA_TAG + '\n' + (it.text || '');   /* HD#465 (مالک کا حکم): مالک کے اپنے مسئلوں کے شروع میں یہی عنوان */
       const r = await Store.add({ app: it.app, type: it.type, text: it.text, name: nm, phone: P, ver: vr, dev: DEV, shots: it.shots.length, audio: !!it.audio, lang: LANG, hold: it.type === 'idea' && !Store.isOwner() ? 'decide' : '' }, blobs);
       rememberMine(r.id, 'new|0');
       addGhost({ id: r.id, no: r.no, app: it.app, type: it.type, text: it.text, created: Date.now() });
@@ -5230,6 +5234,13 @@ document.addEventListener('click', async e => {
     case 'party': PF = 'all'; go('#/party/' + encodeURIComponent(id)); break;
     case 'pfilt': PF = id || 'all'; render(); window.scrollTo(0, 0); break;
     case 'new': if (F && F.rsFrom) { F = RS_KEEP; RS_KEEP = null; } go('#/new/' + encodeURIComponent(id)); break;
+    case 'ownAnyApp': {   /* HD#465 (مالک کا حکم): مالک ہیلپ ڈیسک میں رہتے ہوئے کسی بھی ایپ کا مسئلہ لکھیں — ایپ کا آئیکن چنیں، اسی ایپ کا فارم (وہی نمبر، وہی دو گٹھڑیاں) */
+      const E2 = LANG === 'en', L2 = orderedApps(APPS.filter(a => !a.gone && !isArc(a.id)));
+      sheet(`<h2>✏️ ${E2 ? 'Which app is the issue in?' : 'مسئلہ کس ایپ میں ہے؟'}<button class="x" data-act="close">✕</button></h2>
+        <div class="apps">${L2.map(a => `<button class="ap" data-act="ownNew" data-id="${esc(a.id)}">${appIcon(a)}<span class="n ${/[a-z]/i.test(AN(a)) && !E2 ? 'en' : ''}">${esc(AN(a))}</span></button>`).join('')}</div>`);
+      break;
+    }
+    case 'ownNew': closeSheet(); F = null; go('#/new/' + encodeURIComponent(id)); break;
     case 'chat': go('#/chat/' + encodeURIComponent(id)); break;
     case 'chats': go('#/chats'); break;
     case 'ochat': go('#/ochat/' + encodeURIComponent(id)); break;

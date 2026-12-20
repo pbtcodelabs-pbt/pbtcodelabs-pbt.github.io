@@ -17,7 +17,7 @@
 
 HD_EMU=1 ہو تو مقامی فائربیس ایمولیٹر (127.0.0.1:9099 / 8080) — جانچ کے لیے۔
 """
-import base64, json, os, subprocess, sys, time
+import re, base64, json, os, subprocess, sys, time
 
 API_KEY = 'AIzaSyDZ9ONTLYsRB_MS6n5hH-IUtquiPbqsO0A'
 PROJECT = 'pbt-help-desk'
@@ -157,6 +157,8 @@ def cmd_set(tok, key, pairs):
 
 # ---------- HD0311TU022: مالک کا چیٹ والا کام ہیلپ ڈیسک میں درج (نیا نمبر، مالک کے نام) ----------
 def cmd_add(tok, app, typ, text, extra):
+    text = re.sub(r'^\s*📝\s*\(مالک[^)]*\)\s*', '', text)   # HD#465 (مالک کا حکم): «مالک کا مسئلہ / (مالک، چیٹ سے)» کی جگہ یہ عنوان
+    if not text.startswith('👑 سپر ایڈمن عبدالحفیظ صاحب کا بھیجا گیا مسئلہ'): text = '👑 سپر ایڈمن عبدالحفیظ صاحب کا بھیجا گیا مسئلہ\n' + text
     c = curl('GET', f'{FS}/meta/counter', token=tok)
     v = int(dec(c['fields']['v'])) + 1
     curl('PATCH', f"{FS}/meta/counter?updateMask.fieldPaths=v&currentDocument.updateTime={c['updateTime']}",
