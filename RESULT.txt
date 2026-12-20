@@ -1,0 +1,8 @@
+PASS version HD#464
+PASS chooser has apps  → ["AIO","AIO-POS-DIRECT","SM","DG","DDL","Hifz-progress","hafiz-musab-app","MA","MS","Stylish-listing-","MT","MCS","urdu-fonts-studio"]
+PASS no AB / FFPOS / other archived  → ["AIO","AIO-POS-DIRECT","SM","DG","DDL","Hifz-progress","hafiz-musab-app","MA","MS","Stylish-listing-","MT","MCS","urdu-fonts-studio"]
+PASS no archived app at all  → ["AB","FFPOS"]
+PASS send tab has no آڑھت بک / FFPOS
+PASS no page errors  → []
+
+ALL PASS
