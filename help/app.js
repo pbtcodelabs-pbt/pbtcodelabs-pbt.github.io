@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#471';
+const APP_VERSION = 'HD#472';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '👥 بلیک باکس: اوپر ڈراپ ڈاؤن «گاہک چنیں» میں ایپ کے تمام گاہک اور بیوپاری اصل ناموں (سیریل اور بقایا کے ساتھ) — نام لکھنا نہیں پڑتا؛ جس گاہک کی اس دن کوئی حرکت نہ ہو اس کا ایپ والا بقایا اور فون۔';
+const UPDATE_NOTE = '📚 بلیک باکس میں گاہک چنیں تو پہلا ٹیب «مکمل ریکارڈ (شروع سے)» — ایپ کے کلاؤڈ سے آج تک کے سب بل (بل کی شکل میں، مٹے بل جامنی)، سامان کا خلاصہ (کون سی چیز کتنی)، سب وصولیاں، سب بکنگ اور پورا کھاتہ چلتے بقایا کے ساتھ — صرف 3 دن نہیں۔';
+const UPDATE_NOTE_471 = '👥 بلیک باکس: اوپر ڈراپ ڈاؤن «گاہک چنیں» میں ایپ کے تمام گاہک اور بیوپاری اصل ناموں (سیریل اور بقایا کے ساتھ) — نام لکھنا نہیں پڑتا؛ جس گاہک کی اس دن کوئی حرکت نہ ہو اس کا ایپ والا بقایا اور فون۔';
 const UPDATE_NOTE_470 = '👥 بلیک باکس نئے سرے سے: اوپر گاہکوں کی فہرست (تلاش کے ساتھ، آخری حرکت والا اوپر) — گاہک چنیں تو اسی کے بل (بل کی شکل میں)، بکنگ، وصولی اور 📒 کھاتہ، «دیکھ لیا» خانے کے ساتھ · ہر فہرست نئی سے پرانی · ایپ / تاریخ بدلیں تو فوراً اور صحیح ڈیٹا · «تینوں دن» اکٹھے · سبزی / سٹاک / چالان / بکنگ کے الگ بٹن · گڑبڑ اب پتلی پٹی · 🗑️ بل مٹایا جامنی اور ↩️ بل واپس فیروزی رنگ میں۔';
 const UPDATE_NOTE_469 = '🧭 ایپ کا تالا: AIO POS اب نئے گھر (pbt-aio-pos.pages.dev) پر — جس فون کا ڈیٹا منتقل ہو چکا وہ سیدھا نئے پتے پر؛ باقی ویسے۔';
 const UPDATE_NOTE_468 = '✅ «منظور» دبائیں تو مسئلہ کھڑی فہرست سے دھواں بن کر «کام جاری» میں چلا جاتا ہے · 🏷️ خودکار ٹکٹ کی گٹھڑی کا عنوان اب اصل مسئلے کا (مثلاً «سٹاک ≠ چالان «ساگ»») — «ادائیگی اٹکنا» جیسا غلط نہیں۔';
