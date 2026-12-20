@@ -54,7 +54,8 @@ const ok = (name, cond, extra) => { res.push((cond ? 'PASS ' : 'FAIL ') + name +
   /* ---------- 3) مالک: درخواست اصل مسئلے میں ملی ---------- */
   await page.evaluate(() => localStorage.setItem('pbthd_owner', '1'));
   await page.goto(BASE + '#/'); await ready();
-  await page.waitForFunction(() => !ISSUES.some(i => /^🔁 REOPEN #/.test(i.text || '')), null, { timeout: 15000 }).catch(() => {});
+  await page.waitForFunction(() => !ISSUES.some(i => /^🔁 REOPEN #/.test(i.text || '')), null, { timeout: 25000 }).catch(() => {});
+  await page.waitForTimeout(800);
   const orig = await page.evaluate(id => { const i = ISSUES.find(x => x.id === id); return i && { status: i.status, reopen: i.reopen, note: i.reopenNote, by: i.reopenBy, reply: i.reply, old: i.oldReply }; }, mine.id);
   const left = await page.evaluate(() => ISSUES.filter(i => /^🔁 REOPEN #/.test(i.text || '')).length);
   if (left) console.log('DEBUG', JSON.stringify(await page.evaluate(async id => { let err = ''; try { await reopenSweep(); } catch (e) { err = String(e); }

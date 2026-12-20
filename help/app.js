@@ -5029,7 +5029,8 @@ async function fcMarkDone(ids, ver) {
   if (n) { toast('✅ ' + n + (LANG === 'en' ? ' bundle issue(s) marked solved — customers can see the reply' : ' گٹھڑی والے مسئلے حل — گاہکوں کو جواب نظر آ گیا'), 6000); try { render(); ownerBadge(); } catch (e) {} }
 }
 /* HD0312TH278 (#532): ایپ کھلی رہے، فون میں واپس آئے یا نیٹ لوٹے — فوراً جانچ؛ آئیکن بار بار کھولنے بند کرنے کی ضرورت نہیں */
-setInterval(() => { try { if (!document.hidden && Store.isOwner()) { fcAutoSoon(); triWatch(); } } catch (e) {} }, 15000);
+setInterval(() => { try { if (!document.hidden && Store.isOwner()) { reopenSweep(); fcAutoSoon(); triWatch(); } } catch (e) {} }, 15000);   /* HD#461: 🔁 درخواستیں بھی */
+setTimeout(() => { try { if (Store.isOwner()) reopenSweep(); } catch (e) {} }, 3000);
 document.addEventListener('visibilitychange', () => { try { if (!document.hidden && Store.isOwner()) fcAutoSoon(); } catch (e) {} });
 window.addEventListener('online', () => { try { if (Store.isOwner()) fcAutoSoon(); } catch (e) {} });
 /* Claude کے پاس گیا مسئلہ واپس کھڑی فہرست میں */
