@@ -252,7 +252,7 @@
     const lab = t => '<div style="font-size:14px;color:#475569;margin:6px 0 3px">' + t + '</div>';
     const chip = (a, t, on) => '<button data-c="' + a + '" style="border:0;border-radius:10px;padding:7px 10px;font:15px Noori,system-ui,sans-serif;background:' + (on ? '#2563eb' : '#e2e8f0') + ';color:' + (on ? '#fff' : '#0f172a') + '">' + t + '</button>';
     const sw = (a, c, on) => '<button data-c="' + a + '" aria-label="' + c + '" style="width:36px;height:36px;border-radius:50%;border:' + (on ? '3px solid #2563eb' : '2px solid #cbd5e1') + ';background:' + c + '"></button>';
-    const tbB = (a, t, x) => '<button data-c="' + a + '" style="border:0;border-radius:9px;min-width:38px;height:38px;padding:0 7px;font:16px Noori,system-ui,sans-serif;background:#1e293b;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' + (x || '') + '">' + t + '</button>';
+    const tbB = (a, t, x) => '<button data-c="' + a + '" style="border:0;border-radius:9px;min-width:34px;height:34px;padding:0 6px;font:15px Noori,system-ui,sans-serif;background:#1e293b;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' + (x || '') + '">' + t + '</button>';
     const scale = () => res ? wrapEl.clientWidth / res.W : 1;
 
     async function draw() {
@@ -273,7 +273,7 @@
           if (it.k === 'i') T.innerHTML = tbB('act:crop', '✂️ کاٹیں') + tbB('sh:rb', '🪄 پیچھا ہٹائیں') + (it.cr || it.rb ? tbB('act:orig', '↩️ اصل') : '') + tbB('act:up', '⬆️', 'font-size:14px') + tbB('act:dup', '📑') + tbB('act:del', '🗑', 'background:#b91c1c');
           else {
             const f = fmap(it.f);
-            T.innerHTML = tbB('act:font', esc(f.n) + ' ▾', 'max-width:118px;font-family:' + esc(f.fam) + ';font-size:' + (f.en ? 15 : 17) + 'px') + tbB('act:szm', 'A−', 'font:bold 14px system-ui') + tbB('act:szp', 'A+', 'font:bold 17px system-ui')
+            T.innerHTML = tbB('act:font', esc(f.n) + ' ▾', 'max-width:96px;font-family:' + esc(f.fam) + ';font-size:' + (f.en ? 15 : 17) + 'px') + tbB('act:szm', 'A−', 'font:bold 14px system-ui') + tbB('act:szp', 'A+', 'font:bold 17px system-ui')
               + tbB('sh:col', '<span style="display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:middle;border:2px solid #fff;background:' + esc(it.c || '#000') + '"></span>')
               + tbB('sh:tbg', '<span style="display:inline-block;width:22px;height:18px;border-radius:5px;vertical-align:middle;border:2px solid #fff;background:' + (it.bg ? esc(it.bg) : 'repeating-linear-gradient(45deg,#fff 0 4px,#cbd5e1 4px 8px)') + '"></span>')
               + tbB('act:edit', '✏️') + tbB('act:dup', '📑') + tbB('act:del', '🗑', 'background:#b91c1c');
@@ -290,7 +290,7 @@
       h.style.display = 'block'; h.style.left = ((b.x + b.w + p) / res.W * 100) + '%'; h.style.top = ((b.y + b.h + p) / res.H * 100) + '%';
       if (T.style.display === 'none') return;
       const P = $('mkPrev'), k = scale(), wl = wrapEl.offsetLeft, wt = wrapEl.offsetTop, tw = T.offsetWidth, th = T.offsetHeight;
-      let top = wt + (b.y - p) * k - th - 8; if (top < 2) top = wt + (b.y + b.h + p) * k + 18; if (top + th > P.clientHeight - 2) top = Math.max(2, P.clientHeight - th - 2);
+      let top = wt + (b.y - p) * k - th - 8; if (top < 2) top = wt + (b.y + b.h + p) * k + 26; if (top + th > P.clientHeight - 2) top = Math.max(2, P.clientHeight - th - 2);
       let left = wl + (b.x + b.w / 2) * k - tw / 2; left = clamp(left, 4, Math.max(4, P.clientWidth - tw - 4));
       T.style.top = top + 'px'; T.style.left = left + 'px';
     }

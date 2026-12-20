@@ -63,7 +63,7 @@ async function run(vw, vh, tag, full) {
   it = await page.evaluate(() => document.getElementById('pbtMk')._pm.D.items[0]);
   ok(T('color + text background'), it.c === '#dc2626' && it.bg === '#fef3c7', { c: it.c, bg: it.bg });
   await page.screenshot({ path: OUT + '/' + tag + '-3-toolbar.png' });
-  await page.click('#mkSheet [data-c="sh:x"]');
+  await page.click('#mkSheet [data-c="sh:x"]'); await page.waitForTimeout(700);
   /* کونے سے بڑا */
   const hb = await page.locator('#mkHd').boundingBox(); const s1 = it.s;
   await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2); await page.mouse.down();
