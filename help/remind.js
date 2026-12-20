@@ -145,16 +145,19 @@
     ov.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:440px;width:100%;max-height:96vh;overflow:auto;padding:12px;text-align:center;font-family:Noori,serif"><b style="font-size:20px">⏳ پوسٹر بن رہا ہے…</b></div>';
     document.body.appendChild(ov);
     ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
-    const P = await poster(o), fn = (o.app || 'APP') + '-' + o.aio + '.png', file = new File([P.blob], fn, { type: 'image/png' }), n = waNum(o.mobile);
+    /* HD#459: پوسٹر ایڈیٹر کی محفوظ تبدیلیوں کے ساتھ؛ ایڈیٹر نہ چلے تو پرانا پوسٹر ہی بنتا ہے */
+    const mkP = async () => { try { if (window.PBTPosterEd) return await window.PBTPosterEd.poster(o); } catch (er) {} return poster(o); };
+    let P = await mkP(), fn = (o.app || 'APP') + '-' + o.aio + '.png', file = new File([P.blob], fn, { type: 'image/png' }), n = waNum(o.mobile);
     const box = ov.firstChild, B = (id, lbl, bg) => '<button data-r="' + id + '" style="flex:1;min-width:120px;border:0;border-radius:12px;padding:11px 8px;font:16px Noori,system-ui,sans-serif;color:#fff;background:' + bg + '">' + lbl + '</button>';
     box.innerHTML = '<b style="font-size:19px;display:block;margin-bottom:6px">💬 ' + esc(P.C.a.n) + ' — ' + (o.welcome ? 'خوش آمدید کا پوسٹر' : 'یاد دہانی کا پوسٹر') + '</b>'
       + '<img src="' + P.url + '" style="width:100%;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.2)">'
-      + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">' + B('share', '📤 پوسٹر + پیغام بھیجیں', '#16a34a') + B('wa', '💬 صرف پیغام (واٹس ایپ)', '#0e7490') + B('save', '⬇️ تصویر محفوظ', '#475569') + B('close', '✕ بند', '#94a3b8') + '</div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">' + B('share', '📤 پوسٹر + پیغام بھیجیں', '#16a34a') + B('wa', '💬 صرف پیغام (واٹس ایپ)', '#0e7490') + (window.PBTPosterEd ? B('edit', '✏️ پوسٹر ایڈیٹ', '#7c3aed') : '') + B('save', '⬇️ تصویر محفوظ', '#475569') + B('close', '✕ بند', '#94a3b8') + '</div>'
       + '<details style="margin-top:8px;text-align:right"><summary style="cursor:pointer">📝 پیغام کا متن</summary><pre style="white-space:pre-wrap;font:15px Noori,system-ui;direction:' + (P.C.ur ? 'rtl' : 'ltr') + ';text-align:' + (P.C.ur ? 'right' : 'left') + '">' + esc(P.C.text) + '</pre></details>'
       + '<small style="display:block;color:#64748b;margin-top:6px">📤 سے واٹس ایپ کھلے تو گاہک کا نام چنیں — تصویر اور پیغام ساتھ جائیں گے</small>';
     box.addEventListener('click', async e => {
       const b = e.target.closest('[data-r]'); if (!b) return; const r = b.dataset.r;
       if (r === 'close') { ov.remove(); return; }
+      if (r === 'edit') { try { window.PBTPosterEd.edit(o, P, np => { P = np; file = new File([P.blob], fn, { type: 'image/png' }); const im = box.querySelector('img'); if (im) im.src = P.url; }); } catch (er) {} return; }   /* HD#459 */
       if (r === 'save') { const l = document.createElement('a'); l.href = P.url; l.download = fn; document.body.appendChild(l); l.click(); l.remove(); return; }
       if (r === 'wa') { try { if (o.onSend) o.onSend(P.C.text); } catch (er) {} window.open('https://wa.me/' + (n || '') + '?text=' + encodeURIComponent(P.C.text), '_blank'); return; }
       if (r === 'share') {
