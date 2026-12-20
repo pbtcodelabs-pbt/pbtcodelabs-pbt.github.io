@@ -144,6 +144,37 @@ async function run(vw, vh, tag, full) {
   await page.click('#pmRoot .pmTabs button[data-v="a"]'); await page.waitForTimeout(800);
   ok(T('ads tab: poster maker, no app filter box'), await page.locator('#pmRoot #pmMkHost #pbtMkBar').count() === 1 && await page.locator('#pmRoot [data-pmc="aq"]').count() === 0);
   await page.screenshot({ path: OUT + '/' + tag + '-13-ads-tab.png' });
+  /* HD#463: ہر کنٹیکٹ / گروپ کی تفصیل */
+  await page.evaluate(() => {
+    const now = Date.now(), A = JSON.parse(localStorage.getItem('pbthd_promo_ads') || '[]'), a1 = A[A.length - 1];
+    const C = JSON.parse(localStorage.getItem('pbthd_promo_contacts') || '[]'); C.push({ p: '923001112233', n: 'ٹیسٹ بندہ', o: '' }); localStorage.setItem('pbthd_promo_contacts', JSON.stringify(C));
+    const L = [{ p: '923001112233', n: 'ٹیسٹ بندہ', a: 'MCS', d: 'xMCS', dt: 'MCS پوسٹر', k: 'poster', v: 0, t: now - 86400000 * 3 }, { p: '923001112233', n: 'ٹیسٹ بندہ', a: 'AIO', d: 'xAIO', dt: 'AIO ویڈیو', k: 'video', v: 0, t: now - 86400000 * 2 }, { p: '923001112233', n: 'ٹیسٹ بندہ', a: 'AIO', d: 'xAIO', dt: 'AIO ویڈیو', k: 'video', v: 0, t: now - 3600000 }];
+    localStorage.setItem('pbthd_promo_log', JSON.stringify(L));
+  });
+  await page.evaluate(() => { const x = document.querySelector('#pmRoot [data-pm="close"]'); if (x) x.click(); });
+  await page.waitForTimeout(500);
+  await page.evaluate(() => promoOpen('c')); await page.waitForTimeout(900);
+  await page.evaluate(() => { const i = document.querySelector('#pmRoot input[data-pmc="q"]') ; if (i) { i.value = 'ٹیسٹ'; i.dispatchEvent(new Event('input', { bubbles: true })); } });
+  await page.waitForTimeout(500);
+  const cb = page.locator('#pmRoot [data-pm="chist"][data-p="923001112233"]');
+  ok(T('contact count is tappable'), await cb.count() === 1);
+  if (await cb.count()) { await cb.first().click(); await page.waitForTimeout(500); }
+  const ht = await page.evaluate(() => { const h = document.querySelector('#pmRoot .pmHist'); return h ? h.innerText : ''; });
+  ok(T('contact detail: per app + repeat count + last time'), /کل 3/.test(ht) && /MCS/.test(ht) && /AIO/.test(ht) && /2 بار/.test(ht) && /آخری بار/.test(ht), ht.slice(0, 200));
+  await page.evaluate(() => { const h = document.querySelector('#pmRoot .pmHist'); if (h) h.scrollIntoView({ block: 'center' }); });
+  await page.screenshot({ path: OUT + '/' + tag + '-14-contact-history.png' });
+  /* گروپ */
+  await page.evaluate(() => { const r = JSON.parse(localStorage.getItem('pbthd_promo_groups') || '[]'); const g = r[0]; if (!g) return; const now = Date.now(); localStorage.setItem('pbthd_promo_glog', JSON.stringify([{ g: g.id, gn: g.n, pf: g.pf, a: 'MCS', d: 'xMCS', dt: 'MCS پوسٹر', k: 'poster', t: now - 7200000 }, { g: g.id, gn: g.n, pf: g.pf, a: 'AIO', d: 'xAIO', dt: 'AIO ویڈیو', k: 'video', t: now - 3600000 }, { g: g.id, gn: g.n, pf: g.pf, a: 'AIO', d: 'xAIO', dt: 'AIO ویڈیو', k: 'video', t: now - 60000 }])); });
+  await page.evaluate(() => { const x = document.querySelector('#pmRoot [data-pm="close"]'); if (x) x.click(); });
+  await page.waitForTimeout(500);
+  await page.evaluate(() => promoOpen('g')); await page.waitForTimeout(900);
+  const gb = page.locator('#pmRoot .pmC [data-pm="ghist"]').filter({ hasText: 'تفصیل' });
+  ok(T('group count is tappable'), await gb.count() >= 1);
+  if (await gb.count()) { await gb.first().click(); await page.waitForTimeout(500); }
+  const gt = await page.evaluate(() => { const h = document.querySelector('#pmRoot .pmHist'); return h ? h.innerText : ''; });
+  ok(T('group detail: per app + repeat count'), /کل 3/.test(gt) && /MCS/.test(gt) && /2 بار/.test(gt), gt.slice(0, 200));
+  await page.evaluate(() => { const h = document.querySelector('#pmRoot .pmHist'); if (h) h.scrollIntoView({ block: 'center' }); });
+  await page.screenshot({ path: OUT + '/' + tag + '-15-group-history.png' });
   ok(T('no page errors'), errs.length === 0, errs.slice(0, 5));
   await br.close();
 }
