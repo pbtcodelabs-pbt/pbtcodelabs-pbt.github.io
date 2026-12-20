@@ -872,25 +872,36 @@
   function renderA() { renderA0(); thumbs(); mkMount(); }
   /* HD#462 (مالک کا حکم): «🖼 اپنا پوسٹر خود بنائیں» Promo کے اندر — بنا پوسٹر یہیں اشتہار بن کر کنٹیکٹس / گروپس / واٹس ایپ کے اسی نظام سے جاتا ہے */
   function mkMount() { try { var h = $('#pmMkHost'); if (h && window.PBTPosterMake && !h.querySelector('#pbtMkBar')) window.PBTPosterMake.mount(h); } catch (e) {} }
+  /* HD#463 (مالک کا حکم): پوسٹر کے لیے لمبا «➕ نیا اشتہار» فارم نہیں — ایک ٹچ میں ایپ چنیں، اشتہار خود بنے، سیدھا «📤 بھیجنا» */
   function addPoster(blob, title) {
     if (!blob) return false;
     if (!root) open('a'); if (!root) return false;
     var f = blob instanceof File ? blob : new File([blob], (String(title || 'poster').replace(/[\\/:*?"<>|\s]+/g, '-').slice(0, 30) || 'poster') + (/png/.test(blob.type) ? '.png' : '.jpg'), { type: blob.type || 'image/png' });
-    S.back = ''; mdClear(); S.np = { app: S.aq || D.g.app || '', kind: 'poster' }; S.adEdit = ''; tab('a');
-    S.md = { blob: f, n: f.name, t: f.type, s: f.size, u: URL.createObjectURL(f) };
-    var bx = $('#pmMedBox'); if (bx) { bx.innerHTML = medBox(); thumbs(); }
-    var t = $('#pmAtitle'); if (t && !t.value.trim()) t.value = String(title || '').slice(0, 80);
-    var k = $('#pmAkind'); if (k) k.value = 'poster';
-    var bd = $('#pmBody'); if (bd) bd.scrollTop = 0;
-    toast('🖼️ پوسٹر لگ گیا — ایپ چنیں، میسج لکھیں اور «✅ محفوظ» دبائیں؛ پھر «📤 بھیجنا» یا «👥 گروپس» سے بھیجیں');
+    var old = root.querySelector('#pmMkApp'); if (old) old.remove();
+    var apps = appList(), d = document.createElement('div'); d.id = 'pmMkApp';
+    d.style.cssText = 'position:absolute;inset:0;z-index:50;background:rgba(15,23,42,.6);display:flex;align-items:flex-end;justify-content:center';
+    d.innerHTML = '<div style="background:#fff;border-radius:18px 18px 0 0;width:100%;max-width:560px;max-height:80vh;overflow:auto;padding:14px;box-sizing:border-box">' +
+      '<div class="pmLn"><b style="flex:1;font-size:18px">🖼️ یہ پوسٹر کس ایپ کا ہے؟</b><button class="pmB gry sm" data-mkapp="">✖</button></div>' +
+      '<div class="pmM" style="margin:4px 0 10px">ایپ دبائیں — اشتہار خود بن جائے گا اور «📤 بھیجنا» کھل جائے گا</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px">' + apps.map(function (a) { return '<button class="pmB ' + (a.id === (D.g.app || '') ? 'grn' : 'blue') + '" data-mkapp="' + esc(a.id) + '">' + esc(a.ur || a.en) + '</button>'; }).join('') + '</div></div>';
+    root.appendChild(d);
+    d.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mkapp]'); if (!b && e.target !== d) return; d.remove();
+      var app = b ? b.getAttribute('data-mkapp') : ''; if (!app) return;
+      var id = uid(), tt = String(title || '').trim().slice(0, 80) || ('پوسٹر — ' + appName(app));
+      mPut(id, f).then(function () {
+        D.a.push({ id: id, app: app, kind: 'poster', title: tt, link: '', tx: ['', '', ''], rot: 0, m: { n: f.name, t: f.type, s: f.size }, pu: '' });
+        saveA(); D.g.app = app; S.ap = app; S.ak = 'poster'; S.sel = {}; S.sel[id] = 1; D.g.sel = [id]; saveG();
+        tab('s'); toast('✅ پوسٹر اشتہار بن گیا — اب بندہ چن کر بھیجیں (یا «👥 گروپس»)');
+      }).catch(function () { toast('⚠️ پوسٹر محفوظ نہیں ہو سکا — فون میں جگہ کم ہو سکتی ہے'); });
+    });
     return true;
   }
   window.PBTPromoAddPoster = function (blob, title) { try { if (!(typeof Store !== 'undefined' && Store.isOwner && Store.isOwner())) return false; } catch (e) { return false; } return addPoster(blob, title); };
   function renderA0() {
-    var b = $('#pmBody'), apps = appList(), shown = D.a.filter(function (a) { return !S.aq || a.app === S.aq; });
+    var b = $('#pmBody'), apps = appList(); S.aq = ''; var shown = D.a;
     var html = '<div id="pmMkHost"></div><div class="pmCard"><div class="pmRow"><button class="pmB blue" data-pm="anew">➕ نیا اشتہار (گیلری سے بھی)</button><button class="pmB gry" data-pm="hvimp">📥 ہیلپ ڈیسک کی ویڈیوز' + (hvNew().length ? ' (' + hvNew().length + ' نئی)' : '') + '</button></div>' +
-      '<select class="pmIn" data-pmc="aq"><option value="">📱 سب ایپس</option>' + apps.map(function (a) { return '<option value="' + esc(a.id) + '"' + (S.aq === a.id ? ' selected' : '') + '>' + esc(a.ur || a.en) + '</option>'; }).join('') + '</select>' +
-      '<div class="pmM">ہر اشتہار میں 3 متبادل متن رکھ سکتے ہیں — باری باری استعمال ہوں گے؛ متن میں <span class="ltr">{نام}</span> کی جگہ بندے کا نام آئے گا۔</div></div>';
+      '</div>';   /* HD#463 (مالک کا حکم): «📱 سب ایپس» والا ڈبہ اور نوٹ ہٹا — صرف صاف پوسٹر / اشتہار */
     if (S.adEdit !== null) html += adForm();
     if (!shown.length && S.adEdit === null) html += '<div class="pmCard pmEmpty">ابھی کوئی اشتہار نہیں — «➕ نیا اشتہار» دبائیں۔</div>';
     var byApp = {}; shown.forEach(function (a) { (byApp[a.app] = byApp[a.app] || []).push(a); });
