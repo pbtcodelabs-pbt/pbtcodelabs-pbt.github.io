@@ -207,7 +207,7 @@
     { id: 'urdu-fonts-studio', n: 'Urdu Fonts', d: 'Write in beautiful Urdu fonts', i: 'fonts.webp', u: GH + 'urdu-fonts-studio/' }
   ];
   var SHARE_U = { FM: 'https://fm-saddam-mandi.web.app/' };
-  var OA_OK = CFG.app !== 'FM';   /* فروٹ منڈی (صدام کی ذاتی ایپ) میں «Other Apps» نہیں جب تک مالک خود نہ کہیں (CLAUDE.md 7️⃣) — شیئر رہتا ہے */
+  var OA_OK = true, SH_OK = CFG.app !== 'FM';   /* HD#467 (مالک کا حکم، 20 دسمبر 2026): فروٹ منڈی (گاہک کی ذاتی ایپ) کسی کو شیئر نہیں کرنی — وہاں شیئر بٹن نہیں، صرف «Other Apps» (فروٹ منڈی خود کسی فہرست میں نہیں، NOPROMO) */
   var XSV_SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/></g><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
   var XSV_APPS = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="9" height="9" rx="2.5" fill="#ef4444"/><rect x="13" y="2" width="9" height="9" rx="2.5" fill="#facc15"/><rect x="2" y="13" width="9" height="9" rx="2.5" fill="#22c55e"/><rect x="13" y="13" width="9" height="9" rx="2.5" fill="#3b82f6"/></svg>';
   CSS += '.pbthd-xtra{display:inline-flex !important;align-items:center;gap:5px;margin-inline-start:5px;vertical-align:middle;flex:none;direction:ltr}'
@@ -289,6 +289,7 @@
       x.querySelector('.oa').onclick = function (e) { e.stopPropagation(); e.preventDefault(); others(); };
       hh.insertAdjacentElement('afterend', x);
       if (!OA_OK) x.querySelector('.oa').remove();
+      if (!SH_OK) x.querySelector('.sh').remove();
       xsFit(x); setTimeout(xsFit.bind(null, x), 400); setTimeout(xsFit.bind(null, x), 2000);
     }
     edgeSoon();
@@ -312,13 +313,13 @@
   function edgeChk() {
     if (S && S.getAttribute('data-noxtra') === '1') return;
     if (!document.body) return;
-    var sh = false, oa = !OA_OK, b = document.querySelectorAll('.pbthd-xtra .pbthd-xb');
+    var sh = !SH_OK, oa = !OA_OK, b = document.querySelectorAll('.pbthd-xtra .pbthd-xb');
     for (var i = 0; i < b.length; i++) if (inView(b[i])) { if (b[i].classList.contains('sh')) sh = true; else oa = true; }
     if (!edge) {
       css(); edge = document.createElement('div'); edge.className = 'pbthd-edge'; edge.setAttribute('data-noen', ''); edge.setAttribute('translate', 'no');
-      edge.innerHTML = '<button type="button" class="pbthd-xb sh" title="Share" aria-label="Share">' + XSV_SHARE + '</button>'
+      edge.innerHTML = (SH_OK ? '<button type="button" class="pbthd-xb sh" title="Share" aria-label="Share">' + XSV_SHARE + '</button>' : '')
         + (OA_OK ? '<button type="button" class="pbthd-xb oa" title="Other Apps" aria-label="Other Apps">' + XSV_APPS + '</button>' : '');
-      edge.querySelector('.sh').onclick = share; if (OA_OK) edge.querySelector('.oa').onclick = others;
+      if (SH_OK) edge.querySelector('.sh').onclick = share; if (OA_OK) edge.querySelector('.oa').onclick = others;
       document.body.appendChild(edge);
     }
     var need = !(sh && oa) && !document.querySelector('.pbthd-ov,.pbthd-sh');
