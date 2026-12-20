@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#456';
+const APP_VERSION = 'HD#457';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '✅ «منظور» دبانے یا گٹھڑی ڈاؤن لوڈ کرتے ہی مسئلہ فوراً بُلبل / AWC / نئے سے غائب، صرف «کام جاری» میں؛ 3 دن والے پوسٹر میں «بچے ہوئے دن ضائع نہیں ہوں گے»۔ 🔔 پیکج کی لال پٹی: اب صرف 3 اور 2 دن باقی ہوں تو دن میں ایک بار (صبح ایپ کھلنے پر) آئے گی، آخری دن سارا دن مستقل چلے گی؛ 7 / 15 دن والا نظام ختم۔ 3 دن والے کے لیے تیار اردو / انگلش پوسٹر + پیغام (پٹی پر 💬)۔';
+const UPDATE_NOTE = '🔵 جن مسئلوں کی گٹھڑی پہلے سے بن چکی یا جن پر کام شروع ہے (پرانے بھی) ان کا بُلبل / AWC / نئے کی گنتی سے فوراً غائب — صرف «کام جاری» میں۔';
+const UPDATE_NOTE_456 = '✅ «منظور» دبانے یا گٹھڑی ڈاؤن لوڈ کرتے ہی مسئلہ فوراً بُلبل / AWC / نئے سے غائب، صرف «کام جاری» میں؛ 3 دن والے پوسٹر میں «بچے ہوئے دن ضائع نہیں ہوں گے»۔ 🔔 پیکج کی لال پٹی: اب صرف 3 اور 2 دن باقی ہوں تو دن میں ایک بار (صبح ایپ کھلنے پر) آئے گی، آخری دن سارا دن مستقل چلے گی؛ 7 / 15 دن والا نظام ختم۔ 3 دن والے کے لیے تیار اردو / انگلش پوسٹر + پیغام (پٹی پر 💬)۔';
 const UPDATE_NOTE_455 = '💼 Promotional Ads: سافٹ ویئر / ایپ بنوانے والی اردو لائن اب صاف اردو میں — انگلش لفظ ہٹا دیا تاکہ واٹس ایپ میں الفاظ آگے پیچھے نہ ہوں۔';
 const UPDATE_NOTE_452 = '💼 Promotional Ads: اب ہر میسج (اردو، مدرسہ، مکتبہ، English، اپنے میسج اور گروپس) کے آخر میں خود یہ لائن لگتی ہے کہ اپنی ضرورت کے مطابق سافٹ ویئر یا اینڈرائیڈ ایپ (APK) بنوانے کے لیے بھی رابطہ کریں۔';
 const UPDATE_NOTE_451 = '📤 Promotional Ads ← بھیجنا آسان: اوپر «📌 چنا ہوا اشتہار» ڈبہ — ہر اشتہار پر ✖ اور «🧹 سب ہٹائیں»؛ اشتہار ٹک کرتے ہی اسی ڈبے میں آ جاتا ہے؛ کنٹیکٹ پر «📲 بھیجیں» ایک ٹچ سے سیدھا واٹس ایپ کھولتا ہے (Send آپ خود دبائیں؛ ✍️ / 📎 سے نام / میسج بدل کر یا فائل کے ساتھ)؛ بھیجا گیا بندہ فوراً اوپر نمایاں «📦 بھیجے گئے» ڈبے میں؛ سارے میسج (اردو، مدرسہ، English، اپنے) اسی صفحے کے ایک ڈراپ ڈاؤن میں — جو چنیں وہی پیلے ڈبے میں لگ کر جاتا ہے۔';
@@ -393,7 +394,7 @@ const isOpen = i => ['new', 'seen', 'work'].includes(i.status);
    صرف «🔵 کام جاری» میں؛ ریپو میں push کا انتظار نہیں۔ نشان `ack` (مسئلے میں) + اس فون کی اپنی یادداشت (اگر سرور نیا خانہ نہ لے) */
 const ACK_K = 'pbthd_ack';
 let ACKS = new Set(); try { ACKS = new Set(JSON.parse(localStorage.getItem(ACK_K) || '[]')); } catch (e) {}
-const handled = i => !!i && (!!i.ack || ACKS.has(i.id));
+const handled = i => !!i && (!!i.ack || ACKS.has(i.id) || !!i.fcAt || (!!i.stage && i.stage !== 'sent'));   /* HD#457 (#788): پہلے سے فری Claude کی گٹھڑی بن چکے / کام شروع ہو چکے مسئلے بھی (پرانے، جن پر نشان نہیں تھا) */
 function ackSave() { try { localStorage.setItem(ACK_K, JSON.stringify([...ACKS].slice(-800))); } catch (e) {} }
 function ackMark(id) { ACKS.add(id); ackSave(); }
 function ackUnmark(id) { ACKS.delete(id); ackSave(); }
@@ -3224,7 +3225,7 @@ function hdCounts(list) {
   const live = i => !['done', 'dup'].includes(i.status);
   const appr = list.filter(i => live(i) && isHeld(i)).length;
   const nw = list.filter(i => i.status === 'new' && !isHeld(i) && !handled(i)).length;
-  const wk = list.filter(i => ['seen', 'work'].includes(i.status) && !isHeld(i)).length;
+  const wk = list.filter(i => (['seen', 'work'].includes(i.status) || (i.status === 'new' && handled(i))) && !isHeld(i)).length;
   return { nw, wk, appr };
 }
 function countsHTML(c) {
@@ -3474,12 +3475,12 @@ function tabOk(i, t) {
   if (t === 'box') return isBox(i) && !fin && !handled(i);
   if (t === 'dup') return i.status === 'dup';
   if (t === 'send') return needsSend(i);
-  if (isCrash(i)) return t === 'all' || (t === 'wip' && handled(i) && ['seen', 'work'].includes(i.status));   /* HD#381 (مالک کا حکم): AWC کی خبریں عام مسائل (نئے / کام جاری / فوری…) میں نہیں — صرف 🛰️ AWC میں */
+  if (isCrash(i)) return t === 'all' || (t === 'wip' && handled(i) && ['new', 'seen', 'work'].includes(i.status));   /* HD#381 (مالک کا حکم): AWC کی خبریں عام مسائل (نئے / کام جاری / فوری…) میں نہیں — صرف 🛰️ AWC میں */
   if (t === 'park') return !fin && (i.hold === 'later' || i.hold === 'info' || i.hold === 'draft');
   if (fin) return false;
   if (i.hold === 'later' || i.hold === 'info' || i.hold === 'draft') return false;   // HD0511TH046: ایک طرف رکھے / تفصیل کے منتظر صرف «⏸️ رکے» ٹیب میں
   if (t === 'new') return i.status === 'new' && !isHeld(i) && !handled(i);   /* HD0412FR308: پرانے «نئے» ڈبے جیسی گنتی */
-  if (t === 'wip') return ['seen', 'work'].includes(i.status) && !isHeld(i);
+  if (t === 'wip') return (['seen', 'work'].includes(i.status) || (i.status === 'new' && handled(i))) && !isHeld(i);
   return t === 'all' ? true : t === 'urg' ? isUrg(i) : t === 'open' ? ((isOpen(i) || isHeld(i)) && !handled(i)) : t === 'hold' ? isHeld(i) : i.status === t;
 }
 const bulkTodo = i => i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done';
