@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#486';
+const APP_VERSION = 'HD#487';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🟩💡 «مسئلہ بتائیں» اور «مشورہ شیئر کریں» کے دونوں بٹن اب ایک ہی قطار میں آدھے آدھے، چھوٹے اور خوبصورت — مواد وہی (لوگو، ＋، متن)؛ پرانے فارم والا لنک ہٹا دیا۔';   /* HD#486 */ const UPDATE_NOTE_485 = '✏️ مالک کا اپنا «نیا مسئلہ / مشورہ» صفحہ بھی نئے ڈیزائن میں: اوپر ایپ کا ڈراپ ڈاؤن، دو بٹن («<ایپ> کے متعلق مسئلہ بتائیں» / «نئی سوچ، خیال یا مشورہ شیئر کریں»)، پورا بڑا لکھنے کا صفحہ — فونٹ کے بٹنوں کی قطاریں ختم (ڈراپ ڈاؤن میں)۔ آواز ریکارڈ والا پرانا فارم نیچے چھوٹے لنک میں۔';   /* HD#485 */ const UPDATE_NOTE_484 = '✏️ نیا مسئلہ لکھنے کا صفحہ نیا: لکھنے کا ڈبہ پورا بڑا، «✔ بھیجیں» اوپر اور نیچے ہر وقت سامنے؛ فونٹ / رنگ / بیک گراؤنڈ / مائک «🎨 لکھائی کا انداز ▾» میں، اسکرین شاٹ / تصویر / فائل «📎 ▾» میں۔ 🎤 مائک اب بولتے ساتھ لکھتا ہے۔ 📦 اب زپ / JSON / PDF ہر فائل لگتی ہے۔ دو نئے بٹن: «<ایپ> کے متعلق مسئلہ بتائیں» اور «نئی سوچ، خیال یا مشورہ شیئر کریں»۔ 🎒 فری Claude کی گٹھڑی میں اب ہیلپ ڈیسک کی ساری فائلیں + FILES.txt (ہر فائل کا سائز)۔';   /* HD#484 (#826 / #829) */ const UPDATE_NOTE_483 = '🔴 کریش زپ کا نام اب ACR کی جگہ CRASH: 🔴»»CRASH»»FM@1010AM (پیڈ گٹھڑی: PAID-»»CRASH»»FM@1010AM.zip)؛ دونوں طرف کے » اور باقی سب پہلے جیسا۔';   /* HD#483 */ const UPDATE_NOTE_481 = '🤝 مدرسہ ریفرل: پیکج ایکٹیو کریں ← مدرسہ میں «🤝 دعوت / ریفرل» — ہر ریفرل کا کارڈ (کس نے کس کو بلایا، حالت، دن)، «🖼️ پوسٹر + واٹس ایپ» اور «↩️ واپس»؛ نئے مدرسے کا پہلا پیکج لگتے ہی بلانے والے کو +15 اور نئے کو +7 دن خود (سال میں 90 تک) — آپ کا کوئی بٹن نہیں۔';   /* HD#481 (#823) */ const UPDATE_NOTE_480 = '💡 تجاویز کا الگ نظام: ہر ایپ کے ہیلپ ڈیسک میں «💡 ایپ کی بہتری کے لیے میری تجویز» (تصویر / اسکرین شاٹ پر نشان کے ساتھ) — مسئلوں اور گٹھڑی میں نہیں جاتی؛ مالک کے ہوم پر «💡 تجاویز» (ایپ وار، نئی کا پاپ اپ) — جواب تصویر / آواز / ویڈیو کے ساتھ، «🐞 مسئلہ بنائیں + 🎒 گٹھڑی» یا 🗄️ آرکائیو۔';   /* HD#480 (#822) */ const UPDATE_NOTE_479 = '🔗 ہر ایپ کی «📱 Other Apps» فہرست میں اب ہر دوسری ایپ کے ساتھ شیئر بٹن — اسی ایپ کا Google Play / ویب لنک واٹس ایپ وغیرہ پر کسی کو بھیجیں (فروٹ منڈی میں شیئر نہیں، پہلے والا حکم)۔';
+const UPDATE_NOTE = '🧪 «🚀 Play پر بھیجیں» میں نیا بٹن «🧪 ٹیسٹنگ پر بھیجیں» — ابھی لائیو نہ ہوئی ایپ (جیسے GG Khatabook) کی نئی AAB سیدھا اسی ٹیسٹنگ ٹریک پر جس سے آپ نے فون میں لگائی (پہلے صرف Production)۔';   /* HD#487 */ const UPDATE_NOTE_486 = '🟩💡 «مسئلہ بتائیں» اور «مشورہ شیئر کریں» کے دونوں بٹن اب ایک ہی قطار میں آدھے آدھے، چھوٹے اور خوبصورت — مواد وہی (لوگو، ＋، متن)؛ پرانے فارم والا لنک ہٹا دیا۔';   /* HD#486 */ const UPDATE_NOTE_485 = '✏️ مالک کا اپنا «نیا مسئلہ / مشورہ» صفحہ بھی نئے ڈیزائن میں: اوپر ایپ کا ڈراپ ڈاؤن، دو بٹن («<ایپ> کے متعلق مسئلہ بتائیں» / «نئی سوچ، خیال یا مشورہ شیئر کریں»)، پورا بڑا لکھنے کا صفحہ — فونٹ کے بٹنوں کی قطاریں ختم (ڈراپ ڈاؤن میں)۔ آواز ریکارڈ والا پرانا فارم نیچے چھوٹے لنک میں۔';   /* HD#485 */ const UPDATE_NOTE_484 = '✏️ نیا مسئلہ لکھنے کا صفحہ نیا: لکھنے کا ڈبہ پورا بڑا، «✔ بھیجیں» اوپر اور نیچے ہر وقت سامنے؛ فونٹ / رنگ / بیک گراؤنڈ / مائک «🎨 لکھائی کا انداز ▾» میں، اسکرین شاٹ / تصویر / فائل «📎 ▾» میں۔ 🎤 مائک اب بولتے ساتھ لکھتا ہے۔ 📦 اب زپ / JSON / PDF ہر فائل لگتی ہے۔ دو نئے بٹن: «<ایپ> کے متعلق مسئلہ بتائیں» اور «نئی سوچ، خیال یا مشورہ شیئر کریں»۔ 🎒 فری Claude کی گٹھڑی میں اب ہیلپ ڈیسک کی ساری فائلیں + FILES.txt (ہر فائل کا سائز)۔';   /* HD#484 (#826 / #829) */ const UPDATE_NOTE_483 = '🔴 کریش زپ کا نام اب ACR کی جگہ CRASH: 🔴»»CRASH»»FM@1010AM (پیڈ گٹھڑی: PAID-»»CRASH»»FM@1010AM.zip)؛ دونوں طرف کے » اور باقی سب پہلے جیسا۔';   /* HD#483 */ const UPDATE_NOTE_481 = '🤝 مدرسہ ریفرل: پیکج ایکٹیو کریں ← مدرسہ میں «🤝 دعوت / ریفرل» — ہر ریفرل کا کارڈ (کس نے کس کو بلایا، حالت، دن)، «🖼️ پوسٹر + واٹس ایپ» اور «↩️ واپس»؛ نئے مدرسے کا پہلا پیکج لگتے ہی بلانے والے کو +15 اور نئے کو +7 دن خود (سال میں 90 تک) — آپ کا کوئی بٹن نہیں۔';   /* HD#481 (#823) */ const UPDATE_NOTE_480 = '💡 تجاویز کا الگ نظام: ہر ایپ کے ہیلپ ڈیسک میں «💡 ایپ کی بہتری کے لیے میری تجویز» (تصویر / اسکرین شاٹ پر نشان کے ساتھ) — مسئلوں اور گٹھڑی میں نہیں جاتی؛ مالک کے ہوم پر «💡 تجاویز» (ایپ وار، نئی کا پاپ اپ) — جواب تصویر / آواز / ویڈیو کے ساتھ، «🐞 مسئلہ بنائیں + 🎒 گٹھڑی» یا 🗄️ آرکائیو۔';   /* HD#480 (#822) */ const UPDATE_NOTE_479 = '🔗 ہر ایپ کی «📱 Other Apps» فہرست میں اب ہر دوسری ایپ کے ساتھ شیئر بٹن — اسی ایپ کا Google Play / ویب لنک واٹس ایپ وغیرہ پر کسی کو بھیجیں (فروٹ منڈی میں شیئر نہیں، پہلے والا حکم)۔';
 const UPDATE_NOTE_478 = '📼 بلیک باکس خودکار: فروٹ منڈی / سبزی منڈی کے ہر مسئلے (کریش ہو یا گاہک کی شکایت) کے ساتھ گڑبڑ والی لائنیں خود جڑتی ہیں — ٹکٹ کھولتے ہی اوپر ڈبہ (⬇️ فائل) اور ہر فری / پیڈ Claude گٹھڑی میں blackbox/ فائل؛ کوئی بٹن نہیں · ✅ منظور شدہ درستی (fix808) اب سبز، گڑبڑ میں نہیں گنی جاتی · رپورٹ کی فائل میں اب ساری گڑبڑ والی لائنیں (پہلے 600 کی حد سے کٹ جاتی تھیں)۔';
 const UPDATE_NOTE_477 = '🩹 بلیک باکس: «🤖 Claude کو بھیجیں» اب رپورٹ متن کی شکل میں شیئر کرتا ہے (پہلے Claude ایپ میں خالی فائل پہنچتی تھی) · ساتھ نیا «💾 فائل» بٹن — پوری رپورٹ فون میں محفوظ، چیٹ میں 📎 سے لگائیں۔';
 const UPDATE_NOTE_476 ='📦 بلیک باکس: کالی پٹی پر «کلاؤڈ ڈبے ناپے جا رہے ہیں…» اب رکا نہیں رہتا — ساتھ گنتی (کتنے ڈبے · کتنے MB) چلتی ہے؛ لاگ اِن پرانا ہو یا نیٹ آہستہ ہو تو صاف لال پیغام، دبانے سے دوبارہ ناپ۔ · پچھلا: 🔍 «گڑبڑ / صاف» دباتے ہی اوپر کے بٹن چھپ کر پورا صفحہ لائنوں کا («⚙️ فلٹر / بٹن دکھائیں» سے واپس) · نیا «🤖 Claude کو بھیجیں» — لگے فلٹر کی سب لائنیں، ہر ایک کا اگلا پچھلا ریکارڈ، گڑبڑ کی وجہ اور اندر کی پوری تفصیل ایک فائل میں، فون کے شیئر سے سیدھا Claude ایپ کو۔';
@@ -2165,11 +2165,30 @@ async function playRelOpen(id) {
   b.innerHTML = txt + `<div id="plyR" style="margin:10px 0;min-height:20px"></div>
     <button class="bigBtn" style="background:#0e7490" data-act="playChk">🔍 اجازت جانچیں (کچھ نہیں بدلے گا)</button>
     ${PLAYR.aab ? `<label style="display:block;margin:10px 0 4px">اس اپڈیٹ میں کیا نیا (انگلش، گاہک کو Play پر دکھے گا):</label><textarea id="plyN" rows="2" style="width:100%;box-sizing:border-box;border-radius:10px;padding:8px" dir="ltr">Improvements and fixes.</textarea>
-    <button class="bigBtn" style="background:#16a34a" data-act="playGo">🚀 Production پر بھیجیں</button>` : ''}`;
+    <button class="bigBtn" style="background:#16a34a" data-act="playGo">🚀 Production پر بھیجیں</button>
+    <button class="bigBtn" style="background:#7c3aed" data-act="playTr">🧪 ٹیسٹنگ پر بھیجیں (Internal / Closed)</button>` : ''}`;
 }
-async function playRun(act) {
+/* HD#487 (مالک کا حکم، 21 دسمبر 2026 — «AAB ہیلپ ڈیسک سے ہی ڈالیں»): ابھی لائیو نہ ہوئی ایپ (جیسے GG Khatabook) کی نئی AAB ٹیسٹنگ ٹریک پر —
+   پہلے گوگل سے سب ٹریک (اور ان پر لگے ورژن) پوچھیں، پھر جس ٹریک پر بھیجنا ہو اسی کا بٹن (Production یہاں نہیں) */
+async function playTracks() {
   const out = document.getElementById('plyR'); if (!PLAYR || !out) return;
-  if (act === 'release') {
+  out.innerHTML = '<div class="plyP" style="background:#f1f5f9;border-radius:14px;padding:12px;text-align:center">⏳ گوگل پلے سے ٹیسٹنگ ٹریک پوچھ رہا ہوں…</div>';
+  try {
+    const j = await playCall({ pkg: PLAYR.pkg, act: 'tracks' });
+    if (!j.ok) { out.innerHTML = '<div class="plyBad" style="background:#fee2e2;border:2px solid #dc2626;border-radius:16px;padding:12px;color:#7f1d1d">❌ ' + esc(playWhy(j)) + '</div>'; return; }
+    const T = (j.tracks || []).filter(t => t.track !== 'production');
+    const nm = t => ({ internal: 'Internal testing', alpha: 'Closed testing (Alpha)', beta: 'Open testing (Beta)' })[t] || ('Closed testing — ' + t);
+    const ver = t => (t.releases || []).map(r => (r.name || '') + ' [' + (r.versionCodes || []).join(',') + '] ' + r.status).join(' · ') || 'ابھی کچھ نہیں';
+    out.innerHTML = T.length ? '<div style="font-size:14px;margin:4px 0 8px">جس ٹریک سے آپ نے فون میں ایپ لگائی تھی (جس پر پرانا ورژن لگا ہے) اسی کا بٹن دبائیں:</div>' +
+      T.map(t => `<div style="border:1.5px solid #ddd6fe;border-radius:14px;padding:10px;margin-bottom:8px;background:#faf5ff"><b dir="ltr">${esc(nm(t.track))}</b><div style="font-size:12.5px;color:#475569;margin:4px 0" dir="ltr">${esc(ver(t))}</div><button class="bigBtn" style="background:#7c3aed;margin:0" data-act="playTrGo" data-id="${esc(t.track)}">🧪 ${esc(PLAYR.name)} — یہاں بھیجیں</button></div>`).join('')
+      : '<div class="plyBad" style="background:#fee2e2;border-radius:16px;padding:12px">⚠️ گوگل پلے پر کوئی ٹیسٹنگ ٹریک نہیں ملا۔</div>';
+  } catch (e) { out.innerHTML = '<div class="plyBad" style="background:#fee2e2;border-radius:16px;padding:12px">❌ ' + esc(e.message || e) + '</div>'; }
+}
+async function playRun(act, track) {
+  const out = document.getElementById('plyR'); if (!PLAYR || !out) return;
+  if (act === 'release' && track) {   /* HD#487: ٹیسٹنگ ٹریک — ایک تصدیق */
+    if (!confirm(PLAYR.name + ' — ٹیسٹنگ ٹریک «' + track + '» پر بھیج دیں؟ (Production / گاہکوں پر نہیں جائے گی)')) return;
+  } else if (act === 'release') {
     if (!confirm('یہ AAB سیدھا گوگل پلے Production پر جائے گی (گوگل کے ریویو کے بعد سب گاہکوں کو)۔ آگے بڑھیں؟')) return;
     if (!confirm('دوبارہ تصدیق: ' + PLAYR.name + ' — بھیج دیں؟')) return;
   }
@@ -2180,8 +2199,9 @@ async function playRun(act) {
   const t0 = Date.now(), tick = setInterval(() => { const sec = (Date.now() - t0) / 1000, p = Math.min(95, Math.round(95 * (1 - Math.exp(-sec / (act === 'release' ? 12 : 3))))); const i = out.querySelector('.plyP .bar i'), c = out.querySelector('.plyP .pc'), t = out.querySelector('.plyP .t'); if (!i) return; i.style.width = p + '%'; c.textContent = p + '%'; t.textContent = ST[Math.min(ST.length - 1, Math.floor(p / (96 / ST.length)))]; }, 300);
   const done = (html, ok) => { clearInterval(tick); const i = out.querySelector('.plyP .bar i'); if (ok && i) { i.style.width = '100%'; out.querySelector('.plyP .pc').textContent = '100%'; } setTimeout(() => { out.innerHTML = html; }, ok ? 450 : 0); };
   try {
-    const j = await playCall({ pkg: PLAYR.pkg, act, aab: PLAYR.aab, notes: ((document.getElementById('plyN') || {}).value || '').trim() });
+    const j = await playCall(Object.assign({ pkg: PLAYR.pkg, act, aab: PLAYR.aab, notes: ((document.getElementById('plyN') || {}).value || '').trim() }, track ? { track } : {}));
     if (!j.ok) { done('<div class="plyBad">❌ ' + esc(playWhy(j)) + '</div>', false); return; }
+    if (track) { done('<div class="plyOk"><div class="ck">✓</div><b>ٹیسٹنگ پر پہنچ گئی! 🎉</b>' + esc(PLAYR.name) + ' — ورژن کوڈ <span dir="ltr">' + esc(j.versionCode) + '</span> ٹریک «<span dir="ltr">' + esc(track) + '</span>» پر۔<br>چند منٹ بعد فون کے Play Store میں ایپ کھول کر «Update» دبائیں (Uninstall نہیں)۔' + (j.review === false ? '<br>⚠️ Play Console ← Publishing overview میں «Send for review» ایک بار دبائیں۔' : '') + '</div>', true); return; }
     if (act === 'check') done('<div class="plyOk"><div class="ck">✓</div><b>اجازت ٹھیک ہے</b>Production پر ابھی: <span dir="ltr">' + esc((j.releases || []).map(r => (r.name || '') + ' [' + (r.versionCodes || []).join(',') + '] ' + r.status).join(' · ') || '—') + '</span></div>', true);
     else done('<div class="plyOk"><div class="ck">✓</div><b>کامیابی سے بھیج دی گئی! 🎉</b>' + esc(PLAYR.name) + ' — ورژن کوڈ <span dir="ltr">' + esc(j.versionCode) + '</span> گوگل پلے کے Production پر پہنچ گئی۔<br>' + (j.review === false ? '⚠️ Play Console ← Publishing overview میں «Send for review» ایک بار دبائیں، پھر گاہکوں کو ملے گی۔' : '⏳ اب گوگل کے ریویو (Publishing review) میں ہے — منظوری کے بعد (عموماً چند گھنٹے سے ایک دو دن) سب گاہکوں کو خود اپڈیٹ ملے گی۔') + '</div>', true);
   } catch (e) { done('<div class="plyBad">❌ ' + esc(e.message || e) + '</div>', false); }
@@ -5273,6 +5293,8 @@ document.addEventListener('click', async e => {
     case 'playRel': playRelOpen(id); break;
     case 'playChk': playRun('check'); break;
     case 'playGo': playRun('release'); break;
+    case 'playTr': playTracks(); break;   /* HD#487 */
+    case 'playTrGo': playRun('release', id); break;
     case 'playStore': playStoreOpen(id); break;
     case 'pstLang': if (PST) { PST.lang = id; playStoreDraw(); } break;
     case 'pstTxt': playStoreText(); break;
