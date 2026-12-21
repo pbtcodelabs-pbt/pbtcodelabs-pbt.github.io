@@ -550,7 +550,7 @@
     ls.dataset.vk = vk; ls.scrollTop = sc; csFill(); fcDraw(o);
     F.L = CU && !(F.cu && F.g) ? [] : L;
     var fo = !!F.foc && F.L.length > 0; o.classList.toggle('rcfoc', fo);
-    var fb = $('[data-r="fb"]', o); if (fb) fb.innerHTML = DATA.length ? (F.L.length ? '<button data-r="foc" class="fo">' + (fo ? '⚙️ فلٹر / بٹن دکھائیں' : '⤢ پورا صفحہ — صرف لائنیں') + '</button>' : '') + '<button data-r="ai" class="ai">🤖 Claude کو بھیجیں</button>' + (F.L.length ? '<button data-r="aid" class="fo" title="جو لائنیں ابھی سامنے ہیں">💾 یہی ' + F.L.length + '</button>' : '') : '';
+    var fb = $('[data-r="fb"]', o); if (fb) fb.innerHTML = DATA.length ? (F.L.length ? '<button data-r="foc" class="fo">' + (fo ? '⚙️ فلٹر / بٹن دکھائیں' : '⤢ پورا صفحہ — صرف لائنیں') + '</button>' : '') + '<button data-r="ai" class="ai">🤖 Claude کو بھیجیں</button>' + (F.L.length ? '<button data-r="aid" class="fo" title="جو لائنیں ابھی سامنے ہیں">🎒 یہی ' + F.L.length + '</button>' : '') : '';
   }
   /* 🤖 HD#475 (مالک کا حکم، 21 دسمبر 2026): «جو فلٹر لگا کر کھولا وہ پورا ریکارڈ Claude کو — اندر کی ہر سیٹنگ، اگلا پچھلا ریکارڈ، کس چیز کی گڑبڑ» —
      کسی سرور / کسی اور کو کچھ نہیں جاتا؛ HD#491 سے صرف فائل ڈاؤن لوڈ۔ */
@@ -600,22 +600,27 @@
     }
     return out.join('\n');
   }
-  function aiFile(L, kind) {   /* فائل بنا کر ڈاؤن لوڈ؛ پتا (url) زندہ رہتا ہے تاکہ «دوبارہ ڈاؤن لوڈ» چلے */
-    var txt = aiText(L, kind), bl = new Blob([txt], { type: 'text/plain;charset=utf-8' });
-    var nm = 'blackbox-' + F.app + '-' + (F.snap ? 't' + F.snap : ({ 0: 'aaj', 1: 'kal', 2: 'parson', 9: '3din' })[F.day]) + '-' + (kind === 'cur' ? 'filter' : kind) + '-' + Date.now().toString(36) + '.txt';
+  /* 🎒 HD#492 (مالک کا حکم، 22 دسمبر 2026 — #845): ٹیکسٹ فائل نہیں، ایک مکمل زپ — ریکارڈ + ایپ کی تازہ فائلیں + ہدایت (bbBundle، help/app.js)؛ فری اور پیڈ دونوں Claude کے لیے یہی ایک۔ پتا (url) زندہ رہتا ہے تاکہ «دوبارہ ڈاؤن لوڈ» چلے */
+  async function aiFile(L, kind) {
+    var txt = aiText(L, kind), bad = L.filter(isBad).length, d = new Date(), h = d.getHours();
+    var nm = 'BLACKBOX-' + F.app + '-' + (F.snap ? 't' + F.snap : ({ 0: 'aaj', 1: 'kal', 2: 'parson', 9: '3din' })[F.day]) + '-' + (kind === 'cur' ? 'filter' : kind) + '-' + pad(h % 12 || 12) + pad(d.getMinutes()) + (h < 12 ? 'AM' : 'PM') + '.zip';
+    if (typeof window.bbBundle !== 'function') throw new Error('ہیلپ ڈیسک پورا نہیں کھلا — صفحہ تازہ کر کے دوبارہ دبائیں');
+    var r = await window.bbBundle(F.app, { text: txt, n: L.length, bad: bad, kind: kind }, function (t) { aiMsg('<div class="rcem">🎒 ایپ کی تازہ فائلیں جڑ رہی ہیں… ' + E(t || '') + '</div>'); });
     if (AI.url) { try { URL.revokeObjectURL(AI.url); } catch (y) {} }
-    AI.url = URL.createObjectURL(bl);
+    AI.url = URL.createObjectURL(r.blob);
     var a = document.createElement('a'); a.href = AI.url; a.download = nm; document.body.appendChild(a); a.click(); a.remove();
-    return { nm: nm, n: L.length, bad: L.filter(isBad).length, kb: bl.size / 1024 };
+    return { nm: nm, n: L.length, bad: bad, kb: r.blob.size / 1024, files: r.count, ver: r.ver, miss: r.miss };
   }
   function aiDone(r) {
-    return '<div style="background:#dcfce7;border:1.5px solid #86efac;border-radius:12px;padding:10px 12px;line-height:2;color:#14532d"><b>✅ فائل ڈاؤن لوڈ ہو گئی</b><div>' + r.n + ' لائنیں (گڑبڑ ' + r.bad + ') · ' + (r.kb > 1024 ? (r.kb / 1024).toFixed(1) + ' MB' : Math.ceil(r.kb) + ' KB') + '</div><div dir="ltr" style="font:700 12px Arial,sans-serif;overflow-wrap:anywhere;text-align:right">' + E(r.nm) + '</div>'
-      + '<div style="color:#334155">اب Claude کی چیٹ میں 📎 دبائیں ← Files / Downloads ← یہی فائل چنیں۔</div>'
+    return '<div style="background:#dcfce7;border:1.5px solid #86efac;border-radius:12px;padding:10px 12px;line-height:2;color:#14532d"><b>✅ مکمل زپ ڈاؤن لوڈ ہو گئی</b><div>📼 ریکارڈ: ' + r.n + ' لائنیں (گڑبڑ ' + r.bad + ')</div><div>📦 ایپ کی تازہ فائلیں: ' + r.files + ' · ورژن <bdi>' + E(r.ver) + '</bdi></div><div>سائز: <bdi>' + (r.kb > 1024 ? (r.kb / 1024).toFixed(1) + ' MB' : Math.ceil(r.kb) + ' KB') + '</bdi></div>'
+      + (r.miss.length ? '<div style="background:#fee2e2;color:#991b1b;border-radius:10px;padding:4px 10px">⚠️ یہ فائلیں نیٹ کی وجہ سے نہیں آئیں: <bdi>' + E(r.miss.join(', ')) + '</bdi> — زپ دوبارہ بنائیں</div>' : '') + '<div dir="ltr" style="font:700 12px Arial,sans-serif;overflow-wrap:anywhere;text-align:right">' + E(r.nm) + '</div>'
+      + '<div style="color:#334155">یہی ایک زپ Claude کی چیٹ میں 📎 سے لگا دیں، ساتھ کچھ اور نہیں لگانا۔</div>'
       + '<a href="' + AI.url + '" download="' + E(r.nm) + '" style="display:block;text-align:center;background:#166534;color:#fff;border-radius:10px;padding:8px;margin-top:6px;font-weight:800;text-decoration:none">⬇️ فائل نہیں آئی؟ دوبارہ ڈاؤن لوڈ کریں</a></div>';
   }
   function aiMsg(h) { var m = $('#recSh [data-l="aim"]'); if (m) m.innerHTML = h; }
   function aiErr(t) { return '<div style="background:#fee2e2;color:#991b1b;border-radius:12px;padding:10px 12px;line-height:1.9">❌ ' + E(t) + '</div>'; }
-  function aiOpen() { AI.day = String(F.day); AI.kind = 'all'; AI.busy = false; modal('<div data-l="aib"></div>'); aiPaint(); }
+  function aiWait() { modal('<h3>🎒 زپ بن رہی ہے</h3><div data-l="aim"><div class="rcem">⏳ پہلے والی زپ بن رہی ہے…</div></div>'); }
+  function aiOpen() { if (AI.busy) return aiWait(); AI.day = String(F.day); AI.kind = 'all'; modal('<div data-l="aib"></div>'); aiPaint(); }
   function aiPaint() {
     var m = $('#recSh [data-l="aib"]'); if (!m || AI.busy) return;
     function bt(g, v, t, s) { var on = AI[g] === v; return '<button data-r="aio" data-g2="' + g + '" data-v="' + v + '" aria-pressed="' + on + '" style="border:2px solid ' + (on ? '#7c3aed' : '#cbd5e1') + ';background:' + (on ? '#7c3aed' : '#fff') + ';color:' + (on ? '#fff' : '#1e293b') + ';border-radius:12px;padding:8px 6px;font:inherit;font-size:15px;font-weight:800;line-height:1.7;cursor:pointer">' + t + (s ? '<small style="display:block;font-weight:400;font-size:12.5px;opacity:.9">' + s + '</small>' : '') + '</button>'; }
@@ -624,7 +629,8 @@
       + (F.snap ? '' : '<div style="font-weight:800;margin:6px 0 4px">📅 کون سا دن؟</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">' + bt('day', '0', 'آج') + bt('day', '1', 'کل') + bt('day', '2', 'پرسوں') + bt('day', '9', 'تینوں دن') + '</div>')
       + '<div style="font-weight:800;margin:12px 0 4px">📜 کون سی لائنیں؟</div><div style="display:grid;gap:6px">' + bt('kind', 'all', '📚 پورا ریکارڈ', 'ٹھیک + گڑبڑ، سب لائنیں') + bt('kind', 'bad', '🚨 صرف گڑبڑ والی', 'ہر ایک کے آگے پیچھے کی حرکتیں ساتھ')
       + (F.L.length && AI.day === String(F.day) ? bt('kind', 'cur', '🔍 جو ابھی سامنے ہیں (' + F.L.length + ')', 'لگے ہوئے فلٹر کے مطابق') : '') + '</div>'
-      + '<button data-r="aigo" style="display:block;width:100%;margin:14px 0 8px;border:0;border-radius:12px;background:#166534;color:#fff;font:inherit;font-size:18px;font-weight:900;padding:11px;cursor:pointer">📥 فائل بنائیں</button><div data-l="aim"></div>';
+      + '<div style="font-size:13px;color:#475569;line-height:1.9;margin-top:10px">زپ میں: 📼 یہ ریکارڈ + 📦 ایپ کی تازہ فائلیں + 📝 Claude کے لیے ہدایت</div>'
+      + '<button data-r="aigo" style="display:block;width:100%;margin:6px 0 8px;border:0;border-radius:12px;background:#166534;color:#fff;font:inherit;font-size:18px;font-weight:900;padding:11px;cursor:pointer">🎒 مکمل زپ بنائیں</button><div data-l="aim"></div>';
   }
   async function aiGo() {
     if (AI.busy) return; var d = +AI.day, k = AI.kind, app = F.app, go = $('#recSh [data-r="aigo"]');
@@ -636,11 +642,15 @@
       if (!DATA.length) throw new Error('اس دن کا کوئی ریکارڈ نہیں ملا');
       var L = k === 'cur' ? F.L : k === 'bad' ? DATA.filter(isBad) : DATA;
       if (!L.length) { aiMsg('<div style="background:#dcfce7;color:#14532d;border-radius:12px;padding:10px 12px;line-height:1.9">✅ اس دن کوئی گڑبڑ والی لائن نہیں — بھیجنا ہو تو «📚 پورا ریکارڈ» چنیں۔</div>'); return; }
-      aiMsg(aiDone(aiFile(L, k)));
-    } catch (e) { aiMsg(aiErr(e.message || 'فائل نہیں بنی')); }
+      aiMsg(aiDone(await aiFile(L, k)));
+    } catch (e) { aiMsg(aiErr(e.message || 'زپ نہیں بنی')); }
     finally { AI.busy = false; if (go) go.disabled = false; }
   }
-  function aiQuick() { if (!F.L.length) return; modal('<h3>💾 فائل</h3><div data-l="aim"></div>'); try { aiMsg(aiDone(aiFile(F.L, 'cur'))); } catch (e) { aiMsg(aiErr(e.message)); } }
+  async function aiQuick() {
+    if (AI.busy) return aiWait(); if (!F.L.length) return;
+    AI.busy = true; modal('<h3>🎒 مکمل زپ</h3><div data-l="aim"><div class="rcem">⏳</div></div>');
+    try { aiMsg(aiDone(await aiFile(F.L, 'cur'))); } catch (e) { aiMsg(aiErr(e.message || 'زپ نہیں بنی')); } finally { AI.busy = false; }
+  }
   /* 👥 HD#471 (مالک کا حکم، 20 دسمبر 2026): «تمام گاہک اصل ناموں کے ساتھ ڈراپ ڈاؤن میں — نام خود ٹائپ نہ کرنا پڑے»۔
      ایپ کی اپنی کلاؤڈ فہرست صرف پڑھنا (FM: shopData/customers + shopData/suppliers، خانہ json؛ SM: چنی دکان کا data/customers + data/suppliers) — کچھ نہیں بدلتا۔
      ساتھ بلیک باکس میں آئے وہ نام بھی جو فہرست میں نہ ہوں۔ 10 منٹ بعد دوبارہ۔ */
