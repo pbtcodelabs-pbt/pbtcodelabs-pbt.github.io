@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ur" dir="rtl"><head><meta charset="utf-8">
 <script>/* 🧭 گھر کا تالا (1 دسمبر 2026، مالک — «AIO کھولو تو ویب سائٹ / مدرسہ کھل جاتا ہے»): سب ایپس ایک ہی پتے پر ہیں، کبھی فون کا Chrome پلے اسٹور ایپ (AIO / MCS) کے اندر دوسرا صفحہ کھول دیتا ہے — ایپ کے اندر غلط صفحہ کھلے تو فوراً اسی ایپ کے صفحے پر واپس؛ PBT#008 (قدم 3): سب TWA پیکج — یہی فہرست help/widget.js کے «ایپ کا تالا» میں بھی */
-(function(){try{var m=(document.referrer||'').match(/^android-app:\/\/([\w.]+)/),H={'com.pbtcodelabs.aiopos':'/AIO/','com.pbtcodelabs.mycityshines':'/MCS/','com.pbtcodelabs.pbtportal':'/agent/','com.pbtcodelabs.aioposdirect':'/AIO-POS-DIRECT/','com.pbtcodelabs.ggkhatabook':'/DG/','com.pbtcodelabs.ggdirect':'/DG/','com.pbtcodelabs.dgkhata':'/DG/','com.pbtcodelabs.sm':'/SM/','com.pbtcodelabs.ma':'/MA/','com.pbtcodelabs.ddl':'/DDL/','io.github.pbtcodelabs_pbt.twa':'/hafiz-musab-app/'};if(m&&H[m[1]]&&location.pathname.toLowerCase().indexOf(H[m[1]].toLowerCase())!==0){var g=H[m[1]]+'index.html';/* PBT#009: AIO کا نیا گھر — جس فون کا ڈیٹا منتقل ہو چکا (aioHomeDone) وہ نئے پتے پر، باقی پرانے /AIO/ پر (ڈیٹا نہ ہلے) */try{if(m[1]==='com.pbtcodelabs.aiopos'&&localStorage.getItem('aioHomeDone'))g='https://pbt-aio-pos.pages.dev/';}catch(e){}location.replace(g);}}catch(e){}})();</script>
+(function(){try{var m=(document.referrer||'').match(/^android-app:\/\/([\w.]+)/),H={'com.pbtcodelabs.aiopos':'/AIO/','com.pbtcodelabs.mycityshines':'/MCS/','com.pbtcodelabs.pbtportal':'/agent/','com.pbtcodelabs.aioposdirect':'/AIO-POS-DIRECT/','com.pbtcodelabs.ggkhatabook':'/DG/','com.pbtcodelabs.ggdirect':'/DG/','com.pbtcodelabs.sm':'/SM/','com.pbtcodelabs.ma':'/MA/','com.pbtcodelabs.ddl':'/DDL/','io.github.pbtcodelabs_pbt.twa':'/hafiz-musab-app/'};if(m&&H[m[1]]&&location.pathname.toLowerCase().indexOf(H[m[1]].toLowerCase())!==0){var g=H[m[1]]+'index.html';/* PBT#009: AIO کا نیا گھر — جس فون کا ڈیٹا منتقل ہو چکا (aioHomeDone) وہ نئے پتے پر، باقی پرانے /AIO/ پر (ڈیٹا نہ ہلے) */try{if(m[1]==='com.pbtcodelabs.aiopos'&&localStorage.getItem('aioHomeDone'))g='https://pbt-aio-pos.pages.dev/';}catch(e){}location.replace(g);}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PBT Code Labs — Urdu & English Apps: POS, Khata, Mandi, Madrasa</title>
 <meta name="description" content="PBT Code Labs کی ایپس: AIO POS بلنگ و اسٹاک، FFPOS، GG Khatabook، سبزی و فروٹ منڈی، دودھ ڈائری، مدرسہ سافٹ ویئر، Hifz Pro اور مزید — انٹرنیٹ کے بغیر بھی۔ آپ کے کاروبار کی ویب سائٹ اور ایپ بھی بناتے ہیں۔ WhatsApp 0320 6793793">
@@ -290,8 +290,9 @@ footer{text-align:center;font:500 12px Poppins;color:#7a8a85;padding:10px 0 14px
 </div>
 <script>
 if(location.pathname==='/')history.replaceState(null,'','/index.html'+location.search+location.hash);
-const APP_VERSION='PBT#009';
-const UPDATE_NOTE='🧭 AIO POS کا تالا اب نئے گھر (pbt-aio-pos.pages.dev) پر — جس فون کا ڈیٹا منتقل ہو چکا وہ سیدھا نئے پتے پر'; // ہر ورژن پر ایک لائن کہ کیا بدلا
+const APP_VERSION='PBT#010';
+const UPDATE_NOTE='📒 جی جی کھاتہ: پرانا DG Khata نام ختم — صرف GG Khata';
+const UPDATE_NOTE_9='🧭 AIO POS کا تالا اب نئے گھر (pbt-aio-pos.pages.dev) پر — جس فون کا ڈیٹا منتقل ہو چکا وہ سیدھا نئے پتے پر'; // ہر ورژن پر ایک لائن کہ کیا بدلا
 document.getElementById('siteVer').textContent=APP_VERSION;
 /* یکساں اپڈیٹ نظام (AIO، منڈی، DDL وغیرہ جیسا): نیا ورژن اترے تو ریت گھڑی والی پٹی، تازہ ہو کر کھلے تو «اپڈیٹ مکمل» */
 if('serviceWorker' in navigator){
