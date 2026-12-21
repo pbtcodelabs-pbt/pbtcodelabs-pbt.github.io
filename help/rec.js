@@ -323,7 +323,7 @@
       + '#recSh .rcerb{margin:4px 10px 0;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:8px;padding:2px 10px;font-size:13px;font-weight:800;line-height:1.8;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#recSh .rcerb .ar{float:left;font-weight:700}'
       + '#recSh .rcerd{margin:4px 10px 0;background:#fff1f2;border:1px solid #fecaca;border-radius:8px;padding:4px 6px;max-height:30vh;overflow-y:auto}#recSh .rcerd .ec{display:inline-block;background:#dc2626;color:#fff;border-radius:999px;padding:1px 10px;margin:3px;font-size:12.5px;font-weight:800;cursor:pointer}'
       + '#recSh.rcbadH .rchd{background:linear-gradient(135deg,#166534,#14532d)}'
-      + '#recSh .rcln.rcdel{background:#faf5ff;border:2px solid #9333ea;border-right-width:7px}#recSh .rcln.rcres{background:#ecfeff;border:2px solid #0891b2;border-right-width:7px}#recSh .rctag{float:left;border-radius:999px;padding:0 10px;font-size:12.5px;font-weight:900;color:#fff;background:#9333ea}#recSh .rcres .rctag{background:#0891b2}'
+      + '#recSh .rcln.rcok{background:#f0fdf4;border:2px solid #16a34a;border-right-width:7px}#recSh .rcln.rcdel{background:#faf5ff;border:2px solid #9333ea;border-right-width:7px}#recSh .rcln.rcres{background:#ecfeff;border:2px solid #0891b2;border-right-width:7px}#recSh .rctag{float:left;border-radius:999px;padding:0 10px;font-size:12.5px;font-weight:900;color:#fff;background:#9333ea}#recSh .rcres .rctag{background:#0891b2}'
       + '#recSh .cdl{color:#7e22ce}#recSh .crs{color:#0e7490}'
       + '#recSh .rccuh{font-weight:800;font-size:15px;padding:4px 2px}#recSh .rccuh small{font-weight:400;color:#64748b;font-size:12px}'
       + '#recSh button.rccu{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;width:100%;text-align:right;background:#fff;color:#0f172a;border:1px solid #e2e8f0;border-radius:12px;padding:8px 12px;margin:5px 0;font:inherit;cursor:pointer}#recSh button.rccu:active{background:#eff6ff}#recSh button.rccu.w{background:#fee2e2;border-color:#f87171;border-right:7px solid #b91c1c}'
@@ -505,10 +505,10 @@
   function isDel(e) { return e.k === 'bl' && /^🗑️/.test(e.x || ''); }   /* 🗑️ بل مٹایا / حذف شدہ بل آیا / فون سے ہٹ گیا */
   function isRes(e) { return e.k === 'bl' && /^↩️/.test(e.x || ''); }   /* ↩️ حذف شدہ بل واپس (FM#644 «بل بحال کریں») */
   function lineHTML(e) {
-    var bb = e.k === 'bl' ? billBad(e) : '', dl = isDel(e), rs = isRes(e);
-    return '<div class="rcln' + (e.w || bb ? ' rcw' : '') + (dl ? ' rcdel' : rs ? ' rcres' : '') + '" data-i="' + E(e.i) + '">' + (dl ? '<span class="rctag">🗑️ بل مٹایا</span>' : rs ? '<span class="rctag">↩️ بل واپس</span>' : '')
+    var bb = e.k === 'bl' ? billBad(e) : '', dl = isDel(e), rs = isRes(e), ok = okOf(e);
+    return '<div class="rcln' + (ok ? ' rcok' : (e.w || bb ? ' rcw' : '')) + (dl ? ' rcdel' : rs ? ' rcres' : '') + '" data-i="' + E(e.i) + '">' + (ok ? '<span class="rctag" style="background:#15803d">✅ منظور شدہ درستی</span>' : dl ? '<span class="rctag">🗑️ بل مٹایا</span>' : rs ? '<span class="rctag">↩️ بل واپس</span>' : '')
       + '<div class="rcm">' + tt(e.t) + ' · 👤 ' + E(e.u || '—') + (e.r ? ' (' + E(RL[e.r] || e.r) + ')' : '') + (e.p ? ' 📞' + E(e.p) : '') + ' · 📱' + E(e.d) + (e.sk && SK[e.sk] ? ' · ' + SK[e.sk] : '') + '</div>'
-      + '<b>' + (KN[e.k] || E(e.k)) + '</b>' + (e.n ? ' <span class="rco" data-r="obj" data-o="' + E(e.o) + '" data-n="' + E(e.n) + '">📜 ' + E(e.n) + '</span>' : '') + '<br>' + E(e.x) + (bb ? '<span class="lderw">🚨 جمع تفریق نہیں ملی: ' + E(bb) + '</span>' : '')
+      + '<b>' + (KN[e.k] || E(e.k)) + '</b>' + (e.n ? ' <span class="rco" data-r="obj" data-o="' + E(e.o) + '" data-n="' + E(e.n) + '">📜 ' + E(e.n) + '</span>' : '') + '<br>' + E(e.x) + (bb ? '<span class="lderw">🚨 جمع تفریق نہیں ملی: ' + E(bb) + '</span>' : '') + (ok ? '<div class="rcm" style="color:#15803d;font-weight:800">✅ ' + E(ok) + '</div>' : '')
       + (e.f || (e.n && /^(cu|sp|bl|py|rc|bk|pb)$/.test(e.k)) ? '<div style="margin-top:4px">' + (e.f ? '<span class="rco" data-r="full" data-i="' + E(e.i) + '">📄 پورا دیکھیں</span>' : '') + (e.f && e.k === 'bl' ? '<span class="rco" data-r="cmp" data-i="' + E(e.i) + '">🔍 ملائیں</span>' : '') + (e.n && /^(cu|sp|bl|py|rc|bk|pb)$/.test(e.k) ? '<span class="rco" data-r="bal" data-n="' + E(e.n) + '">📒 بقایا کا سفر</span>' : '') + '</div>' : '')
       + (e.s ? '<div class="rcm" dir="ltr" style="text-align:right">⚙️ ' + E(e.s) + '</div>' : '') + '</div>';
   }
@@ -521,14 +521,14 @@
       if (F.o && e.o !== F.o) return false;
       if (F.cu && ptyKey(e) !== F.cu) return false;   /* 👤 HD#474: چنا گاہک ہر منظر میں */
       if (F.g === 'bad' && !isBad(e)) return false; if (F.g === 'ok' && isBad(e)) return false;
-      if (F.k === '!' ? !(e.w || (F.badSet || {})[e.i]) : F.k === '~' ? !(e.sk && e.sk !== 'user') : F.k === 'py' ? !/^(py|rc)$/.test(e.k) : F.k === 'bl' ? !/^(bl|pb|bb)$/.test(e.k) : (F.k && F.k !== '@' && e.k !== F.k)) return false;
+      if (F.k === '!' ? !isBad(e) : F.k === '~' ? !(e.sk && e.sk !== 'user') : F.k === 'py' ? !/^(py|rc)$/.test(e.k) : F.k === 'bl' ? !/^(bl|pb|bb)$/.test(e.k) : (F.k && F.k !== '@' && e.k !== F.k)) return false;
       var m = mins(e.t); if (a >= 0 && m < a) return false; if (b >= 0 && m > b) return false;
       if (q && ((e.n || '') + ' ' + (e.x || '') + ' ' + (e.o || '')).toLowerCase().indexOf(q) < 0) return false;
       if (w && ((e.u || '') + ' ' + (e.p || '') + ' ' + (e.r || '') + ' ' + (RL[e.r] || '') + ' ' + (e.d || '')).toLowerCase().indexOf(w) < 0) return false;
       return true;
     });
-    var nw = DATA.filter(function (e) { return e.w; }).length;
-    $('[data-r="st"]', o).innerHTML = '<span class="rclv">● لائیو</span><span>کل ' + DATA.length + ' لائنیں' + (CU ? '' : ' · دکھ رہیں ' + L.length) + '</span>' + (nw ? '<span style="color:#b91c1c;font-weight:700">⚠️ مشکوک ' + nw + '</span>' : '')
+    var nw = DATA.filter(function (e) { return e.w && !okOf(e); }).length, nok = DATA.filter(function (e) { return rawBad(e) && okOf(e); }).length;
+    $('[data-r="st"]', o).innerHTML = '<span class="rclv">● لائیو</span><span>کل ' + DATA.length + ' لائنیں' + (CU ? '' : ' · دکھ رہیں ' + L.length) + '</span>' + (nw ? '<span style="color:#b91c1c;font-weight:700">⚠️ مشکوک ' + nw + '</span>' : '') + (nok ? '<span style="color:#15803d;font-weight:700">✅ منظور شدہ ' + nok + '</span>' : '')
       + (RA[F.app].srv ? (F.snap ? '<span class="rco" data-r="aioch">🧾 ٹکٹ #' + F.snap + ((F.aio && F.aio.snap && F.aio.snap.name) ? ' · ' + E(F.aio.snap.name) : '') + ' — واپس</span>' : (aShop() ? '<span class="rco" data-r="aioch">🏪 ' + E(aShop().n) + ' — بدلیں</span>' + (F.aio && F.aio.live ? '<span class="rco" data-r="aiolv" data-on="0" style="background:#fee2e2;color:#991b1b">🔴 لائیو ' + dt(F.aio.live) + ' تک — بند کریں</span>' : '<span class="rco" data-r="aiolv" data-on="1">⚪ لائیو بند — 3 دن چالو کریں</span>') : '')) : '')
       + (F.app === 'SM' && shopGet() ? '<span class="rco" data-r="shc">🏪 ' + E(shopGet().n) + ' — بدلیں</span>' : '') + (F.at ? '<span>تازہ: ' + hm(F.at) + '</span>' : '') + (F.err ? '<span style="color:#b91c1c">❌ ' + E(F.err) + '</span>' : '');
     drawErr(o);
@@ -555,10 +555,20 @@
   function aiLine(e, tag) {
     var c = {}; Object.keys(e).forEach(function (k) { if (k !== 'L') c[k] = e[k]; });
     return (tag || '') + '[' + dmy(e.t) + ' ' + hm(e.t) + '] ' + (KN[e.k] || e.k).replace(/<[^>]*>/g, '') + ' · ' + (e.n || '') + ' · ' + (e.u || '') + (e.r ? ' (' + (RL[e.r] || e.r) + ')' : '') + ' · فون ' + (e.d || '') + (e.sk ? ' · ذریعہ ' + e.sk : '') + (e.s ? ' · ⚙️ ' + e.s : '')
-      + '\n   ' + (e.x || '') + (isBad(e) ? '\n   🚨 گڑبڑ کیوں: ' + (aiWhy(e) || '—') : '') + '\n   RAW: ' + JSON.stringify(c);
+      + '\n   ' + (e.x || '') + (isBad(e) || (rawBad(e) && !okOf(e)) ? '\n   🚨 گڑبڑ کیوں: ' + (aiWhy(e) || '—') : okOf(e) ? '\n   ✅ منظور شدہ درستی: ' + okOf(e) : '') + '\n   RAW: ' + JSON.stringify(c);
+  }
+  function ctxBlock(e, A, pos) {   /* ایک لائن + اسی گاہک / چیز کی 3 پہلے اور 3 بعد کی حرکتیں */
+    var p = pos[e.i], k = ptyKey(e), nb2 = [];
+    if (p != null) { for (var j = p - 1, m = 0; j >= 0 && m < 3; j--) if ((k && ptyKey(A[j]) === k) || (e.o && A[j].o === e.o)) { nb2.unshift(aiLine(A[j], '   ⬆️ پہلے: ')); m++; }
+      nb2.push(aiLine(e, '▶️ ')); for (var j2 = p + 1, m2 = 0; j2 < A.length && m2 < 3; j2++) if ((k && ptyKey(A[j2]) === k) || (e.o && A[j2].o === e.o)) { nb2.push(aiLine(A[j2], '   ⬇️ بعد: ')); m2++; } }
+    else nb2.push(aiLine(e, '▶️ '));
+    return nb2.join('\n');
   }
   function aiSend(dl) {
-    var L = (F.L || []).slice(0, 600); if (!L.length) return;
+    /* 🩹 HD#478 (مالک کا حکم — رپورٹ میں 227 میں سے صرف 37 گڑبڑ والی آئیں): گڑبڑ والی ہر لائن ضرور (5000 تک)، صاف لائنیں 600 کی حد کے اندر */
+    var FL = F.L || [], LB = FL.filter(isBad).slice(0, 5000), LS = FL.filter(function (e) { return !isBad(e); }).slice(0, Math.max(0, 600 - LB.length)), keep = {};
+    LB.concat(LS).forEach(function (e) { keep[e.i] = 1; });
+    var L = FL.filter(function (e) { return keep[e.i]; }); if (!L.length) return;
     var A = DATA.slice().sort(function (a, b) { return a.t - b.t; }), pos = {}; A.forEach(function (e, i) { pos[e.i] = i; });
     var c = [];
     if (F.day) c.push('دن=' + ({ 1: 'کل', 2: 'پرسوں', 9: 'تینوں دن' })[F.day]); else c.push('دن=آج');
@@ -570,11 +580,7 @@
     if (Object.keys(sum).length) { out.push('== گڑبڑ کی قسمیں (قسم / ذریعہ: گنتی) =='); Object.keys(sum).sort(function (a, b) { return sum[b] - sum[a]; }).forEach(function (k) { out.push('  ' + k + ': ' + sum[k]); }); out.push(''); }
     L.forEach(function (e, n) {
       out.push('==================== #' + (n + 1) + ' ====================');
-      var p = pos[e.i], k = ptyKey(e), nb2 = [];
-      if (p != null) { for (var j = p - 1, m = 0; j >= 0 && m < 3; j--) if ((k && ptyKey(A[j]) === k) || (e.o && A[j].o === e.o)) { nb2.unshift(aiLine(A[j], '   ⬆️ پہلے: ')); m++; }
-        nb2.push(aiLine(e, '▶️ ')); for (var j2 = p + 1, m2 = 0; j2 < A.length && m2 < 3; j2++) if ((k && ptyKey(A[j2]) === k) || (e.o && A[j2].o === e.o)) { nb2.push(aiLine(A[j2], '   ⬇️ بعد: ')); m2++; } }
-      else nb2.push(aiLine(e, '▶️ '));
-      out.push(nb2.join('\n'));
+      out.push(ctxBlock(e, A, pos));
     });
     var txt = out.join('\n'), nm = 'blackbox-' + F.app + '-' + ({ 0: 'aaj', 1: 'kal', 2: 'parson', 9: '3din' })[F.day] + '-' + (F.g || 'all') + '-' + Date.now().toString(36) + '.txt';
     var fl = null; try { fl = new File([txt], nm, { type: 'text/plain' }); } catch (y) {}
@@ -607,7 +613,20 @@
     try { await C.busy; } finally { C.busy = null; }
   }
   function cmGet(k) { var C = CM[cmKey(F.app)]; return C ? C.L.filter(function (x) { return x.k === k; })[0] || null : null; }
-  function isBad(e) { return !!(e.w || (F.badSet || {})[e.i]); }
+  /* ✅ HD#478 (مالک کا حکم، 21 دسمبر 2026 — ہیلپ ڈیسک #821): مالک کی منظوری سے کی گئی ایک بار والی درستی لال نہیں — «✅ منظور شدہ درستی»، گڑبڑ میں نہیں گنی جاتی۔
+     آئندہ FM#645 سے ایپ خود لائن پر ok لکھتی ہے؛ پرانی لائنیں (بلیک باکس کبھی بدلا نہیں جاتا) یہاں کی فہرست OKFIX سے پہچانی جاتی ہیں۔ */
+  var OKFIX = [
+    { a: 'FM', s: /(^|← )fix808\b/, t: 'FM#640 (#808) — مالک کی منظوری سے کینسل بلوں کا فالتو سٹاک ہٹایا' },
+    { a: 'FM', s: /adminVoidBill/, t0: 1797759900000, t1: 1797760800000, t: '20/12 دوپہر 2:47 کے کینسل بلوں کا فالتو سٹاک — FM#640 (#808) سے درست ہو چکا' },
+    { a: 'FM', k: 'al', s: /_syncSetBase/, t0: 1797759900000, t1: 1797760800000, t: 'دوسرے فون کا وقتی ملاپ — FM#640 (#808) سے درست ہو چکا' }
+  ];
+  function okOf(e, a) {
+    if (!e) return ''; if (e.ok) return typeof e.ok === 'string' ? e.ok : 'منظور شدہ درستی'; a = a || F.app;
+    for (var i = 0; i < OKFIX.length; i++) { var x = OKFIX[i]; if (x.a !== a || (x.k && e.k !== x.k) || (x.t0 && !(e.t >= x.t0 && e.t <= x.t1)) || !x.s.test(e.s || '')) continue; return x.t; }
+    return '';
+  }
+  function rawBad(e) { return !!(e.w || e.k === 'al' || (e.k === 'bl' && billBad(e))); }
+  function isBad(e) { return !!(e.w || (F.badSet || {})[e.i]) && !okOf(e); }
   function csList() {
     var C = CM[cmKey(F.app)], M = (C && C.L) || [], seen = {}, cu = [], su = [];
     M.forEach(function (x) { if (seen[x.k]) return; seen[x.k] = 1; (x.sup ? su : cu).push(x); });
@@ -878,7 +897,7 @@
   }
   function scan() {
     var S = { lines: [], items: [] }, set = {};
-    DATA.forEach(function (e) { if (e.w || e.k === 'al' || (e.k === 'bl' && billBad(e))) { S.lines.push(e.i); set[e.i] = 1; } });
+    DATA.forEach(function (e) { if (rawBad(e) && !okOf(e)) { S.lines.push(e.i); set[e.i] = 1; } });
     var sv = { D: LG.D, rng: LG.rng };
     if (!RA[F.app].srv && F.day !== 9) try { LG.D = DATA.slice().sort(function (a, b) { return a.t - b.t; }); LG.rng = String(F.day);   /* HD#470: تینوں دن اکٹھے ہوں تو چیز وار جانچ نہیں (دن ملے ہوئے) */
       ldItems().forEach(function (x) { var q = ldRun(x.k).errs.filter(function (z) { return !z.bm; }); if (q.length) S.items.push({ k: x.k, n: x.n, c: q.length, why: q[0].why }); });   /* بل کی جمع تفریق اوپر «لال لائنیں» میں پہلے سے — ہر چیز میں دوبارہ نہیں */ }
@@ -1132,5 +1151,34 @@
   var pushed = false;
   function close(fromPop) { clearInterval(timer); var o = $('#recSh'); if (o) o.remove(); if (pushed && fromPop !== true) { pushed = false; try { history.back(); } catch (e) {} } pushed = false; }
   window.addEventListener('popstate', function () { if ($('#recSh')) close(true); });
+  /* 📼 HD#478 (مالک کا پکا حکم، 21 دسمبر 2026 — ہیلپ ڈیسک #821: «بٹن نہیں، خودکار نظام»): فروٹ منڈی / سبزی منڈی کے ہر مسئلے (AUTO-CRASH ہو یا گاہک کی شکایت)
+     کے ساتھ بلیک باکس کی گڑبڑ والی لائنیں خود — ٹکٹ کھولتے ہی ٹکٹ میں، اور ہر گٹھڑی (فری / پیڈ Claude) میں blackbox/<نمبر>.txt۔
+     دن: کریش = ٹکٹ والا دن؛ گاہک کی شکایت = ٹکٹ کا دن + پچھلے 2 دن (جتنے بلیک باکس میں ہوں)۔ صرف پڑھنا؛ اسی فون کا بلیک باکس لاگ اِن چاہیے۔
+     جواب: { n, ok, days, text } — لاگ اِن نہ ہو / سبزی منڈی کی دکان نہ چنی ہو تو { n: 0, err } */
+  var BADC = {};
+  window.PBTRecBad = async function (app, t, crash) {
+    app = app === 'SM' ? 'SM' : 'FM';
+    var t0 = +t || Date.now(), nd = crash ? 1 : 3, days = [];
+    for (var i = 0; i < nd; i++) { var dk = dayKey(t0 - i * 864e5); if (Date.now() - (t0 - i * 864e5) < 3.2 * 864e5 || i === 0) days.push(dk); }
+    var ck = app + '|' + (app === 'SM' ? ((shopGet() || {}).p || '') : '') + '|' + days.join(',');
+    var c0 = BADC[ck]; if (c0 && Date.now() - c0.at < 120000) return c0.r;
+    if (!tk(app)) return { n: 0, err: 'اس فون میں ' + RA[app].name + ' کے بلیک باکس کا لاگ اِن نہیں (📼 بلیک باکس ایک بار کھول کر لاگ اِن کریں)' };
+    if (app === 'SM' && !shopGet()) return { n: 0, err: 'سبزی منڈی: بلیک باکس میں دکان نہیں چنی' };
+    var all = [];
+    for (var d = 0; d < days.length; d++) { var x = await load(app, days[d]); if (x === null) return { n: 0, err: 'بلیک باکس کا لاگ اِن ختم — 📼 دوبارہ کھولیں' }; if (Array.isArray(x)) all = all.concat(x); }
+    all = uniq(all); var A = all.slice().sort(function (a, b) { return a.t - b.t; }), pos = {}; A.forEach(function (e, n) { pos[e.i] = n; });
+    var sv = F.app; F.app = app;
+    try {
+      var B = A.filter(function (e) { return rawBad(e) && !okOf(e, app); }), nok = A.filter(function (e) { return rawBad(e) && okOf(e, app); }).length;
+      var sum = {}; B.forEach(function (e) { var k = (e.k || '?') + ' / ' + (e.s || e.sk || '—'); sum[k] = (sum[k] || 0) + 1; });
+      var out = ['📼 بلیک باکس — خودکار گڑبڑ والی لائنیں (HD#478)', 'ایپ: ' + RA[app].name + (app === 'SM' && shopGet() ? ' · دکان ' + shopGet().n : ''), 'دن: ' + days.map(function (k) { return k.slice(6, 8) + '/' + k.slice(4, 6); }).join('، '),
+        'کل لائنیں ' + A.length + ' · 🚨 گڑبڑ ' + B.length + (nok ? ' · ✅ منظور شدہ درستی ' + nok + ' (نیچے نہیں)' : ''), ''];
+      if (B.length) { out.push('== گڑبڑ کی قسمیں (قسم / ذریعہ: گنتی) =='); Object.keys(sum).sort(function (a, b) { return sum[b] - sum[a]; }).forEach(function (k) { out.push('  ' + k + ': ' + sum[k]); }); out.push(''); }
+      else out.push('✅ ان دنوں میں کوئی گڑبڑ والی لائن نہیں');
+      B.slice(-3000).forEach(function (e, n) { out.push('==================== #' + (n + 1) + ' ===================='); out.push(ctxBlock(e, A, pos)); });
+      var r = { n: B.length, ok: nok, days: days, text: out.join('\n') };
+      BADC[ck] = { at: Date.now(), r: r }; return r;
+    } finally { F.app = sv; }
+  };
   window.recOpen = function (app, opt) { var na = app && RA[app] ? app : F.app; if (na !== F.app) { F.cu = ''; F.ct = ''; F.k = RA[na].srv ? '' : '@'; } F.app = na; if (F.app === 'AIO' && F.k === '@') F.k = ''; if (F.app === 'AIO') F.snap = (opt && +opt.no) || 0; var m0 = $('#recSh .rcmd'); if (m0) m0.remove(); if (!$('#recSh') && !pushed) { try { history.pushState({ pbtrec: 1 }, ''); pushed = true; } catch (e) {} } shell(); refresh(true); clearInterval(timer); timer = setInterval(function () { if ($('#recSh') && !document.hidden && (F.day === 0 || F.day === 9) && !$('#recSh .rcmd')) refresh(false); }, 20000); };
 })();
