@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#478';
+const APP_VERSION = 'HD#479';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '📼 بلیک باکس خودکار: فروٹ منڈی / سبزی منڈی کے ہر مسئلے (کریش ہو یا گاہک کی شکایت) کے ساتھ گڑبڑ والی لائنیں خود جڑتی ہیں — ٹکٹ کھولتے ہی اوپر ڈبہ (⬇️ فائل) اور ہر فری / پیڈ Claude گٹھڑی میں blackbox/ فائل؛ کوئی بٹن نہیں · ✅ منظور شدہ درستی (fix808) اب سبز، گڑبڑ میں نہیں گنی جاتی · رپورٹ کی فائل میں اب ساری گڑبڑ والی لائنیں (پہلے 600 کی حد سے کٹ جاتی تھیں)۔';
+const UPDATE_NOTE = '🔗 ہر ایپ کی «📱 Other Apps» فہرست میں اب ہر دوسری ایپ کے ساتھ شیئر بٹن — اسی ایپ کا Google Play / ویب لنک واٹس ایپ وغیرہ پر کسی کو بھیجیں (فروٹ منڈی میں شیئر نہیں، پہلے والا حکم)۔';
+const UPDATE_NOTE_478 = '📼 بلیک باکس خودکار: فروٹ منڈی / سبزی منڈی کے ہر مسئلے (کریش ہو یا گاہک کی شکایت) کے ساتھ گڑبڑ والی لائنیں خود جڑتی ہیں — ٹکٹ کھولتے ہی اوپر ڈبہ (⬇️ فائل) اور ہر فری / پیڈ Claude گٹھڑی میں blackbox/ فائل؛ کوئی بٹن نہیں · ✅ منظور شدہ درستی (fix808) اب سبز، گڑبڑ میں نہیں گنی جاتی · رپورٹ کی فائل میں اب ساری گڑبڑ والی لائنیں (پہلے 600 کی حد سے کٹ جاتی تھیں)۔';
 const UPDATE_NOTE_477 = '🩹 بلیک باکس: «🤖 Claude کو بھیجیں» اب رپورٹ متن کی شکل میں شیئر کرتا ہے (پہلے Claude ایپ میں خالی فائل پہنچتی تھی) · ساتھ نیا «💾 فائل» بٹن — پوری رپورٹ فون میں محفوظ، چیٹ میں 📎 سے لگائیں۔';
 const UPDATE_NOTE_476 ='📦 بلیک باکس: کالی پٹی پر «کلاؤڈ ڈبے ناپے جا رہے ہیں…» اب رکا نہیں رہتا — ساتھ گنتی (کتنے ڈبے · کتنے MB) چلتی ہے؛ لاگ اِن پرانا ہو یا نیٹ آہستہ ہو تو صاف لال پیغام، دبانے سے دوبارہ ناپ۔ · پچھلا: 🔍 «گڑبڑ / صاف» دباتے ہی اوپر کے بٹن چھپ کر پورا صفحہ لائنوں کا («⚙️ فلٹر / بٹن دکھائیں» سے واپس) · نیا «🤖 Claude کو بھیجیں» — لگے فلٹر کی سب لائنیں، ہر ایک کا اگلا پچھلا ریکارڈ، گڑبڑ کی وجہ اور اندر کی پوری تفصیل ایک فائل میں، فون کے شیئر سے سیدھا Claude ایپ کو۔';
 const UPDATE_NOTE_474 = '🎨 بلیک باکس: گاہک / بیوپاری کا نیا رنگ دار ڈراپ ڈاؤن (ہر نام اور بقایا ایک لائن میں) · «🚨 گڑبڑ والی لائنیں» اور «✅ صاف لائنیں» بٹن — چنے گاہک اور دن کے ساتھ · ہر لگے فلٹر کے ساتھ ✖ · گڑبڑ والی لائنیں گہری لال۔';
