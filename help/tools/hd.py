@@ -120,6 +120,8 @@ def cmd_list(tok, everything, urgent_only=False):
         own = i.get('uid') == OWNER_UID
         if not everything and i.get('hold') in ('later', 'info', 'draft'):   # HD0511TH046 / HD0511TH051 (draft = مالک کی یادداشت): مالک نے ایک طرف رکھا / گاہک سے تفصیل کا انتظار — کام نہیں
             continue
+        if not everything and i.get('type') == 'sug':   # HD#480 (#822): گاہک کی تجویز — مالک خود «💡 تجاویز» میں دیکھتے ہیں، کام کی فہرست میں نہیں
+            continue
         if urgent_only and not i.get('urgent'):   # HD0511TH051: مالک کا اپنا مسئلہ بھی صرف ⚡ پر (ڈرافٹ / اگلا جائزہ نہیں)
             continue
         print(json.dumps({k: i.get(k) for k in ('no', 'id', 'app', 'type', 'status', 'hold', 'ver', 'lang', 'shots', 'audio', 'pr', 'urgent', 'stage')}

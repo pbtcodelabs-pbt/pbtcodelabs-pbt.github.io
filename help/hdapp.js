@@ -35,9 +35,16 @@
     /* HD0112TU257 (مالک کا حکم): ہیلپ ڈیسک کا اپنا صفحہ — مالک کو ہیلپ ڈیسک کے سب مسئلے (کسی بھی فون / چیٹ سے لکھے) */
     const mine = (APPID === 'HD' && Store.isOwner() ? ISSUES.filter(i => !i.arch) : myList()).filter(i => i.app === APPID && i.type !== 'ask');
     const have = new Set(mine.map(i => i.id));
-    const gh = ghostSent(APPID).filter(g => !have.has(g.id) && g.type !== 'ask').map(g => Object.assign({ status: 'new' }, g));
-    return [...mine, ...gh].sort((a, b) => (stRank[stOf(a)] - stRank[stOf(b)]) || (b.created - a.created));
+    const gh = ghostSent(APPID).filter(g => !have.has(g.id) && g.type !== 'ask' && g.type !== 'sug').map(g => Object.assign({ status: 'new' }, g));
+    return [...mine.filter(i => i.type !== 'sug'), ...gh].sort((a, b) => (stRank[stOf(a)] - stRank[stOf(b)]) || (b.created - a.created));
   }
+  /* HD#480 (ہیلپ ڈیسک #822، مالک کا حکم): 💡 تجویز / رائے — مسئلوں سے بالکل الگ (قسم `sug`)؛ گاہک کو صرف اپنی تجاویز + جواب (تصویر / آواز سمیت) */
+  function sugList() {
+    const S = (typeof SUGS !== 'undefined' ? SUGS : []).filter(i => i.app === APPID && (i.dev === DEV || (APPID === 'HD' && Store.isOwner())) && !i.sugArc), have = new Set(S.map(i => i.id));
+    const gh = ghostSent(APPID).filter(g => g.type === 'sug' && !have.has(g.id)).map(g => Object.assign({ status: 'new' }, g));
+    return [...S, ...gh].sort((a, b) => b.created - a.created);
+  }
+  const rmedHTML = i => (Array.isArray(i.rmed) && i.rmed.length) ? `<div class="rmd">${i.rmed.map(x => x && x.k === 'img' ? `<img src="${esc(x.d)}" alt="" data-m="rmView">` : x && x.k === 'audio' ? `<audio controls src="${esc(x.d)}"></audio>` : '').join('')}</div>` : '';
   function me() {
     const P = new URLSearchParams(location.search), m = ls.get('me', {}) || {};
     return { name: (P.get('name') || m.name || '').trim(), phone: normPhone(P.get('phone') || m.phone || '') };
@@ -197,7 +204,7 @@
   const UR = () => LANG !== 'en';
   const L = (u, e) => UR() ? u : e;
   const stL = st => ({ 'Pending': L('زیرِ التوا', 'Pending'), 'Under Review': L('جائزہ جاری', 'Under Review'), 'Solved': L('حل شدہ', 'Solved') }[st]);
-  const tyL = i => i.type === 'idea' ? L('مشورہ', 'Suggestion') : L('مسئلہ', 'Problem');
+  const tyL = i => i.type === 'sug' ? '💡 ' + L('تجویز', 'Suggestion') : i.type === 'idea' ? L('مشورہ', 'Suggestion') : L('مسئلہ', 'Problem');
   const isNewRep = i => { try { const seen = ls.get('seen', {}) || {}; return !!(seen[i.id] && typeof sig === 'function' && seen[i.id] !== sig(i)); } catch (e) { return false; } };
   function extras() {
     const E = !UR(); let qs = [], oth = [];
@@ -223,7 +230,7 @@
       <div class="h"><span class="id">${hid(i.no)}</span><span class="ty2">${tyL(i)}</span>${isNewRep(i) ? `<em class="nr">🔔 ${L('نیا جواب', 'New reply')}</em>` : ''}<span class="st">${stL(st)}</span></div>
       <div class="acts">${acts}<button type="button" class="ab" data-m="open" data-id="${esc(i.id)}">📄 ${L('تفصیل / شیئر', 'Details / share')}</button></div>
       <div class="bd" data-m="open" data-id="${esc(i.id)}">${urSpan(subjOf(i), 'sj')}${body && body !== subjOf(i) ? `<div class="tx2${hasUr(body) ? ' ur' : ''}" dir="auto">${richOf(i, true) || esc(body)}</div>` : ''}</div>
-      ${i.reply ? `<div class="rp${hasUr(i.reply) ? ' ur' : ''}" dir="auto"><b>💬 ${L('جواب', 'Reply')}:</b> ${esc(i.reply)}</div>` : ''}
+      ${i.reply ? `<div class="rp${hasUr(i.reply) ? ' ur' : ''}" dir="auto"><b>💬 ${L('جواب', 'Reply')}:</b> ${esc(i.reply)}</div>` : ''}${rmedHTML(i)}
       <div class="dtl">📅 ${dt(i.created)}${g === 'done' && i.doneAt ? ' · ✅ ' + dt(i.doneAt) : ''}</div></div>`;
   }
   function view() {
@@ -232,17 +239,20 @@
     const needWho = !who.name || !(typeof phoneOk === 'function' ? phoneOk(who.phone) : who.phone);
     if (needWho && !M.name && !M.phone) { M.name = who.name; M.phone = who.phone; }
     const E = M.err, tab = M.tab || 'new';
+    const SG = sugList();
     const T_ = (k, ic, t, n) => `<button type="button" class="tb2 ${tab === k ? 'on' : ''} t-${k}" data-m="tab" data-t="${k}"><span>${ic}</span><b>${t}</b>${n != null ? `<i>${n}</i>` : ''}</button>`;
     const SUB = M.sending ? '⏳ ' + L('بھیج رہے ہیں…', 'Submitting…') : '✔ ' + L('بھیجیں', 'Submit') + ((drMine().length + (curFilled() ? 1 : 0)) > 1 ? ' (' + drNo(drMine().length + (curFilled() ? 1 : 0)) + ')' : ''); // HD0512SA321 (#565): اوپر والے بھیجیں بٹن کے لیے
     let main;
     if (tab === 'new') main = `<section class="card" id="mhdForm">
     ${needWho ? `<div class="nm"><div><div class="lb">${L('آپ کا نام', 'Your name')}</div><input class="in ${E.name ? 'bad' : ''}" id="mhdName" value="${esc(M.name)}" dir="auto"></div><div><div class="lb">${L('موبائل نمبر', 'Mobile number')}</div><input class="in ${E.phone ? 'bad' : ''}" id="mhdPhone" inputmode="tel" value="${esc(M.phone)}"></div></div><div class="er ${E.name || E.phone ? 'on' : ''}">${L('نام اور درست موبائل نمبر لکھیں', 'Please write your name and a correct mobile number')}</div>` : ''}
-    <button type="button" class="vfNew" data-m="vfOpen" ${M.sending ? 'disabled' : ''}><span class="vfPl">＋</span><b>${L('نیا مسئلہ لکھیں', 'Write a new problem')}</b></button>
+    <button type="button" class="vfNew" data-m="vfBug" ${M.sending ? 'disabled' : ''}><span class="vfPl">＋</span><b>${L('نیا مسئلہ لکھیں', 'Write a new problem')}</b></button>
+    <button type="button" class="vfSug" data-m="vfSug" ${M.sending ? 'disabled' : ''}><span>💡</span><b>${L('ایپ کی بہتری کے لیے میری تجویز', 'My suggestion to improve the app')}</b><small>${L('نیا خیال، رائے یا مشورہ — تصویر / اسکرین شاٹ کے ساتھ', 'A new idea, opinion or advice — with a picture / screenshot')}</small></button>
     ${drMine().length ? `<div class="tl" style="justify-content:center">${drChips()}</div>` : ''}
-    ${curFilled() ? `<div class="vfPv" data-m="vfOpen" dir="auto">${esc(String(M.text || '').trim().slice(0, 160)) || '🖼️'}</div>${M.shots.length ? `<div class="th vfTh" id="mhdTh">${shotsHTML()}</div>` : ''}` : ''}
+    ${curFilled() ? `<div class="vfPv" data-m="vfOpen" dir="auto">${M.type === 'sug' ? '💡 ' : ''}${esc(String(M.text || '').trim().slice(0, 160)) || '🖼️'}</div>${M.shots.length ? `<div class="th vfTh" id="mhdTh">${shotsHTML()}</div>` : ''}` : ''}
     <div class="er ${E.text || E.subj ? 'on' : ''}">${L('تفصیل لکھیں', 'Please write the details')}</div>
     ${curFilled() || drMine().length ? `<div class="bt b3"><button type="button" class="sm" data-m="submit" ${M.sending ? 'disabled' : ''}>${M.sending ? '⏳ ' + L('بھیج رہے ہیں…', 'Submitting…') : '✔ ' + L('بھیجیں', 'Submit') + ((drMine().length + (curFilled() ? 1 : 0)) > 1 ? ' (' + drNo(drMine().length + (curFilled() ? 1 : 0)) + ')' : '')}</button><button type="button" class="pl" data-m="vfOpen" ${M.sending ? 'disabled' : ''}>✏️ ${L('کھولیں', 'Open')}</button><button type="button" class="cx" data-m="cancel">✕ ${L('منسوخ', 'Cancel')}</button></div>` : ''}
   </section>`;   /* HD#352 (#629): «سوالات» / «حل شدہ سوالات» / نیچے کی سطر ختم — اسکرین کم سکرول */
+    else if (tab === 'sug') main = `<div class="wm">💡 ${L('آپ کی تجاویز اور ان کے جواب — شکریہ! آپ کی رائے سے ایپ بہتر ہوتی ہے۔', 'Your suggestions and our replies — thank you! Your ideas make the app better.')}</div><div class="ls2">${SG.length ? SG.map(card).join('') : `<div class="em">${L('ابھی کوئی تجویز نہیں', 'No suggestion yet')}</div>`}</div>`;
     else { const LL = Ls.filter(i => grp(i) === tab);
       main = `${tab === 'sent' && LL.length ? `<div class="wm">⏳ ${sentMsg()}</div>` : ''}<div class="ls2">${LL.length ? LL.map(card).join('') : `<div class="em">${{ sent: L('کوئی بھیجا گیا مسئلہ انتظار میں نہیں', 'Nothing waiting'), work: L('ابھی کسی پر کام جاری نہیں', 'Nothing in progress'), done: L('ابھی کوئی حل شدہ نہیں', 'Nothing solved yet') }[tab]}</div>`}</div>`; }
     return `<div class="mhd ${UR() ? 'rtl' : ''}">
@@ -250,7 +260,7 @@
   <div class="sr"><span>🔎</span><div class="bx2"><b>HD-</b><input id="mhdQ" type="text" inputmode="numeric" autocomplete="off" placeholder="${L('ٹچ کریں — اپنے مسئلے نیچے', 'Tap — your problems below')}" value="${esc(M.q)}"></div><button type="button" data-m="qx" id="mhdQx" style="display:${M.q ? 'block' : 'none'}">✕</button></div>
   <div class="sg" id="mhdSug">${sug()}</div>
   <div class="ls2" id="mhdRes">${results()}</div>
-  <div id="mhdBody" style="display:${M.q ? 'none' : 'block'}"><div class="tabs2">${T_('new', '✏️', L('نیا', 'New'))}${T_('sent', '📨', L('بھیجے گئے', 'Sent'), C.sent)}${T_('work', '🛠️', L('کام جاری', 'In progress'), C.work)}${T_('done', '✅', L('حل شدہ', 'Solved'), C.done)}</div>
+  <div id="mhdBody" style="display:${M.q ? 'none' : 'block'}"><div class="tabs2">${T_('new', '✏️', L('نیا', 'New'))}${T_('sent', '📨', L('بھیجے گئے', 'Sent'), C.sent)}${T_('work', '🛠️', L('کام جاری', 'In progress'), C.work)}${T_('done', '✅', L('حل شدہ', 'Solved'), C.done)}${SG.length ? T_('sug', '💡', L('تجاویز', 'Ideas'), SG.length) : ''}</div>
   ${main}</div></div>`;   /* HD#352 (#629): نیچے کا فوٹر بھی ختم */
   }
 
@@ -258,7 +268,9 @@
   function ov(html) { let o = document.getElementById('mhdOv'); if (!o) { o = document.createElement('div'); o.id = 'mhdOv'; document.body.appendChild(o); o.addEventListener('click', e => { if (e.target === o) close(); }); } o.className = UR() ? 'rtl' : ''; o.innerHTML = `<div class="bx">${html}</div>`; }
   function close() { const o = document.getElementById('mhdOv'); if (o) o.remove(); M.det = null; }
   /* HD2911SU235: 24 گھنٹے والا پیغام (پاپ اپ اور «بھیجے گئے») */
-  const waitMsg = idea => idea
+  const waitMsg = idea => idea === 'sug'
+    ? L('آپ کی تجویز ہمیں مل گئی — بہت شکریہ! ہم اسے غور سے دیکھیں گے اور جواب یہیں «💡 تجاویز» میں ملے گا۔', 'We have received your suggestion — thank you very much! We will look at it carefully and the reply will appear here in «💡 Ideas».')
+    : idea
     ? L('آپ کا مشورہ ہمارے لیے بہت اہم ہے۔ ہم باری کے مطابق جلد از جلد اسے دیکھیں گے۔ زیادہ سے زیادہ 24 گھنٹے لگ سکتے ہیں۔', 'Your suggestion is very important to us. We will review it in turn as soon as possible. It may take up to 24 hours.')
     : L('آپ کا مسئلہ ہمارے لیے بہت اہم ہے۔ ہم باری کے مطابق جلد از جلد حل کرنے کی کوشش کریں گے۔ زیادہ سے زیادہ 24 گھنٹے لگ سکتے ہیں۔', 'Your problem is very important to us. We will try to solve it in turn as soon as possible. It may take up to 24 hours.');
   const sentMsg = () => L('آپ کے مسائل اور مشورے ہمارے لیے بہت اہم ہیں۔ ہم باری کے مطابق جلد از جلد حل کرنے کی کوشش کریں گے۔ زیادہ سے زیادہ 24 گھنٹے لگ سکتے ہیں۔', 'Your problems and suggestions are very important to us. We will try to solve them in turn as soon as possible. It may take up to 24 hours.');
@@ -307,7 +319,7 @@
       <div class="fb"><button type="button" class="b1" data-m="close">${L('ٹھیک ہے', 'Okay')}</button></div>`);
   }
   async function detail(id) {
-    const i = list().find(x => x.id === id); if (!i) return;
+    const i = list().concat(sugList()).find(x => x.id === id); if (!i) return;
     M.det = { i, shots: [] };
     try { if (typeof sig === 'function') rememberMine(i.id, sig(i)); } catch (e) {}
     const draw = () => { const st = stOf(i), done = i.status === 'done' || i.status === 'dup', A = (k, t, c) => `<button type="button" class="${c}" data-act="${k}" data-id="${esc(i.id)}">${t}</button>`;
@@ -317,7 +329,7 @@
       <tr><td>${L('عنوان', 'Subject')}</td><td dir="auto" class="${hasUr(subjOf(i)) ? 'urt' : ''}">${esc(subjOf(i))}</td></tr><tr><td>${L('قسم', 'Help Type')}</td><td>${tyL(i)}</td></tr>
       <tr><td>${L('حالت', 'Status')}</td><td><span class="st ${st.split(' ')[0]}">${stL(st)}</span></td></tr>
       <tr><td>${L('تفصیل', 'Details')}</td><td class="tx${hasUr(bodyOf(i)) ? ' urt' : ''}" dir="auto">${richOf(i, true) || esc(bodyOf(i))}</td></tr>
-      <tr><td>${L('جواب', 'Reply')}</td><td class="tx${hasUr(i.reply) ? ' urt' : ''}" dir="auto">${i.reply ? esc(i.reply) : '⏳ ' + L('ابھی جواب نہیں آیا', 'No reply yet')}</td></tr></table>
+      <tr><td>${L('جواب', 'Reply')}</td><td class="tx${hasUr(i.reply) ? ' urt' : ''}" dir="auto">${i.reply ? esc(i.reply) : '⏳ ' + L('ابھی جواب نہیں آیا', 'No reply yet')}${rmedHTML(i)}</td></tr></table>
       ${!i._loc && !done && typeof custProgress === 'function' ? `<div class="pg">${custProgress(i)}</div>` : ''}
       ${M.det.shots.length ? `<div class="shots">${M.det.shots.map((d, k) => `<img src="${d}" alt="" data-m="shotView" data-k="${k}">`).join('')}</div>` : ''}
       <div class="fb f3 ac">${A('cpIssue', '📋 ' + L('کاپی', 'Copy'), 'b3')}${!i._loc && !done ? A('edIssue', '✏️ ' + L('ایڈٹ / مزید لگائیں', 'Edit / add'), 'b3') : ''}${i.status === 'new' && !i._loc ? A('withdraw', '↩ ' + L('واپس لیں', 'Withdraw'), 'b4') : ''}${A('delMine', '🗑 ' + L('حذف کریں', 'Delete'), 'b4')}${done && !(typeof roPending === 'function' && roPending(i)) ? A(typeof reopenAsk === 'function' ? 'reopen' : 'resend', '🔁 ' + L('دوبارہ کھولیں — حل نہیں ہوا', 'Reopen — not solved'), 'b5') : ''}</div>
@@ -468,7 +480,7 @@
       }
       M.sending = false; redraw(true);
       const last = sent[sent.length - 1];
-      okPop(last.r.no, sent.length > 1 ? L(drNo(sent.length) + ' مسئلے ایک ساتھ', sent.length + ' requests together') : last.d.subj, last.d.type === 'idea', sent.map(x => x.r.no));
+      okPop(last.r.no, sent.length > 1 ? L(drNo(sent.length) + ' مسئلے ایک ساتھ', sent.length + ' requests together') : last.d.subj, last.d.type === 'sug' ? 'sug' : last.d.type === 'idea', sent.map(x => x.r.no));
     } catch (e) {
       M.sending = false; redraw();
       toast(sent.length ? '⚠️ ' + L(drNo(sent.length) + ' چلے گئے، باقی محفوظ ہیں — دوبارہ «بھیجیں» دبائیں۔ ', sent.length + ' sent, the rest are kept — press Submit again. ') + (e.message || e) : '⚠️ Could not submit — please check the internet and try again (' + (e.message || e) + ')', 4500);
@@ -490,6 +502,8 @@
     if (m === 'qpick') { sync(); M.q = String(b.dataset.no || ''); M.qf = false; redraw(true); return; }
     if (m === 'tab') { sync(); M.tab = b.dataset.t; redraw(true); window.scrollTo(0, 0); return; }
     if (m === 'ty') { sync(); M.type = b.dataset.t; M.err.type = false; redraw(); }
+    else if (m === 'vfBug' || m === 'vfSug') { sync(); M.type = m === 'vfSug' ? 'sug' : 'bug'; M.err.type = false; vfOpen(); }
+    else if (m === 'rmView') { if (window.PBTShotEdit) PBTShotEdit.view(b.getAttribute('src')); }
     else if (m === 'clip') { const cm = document.getElementById('mhdClipM'); if (cm) cm.classList.toggle('on'); }
     else if (m === 'gal' || m === 'pic') pick('image/*');
     else if (m === 'cam') pick('image/*', true);
@@ -542,7 +556,11 @@
     const s = document.createElement('style'); s.id = 'vfCss';
     s.textContent = `
 .mhd .vfNew{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:118px;border:0;border-radius:20px;background:linear-gradient(180deg,#16a34a,#0e7a3c);color:#fff;box-shadow:0 5px 0 #065c2b,0 10px 20px rgba(6,92,43,.25);margin:6px 0 10px;font-family:inherit}
-.mhd .vfNew:active{transform:translateY(3px);box-shadow:0 2px 0 #065c2b}.mhd .vfNew[disabled]{opacity:.6}
+.mhd .vfNew:active{transform:translateY(3px);box-shadow:0 2px 0 #065c2b}
+.mhd .vfSug{width:100%;display:flex;flex-direction:column;align-items:center;gap:0;border:2px dashed #f59e0b;border-radius:18px;background:linear-gradient(180deg,#fffbeb,#fef3c7);color:#92400e;padding:8px 10px;margin:0 0 10px;cursor:pointer}
+.mhd .vfSug span{font-size:26px;line-height:1.1}.mhd .vfSug b{font-size:19px;font-family:Noori,'Jameel Noori Nastaleeq',serif;line-height:1.8}.mhd .vfSug small{font-size:12px;color:#a16207}.mhd .vfSug[disabled]{opacity:.6}
+.mhd .rmd,#mhdOv .rmd{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.mhd .rmd img,#mhdOv .rmd img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid #e5e7eb;cursor:zoom-in}.mhd .rmd audio,#mhdOv .rmd audio{width:100%;max-width:320px}
+.mhd .tb2.t-sug.on{background:#f59e0b;border-color:#f59e0b}.mhd .vfNew[disabled]{opacity:.6}
 .mhd .vfNew .vfPl{font-size:52px;line-height:1;font-weight:300;font-family:Arial,sans-serif}.mhd .vfNew b{font-size:23px;font-family:Noori,'Jameel Noori Nastaleeq',serif;line-height:1.7}
 .mhd .vfPv{border:1.5px dashed #86c9a0;background:#f3fbf6;border-radius:14px;padding:8px 12px;margin:0 0 8px;font-size:15px;color:#13261b;max-height:96px;overflow:hidden;cursor:pointer;font-family:Noori,'Jameel Noori Nastaleeq',serif;line-height:2}
 .mhd .vfTh{display:flex;flex-wrap:wrap;gap:12px;margin:4px 8px 8px}.mhd .vfTh span{position:relative;width:64px;height:64px}.mhd .vfTh img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid #bcd9c6}.mhd .vfTh i{position:absolute;top:-9px;right:-9px;width:26px;height:26px;line-height:22px;text-align:center;font-style:normal;font-size:14px;border-radius:50%;border:2px solid #fff;box-sizing:border-box;background:#dc2626;color:#fff}.mhd .vfTh u{display:none}
@@ -860,9 +878,9 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
     VF.pos = vfLoadPos(); VF.pn = ''; VF.rng = null; VF.pend = {};
     try { if (!VF.bg) VF.bg = localStorage.getItem(VBG) || ''; } catch (e) {}
     const o = document.createElement('div'); o.id = 'vf';
-    o.innerHTML = `<div class="vfT"><button type="button" class="vfX" data-m="vfClose" aria-label="close">✕</button><b>${L('نیا مسئلہ', 'New problem')}</b><button type="button" class="vfMs" data-m="mkMinus" aria-label="${L('مائک چھوٹا', 'Mic smaller')}">🎤➖</button><button type="button" class="vfMs" data-m="mkPlus" aria-label="${L('مائک بڑا', 'Mic bigger')}">🎤➕</button><select id="vfFont" aria-label="font">${`<option value="">🔤 ${L('فونٹ', 'Font')}</option>` + FONTS.map(([k, n]) => `<option value="${k}" style="font-family:${FF[k]}">${n}</option>`).join('')}</select></div>
+    o.innerHTML = `<div class="vfT"><button type="button" class="vfX" data-m="vfClose" aria-label="close">✕</button><b>${M.type === 'sug' ? '💡 ' + L('میری تجویز', 'My suggestion') : L('نیا مسئلہ', 'New problem')}</b><button type="button" class="vfMs" data-m="mkMinus" aria-label="${L('مائک چھوٹا', 'Mic smaller')}">🎤➖</button><button type="button" class="vfMs" data-m="mkPlus" aria-label="${L('مائک بڑا', 'Mic bigger')}">🎤➕</button><select id="vfFont" aria-label="font">${`<option value="">🔤 ${L('فونٹ', 'Font')}</option>` + FONTS.map(([k, n]) => `<option value="${k}" style="font-family:${FF[k]}">${n}</option>`).join('')}</select></div>
       <div class="vfB" id="vfB">
-        <div id="vfText" contenteditable="true" role="textbox" spellcheck="false" dir="${UR() ? 'rtl' : 'ltr'}" data-ph="${L('اپنا مسئلہ لکھیں، یا مائک دبا کر بولیں…', 'Write your problem, or tap the mic and speak…')}"></div>
+        <div id="vfText" contenteditable="true" role="textbox" spellcheck="false" dir="${UR() ? 'rtl' : 'ltr'}" data-ph="${M.type === 'sug' ? L('اپنی تجویز / رائے لکھیں — ایپ میں کیا بہتر ہو؟ (تصویر یا اسکرین شاٹ پر نشان لگا کر بھی بتا سکتے ہیں)', 'Write your idea — what should be better in the app? (You can also mark it on a picture / screenshot)') : L('اپنا مسئلہ لکھیں، یا مائک دبا کر بولیں…', 'Write your problem, or tap the mic and speak…')}"></div>
           <div class="vfPg" id="vfPg" role="status"><div class="vfRg"><i class="vfArc"></i><div class="vfWt"><i id="vfPgI"></i></div><b id="vfPgP">0%</b></div><span id="vfPgT">${L('پیغام بھیجا جا رہا ہے...', 'Sending message…')}</span></div>
         </div>
       <div class="vfF"><div id="vfPn"></div><div class="th" id="mhdTh">${shotsHTML()}</div>
@@ -990,7 +1008,7 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
     if (vfTa()) M.text = vfGet();
     if (String(M.text || '').trim().length < 3) { toast(L('پہلے مسئلہ لکھیں یا بولیں', 'Please write or speak your problem first'), 2800); return; }
     vfMicStop(); vfAuto(); drAdd();
-    const ed = vfTa(); if (ed) ed.innerHTML = ''; VF.html = ''; const th = document.getElementById('mhdTh'); if (th) th.innerHTML = ''; M.type = 'bug'; vfLbl();
+    const ed = vfTa(); if (ed) ed.innerHTML = ''; VF.html = ''; const th = document.getElementById('mhdTh'); if (th) th.innerHTML = ''; M.type = M.type === 'sug' ? 'sug' : 'bug'; vfLbl();
   }
   function vfMicSet(on) { VF.act = !!on; }   /* HD#360: سرخ چمک اب کینوس سے */
   function vfMicStop() { VF.on = false; try { if (VF.sr) VF.sr.stop(); } catch (e) {} vfMicSet(false); }

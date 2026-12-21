@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#479';
+const APP_VERSION = 'HD#480';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🔗 ہر ایپ کی «📱 Other Apps» فہرست میں اب ہر دوسری ایپ کے ساتھ شیئر بٹن — اسی ایپ کا Google Play / ویب لنک واٹس ایپ وغیرہ پر کسی کو بھیجیں (فروٹ منڈی میں شیئر نہیں، پہلے والا حکم)۔';
+const UPDATE_NOTE = '💡 تجاویز کا الگ نظام: ہر ایپ کے ہیلپ ڈیسک میں «💡 ایپ کی بہتری کے لیے میری تجویز» (تصویر / اسکرین شاٹ پر نشان کے ساتھ) — مسئلوں اور گٹھڑی میں نہیں جاتی؛ مالک کے ہوم پر «💡 تجاویز» (ایپ وار، نئی کا پاپ اپ) — جواب تصویر / آواز / ویڈیو کے ساتھ، «🐞 مسئلہ بنائیں + 🎒 گٹھڑی» یا 🗄️ آرکائیو۔';   /* HD#480 (#822) */ const UPDATE_NOTE_479 = '🔗 ہر ایپ کی «📱 Other Apps» فہرست میں اب ہر دوسری ایپ کے ساتھ شیئر بٹن — اسی ایپ کا Google Play / ویب لنک واٹس ایپ وغیرہ پر کسی کو بھیجیں (فروٹ منڈی میں شیئر نہیں، پہلے والا حکم)۔';
 const UPDATE_NOTE_478 = '📼 بلیک باکس خودکار: فروٹ منڈی / سبزی منڈی کے ہر مسئلے (کریش ہو یا گاہک کی شکایت) کے ساتھ گڑبڑ والی لائنیں خود جڑتی ہیں — ٹکٹ کھولتے ہی اوپر ڈبہ (⬇️ فائل) اور ہر فری / پیڈ Claude گٹھڑی میں blackbox/ فائل؛ کوئی بٹن نہیں · ✅ منظور شدہ درستی (fix808) اب سبز، گڑبڑ میں نہیں گنی جاتی · رپورٹ کی فائل میں اب ساری گڑبڑ والی لائنیں (پہلے 600 کی حد سے کٹ جاتی تھیں)۔';
 const UPDATE_NOTE_477 = '🩹 بلیک باکس: «🤖 Claude کو بھیجیں» اب رپورٹ متن کی شکل میں شیئر کرتا ہے (پہلے Claude ایپ میں خالی فائل پہنچتی تھی) · ساتھ نیا «💾 فائل» بٹن — پوری رپورٹ فون میں محفوظ، چیٹ میں 📎 سے لگائیں۔';
 const UPDATE_NOTE_476 ='📦 بلیک باکس: کالی پٹی پر «کلاؤڈ ڈبے ناپے جا رہے ہیں…» اب رکا نہیں رہتا — ساتھ گنتی (کتنے ڈبے · کتنے MB) چلتی ہے؛ لاگ اِن پرانا ہو یا نیٹ آہستہ ہو تو صاف لال پیغام، دبانے سے دوبارہ ناپ۔ · پچھلا: 🔍 «گڑبڑ / صاف» دباتے ہی اوپر کے بٹن چھپ کر پورا صفحہ لائنوں کا («⚙️ فلٹر / بٹن دکھائیں» سے واپس) · نیا «🤖 Claude کو بھیجیں» — لگے فلٹر کی سب لائنیں، ہر ایک کا اگلا پچھلا ریکارڈ، گڑبڑ کی وجہ اور اندر کی پوری تفصیل ایک فائل میں، فون کے شیئر سے سیدھا Claude ایپ کو۔';
@@ -406,7 +406,7 @@ const stChip = s => `<span class="chip ${s}">${ST_IC[s]} ${T('s_' + s)}</span>`;
 const tyChip = t => `<span class="chip">${TYPES[t] || '🐞'} ${T(t)}</span>`;
 
 /* ---------- ڈیٹا ---------- */
-let ISSUES = [], CFG = {};
+let ISSUES = [], CFG = {}, SUGS = [];   /* HD#480 (#822): 💡 تجاویز (قسم sug) — مسئلوں کی ہر فہرست / گنتی / گٹھڑی سے الگ؛ sug.js */
 let LIVE_OK = false, LIVE_T = 0;   /* HD0212WE263 (#522): سرور کی اصل فہرست آ چکی؟ (پہلی خالی فہرست سے دھوکا نہ کھائیں) */
 const keepDays = () => +CFG.keepDays || 7;
 const KEEP_MS = 30 * 36e5;   /* HD2811SA218 (مالک کا حکم): حل شدہ 30 گھنٹے (HD0512SA320: 72 سے گھٹا کر؛ پہلے HD2811SA222: 24 سے بڑھا کر 72)، پھر مین ہیلپ ڈیسک سے حذف؛ گاہک کے فون میں اس کی محفوظ نقل رہتی ہے */
@@ -632,7 +632,8 @@ function issHomeBtns() {
     dev: `<button data-bk="dev" class="issB c" data-act="devhub" style="background:linear-gradient(135deg,#7c3aed,#4c1d95)">🔐 ${E ? 'Developer panels' : 'ڈویلپر پینل'}</button>`,
     purge: `<button data-bk="purge" class="issB" data-act="purgeOld" style="background:linear-gradient(135deg,#dc2626,#991b1b)">🧹 ${E ? 'Delete solved > ' + Math.round(KEEP_MS / 36e5) + 'h' : 'حذف — ' + Math.round(KEEP_MS / 36e5) + ' گھنٹے پرانے'}${oldSolved().length ? ` <i>${oldSolved().length}</i>` : ''}</button>`
   };
-  return `<div class="issHm">${hbList().map(k => BT[k]).join('')}</div>`;
+  const sgN = SUGS.filter(i => !i.sugArc && !i.reply).length;   /* HD#480 (#822): 💡 تجاویز کا بٹن ہمیشہ سب سے پہلے */
+  return `<div class="issHm"><button class="issB c" data-act="sugOpen" style="background:linear-gradient(135deg,#f59e0b,#b45309)">💡 ${E ? 'Suggestions' : 'تجاویز'}${sgN ? ` <i>${sgN}</i>` : ''}</button>${hbList().map(k => BT[k]).join('')}</div>`;
 }
 /* HD3011MO248 (مالک کا حکم): ہوم پر «سب مسائل» بٹن، جامنی «پارٹیاں» بٹن اور درمیان کا «کام جاری / حل شدہ» کارڈ ختم — ان کی جگہ ایک لمبی سرچ بار۔
    بار پر انگلی لگتے ہی سب مسائل کی فہرست: ہر لائن میں حالت + HD نمبر + پارٹی کا نام + ایپ کا آئیکن، نیچے مسئلے کی ایک لائن۔ ایپ چنیں تو صرف اسی ایپ کے، نہ چنیں تو سب۔
@@ -869,7 +870,7 @@ function issueCard(i, opts) {
     </div></div>`;
 }
 /* HD2811SA222 (مالک کا حکم): ایپ کے صفحے پر تین حصے — ➕ میرا نیا مسئلہ (اوپر) · 📤 بھیجے گئے مسائل · ✅ حل شدہ مسائل (+ «🔁 دوبارہ بھیجیں») · 👥 دوسروں کے مسائل */
-const ghostAll = () => { const have = new Set(ISSUES.map(x => x.id)); return (ls.get('sentLocal', []) || []).filter(g => g && !have.has(g.id) && Date.now() - g.created < 2 * 864e5)
+const ghostAll = () => { const have = new Set(ISSUES.concat(SUGS).map(x => x.id)); return (ls.get('sentLocal', []) || []).filter(g => g && !have.has(g.id) && Date.now() - g.created < 2 * 864e5)
     .map(g => ({ id: g.id, no: g.no, app: g.app, type: g.type || 'bug', text: g.text || '', created: g.created, upd: g.created, status: 'new', pub: false, metoo: [], reply: '', dev: DEV })); };
 const ghostSent = appId => ghostAll().filter(g => g.app === appId);
 function addGhost(g) { const L = (ls.get('sentLocal', []) || []).filter(x => x && Date.now() - x.created < 2 * 864e5); L.unshift(g); ls.set('sentLocal', L.slice(0, 30)); }
@@ -5217,6 +5218,7 @@ document.addEventListener('click', async e => {
     case 'ownMine': go('#/mine/' + id); break;
     case 'parties': go('#/party'); break;
     case 'zips': try { zipResume(); } catch (e) {} zipSheet(); zipLatestAll(); zipPoll(); break;
+    case 'sugOpen': try { window.sugOpen && sugOpen(id || ''); } catch (e) {} break;   // 💡 HD#480 (#822): sug.js
     case 'recOpen': try { window.recOpen && recOpen('FM'); } catch (e) {} break;
     case 'promoOpen': try { window.promoOpen && promoOpen(); } catch (e) {} break;   // 📣 HD#436 (#735): مشہوری (promo.js)
     case 'recSnap': try { window.recOpen && recOpen('AIO', { no: +id }); } catch (e) {} break;   // 📼 HD#432: AWC ٹکٹ کا AIO بلیک باکس   // 📼 HD#412: ریکارڈر (rec.js)
@@ -5628,7 +5630,7 @@ $('#vclose').addEventListener('click', () => $('#viewer').classList.remove('on')
   busy(false);
   let first = true;
   Store.watch((list, cfg) => {
-    ISSUES = list; CFG = cfg || {}; try { shareSweep(); reopenSweep(); } catch (e) {} if (list && list.length && !LIVE_T) LIVE_T = setTimeout(() => { LIVE_OK = true; try { softRender(); } catch (e) {} }, 5000); ordAdopt(); try { archSync(); } catch (e) {}
+    SUGS = (list || []).filter(x => x && x.type === 'sug'); ISSUES = (list || []).filter(x => !x || x.type !== 'sug'); CFG = cfg || {}; try { window.sugTick && sugTick(); } catch (e) {} try { shareSweep(); reopenSweep(); } catch (e) {} if (list && list.length && !LIVE_T) LIVE_T = setTimeout(() => { LIVE_OK = true; try { softRender(); } catch (e) {} }, 5000); ordAdopt(); try { archSync(); } catch (e) {}
     if (first) { first = false; render(); const u = unseenMine(); if (u && R.v !== 'mine') setTimeout(() => toast(T('updatedMine'), 4000), 600); try { if (Store.isOwner()) { fcAutoSoon(); setTimeout(triWatch, 1200); } } catch (e) {} return; }
     softRender();
     try { if (Store.isOwner()) setTimeout(triWatch, 500); } catch (e) {}
