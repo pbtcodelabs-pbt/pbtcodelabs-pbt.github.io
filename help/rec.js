@@ -273,7 +273,7 @@
       + '#recSh .rcob{margin:0 10px;padding:6px 10px;background:#fefce8;color:#854d0e;border-radius:10px;font-size:14px;cursor:pointer}'
       + '#recSh .rcls{flex:1;overflow-y:auto;padding:6px 10px 30px}'
       + '#recSh .rcln{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:8px 10px;margin:6px 0;font-size:14px;line-height:1.9;word-break:break-word}'
-      + '#recSh .rcln.rcw{background:#fef2f2;border-color:#fecaca;color:#7f1d1d}#recSh .rcln .rcm{font-size:12px;color:#64748b}'
+      + '#recSh .rcln.rcw{background:#fecaca;border:2px solid #dc2626;border-right:8px solid #b91c1c;color:#7f1d1d}#recSh .rcln.rcw b{color:#991b1b}#recSh .rcln .rcm{font-size:12px;color:#64748b}'
       + '#recSh .rcln .rco{display:inline-block;border:1px solid #bbf7d0;background:#f0fdf4;color:#166534;border-radius:8px;padding:0 6px;margin-inline-start:4px;cursor:pointer;font-size:12px}'
       + '#recSh .rcem{text-align:center;color:#64748b;padding:30px 10px}#recSh .rclg{max-width:360px;margin:20px auto;background:#fff;border-radius:16px;padding:16px;border:1px solid #e2e8f0}'
       + '#recSh .rclg input{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}'
@@ -297,14 +297,24 @@
       + '#recSh .rcbx{margin:6px 10px 0;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:6px 0;overflow:hidden;white-space:nowrap;cursor:pointer;font-size:14px;line-height:1.6}#recSh .rcbx .bxin{padding:0 10px}#recSh .rcbx.bxm{direction:ltr}#recSh .rcbx .bxrun{display:inline-block;direction:rtl;animation:bxRun 45s linear infinite}#recSh .rcbx:active .bxrun{animation-play-state:paused}#recSh .rcbx b{font-weight:900}#recSh .rcbx .bxhot{color:#fde68a}@keyframes bxRun{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}'
       /* 👥 HD#470: گاہک بنیاد — قسم کے بٹن، گاہکوں کی فہرست، تھرمل بل، کھاتہ، 🗑️ مٹا / ↩️ واپس */
       + '#recSh .rckt{display:flex;gap:6px;padding:8px 10px 0;overflow-x:auto;scrollbar-width:thin}#recSh .rckt button{flex:0 0 auto;border:1.5px solid #cbd5e1;background:#fff;color:#334155;border-radius:999px;padding:4px 12px;font:inherit;font-size:14px!important;font-weight:700;cursor:pointer;white-space:nowrap}#recSh .rckt button.on{background:#1e3a8a;border-color:#1e3a8a;color:#fff}'
-      + '#recSh.rccu .rcnc{display:none}#recSh .rcfl{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}#recSh .rcfl .rccs{display:none}#recSh.rccu .rcfl .rccs{display:block;grid-column:1/-1;order:-1;font-size:16px;font-weight:800;border:2px solid #1e3a8a;background:#eff6ff;color:#1e3a8a;padding:9px 8px}#recSh.rccu .rcfl{grid-template-columns:92px 1fr auto}'
+      + '#recSh.rccu .rcnc{display:none}#recSh .rcfl{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}#recSh .rcfl .rccs{grid-column:1/-1;order:-1}#recSh.rccu .rcfl{grid-template-columns:92px 1fr auto}'
+      /* 🎨 HD#474 */
+      + '#recSh .rccsb{display:flex;align-items:center;gap:8px;width:100%;border:2px solid #1e3a8a;background:linear-gradient(135deg,#eff6ff,#e0e7ff);color:#1e3a8a;border-radius:12px;padding:8px 12px;font:inherit;font-size:15px!important;font-weight:800;cursor:pointer;text-align:right}#recSh .rccsb .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#recSh .rccsb.on{background:linear-gradient(135deg,#1e3a8a,#312e81);color:#fff}'
+      + '#recSh .rcx{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:50%;background:#dc2626;color:#fff;font-size:12px;font-weight:900;cursor:pointer;margin-inline-start:4px}'
+      + '#recSh .rccsp{position:absolute;inset:0;z-index:7;background:rgba(15,23,42,.55);display:flex;justify-content:center;align-items:flex-start;padding:10px}#recSh .rccsi{background:#fff;width:100%;max-width:480px;max-height:calc(100% - 20px);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.3)}'
+      + '#recSh .rccsi .hd{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#1e3a8a,#0f766e);color:#fff;padding:8px 12px}#recSh .rccsi .hd b{flex:1;font-size:16px}#recSh .rccsi .hd button{border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:50%;width:32px;height:32px;cursor:pointer}'
+      + '#recSh .rccsi input{margin:6px 8px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;font-size:14px}#recSh .rccsi .ls{overflow-y:auto;padding:0 6px 8px}#recSh .rccsi .gh{position:sticky;top:0;z-index:1;background:#0f766e;color:#fff;font-weight:900;font-size:13px;padding:3px 10px;border-radius:8px;margin:6px 0 2px}#recSh .rccsi .gh.s{background:#c2410c}#recSh .rccsi .gh small{font-weight:400;opacity:.85}'
+      + '#recSh button.rccso{display:flex;align-items:center;gap:6px;width:100%;border:0;border-bottom:1px solid #eef2f7;background:#fff;padding:5px 8px;font:inherit;font-size:13.5px!important;cursor:pointer;text-align:right;line-height:1.6}#recSh button.rccso.alt{background:#f8fafc}#recSh button.rccso.sp{background:#fff7ed}#recSh button.rccso.on{background:#dbeafe;outline:2px solid #1e3a8a}#recSh button.rccso.clr{color:#b91c1c;font-weight:800;justify-content:center}'
+      + '#recSh .rccso .sr{flex:0 0 auto;min-width:24px;text-align:center;font:700 11px Arial,sans-serif;color:#64748b;background:#e2e8f0;border-radius:6px;padding:1px 4px}#recSh .rccso .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:#0f172a}#recSh .rccso .bl{flex:0 0 auto;font:800 12.5px Arial,sans-serif;direction:ltr;border-radius:999px;padding:1px 8px}#recSh .rccso .bl.r{background:#fee2e2;color:#b91c1c}#recSh .rccso .bl.g{background:#dcfce7;color:#15803d}#recSh .rccso .bl.z{background:#f1f5f9;color:#64748b}'
+      + '#recSh .rcgb{display:flex;gap:6px;padding:6px 10px 0}#recSh .rcgb:empty{display:none}#recSh .rcgb button{flex:1;border-radius:10px;padding:6px 8px;font:inherit;font-size:14px!important;font-weight:800;cursor:pointer;border:2px solid}#recSh .rcgb .bad{background:#fff1f2;color:#b91c1c;border-color:#fca5a5}#recSh .rcgb .bad.on{background:#dc2626;color:#fff;border-color:#991b1b}#recSh .rcgb .ok{background:#f0fdf4;color:#15803d;border-color:#86efac}#recSh .rcgb .ok.on{background:#16a34a;color:#fff;border-color:#166534}'
+      + '#recSh .rcfc{display:flex;flex-wrap:wrap;gap:5px;padding:5px 10px 0;align-items:center}#recSh .rcfc:empty{display:none}#recSh .rcfc .l{font-size:12px;color:#64748b}#recSh .fcc{display:inline-flex;align-items:center;background:#1e3a8a;color:#fff;border-radius:999px;padding:1px 4px 1px 10px;font-size:13px;font-weight:700}'
       + '#recSh .rcerb{margin:4px 10px 0;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:8px;padding:2px 10px;font-size:13px;font-weight:800;line-height:1.8;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#recSh .rcerb .ar{float:left;font-weight:700}'
       + '#recSh .rcerd{margin:4px 10px 0;background:#fff1f2;border:1px solid #fecaca;border-radius:8px;padding:4px 6px;max-height:30vh;overflow-y:auto}#recSh .rcerd .ec{display:inline-block;background:#dc2626;color:#fff;border-radius:999px;padding:1px 10px;margin:3px;font-size:12.5px;font-weight:800;cursor:pointer}'
       + '#recSh.rcbadH .rchd{background:linear-gradient(135deg,#166534,#14532d)}'
       + '#recSh .rcln.rcdel{background:#faf5ff;border:2px solid #9333ea;border-right-width:7px}#recSh .rcln.rcres{background:#ecfeff;border:2px solid #0891b2;border-right-width:7px}#recSh .rctag{float:left;border-radius:999px;padding:0 10px;font-size:12.5px;font-weight:900;color:#fff;background:#9333ea}#recSh .rcres .rctag{background:#0891b2}'
       + '#recSh .cdl{color:#7e22ce}#recSh .crs{color:#0e7490}'
       + '#recSh .rccuh{font-weight:800;font-size:15px;padding:4px 2px}#recSh .rccuh small{font-weight:400;color:#64748b;font-size:12px}'
-      + '#recSh button.rccu{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;width:100%;text-align:right;background:#fff;color:#0f172a;border:1px solid #e2e8f0;border-radius:12px;padding:8px 12px;margin:5px 0;font:inherit;cursor:pointer}#recSh button.rccu:active{background:#eff6ff}#recSh button.rccu.w{border-color:#fca5a5;border-right:5px solid #dc2626}'
+      + '#recSh button.rccu{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;width:100%;text-align:right;background:#fff;color:#0f172a;border:1px solid #e2e8f0;border-radius:12px;padding:8px 12px;margin:5px 0;font:inherit;cursor:pointer}#recSh button.rccu:active{background:#eff6ff}#recSh button.rccu.w{background:#fee2e2;border-color:#f87171;border-right:7px solid #b91c1c}'
       + '#recSh .rccu .cn{flex:1;font-size:17px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#recSh .rccu .cb{direction:ltr;font-weight:900;font-size:15px;color:#166534;background:#dcfce7;border-radius:999px;padding:0 10px}#recSh .rccu .cb.r{color:#991b1b;background:#fee2e2}#recSh .rccu .cm{flex-basis:100%;font-size:12.5px;color:#64748b}'
       + '#recSh .rccp{display:flex;gap:6px;justify-content:space-between;position:sticky;top:-6px;z-index:3;background:#f8fafc;padding:4px 0}#recSh .rccx{border:1.5px solid #1e3a8a;background:#eff6ff;color:#1e3a8a;border-radius:10px;padding:5px 12px;font:inherit;font-weight:800;cursor:pointer}'
       + '.rccn{background:linear-gradient(135deg,#1e3a8a,#0f172a);color:#fff;border-radius:14px;padding:8px 12px;margin:4px 0}.rccn .nm{font-size:21px;font-weight:900;line-height:1.7}.rccn .bl{display:inline-block;border-radius:999px;padding:1px 12px;background:#bbf7d0;color:#14532d;font-weight:900;font-size:14px}.rccn .bl.r{background:#fecaca;color:#7f1d1d}.rccn .sb{font-size:12.5px;color:#cbd5e1;margin-top:2px}.rccn .cdl{color:#e9d5ff}.rccn .crs{color:#a5f3fc}'
@@ -334,19 +344,30 @@
       /* 👥 HD#470 (مالک کا حکم): قسم کے الگ بٹن — گاہک (پہلا)، سب، بل، بکنگ، وصولی، سبزی، سٹاک، چالان… */
       + '<div class="rckt">' + KT.map(function (x) { return '<button data-r="kt" data-k="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>'
       + '<div class="rcfl"><select data-f="day"><option value="0">آج</option><option value="1">کل</option><option value="2">پرسوں</option><option value="9">تینوں دن</option></select>'   /* 🗑️ HD#426 (مالک کا حکم): بلیک باکس صرف آج، کل، پرسوں (FM#630 / SM#377 پرانا خود صاف کرتے ہیں) — HD#470: «تینوں دن» اکٹھے */
-      + '<select data-f="cs" class="rccs"><option value="">👥 گاہک چنیں (پوری فہرست)…</option></select>'   /* 👥 HD#471 (مالک کا حکم): اصل نام ڈراپ ڈاؤن میں — لکھنا نہ پڑے */
+      + '<div class="rccs"><button data-r="csb" class="rccsb"></button></div>'   /* 🎨 HD#474: رنگ دار ڈراپ ڈاؤن (اپنا، فون کا سادہ select نہیں) */   /* 👥 HD#471 (مالک کا حکم): اصل نام ڈراپ ڈاؤن میں — لکھنا نہ پڑے */
       + '<input data-f="q" type="search" placeholder="🔍 گاہک / چیز / بل نمبر"><input data-f="from" class="rcnc" type="time" title="سے"><input data-f="to" class="rcnc" type="time" title="تک">'
       + '<input data-f="who" class="rcnc" type="search" placeholder="👤 بندہ / فون"><button data-r="led" class="ldbtn">📊 چیز وار کھاتہ</button></div>'
-      + '<div class="rcst" data-r="st"></div><div data-r="er"></div><div class="rcob" data-r="ob" style="display:none"></div><div class="rcls" data-r="ls"></div>';
+      + '<div class="rcgb" data-r="gb"></div><div class="rcfc" data-r="fc"></div><div class="rcst" data-r="st"></div><div data-r="er"></div><div class="rcob" data-r="ob" style="display:none"></div><div class="rcls" data-r="ls"></div>';
     o.addEventListener('click', function (e) {
       var b = e.target.closest('[data-r]'); if (!b) return;
       var r = b.dataset.r;
       if (r === 'x' || r === 'bk') close();
       else if (r === 'hm') { pushed = false; close(true); try { location.replace('#/'); } catch (y) {} }
       else if (r === 'app') { if (F.app !== b.dataset.a) { F.app = b.dataset.a; F.o = ''; F.cu = ''; F.ct = ''; F.k = RA[F.app].srv ? '' : '@'; } refresh(true); }
-      else if (r === 'kt') { F.k = b.dataset.k; F.o = ''; if (F.k !== '@') F.cu = ''; draw(); $('[data-r="ls"]', o).scrollTop = 0; }   /* 👥 HD#470 */
-      else if (r === 'cu') { F.cu = b.dataset.c; F.ct = ''; F.k = '@'; draw(); $('[data-r="ls"]', o).scrollTop = 0; }
+      else if (r === 'kt') { F.k = b.dataset.k; F.o = ''; F.ct = ''; draw(); $('[data-r="ls"]', o).scrollTop = 0; }   /* 👥 HD#470 */
+      else if (r === 'cu') { F.cu = b.dataset.c; F.ct = ''; draw(); $('[data-r="ls"]', o).scrollTop = 0; }
       else if (r === 'cux') { F.cu = ''; draw(); }
+      /* 🎨 HD#474 (مالک کا حکم، 21 دسمبر 2026): ڈراپ ڈاؤن، گڑبڑ / صاف بٹن، ہر فلٹر پر ✖ */
+      else if (r === 'csb') csOpen();
+      else if (r === 'csx') { var cp0 = $('.rccsp', o); if (cp0) cp0.remove(); }
+      else if (r === 'csp') { var cp1 = $('.rccsp', o); if (cp1) cp1.remove(); F.cu = b.dataset.c; F.ct = ''; F.q = ''; var qi0 = $('[data-f="q"]', o); if (qi0) qi0.value = ''; draw(); $('[data-r="ls"]', o).scrollTop = 0; }
+      else if (r === 'g') { F.g = F.g === b.dataset.g ? '' : b.dataset.g; if (F.k === '!') F.k = ''; draw(); $('[data-r="ls"]', o).scrollTop = 0; }
+      else if (r === 'fx') { var fx = b.dataset.f; e.stopPropagation();
+        if (fx === 'day') { F.day = 0; refresh(true); return; }
+        if (fx === 'cu') F.cu = ''; else if (fx === 'g') F.g = ''; else if (fx === 'k') F.k = '@'; else if (fx === 'o') F.o = '';
+        else if (fx === 'tm') { F.from = F.to = ''; ['from', 'to'].forEach(function (z) { var el = $('[data-f="' + z + '"]', o); if (el) el.value = ''; }); }
+        else { F[fx] = ''; var el2 = $('[data-f="' + fx + '"]', o); if (el2) el2.value = ''; }
+        F.ct = ''; draw(); }
       else if (r === 'ct') { F.ct = b.dataset.t; draw(); }
       else if (r === 'fs') { F.fs = b.dataset.t; draw(); }   /* 📚 HD#472 */
       else if (r === 'cupr') { var cp = $('[data-r="cuv"]', o); if (cp) { modal(cp.innerHTML); var mm = $('.rcmd [data-r="mp"]', o); if (mm) mm.click(); } }
@@ -383,10 +404,10 @@
       else if (r === 'lgo') ldJump(1);
       else if (r === 'lit') { LG.item = b.dataset.k; LG.ei = -1; var m5 = $('.rcpp', o); if (m5) { m5.innerHTML = ldHTML(); ldJump(1); } }
     });
-    o.addEventListener('input', function (e) { var f = e.target.dataset.f; if (!f || f === 'day') return; F[f] = e.target.value; if (f === 'q' && F.k === '@') F.cu = ''; draw(); });
+    o.addEventListener('input', function (e) { if (e.target.dataset.csq != null) { var qq = N(e.target.value); o.querySelectorAll('.rccso').forEach(function (x) { x.style.display = !qq || N(x.dataset.n).indexOf(qq) >= 0 ? '' : 'none'; }); return; } var f = e.target.dataset.f; if (!f || f === 'day') return; F[f] = e.target.value; if (f === 'q' && F.k === '@') F.cu = ''; draw(); });
     o.addEventListener('change', function (e) { var lg = e.target.dataset.lg; if (lg) { LG[lg] = e.target.value; if (lg === 'rng') ledOpen(); else { var m1 = $('.rcpp', o); if (m1) m1.innerHTML = ldHTML(); } return; } var ck = e.target.dataset.ck; if (ck) { ckSet(ck, e.target.checked); var cb = e.target.closest('.rcck'); if (cb) cb.classList.toggle('on', e.target.checked); return; }
       var f = e.target.dataset.f; if (f === 'day') { F.day = +e.target.value; refresh(true); }
-      else if (f === 'cs') { if (e.target.value) { F.cu = e.target.value; F.ct = ''; F.k = '@'; F.q = ''; var qi = $('[data-f="q"]', o); if (qi) qi.value = ''; draw(); $('[data-r="ls"]', o).scrollTop = 0; } else { F.cu = ''; draw(); } } });
+    });
     document.body.appendChild(o); return o;
   }
   /* HD#414 (مالک: «کوئی پاس ورڈ نہیں مانتا»): ای میل کا خانہ ختم — دونوں ایپس کا فائربیس ڈویلپر اکاؤنٹ وہی ہے جو ایپ کے اپنے کوڈ میں FB_DEV_EMAIL
@@ -482,9 +503,11 @@
     var q = F.q.trim().toLowerCase(), w = F.who.trim().toLowerCase(), a = tm(F.from), b = tm(F.to), CU = F.k === '@';
     o.classList.toggle('rccu', CU);
     o.querySelectorAll('[data-r="kt"]').forEach(function (x) { x.classList.toggle('on', x.dataset.k === F.k); });
-    var L = CU ? [] : DATA.filter(function (e) {
+    var L = CU && !(F.cu && F.g) ? [] : DATA.filter(function (e) {
       if (F.o && e.o !== F.o) return false;
-      if (F.k === '!' ? !(e.w || (F.badSet || {})[e.i]) : F.k === '~' ? !(e.sk && e.sk !== 'user') : F.k === 'py' ? !/^(py|rc)$/.test(e.k) : F.k === 'bl' ? !/^(bl|pb|bb)$/.test(e.k) : (F.k && e.k !== F.k)) return false;
+      if (F.cu && ptyKey(e) !== F.cu) return false;   /* 👤 HD#474: چنا گاہک ہر منظر میں */
+      if (F.g === 'bad' && !isBad(e)) return false; if (F.g === 'ok' && isBad(e)) return false;
+      if (F.k === '!' ? !(e.w || (F.badSet || {})[e.i]) : F.k === '~' ? !(e.sk && e.sk !== 'user') : F.k === 'py' ? !/^(py|rc)$/.test(e.k) : F.k === 'bl' ? !/^(bl|pb|bb)$/.test(e.k) : (F.k && F.k !== '@' && e.k !== F.k)) return false;
       var m = mins(e.t); if (a >= 0 && m < a) return false; if (b >= 0 && m > b) return false;
       if (q && ((e.n || '') + ' ' + (e.x || '') + ' ' + (e.o || '')).toLowerCase().indexOf(q) < 0) return false;
       if (w && ((e.u || '') + ' ' + (e.p || '') + ' ' + (e.r || '') + ' ' + (RL[e.r] || '') + ' ' + (e.d || '')).toLowerCase().indexOf(w) < 0) return false;
@@ -496,10 +519,11 @@
       + (F.app === 'SM' && shopGet() ? '<span class="rco" data-r="shc">🏪 ' + E(shopGet().n) + ' — بدلیں</span>' : '') + (F.at ? '<span>تازہ: ' + hm(F.at) + '</span>' : '') + (F.err ? '<span style="color:#b91c1c">❌ ' + E(F.err) + '</span>' : '');
     drawErr(o);
     var ob = $('[data-r="ob"]', o); ob.style.display = F.o && !CU ? 'block' : 'none'; ob.textContent = F.o ? '📜 صرف «' + (F.on || F.o) + '» کی کہانی — یہاں دبائیں تو سب' : '';
-    var ls = $('[data-r="ls"]', o), vk = F.app + F.day + F.k + F.cu + F.ct + F.o, sc = ls.dataset.vk === vk ? ls.scrollTop : 0;
-    if (CU) ls.innerHTML = F.cu ? cuPage(F.cu) : cuList(q);
+    var ls = $('[data-r="ls"]', o), vk = F.app + F.day + F.k + F.cu + F.ct + F.o + (F.g || '') + F.q, sc = ls.dataset.vk === vk ? ls.scrollTop : 0;
+    if (CU && F.cu && F.g) ls.innerHTML = cuHead(F.cu) + (L.length ? L.slice(0, 1000).map(lineHTML).join('') : '<div class="rcem">' + (F.g === 'bad' ? '✅ اس گاہک کی اس دن کوئی گڑبڑ والی لائن نہیں' : 'اس گاہک کی اس دن کوئی صاف لائن نہیں') + '</div>');
+    else if (CU) ls.innerHTML = F.cu ? cuPage(F.cu) : cuList(q);
     else ls.innerHTML = L.length ? L.slice(0, 1000).map(lineHTML).join('') : '<div class="rcem">' + (DATA.length ? 'اس چھانٹی میں کوئی لائن نہیں' : F.err ? '❌ ریکارڈ نہیں آیا — اوپر وجہ دیکھیں' : 'اس دن کا کوئی ریکارڈ نہیں — بلیک باکس صرف آج، کل اور پرسوں رکھتا ہے') + '</div>';
-    ls.dataset.vk = vk; ls.scrollTop = sc; csFill();
+    ls.dataset.vk = vk; ls.scrollTop = sc; csFill(); fcDraw(o);
   }
   /* 👥 HD#471 (مالک کا حکم، 20 دسمبر 2026): «تمام گاہک اصل ناموں کے ساتھ ڈراپ ڈاؤن میں — نام خود ٹائپ نہ کرنا پڑے»۔
      ایپ کی اپنی کلاؤڈ فہرست صرف پڑھنا (FM: shopData/customers + shopData/suppliers، خانہ json؛ SM: چنی دکان کا data/customers + data/suppliers) — کچھ نہیں بدلتا۔
@@ -526,21 +550,53 @@
     try { await C.busy; } finally { C.busy = null; }
   }
   function cmGet(k) { var C = CM[cmKey(F.app)]; return C ? C.L.filter(function (x) { return x.k === k; })[0] || null : null; }
-  function csFill() {
-    var o = $('#recSh'), s0 = o && $('[data-f="cs"]', o); if (!s0) return;
+  function isBad(e) { return !!(e.w || (F.badSet || {})[e.i]); }
+  function csList() {
     var C = CM[cmKey(F.app)], M = (C && C.L) || [], seen = {}, cu = [], su = [];
     M.forEach(function (x) { if (seen[x.k]) return; seen[x.k] = 1; (x.sup ? su : cu).push(x); });
     (RA[F.app].srv ? [] : parties()).forEach(function (p) { if (seen[p.k]) return; seen[p.k] = 1; (p.sup ? su : cu).push({ k: p.k, n: p.n, sup: p.sup, sr: 0, bal: p.bal }); });
     var srt = function (a, b) { return (a.sr || 1e9) - (b.sr || 1e9) || a.n.localeCompare(b.n); }; cu.sort(srt); su.sort(srt);
-    var op = function (x) { return '<option value="' + E(x.k) + '"' + (x.k === F.cu ? ' selected' : '') + '>' + (x.sr ? x.sr + '. ' : '') + E(x.n) + (x.bal != null && Math.abs(x.bal) > 0.5 ? ' — Rs ' + nf(x.bal) : '') + '</option>'; };
-    var sig = F.app + F.cu + cu.length + '|' + su.length + (C ? C.at : 0);
-    if (s0.dataset.sig === sig) return; s0.dataset.sig = sig;
-    s0.innerHTML = '<option value="">👥 گاہک چنیں — ' + cu.length + ' گاہک' + (su.length ? '، ' + su.length + ' بیوپاری' : '') + (C && C.at ? '' : ' (پوری فہرست آ رہی ہے…)') + '</option>'
-      + (cu.length ? '<optgroup label="👤 گاہک">' + cu.map(op).join('') + '</optgroup>' : '') + (su.length ? '<optgroup label="🚚 بیوپاری">' + su.map(op).join('') + '</optgroup>' : '');
-    s0.value = F.cu || '';
+    return { cu: cu, su: su, ready: !!(C && C.at) };
+  }
+  function cuName(k) { if (!k) return ''; var m = cmGet(k); if (m) return m.n; var p = parties().filter(function (x) { return x.k === k; })[0]; return p ? p.n : k.slice(2); }
+  function csFill() {   /* 🎨 HD#474: اوپر کا بٹن — چنا گاہک یا «گاہک چنیں» */
+    var o = $('#recSh'), b0 = o && $('[data-r="csb"]', o); if (!b0) return;
+    var X = csList(), t = F.cu ? (F.cu[0] === 's' ? '🚚 ' : '👤 ') + E(cuName(F.cu)) : '👥 گاہک / بیوپاری چنیں — ' + X.cu.length + ' گاہک' + (X.su.length ? '، ' + X.su.length + ' بیوپاری' : '') + (X.ready ? '' : ' …');
+    var h = '<span class="t">' + t + '</span>' + (F.cu ? '<span class="rcx" data-r="fx" data-f="cu" title="گاہک کا فلٹر ہٹائیں">✖</span>' : '<span class="ar">▾</span>');
+    if (b0.dataset.h !== h) { b0.dataset.h = h; b0.innerHTML = h; }
+    b0.classList.toggle('on', !!F.cu); b0.parentNode.style.display = RA[F.app].srv ? 'none' : '';
+  }
+  function csOpen() {
+    var o = $('#recSh'), X = csList(), old = $('.rccsp', o); if (old) old.remove();
+    var row = function (x, i) { var b = x.bal, bc = b == null ? '' : b > 0.5 ? ' r' : b < -0.5 ? ' g' : ' z';
+      return '<button data-r="csp" data-c="' + E(x.k) + '" data-n="' + E(x.n) + '" class="rccso' + (i % 2 ? ' alt' : '') + (x.k === F.cu ? ' on' : '') + (x.sup ? ' sp' : '') + '"><span class="sr">' + (x.sr || '·') + '</span><span class="nm">' + E(x.n) + '</span>' + (b != null ? '<span class="bl' + bc + '">' + nf(b) + '</span>' : '') + '</button>'; };
+    var d = document.createElement('div'); d.className = 'rccsp';
+    d.innerHTML = '<div class="rccsi"><div class="hd"><b>👥 گاہک / بیوپاری چنیں</b><button data-r="csx">✖</button></div><input data-csq="1" type="search" placeholder="🔍 نام سے ڈھونڈیں (اختیاری)">'
+      + '<div class="ls">' + (F.cu ? '<button data-r="fx" data-f="cu" class="rccso clr">✖ کوئی گاہک نہیں (فلٹر ہٹائیں)</button>' : '')
+      + (X.cu.length ? '<div class="gh">👤 گاہک (' + X.cu.length + ') <small>بقایا: لال = لینا ہے</small></div>' + X.cu.map(row).join('') : '')
+      + (X.su.length ? '<div class="gh s">🚚 بیوپاری (' + X.su.length + ') <small>بقایا: دینا ہے</small></div>' + X.su.map(row).join('') : '')
+      + (X.cu.length + X.su.length ? '' : '<div class="rcem">⏳ فہرست آ رہی ہے…</div>') + '</div></div>';
+    d.addEventListener('click', function (e) { if (e.target === d) d.remove(); });
+    o.appendChild(d); var on = $('.rccso.on', d); if (on) try { on.scrollIntoView({ block: 'center' }); } catch (y) {}
+  }
+  function cuHead(k) { var p = parties().filter(function (x) { return x.k === k; })[0], M = cmGet(k), bal = p && p.bal != null ? p.bal : M ? M.bal : null;
+    return '<div class="rccn"><div class="nm">' + (k[0] === 's' ? '🚚 ' : '👤 ') + E(cuName(k)) + '</div>' + (bal != null ? '<div class="bl' + (bal > 0.5 ? ' r' : '') + '">بقایا: <b dir="ltr">' + rs(bal) + '</b></div>' : '') + '<div class="sb">' + (F.g === 'bad' ? '🚨 صرف گڑبڑ والی لائنیں' : '✅ صرف صاف لائنیں') + ' · ' + ({ 0: 'آج', 1: 'کل', 2: 'پرسوں', 9: 'تینوں دن' })[F.day] + '</div></div>'; }
+  /* 🏷️ HD#474: گڑبڑ / صاف کے دو بٹن (گنتی چنے گاہک اور دن کے حساب سے) + جو فلٹر لگے ہیں ان کی پٹی، ہر ایک کے ساتھ ✖ */
+  function fcDraw(o) {
+    var gb = $('[data-r="gb"]', o), fc = $('[data-r="fc"]', o); if (!gb || !fc) return;
+    var B = DATA.filter(function (e) { return !F.cu || ptyKey(e) === F.cu; }), nb = B.filter(isBad).length;
+    gb.innerHTML = DATA.length ? '<button data-r="g" data-g="bad" class="bad' + (F.g === 'bad' ? ' on' : '') + '">🚨 گڑبڑ والی لائنیں <b>' + nb + '</b></button><button data-r="g" data-g="ok" class="ok' + (F.g === 'ok' ? ' on' : '') + '">✅ صاف لائنیں <b>' + (B.length - nb) + '</b></button>' : '';
+    var K = {}, c = []; KT.forEach(function (x) { K[x[0]] = x[1]; });
+    if (F.day) c.push(['day', '📅 ' + ({ 1: 'کل', 2: 'پرسوں', 9: 'تینوں دن' })[F.day]]);
+    if (F.cu) c.push(['cu', (F.cu[0] === 's' ? '🚚 ' : '👤 ') + cuName(F.cu)]);
+    if (F.g) c.push(['g', F.g === 'bad' ? '🚨 گڑبڑ والی' : '✅ صاف']);
+    if (F.k !== '@' && F.k !== '') c.push(['k', K[F.k] || F.k]);
+    if (F.k === '') c.push(['k', '📜 سب']);
+    if (F.q) c.push(['q', '🔍 ' + F.q]); if (F.who) c.push(['who', '👤 ' + F.who]); if (F.from || F.to) c.push(['tm', '🕒 ' + (F.from || '…') + ' – ' + (F.to || '…')]); if (F.o) c.push(['o', '📜 ' + (F.on || F.o)]);
+    fc.innerHTML = c.length ? '<span class="l">لگے فلٹر:</span>' + c.map(function (x) { return '<span class="fcc">' + E(x[1]) + '<span class="rcx" data-r="fx" data-f="' + x[0] + '">✖</span></span>'; }).join('') : '';
   }
   /* ================= 👥 HD#470: گاہک کی بنیاد پر — فہرست، پھر اسی کے بل / بکنگ / وصولی / کھاتہ ایپ والی شکل میں ================= */
-  var KT = [['@', '👥 گاہک'], ['', '📜 سب'], ['bl', '🧾 بل'], ['bk', '📋 بکنگ'], ['py', '💵 وصولی'], ['pr', '🥬 سبزی'], ['st', '📦 سٹاک'], ['ch', '📥 چالان'], ['sp', '🚚 بیوپاری'], ['cp', '🛒 خریداری'], ['ex', '💸 خرچہ'], ['us', '🔑 ملازم'], ['!', '⚠️ مشکوک'], ['~', '⚙️ ایپ خود']];
+  var KT = [['@', '👥 گاہک'], ['', '📜 سب'], ['bl', '🧾 بل'], ['bk', '📋 بکنگ'], ['py', '💵 وصولی'], ['pr', '🥬 سبزی'], ['st', '📦 سٹاک'], ['ch', '📥 چالان'], ['sp', '🚚 بیوپاری'], ['cp', '🛒 خریداری'], ['ex', '💸 خرچہ'], ['us', '🔑 ملازم'], ['~', '⚙️ ایپ خود']];
   function ckAll() { try { return JSON.parse(localStorage.getItem('pbthd_rec_ck') || '{}') || {}; } catch (e) { return {}; } }
   function ckSet(id, on) { var m = ckAll(); if (on) m[id] = Date.now(); else delete m[id]; var ks = Object.keys(m); if (ks.length > 3000) ks.sort(function (x, y) { return m[x] - m[y]; }).slice(0, ks.length - 3000).forEach(function (k) { delete m[k]; }); try { localStorage.setItem('pbthd_rec_ck', JSON.stringify(m)); } catch (e) {} }
   function ckBox(id, CK) { var on = !!CK[F.app + '|' + id]; return '<label class="rcck' + (on ? ' on' : '') + '"><input type="checkbox" data-ck="' + E(F.app + '|' + id) + '"' + (on ? ' checked' : '') + '> دیکھ لیا</label>'; }
@@ -562,7 +618,7 @@
     return Object.keys(P).map(function (k) { return P[k]; }).sort(function (a, b) { return b.t - a.t; });
   }
   function cuList(q) {
-    var P = parties(), A = P.filter(function (p) { return !q || N(p.n).indexOf(N(q)) >= 0; });
+    var P = parties(), A = P.filter(function (p) { return (!q || N(p.n).indexOf(N(q)) >= 0) && (F.g !== 'bad' || p.w) && (F.g !== 'ok' || !p.w); });
     if (!DATA.length) return '<div class="rcem">' + (F.err ? '❌ ریکارڈ نہیں آیا — اوپر وجہ دیکھیں' : 'اس دن کا کوئی ریکارڈ نہیں — بلیک باکس صرف آج، کل اور پرسوں رکھتا ہے') + '</div>';
     var h = '<div class="rccuh">👥 ' + (q ? '«' + E(q) + '» — ' + A.length + ' ملے' : P.length + ' گاہک / بیوپاری') + ' <small>(آخری حرکت والا سب سے اوپر · ہر گاہک اوپر ڈراپ ڈاؤن «👥 گاہک چنیں» میں — لکھنا نہیں پڑتا)</small></div>';
     if (!A.length) return h + '<div class="rcem">اس نام کا کوئی گاہک اس دن کے ریکارڈ میں نہیں — دن «تینوں دن» کر کے دیکھیں</div>';
@@ -785,7 +841,7 @@
     var o = $('#recSh'), set = F.badSet || {};
     function els() { return [].filter.call(o.querySelectorAll('.rcln[data-i]'), function (x) { return set[x.dataset.i]; }); }
     var L = els();
-    if (!L.length) { F.k = '!'; F.cu = ''; F.o = ''; draw(); L = els(); }
+    if (!L.length) { F.g = 'bad'; if (F.k === '@' && !F.cu) F.k = ''; F.o = ''; draw(); L = els(); }
     if (!L.length) return;
     F.ej = (F.ej + 1) % L.length; flash(L[F.ej]);
   }
