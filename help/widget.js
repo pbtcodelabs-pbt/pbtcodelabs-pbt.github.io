@@ -415,6 +415,9 @@
       d.s[sig] = now; d.n++; crSess++; try { localStorage.setItem(CR_K, JSON.stringify(d)); } catch (e) {}
       var w = who(), fl = file.replace(/^https?:\/\/[^/]+/, '').replace(/\?.*$/, '') || '(inline)';
       opt = opt || {};
+      /* 📼 HD#478 / FM#645 (مالک کا پکا حکم، 21 دسمبر 2026 — «ہر کریش رپورٹ میں بلیک باکس کی گڑبڑ والی لائنیں خود، بٹن نہیں»):
+         ایپ window.PBT_BBOX_BAD دے (فروٹ منڈی) تو اس فون کی آج کی گڑبڑ والی لائنیں ہر AUTO-CRASH کے «🧵 Stack» کے آخر میں */
+      try { var BD = window.PBT_BBOX_BAD; if (W && typeof BD === 'function') { var bd = String(BD() || '').slice(0, 1800); if (bd) stack = stack.slice(0, Math.max(0, 3500 - bd.length - 2)) + '\n\n' + bd; } } catch (e) {}
       var p = { app: app, ver: ver, name: w.name || '', phone: w.phone || '', id: w.id || '', dev: devModel(), msg: msg, file: fl + (line ? ':' + line + (col ? ':' + col : '') : ''),
         stack: stack, url: location.href.replace(/[?#].*$/, '').slice(0, 200), sig: sig, lang: EN_APPS[app] ? 'en' : 'ur' };
       if (W) p.ur = urLine(app, msg, w, opt.ur);

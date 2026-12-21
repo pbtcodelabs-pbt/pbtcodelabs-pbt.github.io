@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#477';
+const APP_VERSION = 'HD#478';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,8 +14,9 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🩹 بلیک باکس: «🤖 Claude کو بھیجیں» اب رپورٹ متن کی شکل میں شیئر کرتا ہے (پہلے Claude ایپ میں خالی فائل پہنچتی تھی) · ساتھ نیا «💾 فائل» بٹن — پوری رپورٹ فون میں محفوظ، چیٹ میں 📎 سے لگائیں۔';
-const UPDATE_NOTE_476 = '📦 بلیک باکس: کالی پٹی پر «کلاؤڈ ڈبے ناپے جا رہے ہیں…» اب رکا نہیں رہتا — ساتھ گنتی (کتنے ڈبے · کتنے MB) چلتی ہے؛ لاگ اِن پرانا ہو یا نیٹ آہستہ ہو تو صاف لال پیغام، دبانے سے دوبارہ ناپ۔ · پچھلا: 🔍 «گڑبڑ / صاف» دباتے ہی اوپر کے بٹن چھپ کر پورا صفحہ لائنوں کا («⚙️ فلٹر / بٹن دکھائیں» سے واپس) · نیا «🤖 Claude کو بھیجیں» — لگے فلٹر کی سب لائنیں، ہر ایک کا اگلا پچھلا ریکارڈ، گڑبڑ کی وجہ اور اندر کی پوری تفصیل ایک فائل میں، فون کے شیئر سے سیدھا Claude ایپ کو۔';
+const UPDATE_NOTE = '📼 بلیک باکس خودکار: فروٹ منڈی / سبزی منڈی کے ہر مسئلے (کریش ہو یا گاہک کی شکایت) کے ساتھ گڑبڑ والی لائنیں خود جڑتی ہیں — ٹکٹ کھولتے ہی اوپر ڈبہ (⬇️ فائل) اور ہر فری / پیڈ Claude گٹھڑی میں blackbox/ فائل؛ کوئی بٹن نہیں · ✅ منظور شدہ درستی (fix808) اب سبز، گڑبڑ میں نہیں گنی جاتی · رپورٹ کی فائل میں اب ساری گڑبڑ والی لائنیں (پہلے 600 کی حد سے کٹ جاتی تھیں)۔';
+const UPDATE_NOTE_477 = '🩹 بلیک باکس: «🤖 Claude کو بھیجیں» اب رپورٹ متن کی شکل میں شیئر کرتا ہے (پہلے Claude ایپ میں خالی فائل پہنچتی تھی) · ساتھ نیا «💾 فائل» بٹن — پوری رپورٹ فون میں محفوظ، چیٹ میں 📎 سے لگائیں۔';
+const UPDATE_NOTE_476 ='📦 بلیک باکس: کالی پٹی پر «کلاؤڈ ڈبے ناپے جا رہے ہیں…» اب رکا نہیں رہتا — ساتھ گنتی (کتنے ڈبے · کتنے MB) چلتی ہے؛ لاگ اِن پرانا ہو یا نیٹ آہستہ ہو تو صاف لال پیغام، دبانے سے دوبارہ ناپ۔ · پچھلا: 🔍 «گڑبڑ / صاف» دباتے ہی اوپر کے بٹن چھپ کر پورا صفحہ لائنوں کا («⚙️ فلٹر / بٹن دکھائیں» سے واپس) · نیا «🤖 Claude کو بھیجیں» — لگے فلٹر کی سب لائنیں، ہر ایک کا اگلا پچھلا ریکارڈ، گڑبڑ کی وجہ اور اندر کی پوری تفصیل ایک فائل میں، فون کے شیئر سے سیدھا Claude ایپ کو۔';
 const UPDATE_NOTE_474 = '🎨 بلیک باکس: گاہک / بیوپاری کا نیا رنگ دار ڈراپ ڈاؤن (ہر نام اور بقایا ایک لائن میں) · «🚨 گڑبڑ والی لائنیں» اور «✅ صاف لائنیں» بٹن — چنے گاہک اور دن کے ساتھ · ہر لگے فلٹر کے ساتھ ✖ · گڑبڑ والی لائنیں گہری لال۔';
 const UPDATE_NOTE_473 = '🏪 بلیک باکس — سبزی منڈی: دکان کا کوڈ اب کسی بھی شکل میں (ABCD-EFGH بھی) یا ایپ کا پورا شیئر والا پیغام چسپاں کریں؛ ایک بار کھولی دکان ⭐ فہرست میں ہمیشہ یاد — کوڈ دوبارہ نہیں۔';
 const UPDATE_NOTE_472 = '📚 بلیک باکس میں گاہک چنیں تو پہلا ٹیب «مکمل ریکارڈ (شروع سے)» — ایپ کے کلاؤڈ سے آج تک کے سب بل (بل کی شکل میں، مٹے بل جامنی)، سامان کا خلاصہ (کون سی چیز کتنی)، سب وصولیاں، سب بکنگ اور پورا کھاتہ چلتے بقایا کے ساتھ — صرف 3 دن نہیں۔';
@@ -3788,6 +3789,18 @@ async function openDetail(id) {
   sheet(detailHTML());
   DET.blobs = await Store.blobs(id);
   if (DET && DET.id === id) sheet(detailHTML(), true);
+  if (bbApp(i)) { const r = await bbFor(i); if (DET && DET.id === id) { DET.bb = r || { n: 0, err: '—' }; sheet(detailHTML(), true); } }
+}
+/* 📼 HD#478 (مالک کا پکا حکم، 21 دسمبر 2026 — ہیلپ ڈیسک #821: «بٹن نہیں، سب خودکار»): فروٹ منڈی / سبزی منڈی کے ہر مسئلے کے ساتھ بلیک باکس کی
+   گڑبڑ والی لائنیں خود — ٹکٹ کھلتے ہی اوپر ڈبہ (⬇️ فائل)، اور ہر گٹھڑی (فری / پیڈ Claude) میں blackbox/<نمبر>.txt۔ کریش = اسی دن کی؛ گاہک کی شکایت = اس دن + پچھلے 2 دن۔ */
+const bbApp = i => !!i && /^(FM|SM)$/.test(appOf(i.app).id) && typeof window.PBTRecBad === 'function';
+async function bbFor(i) { if (!bbApp(i)) return null; try { return await window.PBTRecBad(appOf(i.app).id, i.created, isCrash(i)); } catch (e) { return { n: 0, err: String(e && e.message || e).slice(0, 120) }; } }
+function bbBox(i) {
+  if (!bbApp(i)) return '';
+  const E = LANG === 'en', r = DET && DET.bb;
+  if (!r) return `<div class="hold" style="background:#f0fdf4;border-color:#86efac">📼 ${E ? 'Black box: loading the problem lines…' : 'بلیک باکس: گڑبڑ والی لائنیں خود آ رہی ہیں…'}</div>`;
+  if (r.err) return `<div class="hold" style="background:#f8fafc;border-color:#cbd5e1;font-size:13px">📼 ${esc(r.err)}</div>`;
+  return `<div class="hold" style="background:${r.n ? '#fef2f2' : '#f0fdf4'};border-color:${r.n ? '#fca5a5' : '#86efac'}">📼 <b>${E ? 'Black box (added automatically)' : 'بلیک باکس (خود جڑا)'}</b> — ${r.n ? `🚨 <b class="num">${r.n}</b> ${E ? 'problem lines' : 'گڑبڑ والی لائنیں'}` : '✅ ' + (E ? 'no problem lines' : 'کوئی گڑبڑ نہیں')}${r.ok ? ` · ✅ ${E ? 'approved fixes' : 'منظور شدہ درستی'} <b class="num">${r.ok}</b>` : ''} <button class="tb" data-act="bbDl" style="margin-inline-start:6px">⬇️ ${E ? 'File' : 'فائل'}</button><div style="font-size:12px;color:var(--mut)">${E ? 'Goes into every Claude bundle of this issue by itself' : 'اس مسئلے کی ہر گٹھڑی میں خود شامل ہوتی ہیں'}</div></div>`;
 }
 /* HD0411WE038: ایپ سے «Send account details to developer» — UID، Name، Mobile no.، Gmail */
 const isAcctReq = t => /(^|\n)\s*UID\s*:/i.test(t || '') && /(^|\n)\s*(Gmail|Mobile)/i.test(t || '');
@@ -3806,6 +3819,7 @@ function detailHTML() {
     ${i.status === 'done' && i.type !== 'ask' && !isReq(i) ? nsBtn(i) : ''}
     ${i.status === 'done' && !isReq(i) ? swBig(i) : ''}
     ${holdBox(i)}
+    ${bbBox(i)}
     ${isPend(i) ? `<button class="pendStrip" data-act="pendSheet" data-id="${esc(i.app)}">🚀 ${E ? 'Live' : 'لائیو'} <span class="num">${esc(i.solvedPend)}</span> — ${E ? 'tap ✓ to confirm solved' : '✓ کر کے حل پکا کریں'} <span class="pendTick">✓</span></button>` : ''}
     ${i.reopen && i.status !== 'done' ? `<div class="hold">🔁 <b>${E ? 'Reopened' : 'دوبارہ کھولا گیا'} (<span class="num">${i.reopen}</span>) — ${i.reopenBy === 'customer' ? (E ? 'by the customer' : 'گاہک نے') : (E ? 'by you' : 'آپ نے')}</b>${i.reopenNote ? `<div dir="auto" style="margin-top:4px">✍️ ${esc(i.reopenNote)}</div>` : ''}${i.oldReply ? `<div dir="auto" style="margin-top:4px;color:var(--mut)">${E ? 'Old reply' : 'پرانا جواب'}: ${esc(i.oldReply)}</div>` : ''}</div>` : ''}
     ${i.fcKind ? `<div class="fcK ${i.fcKind}" style="margin:4px 0">${i.fcKind === 'paid' ? '🔴 ' + (E ? 'Paid Claude bundle' : 'پیڈ Claude کی گٹھڑی') : '🟢 ' + (E ? 'Free Claude bundle' : 'فری Claude کی گٹھڑی')}</div>` : ''}
@@ -4967,13 +4981,17 @@ async function fcBundles() {
           if (i.zip && i.zip.path) { busy(true, `📎 ${nm} #${i.no} ${i.zip.name}`);
             try { (await zipRead(await zipFetch(i.zip))).forEach(x => { if (x && x.name && !/\/$/.test(x.name) && x.data) { files.push({ name: zb + x.name, data: x.data }); zn++; } }); }
             catch (e) { notes.push(`#${i.no}: attached zip ${i.zip.name} could not be read (${e.message || e})`); } }
-          const txt = (claudeText(i) || i.text || '').replace(/\nScreenshots:[^\n]*/g, '').trim() + (zn ? `\nAttached zip: ${i.zip.name} → ${zb} (${zn} files)` : '');
+          let bbN = '';   /* 📼 HD#478: بلیک باکس کی گڑبڑ والی لائنیں خود */
+          if (bbApp(i)) { busy(true, `📼 ${nm} #${i.no}`); const r = await bbFor(i);
+            if (r && r.text) { files.push({ name: `blackbox/${i.no}.txt`, data: enc.encode(r.text) }); bbN = `\nBlack box (problem lines, added automatically): blackbox/${i.no}.txt — ${r.n} problem line(s)${r.ok ? ', ' + r.ok + ' approved fix line(s) left out' : ''}. Read it first: every line has 3 actions before / after, the reason (🚨) and the function (⚙️).`; }
+            else if (r && r.err) notes.push(`#${i.no}: black box not added — ${r.err}`); }
+          const txt = (claudeText(i) || i.text || '').replace(/\nScreenshots:[^\n]*/g, '').trim() + (zn ? `\nAttached zip: ${i.zip.name} → ${zb} (${zn} files)` : '') + bbN;
           parts.push(`──────── ISSUE #${i.no} (${q + 1} of ${arr.length}) — ${i.type || ''} — ${fcBrief(i)} ────────\n${txt}\nScreenshots: ${ns ? 'screenshots/' + i.no + '_1…' + ns : 'none'}${na ? '   |   Voice: voice/' + i.no + '_…' : ''}`);
         }
         const url = aiRepo(a), nos = arr.map(i => '#' + i.no).join(', ');
         const briefs = arr.map(i => '#' + i.no + ' ' + fcBrief(i)), title = `${fcTag(a, arr, ver)} — ${a.en}${a.ur && a.ur !== a.en ? ' (' + a.ur + ')' : ''} — ${arr.length} issue(s): ${briefs.join(' • ')}`;
         const readme = `${title}\n${'='.repeat(70)}\n\nApp: ${a.en}${ver ? '   |   Current version: ' + ver : ''}\n${url ? 'Repo: ' + url + '\n' : ''}\n` +
-          `=== FILES IN THIS ZIP ===\n- Root files (index.html, sw.js …) = the ${a.en} app, exactly as live now.\n${withSrv ? '- server/worker.js = the Cloudflare server (repo ' + sv.repo + ', ' + sv.path + ').\n' : ''}- issues.txt = every issue, one by one, exactly as the customers wrote it.\n- screenshots/, voice/ = named by issue number.\n\n` +
+          `=== FILES IN THIS ZIP ===\n- Root files (index.html, sw.js …) = the ${a.en} app, exactly as live now.\n${withSrv ? '- server/worker.js = the Cloudflare server (repo ' + sv.repo + ', ' + sv.path + ').\n' : ''}- issues.txt = every issue, one by one, exactly as the customers wrote it.\n- screenshots/, voice/ = named by issue number.\n- blackbox/ = (Fruit / Sabzi Mandi) the app's black box problem lines for that issue, named by issue number.\n\n` +
           `=== RULES FOR CLAUDE (must follow) ===\n1. Solve EVERY issue in issues.txt, one by one, carefully (not by guesswork). Do not change prices, payments, subscriptions, or delete data.\n2. Give back ONLY the files you actually changed. NEVER return an unchanged file.\n` +
           `3. App changed: return ONE zip named with the NEW app version${ver ? ' (same pattern as ' + ver + ', serial +1)' : ''}. No server folder, no worker.js, no screenshots, no READ-ME.\n${EDFMT}\n` +
           (withSrv ? `4. Server changed: return worker.js ALONE (not zipped, not inside the app zip).\n` : '') +
@@ -5548,6 +5566,7 @@ document.addEventListener('click', async e => {
       } else if (id === 'later') { await Store.update(DET.id, { hold: 'later', urgent: false }); toast('⏸️ ✅'); }
       else { await Store.update(DET.id, { hold: '' }); toast('▶️ ✅'); }
       break; }
+    case 'bbDl': { const i2 = ISSUES.find(x => x.id === DET.id), r = DET && DET.bb; if (i2 && r && r.text) download(new Blob([r.text], { type: 'text/plain' }), 'blackbox-' + appOf(i2.app).id + '-' + i2.no + '.txt'); break; }   // 📼 HD#478
     case 'cMain': { const id2 = DET.id; try { await claudeAct('cCopy'); } catch (_) {} await Store.update(id2, { cAt: Date.now() }); break; }   // HD0511TH044: ایک بار کاپی کے بعد بٹن غائب
     case 'acctDone': { const i = ISSUES.find(x => x.id === DET.id); if (!i) break; const en = i.lang === 'en';
       const r = /Ad request/.test(i.text || '') ? (en ? 'Your ad request has been received and set up.' : 'آپ کی اشتہار کی درخواست پر کام مکمل ہو گیا ہے۔') : (en ? 'Your account is ready — open the app and sign in.' : 'آپ کا اکاؤنٹ چالو ہو گیا ہے — ایپ کھول کر دیکھ لیں۔');
