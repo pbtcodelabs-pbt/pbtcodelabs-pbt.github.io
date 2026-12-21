@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#483';
+const APP_VERSION = 'HD#484';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🔴 کریش زپ کا نام اب ACR کی جگہ CRASH: 🔴»»CRASH»»FM@1010AM (پیڈ گٹھڑی: PAID-»»CRASH»»FM@1010AM.zip)؛ دونوں طرف کے » اور باقی سب پہلے جیسا۔';   /* HD#483 */ const UPDATE_NOTE_481 = '🤝 مدرسہ ریفرل: پیکج ایکٹیو کریں ← مدرسہ میں «🤝 دعوت / ریفرل» — ہر ریفرل کا کارڈ (کس نے کس کو بلایا، حالت، دن)، «🖼️ پوسٹر + واٹس ایپ» اور «↩️ واپس»؛ نئے مدرسے کا پہلا پیکج لگتے ہی بلانے والے کو +15 اور نئے کو +7 دن خود (سال میں 90 تک) — آپ کا کوئی بٹن نہیں۔';   /* HD#481 (#823) */ const UPDATE_NOTE_480 = '💡 تجاویز کا الگ نظام: ہر ایپ کے ہیلپ ڈیسک میں «💡 ایپ کی بہتری کے لیے میری تجویز» (تصویر / اسکرین شاٹ پر نشان کے ساتھ) — مسئلوں اور گٹھڑی میں نہیں جاتی؛ مالک کے ہوم پر «💡 تجاویز» (ایپ وار، نئی کا پاپ اپ) — جواب تصویر / آواز / ویڈیو کے ساتھ، «🐞 مسئلہ بنائیں + 🎒 گٹھڑی» یا 🗄️ آرکائیو۔';   /* HD#480 (#822) */ const UPDATE_NOTE_479 = '🔗 ہر ایپ کی «📱 Other Apps» فہرست میں اب ہر دوسری ایپ کے ساتھ شیئر بٹن — اسی ایپ کا Google Play / ویب لنک واٹس ایپ وغیرہ پر کسی کو بھیجیں (فروٹ منڈی میں شیئر نہیں، پہلے والا حکم)۔';
+const UPDATE_NOTE = '✏️ نیا مسئلہ لکھنے کا صفحہ نیا: لکھنے کا ڈبہ پورا بڑا، «✔ بھیجیں» اوپر اور نیچے ہر وقت سامنے؛ فونٹ / رنگ / بیک گراؤنڈ / مائک «🎨 لکھائی کا انداز ▾» میں، اسکرین شاٹ / تصویر / فائل «📎 ▾» میں۔ 🎤 مائک اب بولتے ساتھ لکھتا ہے۔ 📦 اب زپ / JSON / PDF ہر فائل لگتی ہے۔ دو نئے بٹن: «<ایپ> کے متعلق مسئلہ بتائیں» اور «نئی سوچ، خیال یا مشورہ شیئر کریں»۔ 🎒 فری Claude کی گٹھڑی میں اب ہیلپ ڈیسک کی ساری فائلیں + FILES.txt (ہر فائل کا سائز)۔';   /* HD#484 (#826 / #829) */ const UPDATE_NOTE_483 = '🔴 کریش زپ کا نام اب ACR کی جگہ CRASH: 🔴»»CRASH»»FM@1010AM (پیڈ گٹھڑی: PAID-»»CRASH»»FM@1010AM.zip)؛ دونوں طرف کے » اور باقی سب پہلے جیسا۔';   /* HD#483 */ const UPDATE_NOTE_481 = '🤝 مدرسہ ریفرل: پیکج ایکٹیو کریں ← مدرسہ میں «🤝 دعوت / ریفرل» — ہر ریفرل کا کارڈ (کس نے کس کو بلایا، حالت، دن)، «🖼️ پوسٹر + واٹس ایپ» اور «↩️ واپس»؛ نئے مدرسے کا پہلا پیکج لگتے ہی بلانے والے کو +15 اور نئے کو +7 دن خود (سال میں 90 تک) — آپ کا کوئی بٹن نہیں۔';   /* HD#481 (#823) */ const UPDATE_NOTE_480 = '💡 تجاویز کا الگ نظام: ہر ایپ کے ہیلپ ڈیسک میں «💡 ایپ کی بہتری کے لیے میری تجویز» (تصویر / اسکرین شاٹ پر نشان کے ساتھ) — مسئلوں اور گٹھڑی میں نہیں جاتی؛ مالک کے ہوم پر «💡 تجاویز» (ایپ وار، نئی کا پاپ اپ) — جواب تصویر / آواز / ویڈیو کے ساتھ، «🐞 مسئلہ بنائیں + 🎒 گٹھڑی» یا 🗄️ آرکائیو۔';   /* HD#480 (#822) */ const UPDATE_NOTE_479 = '🔗 ہر ایپ کی «📱 Other Apps» فہرست میں اب ہر دوسری ایپ کے ساتھ شیئر بٹن — اسی ایپ کا Google Play / ویب لنک واٹس ایپ وغیرہ پر کسی کو بھیجیں (فروٹ منڈی میں شیئر نہیں، پہلے والا حکم)۔';
 const UPDATE_NOTE_478 = '📼 بلیک باکس خودکار: فروٹ منڈی / سبزی منڈی کے ہر مسئلے (کریش ہو یا گاہک کی شکایت) کے ساتھ گڑبڑ والی لائنیں خود جڑتی ہیں — ٹکٹ کھولتے ہی اوپر ڈبہ (⬇️ فائل) اور ہر فری / پیڈ Claude گٹھڑی میں blackbox/ فائل؛ کوئی بٹن نہیں · ✅ منظور شدہ درستی (fix808) اب سبز، گڑبڑ میں نہیں گنی جاتی · رپورٹ کی فائل میں اب ساری گڑبڑ والی لائنیں (پہلے 600 کی حد سے کٹ جاتی تھیں)۔';
 const UPDATE_NOTE_477 = '🩹 بلیک باکس: «🤖 Claude کو بھیجیں» اب رپورٹ متن کی شکل میں شیئر کرتا ہے (پہلے Claude ایپ میں خالی فائل پہنچتی تھی) · ساتھ نیا «💾 فائل» بٹن — پوری رپورٹ فون میں محفوظ، چیٹ میں 📎 سے لگائیں۔';
 const UPDATE_NOTE_476 ='📦 بلیک باکس: کالی پٹی پر «کلاؤڈ ڈبے ناپے جا رہے ہیں…» اب رکا نہیں رہتا — ساتھ گنتی (کتنے ڈبے · کتنے MB) چلتی ہے؛ لاگ اِن پرانا ہو یا نیٹ آہستہ ہو تو صاف لال پیغام، دبانے سے دوبارہ ناپ۔ · پچھلا: 🔍 «گڑبڑ / صاف» دباتے ہی اوپر کے بٹن چھپ کر پورا صفحہ لائنوں کا («⚙️ فلٹر / بٹن دکھائیں» سے واپس) · نیا «🤖 Claude کو بھیجیں» — لگے فلٹر کی سب لائنیں، ہر ایک کا اگلا پچھلا ریکارڈ، گڑبڑ کی وجہ اور اندر کی پوری تفصیل ایک فائل میں، فون کے شیئر سے سیدھا Claude ایپ کو۔';
@@ -2988,7 +2988,7 @@ function vForm() {
       <button type="button" class="tb" data-act="gallery">🖼️ ${T('gallery')}</button>
       <button type="button" class="tb" data-act="camera">📷</button>
       <button type="button" class="tb" data-act="pasteImg">📋 ${T('pasteImg')}</button>
-      ${Store.isOwner() ? `<button type="button" class="tb" data-act="pickZip">📎 Zip</button><input type="file" id="zipIn" accept=".zip,application/zip,application/x-zip-compressed" hidden>` : ''}
+      ${Store.isOwner() ? `<button type="button" class="tb" data-act="pickZip">📎 Zip / File</button><input type="file" id="zipIn" hidden>` : ''}
       <input type="file" id="fileIn" accept="image/*" multiple hidden><input type="file" id="camIn" accept="image/*" capture="environment" hidden></div>
     <div class="shots" id="shots">${shotsHTML()}</div>
     <div id="zipBox">${zipBoxHTML()}</div>
@@ -3058,7 +3058,7 @@ function zipBoxHTML() {
 }
 function zipPick(f) {
   if (!f) return;
-  if (!/\.zip$/i.test(f.name)) { toast(LANG === 'en' ? '⚠️ Only a .zip file' : '⚠️ صرف .zip فائل', 4000); return; }
+  /* HD#484: اب ہر قسم کی فائل (زپ کے علاوہ JSON / PDF / متن بھی) */
   if (f.size > ZIP_MAX) { toast((LANG === 'en' ? '⚠️ Zip too big — max ' : '⚠️ زپ بہت بڑی — زیادہ سے زیادہ ') + zipMB(ZIP_MAX), 5000); return; }
   F.zip = { file: f, name: f.name, size: f.size, mode: /^MRD/i.test(f.name) ? 'only' : 'app' };
   const b = $('#zipBox'); if (b) b.innerHTML = zipBoxHTML();
@@ -4945,6 +4945,12 @@ function promptTxt(a, arr, ver, url, withSrv) {
   return L.join('\n') + '\n';
 }
 function fcZipName(a, arr, ver) { return fcTag(a, arr, ver) + '.zip'; }
+/* HD#484: گٹھڑی کی فائلوں کی فہرست — فری Claude خود دیکھ لے کہ ہر فائل پوری ہے؛ بڑی فائل پوری پڑھنے کی بجائے تلاش (search) کرے */
+const FC_MAP = { HD: { 'hdapp.js': 'customer Help Desk screen inside every app: new-problem / suggestion buttons, the writing page (vfOpen), mic (vfListen), send', 'app.js': 'owner Help Desk: issue lists, free / paid Claude bundles (fcBundles), settings, DICT texts', 'widget.js': 'the Help Desk button + Share + Other Apps shown inside every app', 'zips.js': '«📦 latest zip» builder and the file list of every bundle', 'store.js': 'Firebase database', 'sug.js': 'owner screen for customer suggestions', 'index.html': 'page + main CSS + script order' } };
+function fcFileList(a, files) {
+  const dec = new TextDecoder(), mp = FC_MAP[a.id] || {}, rows = files.filter(f => !/^(screenshots|voice|blackbox)\//.test(f.name)).map(f => { const n = f.data.length, code = /\.(html|js|css|json|txt|md)$/i.test(f.name); let ln = ''; if (code) { let c = 1; for (let k = 0; k < n; k++) if (f.data[k] === 10) c++; ln = c + ' lines'; } return `${f.name.padEnd(28)} ${String(n).padStart(9)} bytes  ${ln.padStart(12)}${n > 400000 ? '   ⚠️ BIG — search it, do not read top-to-bottom' : ''}${mp[f.name] ? '\n    ↳ ' + mp[f.name] : ''}`; });
+  return `FILES IN THIS BUNDLE — ${a.en}\n${'='.repeat(60)}\nEvery file below is COMPLETE (exact size in bytes). If a file looks cut off to you, that is only YOUR reading limit:\nread it in parts or search inside it (function names from issues.txt) — do NOT tell the owner that files are missing.\nOnly a file named in the ⚠️ note of the READ-ME is really missing.\n\n${rows.join('\n')}\n`;
+}
 async function fcBundles() {
   const picks = aiPicked(); if (!picks.length) return;
   if (!window.HDZips || !HDZips.zip) { toast('⚠️ zip'); return; }
@@ -4962,6 +4968,7 @@ async function fcBundles() {
         else if (a.repo && HDZips.has(a.id)) {
           const r = await HDZips.build(a.id, a.repo, st => busy(true, `🎒 ${nm} ${step} ${st || ''}`));
           ver = r.ver; r.files.forEach(f => files.push({ name: f.name, data: f.data }));
+          if (r.miss && r.miss.length) notes.push('These app files could NOT be downloaded (slow internet) — make the bundle again, or ask the owner for them: ' + r.miss.join(', '));   /* HD#484 */
         } else notes.push('App files: not available from the zip system — ask the owner for the zip.');
         const z = (HDZips.ZA && HDZips.ZA[a.id]) || {}, sv = Object.assign({}, SRV, z.srv || {});
         const withSrv = !zo && (!!z.srv || FC_SRV_APPS.includes(a.id) || (typeof BN_SRV_RX !== 'undefined' && arr.some(i => BN_SRV_RX.test(i.text || ''))));
@@ -4981,7 +4988,7 @@ async function fcBundles() {
           }
           let zn = 0; const zb = zo ? 'attached/' : 'attached/' + i.no + '/';   /* HD#331: مسئلے کے ساتھ لگی زپ کھول کر اندر */
           if (i.zip && i.zip.path) { busy(true, `📎 ${nm} #${i.no} ${i.zip.name}`);
-            try { (await zipRead(await zipFetch(i.zip))).forEach(x => { if (x && x.name && !/\/$/.test(x.name) && x.data) { files.push({ name: zb + x.name, data: x.data }); zn++; } }); }
+            try { const zby = await zipFetch(i.zip); if (!/\.zip$/i.test(i.zip.name || '')) { files.push({ name: zb + String(i.zip.name).replace(/[\/\\]/g, '_'), data: zby }); zn++; } else (await zipRead(zby)).forEach(x => { if (x && x.name && !/\/$/.test(x.name) && x.data) { files.push({ name: zb + x.name, data: x.data }); zn++; } }); }
             catch (e) { notes.push(`#${i.no}: attached zip ${i.zip.name} could not be read (${e.message || e})`); } }
           let bbN = '';   /* 📼 HD#478: بلیک باکس کی گڑبڑ والی لائنیں خود */
           if (bbApp(i)) { busy(true, `📼 ${nm} #${i.no}`); const r = await bbFor(i);
@@ -5002,6 +5009,7 @@ async function fcBundles() {
           `=== مالک کے لیے ===\nیہ زپ فری Claude کو دیں: «سب مسئلے حل کرو»۔ واپسی: ایپ کی زپ → ہیلپ ڈیسک «📦 تازہ زپ» ← ${nm} ← «⬆️ Upload zip»${withSrv ? '؛ worker.js → اسی قطار میں «⬆️🖥️ Upload new worker.js»' : ''}۔ لائیو ہوتے ہی ہیلپ ڈیسک پوچھے گا کہ (${nos}) میں سے کون سے حل ہوئے — ✓ والے «✅ حل» اور گاہکوں کو جواب؛ باقی Claude کے پاس رہیں گے۔\n` +
           (notes.length ? '\n⚠️ ' + notes.join('\n⚠️ ') + '\n' : '');
         files.unshift({ name: 'issues.txt', data: enc.encode(title + '\n\n' + parts.join('\n\n')) });
+        if (!zo) files.unshift({ name: 'FILES.txt', data: enc.encode(fcFileList(a, files)) });   /* HD#484 (مالک: «فری Claude کہتا ہے فائلیں پوری نہیں») — ہر فائل کا سائز + لائنیں + کون سی فائل کس کام کی */
         if (zo) {   /* HD#331: «صرف زپ» — ایپ کا کوڈ نہیں؛ فری Claude صرف لگی ہوئی زپ کی اپنی ہدایت (START-HERE) پر */
           const sh = files.find(f => /(^|\/)START-HERE\.md$/i.test(f.name));
           files.unshift({ name: '00-READ-ME-FREE-CLAUDE.txt', data: enc.encode(`${title}\n${'='.repeat(70)}\n\nThis bundle has NO app code on purpose (no index.html, no sw.js, no worker.js). Do NOT ask for them and do NOT rebuild the app.\n\n` +

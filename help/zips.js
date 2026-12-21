@@ -15,7 +15,7 @@
     'MCS': { v: 'MCS(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' }, 'urdu-fonts-studio': { v: 'UF(?:#\\d{3}|\\d{3,4}[A-Za-z]{2}\\d{3,4}(?:AM|PM)?)' },
     'PBT-Portal': { v: 'AGP(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', dir: 'agent', files: ['index.html', 'ui2.js', 'ui2.css', 'manifest.json'], vf: 'index.html' },
     'PalmEarn': { v: 'PE(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', dir: 'palmearn', files: ['index.html', 'pe-api.js', 'pe.js', 'manifest.json'], vf: 'index.html' },
-    'HD': { v: 'HD(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', dir: 'help', repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io', files: ['index.html', 'sw.js', 'app.js', 'hdapp.js', 'store.js', 'upd.js', 'widget.js', 'zips.js', 'lic.js', 'aioid.js', 'promo.js', 'shotedit.js', 'faq.js', 'rec.js', 'remind.js', 'remindfix.js'], vf: 'app.js' }
+    'HD': { v: 'HD(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', dir: 'help', repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io', files: ['index.html', 'sw.js', 'app.js', 'hdapp.js', 'store.js', 'upd.js', 'widget.js', 'zips.js', 'lic.js', 'aioid.js', 'promo.js', 'shotedit.js', 'faq.js', 'rec.js', 'remind.js', 'remindfix.js', 'sug.js', 'posted.js', 'postmake.js', 'cloud-config.js', 'fonts.css', 'manifest.json', 'crash.html', 'devhub.html'], dyn: 1, skip: '^pf-', vf: 'app.js' }   /* HD#484: فہرست ریپو سے خود (نئی فائل خود شامل)؛ اوپر والی صرف تب جب گیٹ ہب فہرست نہ دے */
   };
   const CODE = /\.(html|js|css|json)$/i, SKIP = /^(package(-lock)?\.json|firebase\.json|twa-manifest\.json|.*\.min\.js|block\.json)$/i;
   // ---- چھوٹا زپ بنانے والا ----
@@ -36,17 +36,17 @@
     return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], { type: 'application/zip' });
   }
   const bust = () => 't=' + Date.now();
-  async function listFiles(repo, dir) {
+  async function listFiles(repo, dir, skip) {
     try {
       const t = tok(), r = await fetch(`https://api.github.com/repos/${repo}/contents${dir ? "/" + dir : ""}?ref=main`, { cache: 'no-store', signal: tmo(12000), headers: t ? { Authorization: 'token ' + t } : {} });
       if (!r.ok) throw 0; const j = await r.json();
-      return j.filter(x => x.type === 'file' && CODE.test(x.name) && !SKIP.test(x.name)).map(x => x.name);
+      return j.filter(x => x.type === 'file' && CODE.test(x.name) && !SKIP.test(x.name) && !(skip && RX(skip).test(x.name))).map(x => x.name);
     } catch (e) { return null; }
   }
   const tok = () => { try { return localStorage.getItem('pbthd_ghtok') || ''; } catch (e) { return ''; } };
   const tmo = ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };   /* HD2211SU151: اٹکی درخواست ہمیشہ «checking…» نہ رکھے */
   async function getFile(repo, path) {
-    const r = await fetch(`https://raw.githubusercontent.com/${repo}/main/${path}?${bust()}`, { cache: 'no-store', signal: tmo(12000) });
+    const r = await fetch(`https://raw.githubusercontent.com/${repo}/main/${path}?${bust()}`, { cache: 'no-store', signal: tmo(90000) });   /* HD#484: بڑی فائل (کئی MB کی index.html) سست نیٹ پر 12 سیکنڈ میں نہیں آتی تھی */
     if (!r.ok) throw new Error(path + ' ' + r.status); return new Uint8Array(await r.arrayBuffer());
   }
   /* HD2211SU150+1 (مالک کا حکم): raw.githubusercontent کا درمیانی کیش (CDN، ~5 منٹ) نیا ورژن دیر سے دکھاتا ہے — اپلوڈ کے فوراً بعد
@@ -54,7 +54,7 @@
   async function getFresh(repo, path) {
     const t = tok(); if (!t) return getFile(repo, path);
     try {
-      const r = await fetch(`https://api.github.com/repos/${repo}/contents/${encodeURI(path)}?ref=main&${bust()}`, { cache: 'no-store', signal: tmo(12000), headers: { Authorization: 'token ' + t, Accept: 'application/vnd.github.raw+json' } });
+      const r = await fetch(`https://api.github.com/repos/${repo}/contents/${encodeURI(path)}?ref=main&${bust()}`, { cache: 'no-store', signal: tmo(90000), headers: { Authorization: 'token ' + t, Accept: 'application/vnd.github.raw+json' } });
       if (!r.ok) throw 0; return new Uint8Array(await r.arrayBuffer());
     } catch (e) { return getFile(repo, path); }
   }
@@ -82,22 +82,23 @@
     const z = ZA[id]; if (!z) throw new Error('no-app');
     repo = z.repo || repo; const dir = z.dir ? z.dir + '/' : '';
     onStep && onStep('📋');
-    let names = z.files || await listFiles(repo, z.dir) || ['index.html', 'sw.js'];
-    if (!z.files) { names = names.filter(n => n !== 'sw.js' && n !== 'index.html'); names.unshift('index.html', 'sw.js'); }
+    let names = (z.dyn && await listFiles(repo, z.dir, z.skip)) || z.files || await listFiles(repo, z.dir) || ['index.html', 'sw.js'];
+    if (!z.files || z.dyn) { names = names.filter(n => n !== 'sw.js' && n !== 'index.html'); names.unshift('index.html', 'sw.js'); }
     names = [...names, ...(z.extra || [])];
     const out = [], dec = new TextDecoder(); let ver = '';
     const pick = t => pickV(z, t);
     /* HD2211SU152: فائلیں گیٹ ہب API سے (raw کا ~5 منٹ کیش نہیں) اور 4 ایک ساتھ — زپ تیز بھی، تازہ بھی؛ ترتیب وہی رہتی ہے */
     const got = new Array(names.length); let nx = 0, dn = 0, fail = null;
     const worker = async () => { while (nx < names.length && !fail) { const i = nx++;
-      try { got[i] = await getFresh(repo, dir + names[i]); } catch (e) { if (names[i] === 'index.html') fail = e; }
+      try { got[i] = await getFresh(repo, dir + names[i]); } catch (e) { try { got[i] = await getFile(repo, dir + names[i]); } catch (e2) { if (names[i] === 'index.html') fail = e2; } }   /* HD#484: ایک بار دوبارہ کوشش */
       dn++; onStep && onStep(`⬇️ ${dn}/${names.length}`, Math.round(dn / names.length * 100)); } };
     await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]); if (fail) throw fail;
     names.forEach((n, i) => { if (got[i]) out.push({ name: n, data: got[i] }); });
     onStep && onStep('📦', 100);
     const vf = out.find(f => f.name === (z.vf || 'sw.js')); if (vf) ver = pick(dec.decode(vf.data));
     if (!ver) { for (const f of out) { ver = pick(dec.decode(f.data)); if (ver) break; } }
-    return { ver: ver || (id + '-' + new Date().toISOString().slice(0, 10)), files: out, blob: zip(out), repo, dir: z.dir || '' };
+    const miss = names.filter((n, i) => !got[i]);   /* HD#484: جو فائل نہ آئی وہ چپکے سے نہیں چھوٹتی — گٹھڑی میں صاف لکھا جاتا ہے */
+    return { ver: ver || (id + '-' + new Date().toISOString().slice(0, 10)), files: out, miss, blob: zip(out), repo, dir: z.dir || '' };
   }
   window.HDZips = { ZA, zip, build, latest, freshText, prefix, whose, serial, liveUrl, has: id => !!ZA[id] };
 })();
