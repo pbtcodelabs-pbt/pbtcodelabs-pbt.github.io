@@ -163,17 +163,23 @@
     if (m) return Date.now() - new Date(+m[1], +m[2] - 1, +m[3]).getTime() > 3 * 864e5;
     return Date.now() - r.u > 30 * 864e5;
   }
-  async function bxMeasure(a) {
-    var c = RA[a], tok = await token(a); if (!tok) return null;
-    var sp = a === 'SM' ? (shopGet() || {}).p : 'shopData/'; if (!sp) return null;
-    var col = sp.replace(/\/+$/, ''), out = [], pt = '', n = 0;
+  /* 📦 HD#476 (کالی پٹی پر «ڈبے ناپے جا رہے ہیں…» رکا رہتا تھا): (1) لاگ اِن / دکان نہ ملنے پر bxMeasure خالی لوٹتا — نہ ڈبے نہ غلطی →
+     bxStrip میں R.filter ٹوٹتا اور پرانا «ناپے جا رہے» لکھا رہ جاتا؛ اب صاف غلطی۔ (2) fetch کا کوئی وقت نہیں تھا — اب ہر صفحہ 90 سیکنڈ،
+     4 منٹ سے پرانا busy خود چھوٹتا ہے۔ (3) فروٹ منڈی کے بڑے ڈبے 40 کے صفحے میں دسیوں MB ایک ساتھ — اب 8 کا صفحہ اور پٹی پر گنتی «… 24 ڈبے · 9.3 MB»۔ */
+  async function bxMeasure(a, prog) {
+    var c = RA[a], tok = await token(a); if (!tok) throw new Error('لاگ اِن پرانا ہو گیا — اوپر دوبارہ لاگ اِن کریں');
+    var sp = a === 'SM' ? (shopGet() || {}).p : 'shopData/'; if (!sp) throw new Error('پہلے دکان چنیں');
+    var col = sp.replace(/\/+$/, ''), out = [], pt = '', n = 0, tb = 0;
     do {
-      var r = await fetch('https://firestore.googleapis.com/v1/projects/' + c.project + '/databases/(default)/documents/' + col + '?pageSize=40' + (pt ? '&pageToken=' + encodeURIComponent(pt) : '') + '&key=' + c.key, { headers: { Authorization: 'Bearer ' + tok }, cache: 'no-store' });
-      if (!r.ok) throw new Error('HTTP ' + r.status + (r.status === 403 ? ' — اس اکاؤنٹ کو اجازت نہیں' : ''));
-      var j = await r.json();
+      var ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac && setTimeout(function () { ac.abort(); }, 9e4), r, j;
+      try {
+        r = await fetch('https://firestore.googleapis.com/v1/projects/' + c.project + '/databases/(default)/documents/' + col + '?pageSize=8' + (pt ? '&pageToken=' + encodeURIComponent(pt) : '') + '&key=' + c.key, { headers: { Authorization: 'Bearer ' + tok }, cache: 'no-store', signal: ac ? ac.signal : undefined });
+        if (!r.ok) throw new Error('HTTP ' + r.status + (r.status === 403 ? ' — اس اکاؤنٹ کو اجازت نہیں' : ''));
+        j = await r.json();
+      } catch (e) { throw e && e.name === 'AbortError' ? new Error('نیٹ بہت آہستہ — 90 سیکنڈ میں جواب نہیں آیا') : e; } finally { if (tm) clearTimeout(tm); }
       (j.documents || []).forEach(function (d) { var rel = d.name.split('/documents/')[1], b = bns(rel) + bfs(d.fields || {}) + 32;
-        out.push({ id: rel.split('/').pop(), name: d.name, b: b, p: b * 100 / BXL, u: Date.parse(d.updateTime) || 0, rec: /^rec_/.test(rel.split('/').pop()) }); });
-      pt = j.nextPageToken || ''; n++;
+        tb += b; out.push({ id: rel.split('/').pop(), name: d.name, b: b, p: b * 100 / BXL, u: Date.parse(d.updateTime) || 0, rec: /^rec_/.test(rel.split('/').pop()) }); });
+      pt = j.nextPageToken || ''; n++; if (prog) prog(out.length, tb);
     } while (pt && n < 200);
     /* 📦 HD#434 (مالک: «دیکھ کر فیصلہ کرو»): قسمیں — rec = بلیک باکس (مٹ سکتا)، frz = پرانا بند ڈبہ (invoices / payments، ٹکڑے بننے کے بعد اس پر لکھا نہیں جاتا — بھرے گا نہیں؛
        FM کا fmRecover اسے پڑھتا ہے)، bak = حفاظتی نقل / ٹکڑا (vaultDay ہر حصہ < 780KB، 60 دن بعد ایپ خود صاف کرتی ہے؛ invMirror / invoices_<ٹکڑا> 10 دن کے بند ٹکڑے)،
@@ -192,7 +198,8 @@
     if (RA[F.app].srv || !tk(F.app)) { s.style.display = 'none'; return; }
     var k = bxKey(); if (!k) { s.style.display = 'none'; return; }
     var B = BX[k]; s.style.display = '';
-    if (!B || B.busy && !B.rows) { s.classList.remove('bxm'); s.innerHTML = '<span class="bxin">📦 ' + E(RA[F.app].name) + ' کے کلاؤڈ ڈبے ناپے جا رہے ہیں…</span>'; return; }
+    if (!B || B.busy && !B.rows) { s.classList.remove('bxm'); s.innerHTML = '<span class="bxin">📦 ' + E(RA[F.app].name) + ' کے کلاؤڈ ڈبے ناپے جا رہے ہیں…' + (B && B.pn ? ' ' + B.pn + ' ڈبے · ' + (B.pb / 1048576).toFixed(1) + ' MB' : '') + '</span>'; return; }
+    if (!B.rows) { s.classList.remove('bxm'); s.innerHTML = '<span class="bxin" style="color:#b91c1c">📦 ڈبے نہیں ناپے جا سکے' + (B.err ? ': ' + E(B.err) : '') + ' — دوبارہ کے لیے دبائیں</span>'; return; }
     if (B.err && !B.rows) { s.classList.remove('bxm'); s.innerHTML = '<span class="bxin" style="color:#b91c1c">📦 ڈبے نہیں ناپے جا سکے: ' + E(B.err) + ' — دوبارہ کے لیے دبائیں</span>'; return; }
     var R = B.rows, LV = R.filter(function (x) { return x.live; }), mx = LV[0] ? LV[0].p : 0, nd = R.filter(function (x) { return x.del; }).length, hi = LV.filter(function (x) { return x.p >= 60; }).length;
     var FZ = R.filter(function (x) { return x.kind === 'frz'; }), BK = R.filter(function (x) { return x.kind === 'bak'; }), bm = BK.reduce(function (t, x) { return Math.max(t, x.p); }, 0);
@@ -207,10 +214,12 @@
   }
   async function bxRun(force) {
     var k = bxKey(), a = F.app; if (!k || RA[a].srv || !tk(a)) { bxStrip(); return; }
-    var B = BX[k] || (BX[k] = {}); if (B.busy || (!force && B.rows && Date.now() - B.at < 15 * 6e4)) { bxStrip(); return; }
-    B.busy = true; bxStrip();
-    try { var R = await bxMeasure(a); if (R) { B.rows = R; B.at = Date.now(); B.err = ''; } } catch (e) { B.err = e.message; }
-    B.busy = false; if (F.app === a) bxStrip();
+    var B = BX[k] || (BX[k] = {}); if (B.busy && Date.now() - B.t0 > 24e4) B.busy = false;
+    if (B.busy || (!force && B.rows && Date.now() - B.at < 15 * 6e4)) { bxStrip(); return; }
+    var my = B.t0 = Date.now(); B.busy = true; B.pn = 0; B.pb = 0; bxStrip();
+    try { var R = await bxMeasure(a, function (n, b) { if (B.t0 !== my) return; B.pn = n; B.pb = b; if (F.app === a && bxKey() === k) bxStrip(); }); if (B.t0 !== my) return; B.rows = R; B.at = Date.now(); B.err = ''; }
+    catch (e) { if (B.t0 !== my) return; B.err = (e && e.message) || 'نامعلوم غلطی'; }
+    B.busy = false; if (F.app === a && bxKey() === k) bxStrip();
     var m = $('#recSh .rcpp[data-bx]'); if (m) m.innerHTML = bxHTML();
   }
   /* 📦 HD#435 (مالک کا حکم): جو ڈبہ خالی نہیں کرنا (🧊 پرانا بند، 🛡️ حفاظتی نقل) وہ نہ لال / نارنجی ہو، نہ اس پر 🗑️ — الگ حصے میں، تسلی کے ساتھ۔
@@ -400,7 +409,7 @@
       else if (r === 'aioch') { if (F.snap) F.snap = 0; else aShopSet(null); refresh(true); }
       else if (r === 'aiolv') { var sh = aShop(); if (sh && confirm(b.dataset.on === '1' ? '«' + sh.n + '» کا لائیو بلیک باکس 3 دن چالو کریں؟ (اس دکان کے فون ہر منٹ حرکتیں سرور پر بھیجیں گے)' : 'لائیو بلیک باکس بند کریں؟')) srv({ act: 'live', shop: sh.s, on: b.dataset.on === '1' }).then(function () { refresh(true); }).catch(function (e) { alert('❌ ' + e.message); }); }
       else if (r === 'aiofree') freeOpen();
-      else if (r === 'bx') { var B0 = BX[bxKey()]; if (B0 && B0.err && !B0.rows) { bxRun(true); return; } modal(bxHTML()); var m6 = $('#recSh .rcpp'); if (m6) m6.dataset.bx = '1'; }   /* 📦 HD#433 */
+      else if (r === 'bx') { var B0 = BX[bxKey()]; if (B0 && !B0.rows) { bxRun(true); return; } modal(bxHTML()); var m6 = $('#recSh .rcpp'); if (m6) m6.dataset.bx = '1'; }   /* 📦 HD#433 */
       else if (r === 'bxre') bxRun(true);
       else if (r === 'bxdel') bxDel(b.dataset.n, b.dataset.i, b.dataset.lv === '1').catch(function (e) { alert('❌ ' + e.message); });
       else if (r === 'fday') { F.fday = b.dataset.d; freeOpen(); }
