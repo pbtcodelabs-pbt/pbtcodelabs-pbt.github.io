@@ -11,6 +11,14 @@
   };
   var KN = { st: '📦 سٹاک', ch: '📥 چالان', bk: '📋 بکنگ', bl: '🧾 بل', py: '💵 وصولی / ادائیگی', cu: '👥 گاہک', sp: '🚚 بیوپاری', cp: '🛒 نقد خریداری', ex: '💸 خرچہ', pb: '📝 منظوری والا بل', rc: '📒 ریکوری', pr: '🥬 سبزی / ریٹ', us: '🔑 ملازم / لاگ اِن', bb: '⛔ بل رکا', al: '⚠️ گڑبڑ', dy: '🌙 دن کا ملاپ' };   /* HD#415: FM#622 / SM#368 کی نئی قسمیں */
   var RL = { admin: 'ایڈمن', salesman: 'سیلزمین', munshi: 'منشی' };
+  /* 👤 HD#484 (مالک کا حکم، FM#649): کس نے کیا — فروٹ منڈی میں سیلزمین = «منشی»؛ دوسرے فون سے آئی لائن پر اصل کرنے والا (by) + کس کے فون پر پہنچا */
+  function rl(r) { try { if (F && F.app === 'FM' && (r === 'salesman' || r === 'employee')) return 'منشی'; } catch (x) {} return RL[r] || r; }
+  function whr(e) {
+    var me = (e.r ? rl(e.r) + ' ' : '') + (e.u || '—');
+    if (e.sk !== 'sync') return '👤 ' + me + ' نے کیا';
+    var f = e.f || {}, by = e.by || f.by || f.sold_by || f.employeeName || f.salesman_name || f.submitted_by || f.rateBy || '';
+    return (by ? '👤 ' + (e.br ? rl(e.br) + ' ' : '') + by + ' نے کیا — ' : '') + '☁️ دوسرے فون سے آیا (' + me + ' کے فون پر)';
+  }
   var SK = { sync: '☁️ دوسرا فون', heal: '🛠️ ایپ کی درستی', auto: '⚙️ پس منظر' };
   /* 👥 HD#470 (مالک کا حکم، 20 دسمبر 2026 — ہیلپ ڈیسک #819، PBT-PLAN 5ذ): بلیک باکس نئے سرے سے — گاہک کی بنیاد پر، ایپ جیسا صاف۔
      F.k = '@' گاہکوں کی فہرست (F.cu = چنا ہوا گاہک، F.ct = اس کا ٹیب)؛ باقی F.k قسم کے بٹن۔ F.day = 9 → آج + کل + پرسوں اکٹھے۔
@@ -507,7 +515,7 @@
   function lineHTML(e) {
     var bb = e.k === 'bl' ? billBad(e) : '', dl = isDel(e), rs = isRes(e), ok = okOf(e);
     return '<div class="rcln' + (ok ? ' rcok' : (e.w || bb ? ' rcw' : '')) + (dl ? ' rcdel' : rs ? ' rcres' : '') + '" data-i="' + E(e.i) + '">' + (ok ? '<span class="rctag" style="background:#15803d">✅ منظور شدہ درستی</span>' : dl ? '<span class="rctag">🗑️ بل مٹایا</span>' : rs ? '<span class="rctag">↩️ بل واپس</span>' : '')
-      + '<div class="rcm">' + tt(e.t) + ' · 👤 ' + E(e.u || '—') + (e.r ? ' (' + E(RL[e.r] || e.r) + ')' : '') + (e.p ? ' 📞' + E(e.p) : '') + ' · 📱' + E(e.d) + (e.sk && SK[e.sk] ? ' · ' + SK[e.sk] : '') + '</div>'
+      + '<div class="rcm">' + tt(e.t) + ' · ' + E(whr(e)) + (e.p && e.sk !== 'sync' ? ' 📞' + E(e.p) : '') + ' · 📱' + E(e.d) + (e.sk && SK[e.sk] ? ' · ' + SK[e.sk] : '') + '</div>'
       + '<b>' + (KN[e.k] || E(e.k)) + '</b>' + (e.n ? ' <span class="rco" data-r="obj" data-o="' + E(e.o) + '" data-n="' + E(e.n) + '">📜 ' + E(e.n) + '</span>' : '') + '<br>' + E(e.x) + (bb ? '<span class="lderw">🚨 جمع تفریق نہیں ملی: ' + E(bb) + '</span>' : '') + (ok ? '<div class="rcm" style="color:#15803d;font-weight:800">✅ ' + E(ok) + '</div>' : '')
       + (e.f || (e.n && /^(cu|sp|bl|py|rc|bk|pb)$/.test(e.k)) ? '<div style="margin-top:4px">' + (e.f ? '<span class="rco" data-r="full" data-i="' + E(e.i) + '">📄 پورا دیکھیں</span>' : '') + (e.f && e.k === 'bl' ? '<span class="rco" data-r="cmp" data-i="' + E(e.i) + '">🔍 ملائیں</span>' : '') + (e.n && /^(cu|sp|bl|py|rc|bk|pb)$/.test(e.k) ? '<span class="rco" data-r="bal" data-n="' + E(e.n) + '">📒 بقایا کا سفر</span>' : '') + '</div>' : '')
       + (e.s ? '<div class="rcm" dir="ltr" style="text-align:right">⚙️ ' + E(e.s) + '</div>' : '') + '</div>';
@@ -554,7 +562,7 @@
   }
   function aiLine(e, tag) {
     var c = {}; Object.keys(e).forEach(function (k) { if (k !== 'L') c[k] = e[k]; });
-    return (tag || '') + '[' + dmy(e.t) + ' ' + hm(e.t) + '] ' + (KN[e.k] || e.k).replace(/<[^>]*>/g, '') + ' · ' + (e.n || '') + ' · ' + (e.u || '') + (e.r ? ' (' + (RL[e.r] || e.r) + ')' : '') + ' · فون ' + (e.d || '') + (e.sk ? ' · ذریعہ ' + e.sk : '') + (e.s ? ' · ⚙️ ' + e.s : '')
+    return (tag || '') + '[' + dmy(e.t) + ' ' + hm(e.t) + '] ' + (KN[e.k] || e.k).replace(/<[^>]*>/g, '') + ' · ' + (e.n || '') + ' · ' + whr(e) + ' · فون ' + (e.d || '') + (e.sk ? ' · ذریعہ ' + e.sk : '') + (e.s ? ' · ⚙️ ' + e.s : '')
       + '\n   ' + (e.x || '') + (isBad(e) || (rawBad(e) && !okOf(e)) ? '\n   🚨 گڑبڑ کیوں: ' + (aiWhy(e) || '—') : okOf(e) ? '\n   ✅ منظور شدہ درستی: ' + okOf(e) : '') + '\n   RAW: ' + JSON.stringify(c);
   }
   function ctxBlock(e, A, pos) {   /* ایک لائن + اسی گاہک / چیز کی 3 پہلے اور 3 بعد کی حرکتیں */
@@ -959,7 +967,7 @@
     var no = g(['cust_bill_no', 'bill_no', 'invoice_no', 'chalanNo']), by = g(['sold_by', 'employeeName', 'salesman_name', 'submitted_by', 'by']), tm = g(['created_at', 'createdAt', 'submitted_at']);
     var st = g(['status']), t = TT[k] || (KN[k] || k);
     if (k === 'py') t = (f.party_type === 'supplier' || f.direction === 'out') ? '💸 بیوپاری کو ادائیگی' : '💵 گاہک سے وصولی';
-    var h = '<h3>' + t + (no ? ' — نمبر ' + E(no) : '') + '</h3><div class="rcsub">' + E(RA[F.app].name) + ' · بلیک باکس: ' + hm(e.t) + ' · 👤 ' + E(e.u || '—') + (e.r ? ' (' + E(RL[e.r] || e.r) + ')' : '') + ' · 📱' + E(e.d) + '</div>';
+    var h = '<h3>' + t + (no ? ' — نمبر ' + E(no) : '') + '</h3><div class="rcsub">' + E(RA[F.app].name) + ' · بلیک باکس: ' + hm(e.t) + ' · ' + E(whr(e)) + ' · 📱' + E(e.d) + '</div>';
     h += '<div style="margin:4px 0 6px;font-weight:700">' + E(e.x) + '</div>';
     h += kv('👥 ' + (k === 'cp' || k === 'ch' ? 'نام' : 'گاہک / فریق'), E(party)) + kv('📞 فون', E(ph)) + kv('✍️ ' + (FL[k === 'bk' ? 'employeeName' : k === 'pb' ? 'salesman_name' : 'sold_by']), E(by)) + kv('🕒 وقت', E(when(tm))) + kv('حالت', E(ST[st] || st));
     if (k === 'ch') h += kv('چیز', E(g(['variant']))) + kv('اصل مقدار', nf(g(['origQty']))) + kv('باقی مقدار', nf(g(['qty']))) + kv('ریٹ', nf(g(['rate']))) + kv('ذریعہ', E(g(['source']))) + kv('بیوپاری', E(g(['supplier', 'supplierName'])));
