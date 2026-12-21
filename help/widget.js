@@ -228,7 +228,7 @@
     + '.pbthd-oa img{width:44px;height:44px;border-radius:11px;flex:none;object-fit:cover;background:#f1f5f9}'
     + '.pbthd-oa span{flex:1;min-width:0;display:flex;flex-direction:column}.pbthd-oa span b{font-size:15px}.pbthd-oa span small{font-size:12px;color:#475569}'
     + '.pbthd-oa a,.pbthd-sha{flex:none;padding:9px 10px;border-radius:10px;background:#2563eb;color:#fff !important;font:800 12.5px Arial,sans-serif;text-decoration:none;white-space:nowrap;border:0;cursor:pointer}'
-    + '.pbthd-oa a.p{background:#16a34a}'
+    + '.pbthd-oa a.p{background:#16a34a}.pbthd-oas{flex:none;width:38px;height:38px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.pbthd-oas svg{width:20px;height:20px}'
     + '.pbthd-shr{display:flex;gap:8px;margin-top:10px}.pbthd-shr .pbthd-sha{flex:1;text-align:center;padding:12px 8px;font-size:14px}.pbthd-sha.w{background:#16a34a}'
     + '.pbthd-shu{margin-top:6px;padding:9px 10px;background:#f1f5f9;border-radius:10px;font:12.5px/1.3 monospace;word-break:break-all;color:#334155}'
     + '.pbthd-edge{position:fixed;right:0;top:62%;z-index:2147483647;display:flex;flex-direction:column;gap:6px;padding:6px 4px 6px 6px;border-radius:16px 0 0 16px;background:rgba(255,255,255,.92);box-shadow:-2px 3px 12px rgba(0,0,0,.25);direction:ltr}'
@@ -252,15 +252,19 @@
   function others() {
     if (typeof window.pbtMoreOpen === 'function') { try { window.pbtMoreOpen(); return; } catch (e) {} }
     var L = OA.filter(function (a) { return !sameApp(a); });
-    sheet('<div class="pbthd-shh"><b>📱 Other Apps</b><button type="button" data-x aria-label="Close">✖</button></div>'
+    var o = sheet('<div class="pbthd-shh"><b>📱 Other Apps</b><button type="button" data-x aria-label="Close">✖</button></div>'
       + L.map(function (a) {
         return '<div class="pbthd-oa"><img src="' + IMG + a.i + '" alt="" loading="lazy"><span><b>' + esc(a.n) + '</b><small>' + esc(a.d) + '</small></span>'
-          + '<a class="' + (a.p ? 'p' : '') + '" href="' + a.u + '" target="_blank" rel="noopener">' + (a.p ? '▶ Google Play' : '🌐 Open') + '</a></div>';
+          + '<a class="' + (a.p ? 'p' : '') + '" href="' + a.u + '" target="_blank" rel="noopener">' + (a.p ? '▶ Google Play' : '🌐 Open') + '</a>'
+          + (SH_OK ? '<button type="button" class="pbthd-oas" data-oas="' + esc(a.u) + '" data-oan="' + esc(a.n) + '" title="Share" aria-label="Share">' + XSV_SHARE + '</button>' : '') + '</div>';
       }).join(''));
+    /* 🔗 HD#479 (مالک کا حکم، ہیلپ ڈیسک #805): ہر دوسری ایپ کے ساتھ شیئر — اسی ایپ کا Google Play / ویب لنک کسی کو بھیجیں؛ فروٹ منڈی میں نہیں (HD#467، SH_OK) */
+    if (o) [].forEach.call(o.querySelectorAll('[data-oas]'), function (bt) { bt.onclick = function (e) { e.preventDefault(); shareLink(bt.getAttribute('data-oas'), bt.getAttribute('data-oan')); }; });
   }
   function appName() { var m = myEntry(); if (m) return m.n; var t = String(document.title || '').split(/[|—–-]/)[0].trim(); return t || 'App'; }
-  function share() {
-    var u = shareUrl(), n = appName(), txt = n + ' — ' + u;
+  function share() { shareLink(shareUrl(), appName()); }
+  function shareLink(u, n) {
+    var txt = n + ' — ' + u;
     if (navigator.share) { navigator.share({ title: n, text: n, url: u }).catch(function (e) { if (!e || e.name !== 'AbortError') fallback(); }); return; }
     fallback();
     function fallback() {
