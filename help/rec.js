@@ -381,7 +381,7 @@
         else { F[fx] = ''; var el2 = $('[data-f="' + fx + '"]', o); if (el2) el2.value = ''; }
         F.ct = ''; draw(); }
       else if (r === 'foc') { F.foc = !F.foc; draw(); }   /* 🔍 HD#475 */
-      else if (r === 'ai') aiSend();
+      else if (r === 'ai') aiSend(); else if (r === 'aid') aiSend(1);
       else if (r === 'ct') { F.ct = b.dataset.t; draw(); }
       else if (r === 'fs') { F.fs = b.dataset.t; draw(); }   /* 📚 HD#472 */
       else if (r === 'cupr') { var cp = $('[data-r="cuv"]', o); if (cp) { modal(cp.innerHTML); var mm = $('.rcmd [data-r="mp"]', o); if (mm) mm.click(); } }
@@ -540,7 +540,7 @@
     ls.dataset.vk = vk; ls.scrollTop = sc; csFill(); fcDraw(o);
     F.L = CU && !(F.cu && F.g) ? [] : L;
     var fo = !!F.foc && F.L.length > 0; o.classList.toggle('rcfoc', fo);
-    var fb = $('[data-r="fb"]', o); if (fb) fb.innerHTML = F.L.length ? '<button data-r="foc" class="fo">' + (fo ? '⚙️ فلٹر / بٹن دکھائیں' : '⤢ پورا صفحہ — صرف لائنیں') + '</button><button data-r="ai" class="ai">🤖 Claude کو بھیجیں (' + F.L.length + ')</button>' : '';
+    var fb = $('[data-r="fb"]', o); if (fb) fb.innerHTML = F.L.length ? '<button data-r="foc" class="fo">' + (fo ? '⚙️ فلٹر / بٹن دکھائیں' : '⤢ پورا صفحہ — صرف لائنیں') + '</button><button data-r="ai" class="ai">🤖 Claude کو بھیجیں (' + F.L.length + ')</button><button data-r="aid" class="fo" title="فائل فون میں محفوظ">💾 فائل</button>' : '';
   }
   /* 🤖 HD#475 (مالک کا حکم، 21 دسمبر 2026): «جو فلٹر لگا کر کھولا وہ پورا ریکارڈ Claude کو — اندر کی ہر سیٹنگ، اگلا پچھلا ریکارڈ، کس چیز کی گڑبڑ» —
      فائل بنتی ہے اور فون کا شیئر کھلتا ہے (Claude ایپ چنیں)؛ کسی سرور / کسی اور کو کچھ نہیں جاتا۔ شیئر نہ ہو تو فائل ڈاؤن لوڈ۔ */
@@ -557,7 +557,7 @@
     return (tag || '') + '[' + dmy(e.t) + ' ' + hm(e.t) + '] ' + (KN[e.k] || e.k).replace(/<[^>]*>/g, '') + ' · ' + (e.n || '') + ' · ' + (e.u || '') + (e.r ? ' (' + (RL[e.r] || e.r) + ')' : '') + ' · فون ' + (e.d || '') + (e.sk ? ' · ذریعہ ' + e.sk : '') + (e.s ? ' · ⚙️ ' + e.s : '')
       + '\n   ' + (e.x || '') + (isBad(e) ? '\n   🚨 گڑبڑ کیوں: ' + (aiWhy(e) || '—') : '') + '\n   RAW: ' + JSON.stringify(c);
   }
-  function aiSend() {
+  function aiSend(dl) {
     var L = (F.L || []).slice(0, 600); if (!L.length) return;
     var A = DATA.slice().sort(function (a, b) { return a.t - b.t; }), pos = {}; A.forEach(function (e, i) { pos[e.i] = i; });
     var c = [];
@@ -578,7 +578,7 @@
     });
     var txt = out.join('\n'), nm = 'blackbox-' + F.app + '-' + ({ 0: 'aaj', 1: 'kal', 2: 'parson', 9: '3din' })[F.day] + '-' + (F.g || 'all') + '-' + Date.now().toString(36) + '.txt';
     var fl = null; try { fl = new File([txt], nm, { type: 'text/plain' }); } catch (y) {}
-    if (fl && navigator.canShare && navigator.canShare({ files: [fl] })) navigator.share({ files: [fl], title: 'بلیک باکس رپورٹ' }).catch(function () {});
+    if (!dl && navigator.share) navigator.share({ title: 'بلیک باکس رپورٹ', text: txt.length > 450000 ? txt.slice(0, 450000) + '\n…(باقی کٹ گیا — «💾 فائل» سے پوری)' : txt }).catch(function () {});   /* 🩹 HD#476: Claude ایپ شیئر سے صرف متن لیتی ہے (فائل والا شیئر 0 بائٹ آیا) */
     else { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = nm; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
       try { navigator.clipboard.writeText(txt); } catch (y) {} alert('📄 فائل ڈاؤن لوڈ ہو گئی (' + L.length + ' لائنیں) — یہی فائل Claude کی چیٹ میں لگا دیں۔'); }
   }
