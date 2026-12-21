@@ -40,7 +40,21 @@
   /* 📼 HD#417 (مالک کا حکم — سبزی منڈی میں HTTP 403): سبزی منڈی کی فائربیس میں shopData/ کی اجازت نہیں — SM#370 سے ہر دکان کا ریکارڈ
      shops/<موبائل>-<کوڈ>/data/rec_… میں؛ دکان registry/<موبائل> کے recPath سے چنی جاتی ہے (اسی فون میں pbthd_rec_SMshop) */
   function shopGet() { try { return JSON.parse(localStorage.getItem('pbthd_rec_SMshop') || 'null'); } catch (e) { return null; } }
-  function shopSet(v) { try { if (v) localStorage.setItem('pbthd_rec_SMshop', JSON.stringify(v)); else localStorage.removeItem('pbthd_rec_SMshop'); } catch (e) {} }
+  function shopSet(v) { try { if (v) { localStorage.setItem('pbthd_rec_SMshop', JSON.stringify(v)); shopsRem(v); } else localStorage.removeItem('pbthd_rec_SMshop'); } catch (e) {} }
+  /* 🏪 HD#473 (مالک کا حکم، 21 دسمبر 2026 — «کوڈ ایک دفعہ لگانا پڑے گا یا ہر دفعہ؟»): ایک بار کھولی ہر دکان اسی فون میں یاد (pbthd_rec_SMshops) —
+     اگلی بار بس اس کا بٹن دبائیں، کوڈ دوبارہ نہیں۔ «بدلیں» سے صرف چنی ہوئی دکان ہٹتی ہے، یاد والی فہرست نہیں۔ */
+  function shopsAll() { try { var a = JSON.parse(localStorage.getItem('pbthd_rec_SMshops') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function shopsRem(v) { var a = shopsAll().filter(function (x) { return x && x.p !== v.p; }); a.unshift({ p: v.p, n: v.n, at: Date.now() }); try { localStorage.setItem('pbthd_rec_SMshops', JSON.stringify(a.slice(0, 40))); } catch (e) {} }
+  function shopsDel(pth) { try { localStorage.setItem('pbthd_rec_SMshops', JSON.stringify(shopsAll().filter(function (x) { return x.p !== pth; }))); } catch (e) {} }
+  /* HD#473: ایپ کوڈ «ABCD-EFGH» دکھاتی ہے — پہلے بیچ کی لکیر والا کوڈ رد ہو جاتا تھا (بغیر بتائے)۔ اب موبائل + کوڈ کسی بھی شکل میں، یا ایپ کا پورا «شیئر» والا پیغام چسپاں */
+  function spParse(t) {
+    t = String(t || '').replace(/[\u0660-\u0669]/g, function (d) { return d.charCodeAt(0) - 0x660; }).replace(/[\u06F0-\u06F9]/g, function (d) { return d.charCodeAt(0) - 0x6F0; });
+    var u = t.replace(/(\d)[\s-](?=\d)/g, '$1'), mm = /موبائل[^0-9+]*\+?(\d{10,13})/.exec(u) || /\+?(\d{10,13})/.exec(u); if (!mm) return null;
+    var mob = mm[1];   /* ایپ کا رجسٹر نمبر جیسا لکھا ہے ویسا (registry/<موبائل>) — بدلنا نہیں */
+    var rest = u.replace(mm[0], ' '), cm = /کوڈ[^A-Za-z0-9]*([A-Za-z0-9]{4})\s*-?\s*([A-Za-z0-9]{4})/.exec(rest) || /\b([A-Za-z2-9]{4})\s*-\s*([A-Za-z2-9]{4})\b/.exec(rest) || /\b([A-Za-z2-9]{4})([A-Za-z2-9]{4})\b/.exec(rest);
+    if (!cm) return null;
+    return { mob: mob, code: (cm[1] + cm[2]).toUpperCase() };
+  }
   /* ================= 📼 HD#432 (مالک کا حکم، 18 دسمبر 2026): AIO POS کا بلیک باکس =================
      AIO کی حرکتیں عام حالت میں صرف دکاندار کے فون میں (آخری 1000)؛ AWC ٹکٹ بنتے ہی آخری 300–600 اسی ٹکٹ کے ساتھ سرور پر (14 دن)،
      پھر اسی دکان کا لائیو بلیک باکس 3 دن (کلاؤڈ میں صرف آج / کل / پرسوں)۔ یہاں: 🏪 دکانیں + 🧾 ٹکٹ، لائیو چالو / بند، 🆓 مفت پلان کی گنتی۔ */
@@ -349,7 +363,10 @@
         if (e3) { modal(fullHTML(e3, LG.item)); var m2 = $('.rcmd', o); m2.dataset.back = 'led'; var hr = $('.rchi', m2); if (hr) setTimeout(function () { try { hr.scrollIntoView({ block: 'center' }); } catch (y) {} }, 60); } }
       else if (r === 'mp') { document.body.classList.add('rcPrint'); setTimeout(function () { try { window.print(); } catch (y) {} setTimeout(function () { document.body.classList.remove('rcPrint'); }, 800); }, 50); }
       else if (r === 'shop') { shopSet({ p: b.dataset.p, n: b.dataset.n }); refresh(true); }
-      else if (r === 'spgo') { var v = String(($('[data-l="sp"]', o) || {}).value || '').replace(/[^0-9A-Za-z-]/g, '').toUpperCase(); if (/^\d{10,13}-[A-Z0-9]{8}$/.test(v)) { shopSet({ p: 'shops/' + v + '/data/', n: v }); refresh(true); } }
+      else if (r === 'spgo') { var pv = spParse(($('[data-l="sp"]', o) || {}).value), se = $('[data-l="spe"]', o);
+        if (!pv) { if (se) se.textContent = '❌ موبائل نمبر اور 8 حرفی کوڈ نہیں ملے — ایپ کا شیئر والا پورا پیغام یہاں چسپاں کریں، یا مثلاً: 03001234567 ABCD-EFGH'; return; }
+        var nm0 = String(($('[data-l="spn"]', o) || {}).value || '').trim(); shopSet({ p: 'shops/' + pv.mob + '-' + pv.code + '/data/', n: (nm0 || ('دکان ' + pv.mob)) }); refresh(true); }
+      else if (r === 'shdel') { if (confirm('یہ دکان یاد والی فہرست سے ہٹائیں؟ (دکان کا ڈیٹا نہیں مٹے گا)')) { shopsDel(b.dataset.p); shopPick(); } }
       else if (r === 'shc') { shopSet(null); refresh(true); }
       else if (r === 'led') { LG.rng = F.day === 9 ? '0' : String(F.day); ledOpen(); }
       else if (r === 'aios') { aShopSet({ s: b.dataset.s, n: b.dataset.n }); F.snap = 0; refresh(true); }   /* 📼 HD#432 */
@@ -435,10 +452,15 @@
     try { L = await shops(); } catch (e) { er = e.message; }
     if (my && my !== SEQ) return;   /* HD#470 */
     if (L === null && !er) { ls.innerHTML = loginBox(); return; }
-    var h = '<div class="rclg rcsp"><b>🏪 سبزی منڈی — کس دکان کا ریکارڈ؟</b>';
+    var h = '<div class="rclg rcsp"><b>🏪 سبزی منڈی — کس دکان کا ریکارڈ؟</b>', SV = shopsAll(), inL = {};
+    (L || []).forEach(function (x) { if (x.p) inL[x.p] = 1; });
+    if (SV.length) h += '<div style="font-weight:800;margin-top:6px">⭐ پہلے کھولی ہوئی دکانیں (کوڈ دوبارہ نہیں)</div>' + SV.map(function (x) { return '<div style="display:flex;gap:6px;align-items:center"><button data-r="shop" data-p="' + E(x.p) + '" data-n="' + E(x.n) + '" style="flex:1;margin:5px 0;text-align:right;background:#1e3a8a">⭐ ' + E(x.n) + '</button><button data-r="shdel" data-p="' + E(x.p) + '" title="فہرست سے ہٹائیں" style="width:auto;padding:8px 10px;background:#e2e8f0;color:#334155">✖</button></div>'; }).join('');
+    if (L && L.length) h += '<div style="font-weight:800;margin-top:8px">📋 رجسٹر دکانیں (خود آتی ہیں)</div>';
     if (L && L.length) h += L.map(function (x) { return '<button data-r="shop" data-p="' + E(x.p) + '" data-n="' + E(x.n || x.m) + '"' + (x.p ? '' : ' disabled') + ' style="margin:6px 0;text-align:right;background:' + (x.p ? '#166534' : '#94a3b8') + '">' + E(x.n || '—') + ' · ' + E(x.w || '') + ' · 📞' + E(x.m) + (x.pl ? ' · ' + E(x.pl) : '') + (x.p ? '' : ' (پرانا ورژن)') + '</button>'; }).join('');
-    else h += '<div style="color:#b91c1c;font-size:14px;line-height:1.9">' + (er ? '❌ دکانوں کی فہرست نہیں کھلی (' + E(er) + ')' : 'کوئی دکان نہیں ملی') + '</div>';
-    h += '<div style="font-size:13px;color:#475569;line-height:1.9;margin-top:8px">یا دکان کا موبائل اور 🔐 کوڈ لکھیں (ایپ کی ملازمین والی سکرین پر):</div><input data-l="sp" dir="ltr" placeholder="03001234567-ABCD2345"><button data-r="spgo">کھولیں</button>'
+    else h += '<div style="color:#b91c1c;font-size:13px;line-height:1.9;margin-top:6px">' + (er ? '❌ رجسٹر دکانوں کی فہرست نہیں کھلی (' + E(er) + ') — نیچے کوڈ سے کھولیں' : 'رجسٹر فہرست میں کوئی دکان نہیں — نیچے کوڈ سے کھولیں') + '</div>';
+    h += '<div style="font-weight:800;margin-top:10px">➕ نئی دکان کوڈ سے (صرف ایک بار)</div><div style="font-size:13px;color:#475569;line-height:1.9">دکان کے مالک کے فون میں: سبزی منڈی ایپ ← <b>ملازمین (Users)</b> ← سبز پٹی <b>«🔐 دکان کا کوڈ»</b> ← <b>شیئر</b> — وہ پورا پیغام واٹس ایپ پر آپ کو بھیج دیں، آپ یہاں چسپاں کر دیں۔</div>'
+      + '<textarea data-l="sp" dir="auto" rows="3" placeholder="پورا پیغام چسپاں کریں — یا: 03001234567 ABCD-EFGH" style="display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px"></textarea>'
+      + '<input data-l="spn" placeholder="دکان کا نام (مثلاً بلال سبزی) — اختیاری"><div data-l="spe" style="color:#b91c1c;font-size:13px;line-height:1.8"></div><button data-r="spgo">کھولیں اور یاد رکھیں</button>'
       + '<div style="font-size:12px;color:#64748b;line-height:1.8;margin-top:8px">بلیک باکس صرف آن لائن پیکج (مالک + ملازم) والی دکان کا کلاؤڈ پر آتا ہے — SM#370 سے۔</div></div>';
     ls.innerHTML = h;
   }
