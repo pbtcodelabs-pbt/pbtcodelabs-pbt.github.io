@@ -237,8 +237,8 @@
   function btn2() {
     let a = null; try { a = appOf(APPID); } catch (e) {}
     const an = a ? esc(a.en || AN(a)) : '', lg = a && a.img ? `<img src="${esc(a.img)}" alt="">` : `<span>${a && a.emoji ? a.emoji : '🛠️'}</span>`, ds = M.sending ? 'disabled' : '';
-    return `<button type="button" class="vfNew vfN2" data-m="vfBug" ${ds}><i class="vfLg">${lg}</i><i class="vfDv"></i><span class="vfTx"><i class="vfPl">＋</i><span><b>${UR() ? an + ' کے متعلق' : 'Problem with ' + an}</b><em>${L('مسئلہ بتائیں', 'Report a problem')}</em></span></span></button>
-    <button type="button" class="vfSug vfS2" data-m="vfSug" ${ds}><i class="vfIc">💡<u>💬</u></i><span><b>${L('نئی سوچ، خیال یا مشورہ شیئر کریں', 'Share a new idea or suggestion')}</b><small>${L('ایپ کی بہتری کے لیے کوئی نیا آئیڈیا یا مشورہ ہو تو ہم سے شیئر کریں — ہم غور کر کے جواب دیں گے، ان شاء اللہ۔', 'Have an idea to make the app better? Share it — we will look at it and reply.')}</small></span></button>`;
+    return `<div class="vf2r"><button type="button" class="vfNew vfN2" data-m="vfBug" ${ds}><i class="vfLg">${lg}</i><i class="vfDv"></i><span class="vfTx"><i class="vfPl">＋</i><span><b>${UR() ? an + ' کے متعلق' : 'Problem with ' + an}</b><em>${L('مسئلہ بتائیں', 'Report a problem')}</em></span></span></button>
+    <button type="button" class="vfSug vfS2" data-m="vfSug" ${ds}><i class="vfIc">💡<u>💬</u></i><span><b>${L('نئی سوچ، خیال یا مشورہ شیئر کریں', 'Share a new idea or suggestion')}</b><small>${L('ایپ کی بہتری کے لیے کوئی نیا آئیڈیا یا مشورہ ہو تو ہم سے شیئر کریں — ہم غور کر کے جواب دیں گے، ان شاء اللہ۔', 'Have an idea to make the app better? Share it — we will look at it and reply.')}</small></span></button></div>`;
   }
   function newSec(needWho, E) {
     return `<section class="card" id="mhdForm">
@@ -260,7 +260,6 @@
     return `<div class="mhd ${UR() ? 'rtl' : ''}">
   <div class="hd nfHd">${a ? appIcon(a, 'appMini') : ''}<div class="tt"><b>${L('نیا مسئلہ / مشورہ', 'New problem / idea')}</b></div><select id="nfApp" aria-label="app">${opts}</select></div>
   ${newSec(needWho, M.err)}
-  <div style="text-align:center;margin:14px 0 6px"><button type="button" class="nfOld" data-m="oldForm">🎙️ ${L('آواز ریکارڈ والا پرانا مکمل فارم', 'Old full form (voice recording)')}</button></div>
   <input type="file" id="fileIn" hidden><input type="file" id="camIn" hidden><div id="drop" hidden></div></div>`;
   }
   function view() {
@@ -708,6 +707,21 @@ html.vfOn #tkBar{display:none!important}
 .mhd .vfS2 b{display:block;align-self:flex-start;max-width:100%;padding:0 12px;border-radius:12px 4px 12px 4px;background:linear-gradient(135deg,#0e7a3c,#16a34a);color:#fff;font-size:16px;line-height:1.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhd .vfS2 small{display:block;margin-top:2px;font:13px/1.9 Noori,'Jameel Noori Nastaleeq',serif;color:#713f12}
 .mhd:not(.rtl) .vfS2 b{font-family:inherit;line-height:1.6}.mhd:not(.rtl) .vfS2 small{font-family:inherit;line-height:1.4}
+/* HD#486 (مالک کا حکم): دونوں بٹن ایک قطار میں آدھے آدھے، چھوٹے — مواد وہی */
+.mhd .vf2r{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px;align-items:stretch}
+.mhd .vf2r .vfN2,.mhd .vf2r .vfS2{height:auto;min-height:150px;margin:0;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:10px 8px;text-align:center;direction:rtl}
+.mhd .vf2r .vfN2 .vfDv{display:none}
+.mhd .vf2r .vfN2 .vfLg{width:46px;height:46px;border-radius:12px}.mhd .vf2r .vfN2 .vfLg span{font-size:26px}
+.mhd .vf2r .vfN2 .vfTx{flex-direction:column;gap:4px;align-items:center;width:100%}
+.mhd .vf2r .vfN2 .vfPl{width:28px;height:28px;border-width:2px;font-size:22px;order:2}
+.mhd .vf2r .vfN2 .vfTx>span{align-items:center;text-align:center;width:100%}
+.mhd .vf2r .vfN2 .vfTx b{font-size:13.5px;line-height:1.7;white-space:normal}
+.mhd .vf2r .vfN2 .vfTx em{font-size:17px;line-height:1.6}
+.mhd .vf2r .vfS2 .vfIc{width:46px;height:46px;font-size:28px;line-height:46px}.mhd .vf2r .vfS2 .vfIc u{font-size:20px;left:-6px;bottom:-4px}
+.mhd .vf2r .vfS2>span{align-items:center;width:100%}
+.mhd .vf2r .vfS2 b{align-self:center;white-space:normal;font-size:13.5px;line-height:1.8;padding:0 8px;text-align:center}
+.mhd .vf2r .vfS2 small{font-size:11.5px;line-height:1.8;text-align:center}
+.mhd:not(.rtl) .vf2r .vfN2,.mhd:not(.rtl) .vf2r .vfS2{direction:ltr}
 /* HD#485: مالک کا نیا مسئلہ صفحہ */
 .mhd .nfHd{gap:10px}.mhd .nfHd .appMini{width:40px;height:40px;border-radius:10px;object-fit:contain;background:#fff}
 .mhd .nfHd select{max-width:50%;height:40px;border-radius:14px;border:1.5px solid #bcd9c6;background:#fff;color:#13261b;padding:0 8px;font:15px Noori,'Jameel Noori Nastaleeq',serif}
