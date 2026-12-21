@@ -240,6 +240,29 @@
     return `<button type="button" class="vfNew vfN2" data-m="vfBug" ${ds}><i class="vfLg">${lg}</i><i class="vfDv"></i><span class="vfTx"><i class="vfPl">＋</i><span><b>${UR() ? an + ' کے متعلق' : 'Problem with ' + an}</b><em>${L('مسئلہ بتائیں', 'Report a problem')}</em></span></span></button>
     <button type="button" class="vfSug vfS2" data-m="vfSug" ${ds}><i class="vfIc">💡<u>💬</u></i><span><b>${L('نئی سوچ، خیال یا مشورہ شیئر کریں', 'Share a new idea or suggestion')}</b><small>${L('ایپ کی بہتری کے لیے کوئی نیا آئیڈیا یا مشورہ ہو تو ہم سے شیئر کریں — ہم غور کر کے جواب دیں گے، ان شاء اللہ۔', 'Have an idea to make the app better? Share it — we will look at it and reply.')}</small></span></button>`;
   }
+  function newSec(needWho, E) {
+    return `<section class="card" id="mhdForm">
+    ${needWho ? `<div class="nm"><div><div class="lb">${L('آپ کا نام', 'Your name')}</div><input class="in ${E.name ? 'bad' : ''}" id="mhdName" value="${esc(M.name)}" dir="auto"></div><div><div class="lb">${L('موبائل نمبر', 'Mobile number')}</div><input class="in ${E.phone ? 'bad' : ''}" id="mhdPhone" inputmode="tel" value="${esc(M.phone)}"></div></div><div class="er ${E.name || E.phone ? 'on' : ''}">${L('نام اور درست موبائل نمبر لکھیں', 'Please write your name and a correct mobile number')}</div>` : ''}
+    ${btn2()}
+    ${drMine().length ? `<div class="tl" style="justify-content:center">${drChips()}</div>` : ''}
+    ${curFilled() ? `<div class="vfPv" data-m="vfOpen" dir="auto">${M.type === 'sug' ? '💡 ' : ''}${esc(String(M.text || '').trim().slice(0, 160)) || '🖼️'}</div>${M.shots.length ? `<div class="th vfTh" id="mhdTh">${shotsHTML()}</div>` : ''}` : ''}
+    <div class="er ${E.text || E.subj ? 'on' : ''}">${L('تفصیل لکھیں', 'Please write the details')}</div>
+    ${curFilled() || drMine().length ? `<div class="bt b3"><button type="button" class="sm" data-m="submit" ${M.sending ? 'disabled' : ''}>${M.sending ? '⏳ ' + L('بھیج رہے ہیں…', 'Submitting…') : '✔ ' + L('بھیجیں', 'Submit') + ((drMine().length + (curFilled() ? 1 : 0)) > 1 ? ' (' + drNo(drMine().length + (curFilled() ? 1 : 0)) + ')' : '')}</button><button type="button" class="pl" data-m="vfOpen" ${M.sending ? 'disabled' : ''}>✏️ ${L('کھولیں', 'Open')}</button><button type="button" class="cx" data-m="cancel">✕ ${L('منسوخ', 'Cancel')}</button></div>` : ''}
+  </section>`;
+  }
+  /* HD#485 (مالک کا حکم): مالک کا اپنا «نیا مسئلہ / مشورہ» صفحہ (#/new/<ایپ>) بھی اسی ڈیزائن میں — اوپر ایپ کا ڈراپ ڈاؤن، دو بٹن، پورا بڑا لکھنے کا صفحہ؛ فونٹ چپس / قسم کے بٹن ختم؛ پرانا مکمل فارم (آواز ریکارڈ) نیچے چھوٹے لنک میں */
+  function nfView() {
+    css(); vfCss();
+    const who = me(), needWho = !who.name || !(typeof phoneOk === 'function' ? phoneOk(who.phone) : who.phone);
+    if (needWho && !M.name && !M.phone) { M.name = who.name; M.phone = who.phone; }
+    let a = null; try { a = appOf(APPID); } catch (e) {}
+    const own = Store.isOwner(), opts = APPS.filter(x => (!x.hide || x.id === APPID || own) && (x.id === APPID || !(own && typeof isArc === 'function' && isArc(x.id)))).map(x => `<option value="${esc(x.id)}" ${x.id === APPID ? 'selected' : ''}>${esc(AN(x))}</option>`).join('');
+    return `<div class="mhd ${UR() ? 'rtl' : ''}">
+  <div class="hd nfHd">${a ? appIcon(a, 'appMini') : ''}<div class="tt"><b>${L('نیا مسئلہ / مشورہ', 'New problem / idea')}</b></div><select id="nfApp" aria-label="app">${opts}</select></div>
+  ${newSec(needWho, M.err)}
+  <div style="text-align:center;margin:14px 0 6px"><button type="button" class="nfOld" data-m="oldForm">🎙️ ${L('آواز ریکارڈ والا پرانا مکمل فارم', 'Old full form (voice recording)')}</button></div>
+  <input type="file" id="fileIn" hidden><input type="file" id="camIn" hidden><div id="drop" hidden></div></div>`;
+  }
   function view() {
     css(); vfCss();
     const Ls = list(), who = me(), C = { sent: 0, work: 0, done: 0 }; Ls.forEach(i => C[grp(i)]++);
@@ -250,14 +273,7 @@
     const T_ = (k, ic, t, n) => `<button type="button" class="tb2 ${tab === k ? 'on' : ''} t-${k}" data-m="tab" data-t="${k}"><span>${ic}</span><b>${t}</b>${n != null ? `<i>${n}</i>` : ''}</button>`;
     const SUB = M.sending ? '⏳ ' + L('بھیج رہے ہیں…', 'Submitting…') : '✔ ' + L('بھیجیں', 'Submit') + ((drMine().length + (curFilled() ? 1 : 0)) > 1 ? ' (' + drNo(drMine().length + (curFilled() ? 1 : 0)) + ')' : ''); // HD0512SA321 (#565): اوپر والے بھیجیں بٹن کے لیے
     let main;
-    if (tab === 'new') main = `<section class="card" id="mhdForm">
-    ${needWho ? `<div class="nm"><div><div class="lb">${L('آپ کا نام', 'Your name')}</div><input class="in ${E.name ? 'bad' : ''}" id="mhdName" value="${esc(M.name)}" dir="auto"></div><div><div class="lb">${L('موبائل نمبر', 'Mobile number')}</div><input class="in ${E.phone ? 'bad' : ''}" id="mhdPhone" inputmode="tel" value="${esc(M.phone)}"></div></div><div class="er ${E.name || E.phone ? 'on' : ''}">${L('نام اور درست موبائل نمبر لکھیں', 'Please write your name and a correct mobile number')}</div>` : ''}
-    ${btn2()}
-    ${drMine().length ? `<div class="tl" style="justify-content:center">${drChips()}</div>` : ''}
-    ${curFilled() ? `<div class="vfPv" data-m="vfOpen" dir="auto">${M.type === 'sug' ? '💡 ' : ''}${esc(String(M.text || '').trim().slice(0, 160)) || '🖼️'}</div>${M.shots.length ? `<div class="th vfTh" id="mhdTh">${shotsHTML()}</div>` : ''}` : ''}
-    <div class="er ${E.text || E.subj ? 'on' : ''}">${L('تفصیل لکھیں', 'Please write the details')}</div>
-    ${curFilled() || drMine().length ? `<div class="bt b3"><button type="button" class="sm" data-m="submit" ${M.sending ? 'disabled' : ''}>${M.sending ? '⏳ ' + L('بھیج رہے ہیں…', 'Submitting…') : '✔ ' + L('بھیجیں', 'Submit') + ((drMine().length + (curFilled() ? 1 : 0)) > 1 ? ' (' + drNo(drMine().length + (curFilled() ? 1 : 0)) + ')' : '')}</button><button type="button" class="pl" data-m="vfOpen" ${M.sending ? 'disabled' : ''}>✏️ ${L('کھولیں', 'Open')}</button><button type="button" class="cx" data-m="cancel">✕ ${L('منسوخ', 'Cancel')}</button></div>` : ''}
-  </section>`;   /* HD#352 (#629): «سوالات» / «حل شدہ سوالات» / نیچے کی سطر ختم — اسکرین کم سکرول */
+    if (tab === 'new') main = newSec(needWho, E);   /* HD#352 (#629): «سوالات» / «حل شدہ سوالات» / نیچے کی سطر ختم — اسکرین کم سکرول */
     else if (tab === 'sug') main = `<div class="wm">💡 ${L('آپ کی تجاویز اور ان کے جواب — شکریہ! آپ کی رائے سے ایپ بہتر ہوتی ہے۔', 'Your suggestions and our replies — thank you! Your ideas make the app better.')}</div><div class="ls2">${SG.length ? SG.map(card).join('') : `<div class="em">${L('ابھی کوئی تجویز نہیں', 'No suggestion yet')}</div>`}</div>`;
     else { const LL = Ls.filter(i => grp(i) === tab);
       main = `${tab === 'sent' && LL.length ? `<div class="wm">⏳ ${sentMsg()}</div>` : ''}<div class="ls2">${LL.length ? LL.map(card).join('') : `<div class="em">${{ sent: L('کوئی بھیجا گیا مسئلہ انتظار میں نہیں', 'Nothing waiting'), work: L('ابھی کسی پر کام جاری نہیں', 'Nothing in progress'), done: L('ابھی کوئی حل شدہ نہیں', 'Nothing solved yet') }[tab]}</div>`}</div>`; }
@@ -430,7 +446,7 @@
 
   /* ---------- فارم ---------- */
   function sync() { const s = document.getElementById('mhdSubj'), t = document.getElementById('mhdText'), n = document.getElementById('mhdName'), p = document.getElementById('mhdPhone'); if (s) M.subj = s.value; if (t) M.text = t.value; if (n) M.name = n.value; if (p) M.phone = p.value; }
-  function redraw(nosync) { if (!nosync) sync(); const m = document.getElementById('main'); if (m && R.v === 'app') m.innerHTML = view(); }
+  function redraw(nosync) { if (!nosync) sync(); const m = document.getElementById('main'); if (m && R.v === 'app') m.innerHTML = view(); else if (m && R.v === 'new' && document.getElementById('nfApp')) m.innerHTML = nfView(); }
   /* HD#484 (مالک کا حکم): 📎 ہر قسم کی فائل (زپ، JSON، PDF، متن…) — مالک کے فون سے گیٹ ہب گودام APP-BUILDER میں جاتی ہے (وہی «📎 Zip» والا راستہ)، گٹھڑی میں attached/<نمبر>/ */
   const canFile = () => { try { return Store.isOwner() && typeof ghTok === 'function' && !!ghTok() && typeof zipSendUp === 'function'; } catch (e) { return false; } };
   function fileAdd(x) {
@@ -481,7 +497,7 @@
       if (needWho) ls.set('me', { name, phone });
       const P = new URLSearchParams(location.search);
       for (const it of items) {
-        const d = it.d, text = '📌 Subject: ' + d.subj.replace(/\n/g, ' ') + '\n\n' + d.text;
+        const d = it.d, text = (Store.isOwner() && typeof SA_TAG !== 'undefined' ? SA_TAG + '\n' : '') + '📌 Subject: ' + d.subj.replace(/\n/g, ' ') + '\n\n' + d.text;   /* HD#485: مالک کا اپنا مسئلہ — HD#465 والا عنوان */
         const rich = richFor(d.text, d.rich), blobs = d.shots.map(x => ({ kind: 'shot', data: x }));
         const rec = rh => Object.assign({ app: APPID, type: d.type, text, name, phone, ver: P.get('v') || '', dev: DEV, shots: d.shots.length, audio: false, lang: hasUr(text) ? 'ur' : 'en', hold: d.type === 'idea' && !Store.isOwner() ? 'decide' : '' }, rh ? { rich: rh } : {});
         let r;
@@ -531,6 +547,7 @@
     else if (m === 'shotView') { const src = M.det && M.det.shots && M.det.shots[+b.dataset.k]; if (src && window.PBTShotEdit) PBTShotEdit.view(src); }
     else if (m === 'paste') { const t = document.getElementById('mhdText'); let c = null; try { c = await navigator.clipboard.readText(); } catch (x) {} if (!c) { toast('Nothing to paste — or long-press the box and choose Paste', 3500); t && t.focus(); return; } if (t) { const s = t.selectionStart ?? t.value.length, en = t.selectionEnd ?? s; t.value = t.value.slice(0, s) + c + t.value.slice(en); t.selectionStart = t.selectionEnd = s + c.length; t.focus(); M.text = t.value; } }
     else if (m === 'vfOpen') vfOpen();
+    else if (m === 'oldForm') { sync(); const t = String(M.text || '').trim(); if (t || M.shots.length) window.__mhdCarry = { type: M.type === 'sug' ? 'idea' : (M.type || 'bug'), text: t, shots: M.shots.slice() }; window.__oldForm = R.a; try { render(); } catch (x) {} window.scrollTo(0, 0); }
     else if (m === 'vfClose') { if (!VF.busy) vfClose(); }
     else if (m === 'vfSend') vfSend();
     else if (m === 'vfAdd') vfAdd();
@@ -691,6 +708,10 @@ html.vfOn #tkBar{display:none!important}
 .mhd .vfS2 b{display:block;align-self:flex-start;max-width:100%;padding:0 12px;border-radius:12px 4px 12px 4px;background:linear-gradient(135deg,#0e7a3c,#16a34a);color:#fff;font-size:16px;line-height:1.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhd .vfS2 small{display:block;margin-top:2px;font:13px/1.9 Noori,'Jameel Noori Nastaleeq',serif;color:#713f12}
 .mhd:not(.rtl) .vfS2 b{font-family:inherit;line-height:1.6}.mhd:not(.rtl) .vfS2 small{font-family:inherit;line-height:1.4}
+/* HD#485: مالک کا نیا مسئلہ صفحہ */
+.mhd .nfHd{gap:10px}.mhd .nfHd .appMini{width:40px;height:40px;border-radius:10px;object-fit:contain;background:#fff}
+.mhd .nfHd select{max-width:50%;height:40px;border-radius:14px;border:1.5px solid #bcd9c6;background:#fff;color:#13261b;padding:0 8px;font:15px Noori,'Jameel Noori Nastaleeq',serif}
+.mhd .nfOld{border:0;background:none;color:#64748b;text-decoration:underline;font:14px Noori,'Jameel Noori Nastaleeq',serif;padding:6px}
 /* HD#484: سبز «بھیجیں» ہمیشہ سامنے — اسکرول کے ساتھ غائب نہیں (نیچے چپکا) */
 .mhd #mhdForm .bt.b3{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));z-index:6;margin:8px -6px 0;padding:6px;border-radius:18px;background:rgba(255,255,255,.96);box-shadow:0 -4px 16px rgba(0,0,0,.12)}
 html.embed .mhd #mhdForm .bt.b3,body.kb .mhd #mhdForm .bt.b3{bottom:6px}
@@ -1119,5 +1140,13 @@ ${FONTS.map(([k]) => `html[data-wf="${k}"] #vf #vfText{font-family:${FF[k]}!impo
     if (APPID !== a.id) { Object.assign(M, { type: '', subj: '', text: '', shots: [], err: {}, name: '', phone: '', q: '' }); APPID = a.id; } else sync();
     if (document.activeElement && document.activeElement.id === 'mhdQ') setTimeout(() => { const n = document.getElementById('mhdQ'); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch (e) {} } }, 0);
     return view(); };
+  const origF = vForm;
+  vForm = function () {
+    let a = null; try { a = appOf(R.a); } catch (e) {}
+    if (window.__oldForm && window.__oldForm !== R.a) window.__oldForm = '';
+    if (!a || !a.id || window.__oldForm || (typeof F !== 'undefined' && F && F.acct) || window.__mhdCarry) return origF.apply(this, arguments);
+    if (APPID !== a.id) { Object.assign(M, { type: '', subj: '', text: '', shots: [], err: {}, name: '', phone: '', q: '', file: null }); APPID = a.id; } else sync();
+    return nfView(); };
+  document.addEventListener('change', e => { if (!e.target || e.target.id !== 'nfApp') return; sync(); APPID = e.target.value; try { R.a = APPID; history.replaceState(null, '', location.pathname + location.search + '#/new/' + encodeURIComponent(APPID)); } catch (x) {} redraw(true); });
   window.hdApp = { M, list, subjOf, hid, stOf, pdfFrom, canvasOf };
 })();
