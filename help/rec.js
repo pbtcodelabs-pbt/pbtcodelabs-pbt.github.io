@@ -272,6 +272,9 @@
       + '#recSh .rcst{padding:6px 12px;font-size:13px;color:#475569;display:flex;gap:10px;flex-wrap:wrap;align-items:center}#recSh .rcst .rclv{color:#16a34a;font-weight:700}'
       + '#recSh .rcob{margin:0 10px;padding:6px 10px;background:#fefce8;color:#854d0e;border-radius:10px;font-size:14px;cursor:pointer}'
       + '#recSh .rcls{flex:1;overflow-y:auto;padding:6px 10px 30px}'
+      /* 🔍 HD#475: فلٹر لگ گیا تو اوپر کے سب بٹن چھپ کر پورا صفحہ لائنوں کا */
+      + '#recSh .rcfb{display:flex;gap:6px;padding:4px 10px 0}#recSh .rcfb:empty{display:none}#recSh .rcfb button{flex:1;border:0;border-radius:10px;padding:7px 6px;font:inherit;font-size:14px;font-weight:800;cursor:pointer}#recSh .rcfb .fo{background:#e0e7ff;color:#1e3a8a}#recSh .rcfb .ai{background:#7c3aed;color:#fff}'
+      + '#recSh.rcfoc .rcap,#recSh.rcfoc .rcbx,#recSh.rcfoc .rckt,#recSh.rcfoc .rcfl,#recSh.rcfoc .rcst,#recSh.rcfoc [data-r=er],#recSh.rcfoc .rcob,#recSh.rcfoc .rcgb{display:none!important}#recSh.rcfoc .rchd{padding-top:4px;padding-bottom:4px}'
       + '#recSh .rcln{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:8px 10px;margin:6px 0;font-size:14px;line-height:1.9;word-break:break-word}'
       + '#recSh .rcln.rcw{background:#fecaca;border:2px solid #dc2626;border-right:8px solid #b91c1c;color:#7f1d1d}#recSh .rcln.rcw b{color:#991b1b}#recSh .rcln .rcm{font-size:12px;color:#64748b}'
       + '#recSh .rcln .rco{display:inline-block;border:1px solid #bbf7d0;background:#f0fdf4;color:#166534;border-radius:8px;padding:0 6px;margin-inline-start:4px;cursor:pointer;font-size:12px}'
@@ -347,7 +350,7 @@
       + '<div class="rccs"><button data-r="csb" class="rccsb"></button></div>'   /* 🎨 HD#474: رنگ دار ڈراپ ڈاؤن (اپنا، فون کا سادہ select نہیں) */   /* 👥 HD#471 (مالک کا حکم): اصل نام ڈراپ ڈاؤن میں — لکھنا نہ پڑے */
       + '<input data-f="q" type="search" placeholder="🔍 گاہک / چیز / بل نمبر"><input data-f="from" class="rcnc" type="time" title="سے"><input data-f="to" class="rcnc" type="time" title="تک">'
       + '<input data-f="who" class="rcnc" type="search" placeholder="👤 بندہ / فون"><button data-r="led" class="ldbtn">📊 چیز وار کھاتہ</button></div>'
-      + '<div class="rcgb" data-r="gb"></div><div class="rcfc" data-r="fc"></div><div class="rcst" data-r="st"></div><div data-r="er"></div><div class="rcob" data-r="ob" style="display:none"></div><div class="rcls" data-r="ls"></div>';
+      + '<div class="rcfb" data-r="fb"></div><div class="rcgb" data-r="gb"></div><div class="rcfc" data-r="fc"></div><div class="rcst" data-r="st"></div><div data-r="er"></div><div class="rcob" data-r="ob" style="display:none"></div><div class="rcls" data-r="ls"></div>';
     o.addEventListener('click', function (e) {
       var b = e.target.closest('[data-r]'); if (!b) return;
       var r = b.dataset.r;
@@ -361,13 +364,15 @@
       else if (r === 'csb') csOpen();
       else if (r === 'csx') { var cp0 = $('.rccsp', o); if (cp0) cp0.remove(); }
       else if (r === 'csp') { var cp1 = $('.rccsp', o); if (cp1) cp1.remove(); F.cu = b.dataset.c; F.ct = ''; F.q = ''; var qi0 = $('[data-f="q"]', o); if (qi0) qi0.value = ''; draw(); $('[data-r="ls"]', o).scrollTop = 0; }
-      else if (r === 'g') { F.g = F.g === b.dataset.g ? '' : b.dataset.g; if (F.k === '!') F.k = ''; draw(); $('[data-r="ls"]', o).scrollTop = 0; }
+      else if (r === 'g') { F.g = F.g === b.dataset.g ? '' : b.dataset.g; F.foc = !!F.g; if (F.k === '!') F.k = ''; draw(); $('[data-r="ls"]', o).scrollTop = 0; }
       else if (r === 'fx') { var fx = b.dataset.f; e.stopPropagation();
         if (fx === 'day') { F.day = 0; refresh(true); return; }
-        if (fx === 'cu') F.cu = ''; else if (fx === 'g') F.g = ''; else if (fx === 'k') F.k = '@'; else if (fx === 'o') F.o = '';
+        if (fx === 'cu') F.cu = ''; else if (fx === 'g') { F.g = ''; F.foc = false; } else if (fx === 'k') F.k = '@'; else if (fx === 'o') F.o = '';
         else if (fx === 'tm') { F.from = F.to = ''; ['from', 'to'].forEach(function (z) { var el = $('[data-f="' + z + '"]', o); if (el) el.value = ''; }); }
         else { F[fx] = ''; var el2 = $('[data-f="' + fx + '"]', o); if (el2) el2.value = ''; }
         F.ct = ''; draw(); }
+      else if (r === 'foc') { F.foc = !F.foc; draw(); }   /* 🔍 HD#475 */
+      else if (r === 'ai') aiSend();
       else if (r === 'ct') { F.ct = b.dataset.t; draw(); }
       else if (r === 'fs') { F.fs = b.dataset.t; draw(); }   /* 📚 HD#472 */
       else if (r === 'cupr') { var cp = $('[data-r="cuv"]', o); if (cp) { modal(cp.innerHTML); var mm = $('.rcmd [data-r="mp"]', o); if (mm) mm.click(); } }
@@ -524,6 +529,49 @@
     else if (CU) ls.innerHTML = F.cu ? cuPage(F.cu) : cuList(q);
     else ls.innerHTML = L.length ? L.slice(0, 1000).map(lineHTML).join('') : '<div class="rcem">' + (DATA.length ? 'اس چھانٹی میں کوئی لائن نہیں' : F.err ? '❌ ریکارڈ نہیں آیا — اوپر وجہ دیکھیں' : 'اس دن کا کوئی ریکارڈ نہیں — بلیک باکس صرف آج، کل اور پرسوں رکھتا ہے') + '</div>';
     ls.dataset.vk = vk; ls.scrollTop = sc; csFill(); fcDraw(o);
+    F.L = CU && !(F.cu && F.g) ? [] : L;
+    var fo = !!F.foc && F.L.length > 0; o.classList.toggle('rcfoc', fo);
+    var fb = $('[data-r="fb"]', o); if (fb) fb.innerHTML = F.L.length ? '<button data-r="foc" class="fo">' + (fo ? '⚙️ فلٹر / بٹن دکھائیں' : '⤢ پورا صفحہ — صرف لائنیں') + '</button><button data-r="ai" class="ai">🤖 Claude کو بھیجیں (' + F.L.length + ')</button>' : '';
+  }
+  /* 🤖 HD#475 (مالک کا حکم، 21 دسمبر 2026): «جو فلٹر لگا کر کھولا وہ پورا ریکارڈ Claude کو — اندر کی ہر سیٹنگ، اگلا پچھلا ریکارڈ، کس چیز کی گڑبڑ» —
+     فائل بنتی ہے اور فون کا شیئر کھلتا ہے (Claude ایپ چنیں)؛ کسی سرور / کسی اور کو کچھ نہیں جاتا۔ شیئر نہ ہو تو فائل ڈاؤن لوڈ۔ */
+  function aiWhy(e) {
+    var w = [];
+    if (e.w) w.push('مشکوک نشان (w): ' + (typeof e.w === 'string' ? e.w : JSON.stringify(e.w)));
+    if (e.k === 'bl' && billBad(e)) w.push('بل: ' + billBad(e));
+    if (e.k === 'al') w.push('الرٹ لائن');
+    if (!w.length && (F.badSet || {})[e.i]) w.push('گڑبڑ کی فہرست میں');
+    return w.join(' | ');
+  }
+  function aiLine(e, tag) {
+    var c = {}; Object.keys(e).forEach(function (k) { if (k !== 'L') c[k] = e[k]; });
+    return (tag || '') + '[' + dmy(e.t) + ' ' + hm(e.t) + '] ' + (KN[e.k] || e.k).replace(/<[^>]*>/g, '') + ' · ' + (e.n || '') + ' · ' + (e.u || '') + (e.r ? ' (' + (RL[e.r] || e.r) + ')' : '') + ' · فون ' + (e.d || '') + (e.sk ? ' · ذریعہ ' + e.sk : '') + (e.s ? ' · ⚙️ ' + e.s : '')
+      + '\n   ' + (e.x || '') + (isBad(e) ? '\n   🚨 گڑبڑ کیوں: ' + (aiWhy(e) || '—') : '') + '\n   RAW: ' + JSON.stringify(c);
+  }
+  function aiSend() {
+    var L = (F.L || []).slice(0, 600); if (!L.length) return;
+    var A = DATA.slice().sort(function (a, b) { return a.t - b.t; }), pos = {}; A.forEach(function (e, i) { pos[e.i] = i; });
+    var c = [];
+    if (F.day) c.push('دن=' + ({ 1: 'کل', 2: 'پرسوں', 9: 'تینوں دن' })[F.day]); else c.push('دن=آج');
+    if (F.cu) c.push('گاہک=' + cuName(F.cu)); if (F.g) c.push(F.g === 'bad' ? 'صرف گڑبڑ والی' : 'صرف صاف'); if (F.k && F.k !== '@') c.push('قسم=' + F.k);
+    if (F.q) c.push('تلاش=' + F.q); if (F.who) c.push('بندہ=' + F.who); if (F.from || F.to) c.push('وقت=' + (F.from || '…') + '-' + (F.to || '…')); if (F.o) c.push('چیز=' + (F.on || F.o));
+    var nb = DATA.filter(isBad).length, out = ['📼 PBT بلیک باکس — Claude کے لیے رپورٹ (HD#475)', 'ایپ: ' + RA[F.app].name + (F.app === 'SM' && shopGet() ? ' · دکان ' + shopGet().n : ''), 'بنی: ' + new Date().toLocaleString('en-GB'),
+      'فلٹر: ' + c.join(' · '), 'اس دن کل لائنیں ' + DATA.length + ' · گڑبڑ ' + nb + ' · اس رپورٹ میں ' + L.length + (F.L.length > L.length ? ' (پہلی ' + L.length + ' از ' + F.L.length + ')' : ''), ''];
+    var sum = {}; L.forEach(function (e) { if (!isBad(e)) return; var k = (e.k || '?') + ' / ' + (e.s || e.sk || '—'); sum[k] = (sum[k] || 0) + 1; });
+    if (Object.keys(sum).length) { out.push('== گڑبڑ کی قسمیں (قسم / ذریعہ: گنتی) =='); Object.keys(sum).sort(function (a, b) { return sum[b] - sum[a]; }).forEach(function (k) { out.push('  ' + k + ': ' + sum[k]); }); out.push(''); }
+    L.forEach(function (e, n) {
+      out.push('==================== #' + (n + 1) + ' ====================');
+      var p = pos[e.i], k = ptyKey(e), nb2 = [];
+      if (p != null) { for (var j = p - 1, m = 0; j >= 0 && m < 3; j--) if ((k && ptyKey(A[j]) === k) || (e.o && A[j].o === e.o)) { nb2.unshift(aiLine(A[j], '   ⬆️ پہلے: ')); m++; }
+        nb2.push(aiLine(e, '▶️ ')); for (var j2 = p + 1, m2 = 0; j2 < A.length && m2 < 3; j2++) if ((k && ptyKey(A[j2]) === k) || (e.o && A[j2].o === e.o)) { nb2.push(aiLine(A[j2], '   ⬇️ بعد: ')); m2++; } }
+      else nb2.push(aiLine(e, '▶️ '));
+      out.push(nb2.join('\n'));
+    });
+    var txt = out.join('\n'), nm = 'blackbox-' + F.app + '-' + ({ 0: 'aaj', 1: 'kal', 2: 'parson', 9: '3din' })[F.day] + '-' + (F.g || 'all') + '-' + Date.now().toString(36) + '.txt';
+    var fl = null; try { fl = new File([txt], nm, { type: 'text/plain' }); } catch (y) {}
+    if (fl && navigator.canShare && navigator.canShare({ files: [fl] })) navigator.share({ files: [fl], title: 'بلیک باکس رپورٹ' }).catch(function () {});
+    else { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = nm; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      try { navigator.clipboard.writeText(txt); } catch (y) {} alert('📄 فائل ڈاؤن لوڈ ہو گئی (' + L.length + ' لائنیں) — یہی فائل Claude کی چیٹ میں لگا دیں۔'); }
   }
   /* 👥 HD#471 (مالک کا حکم، 20 دسمبر 2026): «تمام گاہک اصل ناموں کے ساتھ ڈراپ ڈاؤن میں — نام خود ٹائپ نہ کرنا پڑے»۔
      ایپ کی اپنی کلاؤڈ فہرست صرف پڑھنا (FM: shopData/customers + shopData/suppliers، خانہ json؛ SM: چنی دکان کا data/customers + data/suppliers) — کچھ نہیں بدلتا۔
