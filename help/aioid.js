@@ -241,27 +241,56 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   /* 🖼️ واٹس ایپ پوسٹر (1080×1350) — بلانے والے قاری صاحب کو مبارکباد */
   async function refPoster(x) {
     try { await Promise.all([document.fonts.load('80px NooriK'), document.fonts.load('48px Noori')]); } catch (e) {}
-    const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#064e3b'); bg.addColorStop(1, '#022c22'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    g.strokeStyle = '#d4af37'; g.lineWidth = 14; g.strokeRect(28, 28, W - 56, H - 56); g.lineWidth = 4; g.strokeRect(52, 52, W - 104, H - 104);
+    const W = 1080, H = 1350, GOLD = '#d4af37', c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#065f46'); bg.addColorStop(0.5, '#064e3b'); bg.addColorStop(1, '#022c22'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    const gl = g.createRadialGradient(W / 2, 260, 40, W / 2, 260, 700); gl.addColorStop(0, 'rgba(250,204,21,.22)'); gl.addColorStop(1, 'rgba(250,204,21,0)'); g.fillStyle = gl; g.fillRect(0, 0, W, H);
+    /* ہلکا اسلامی ستارہ نقش (آٹھ کونوں کا) پورے پس منظر میں */
+    g.save(); g.beginPath(); g.rect(60, 60, W - 120, H - 120); g.clip(); g.strokeStyle = 'rgba(212,175,55,.09)'; g.lineWidth = 2;
+    for (let px = 0; px <= W; px += 120) for (let py = 0; py <= H; py += 120) { g.save(); g.translate(px, py); for (let k = 0; k < 2; k++) { g.rotate(k * Math.PI / 4); g.strokeRect(-34, -34, 68, 68); } g.restore(); }
+    g.restore();
+    /* سنہری فریم + کونوں کے نقش */
+    g.strokeStyle = GOLD; g.lineWidth = 14; g.strokeRect(28, 28, W - 56, H - 56); g.lineWidth = 4; g.strokeRect(52, 52, W - 104, H - 104); g.lineWidth = 2; g.strokeRect(66, 66, W - 132, H - 132);
+    const corner = (cx, cy, sx, sy) => { g.save(); g.translate(cx, cy); g.scale(sx, sy); g.strokeStyle = GOLD; g.fillStyle = GOLD; g.lineWidth = 4;
+      g.beginPath(); g.arc(0, 0, 96, 0, Math.PI / 2); g.stroke(); g.lineWidth = 2.5; g.beginPath(); g.arc(0, 0, 70, 0, Math.PI / 2); g.stroke();
+      g.beginPath(); g.moveTo(40, 40); g.lineTo(52, 52); g.lineTo(40, 64); g.lineTo(28, 52); g.closePath(); g.fill();
+      g.beginPath(); g.arc(108, 12, 6, 0, 7); g.fill(); g.beginPath(); g.arc(12, 108, 6, 0, 7); g.fill(); g.restore(); };
+    corner(66, 66, 1, 1); corner(W - 66, 66, -1, 1); corner(66, H - 66, 1, -1); corner(W - 66, H - 66, -1, -1);
     g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const fit = (t, font, size, max) => { let z = size; do { g.font = font.replace('$', z); z -= 2; } while (g.measureText(t).width > max && z > 20); };
-    const tx = (t, y, font, size, col, max) => { fit(t, font, size, max || W - 180); g.fillStyle = col; g.fillText(t, W / 2, y); };
-    g.font = '150px serif'; g.fillText('🤝', W / 2, 190);
-    tx('دعوت کا انعام', 345, "$px NooriK, Noori, serif", 104, '#facc15');
-    tx('مدرسہ مینجمنٹ ایپ', 455, "$px Noori, serif", 50, '#d1fae5');
+    const fit = (t, font, size, max) => { let z = size; do { g.font = font.replace('$', z); z -= 2; } while (g.measureText(t).width > max && z > 12); };
+    const tx = (t, y, font, size, col, max) => { fit(t, font, size, max || W - 220); g.fillStyle = col; g.fillText(t, W / 2, y); };
     const rr = (x0, y0, w, h, r) => { g.beginPath(); g.moveTo(x0 + r, y0); g.arcTo(x0 + w, y0, x0 + w, y0 + h, r); g.arcTo(x0 + w, y0 + h, x0, y0 + h, r); g.arcTo(x0, y0 + h, x0, y0, r); g.arcTo(x0, y0, x0 + w, y0, r); g.closePath(); };
-    g.fillStyle = '#fffbeb'; rr(110, 520, W - 220, 470, 36); g.fill(); g.strokeStyle = '#d4af37'; g.lineWidth = 5; g.stroke();
-    tx('«' + (x.refName || x.ref) + '»', 610, "$px NooriK, Noori, serif", 70, '#065f46', W - 300);
-    tx('کی دعوت پر', 705, "$px Noori, serif", 48, '#334155');
-    tx('«' + (x.newName || x.id) + '»', 800, "$px NooriK, Noori, serif", 62, '#0f766e', W - 300);
-    tx('نے مدرسہ ایپ استعمال کرنا شروع کر دی', 905, "$px Noori, serif", 48, '#334155', W - 300);
-    g.fillStyle = '#d4af37'; rr(250, 1035, W - 500, 120, 60); g.fill();
-    g.direction = 'ltr'; tx('+' + (x.days || 15), 1097, '900 $px Arial, sans-serif', 84, '#064e3b', 200); g.direction = 'rtl';
-    g.font = '900 84px Arial, sans-serif'; const nw = g.measureText('+' + (x.days || 15)).width;
-    fit('دن تحفہ', "$px NooriK, Noori, serif", 60, 300); g.fillStyle = '#064e3b'; g.textAlign = 'right'; g.fillText('دن تحفہ', W / 2 - nw / 2 - 14, 1097); g.textAlign = 'center';
-    if (x.refExp) tx('📅 نئی ختم ہونے کی تاریخ: ' + dmy(x.refExp), 1210, "$px Noori, serif", 44, '#ecfdf5');
-    tx('جزاک اللہ خیراً — مزید مدرسوں کو دعوت دیں، ہر مدرسے پر 15 دن مفت', 1275, "$px Noori, serif", 36, '#fde68a');
+    const divider = (y, hw) => { g.strokeStyle = GOLD; g.lineWidth = 3; g.beginPath(); g.moveTo(W / 2 - hw, y); g.lineTo(W / 2 - 26, y); g.moveTo(W / 2 + 26, y); g.lineTo(W / 2 + hw, y); g.stroke();
+      g.fillStyle = GOLD; g.beginPath(); g.moveTo(W / 2, y - 14); g.lineTo(W / 2 + 14, y); g.lineTo(W / 2, y + 14); g.lineTo(W / 2 - 14, y); g.closePath(); g.fill(); };
+    g.font = '130px serif'; g.fillStyle = '#fff'; g.fillText('🤝', W / 2, 175);
+    g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 14; g.shadowOffsetY = 5;
+    const tg = g.createLinearGradient(0, 255, 0, 365); tg.addColorStop(0, '#fde68a'); tg.addColorStop(1, '#d4af37');
+    tx('دعوت کا انعام', 310, "$px NooriK, Noori, serif", 118, tg, W - 260); g.restore();
+    divider(388, 240);
+    tx('مدرسہ مینجمنٹ ایپ', 438, "$px NooriK, Noori, serif", 52, '#d1fae5');
+    g.fillStyle = '#fffbeb'; rr(110, 485, W - 220, 430, 36); g.fill(); g.strokeStyle = GOLD; g.lineWidth = 6; g.stroke(); g.strokeStyle = 'rgba(6,95,70,.45)'; g.lineWidth = 2; rr(124, 499, W - 248, 402, 26); g.stroke();
+    /* لمبا نام: پہلے چھوٹا ہو کر سمائے، پھر بھی نہ سمائے تو دو سطروں میں */
+    const nm = (t, y, size, col) => { const mx = W - 290, ft = "$px NooriK, Noori, serif"; fit(t, ft, size, mx); if (g.measureText(t).width <= mx && parseInt(g.font, 10) >= 46) { g.fillStyle = col; g.fillText(t, W / 2, y); return; }
+      const w = t.split(' '); let bi = 1, bd = 1e9; for (let i = 1; i < w.length; i++) { const d = Math.abs(w.slice(0, i).join(' ').length - w.slice(i).join(' ').length); if (d < bd) { bd = d; bi = i; } }
+      tx(w.slice(0, bi).join(' '), y - 30, ft, 52, col, mx); tx(w.slice(bi).join(' '), y + 30, ft, 52, col, mx); };
+    nm('«' + (x.refName || x.ref) + '»', 578, 70, '#065f46');
+    tx('کی دعوت پر', 672, "$px Noori, serif", 46, '#64748b');
+    nm('«' + (x.newName || x.id) + '»', 762, 66, '#0f766e');
+    tx('نے مدرسہ ایپ استعمال کرنا شروع کر دی', 858, "$px Noori, serif", 46, '#334155', W - 290);
+    /* «+15 دن تحفہ» — ایک ہی گروپ، درمیان میں، صحیح ترتیب */
+    const num = '+' + (x.days || 15), lab = 'دن تحفہ';
+    g.direction = 'ltr'; g.font = '900 90px Arial, sans-serif'; const nw = g.measureText(num).width;
+    g.direction = 'rtl'; g.font = '62px NooriK, Noori, serif'; const lw = g.measureText(lab).width;
+    const gap = 26, tot = nw + gap + lw, pw = Math.min(W - 200, tot + 150), px0 = (W - pw) / 2, py0 = 955;
+    const pg2 = g.createLinearGradient(0, py0, 0, py0 + 130); pg2.addColorStop(0, '#fde68a'); pg2.addColorStop(1, '#c9a227');
+    g.save(); g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 16; g.shadowOffsetY = 6; g.fillStyle = pg2; rr(px0, py0, pw, 130, 65); g.fill(); g.restore();
+    g.strokeStyle = '#fff7cc'; g.lineWidth = 3; rr(px0 + 8, py0 + 8, pw - 16, 114, 57); g.stroke();
+    const sx0 = (W - tot) / 2; g.textBaseline = 'middle'; g.fillStyle = '#064e3b';
+    g.textAlign = 'left'; g.direction = 'rtl'; g.font = '62px NooriK, Noori, serif'; g.fillText(lab, sx0, py0 + 70);
+    g.direction = 'ltr'; g.font = '900 90px Arial, sans-serif'; g.fillText(num, sx0 + lw + gap, py0 + 66);
+    g.textAlign = 'center'; g.direction = 'rtl';
+    if (x.refExp) { const dl = 'نئی ختم ہونے کی تاریخ: ' + dmy(x.refExp); g.fillStyle = 'rgba(255,255,255,.08)'; rr(190, 1098, W - 380, 72, 36); g.fill(); g.strokeStyle = 'rgba(212,175,55,.6)'; g.lineWidth = 2; g.stroke(); tx('📅 ' + dl, 1135, "$px Noori, serif", 44, '#ecfdf5', W - 440); }
+    tx('جزاک اللہ خیراً', 1210, "$px NooriK, Noori, serif", 58, '#facc15');
+    tx('مزید مدرسوں کو دعوت دیں — ہر مدرسے پر 15 دن مفت', 1260, "$px Noori, serif", 34, '#fde68a', W - 400);
     return await new Promise(res => c.toBlob(b => res(b), 'image/png'));
   }
   function refMsg(x) { return 'السلام علیکم و رحمۃ اللہ و برکاتہ\n\n🤝 مبارک ہو! «' + (x.newName || x.id) + '» نے آپ کی دعوت پر مدرسہ ایپ استعمال کرنا شروع کی اور پہلا پیکج لیا۔\nان کی محبت میں *' + (x.days || 15) + ' دن* آپ کی MD ID میں جوڑ دیے گئے ہیں۔' + (x.refExp ? '\n📅 نئی ختم ہونے کی تاریخ: ' + dmy(x.refExp) : '') + '\n\nجزاک اللہ خیراً — مزید مدرسوں کو دعوت دیں، ہر مدرسے پر 15 دن مفت۔'; }
