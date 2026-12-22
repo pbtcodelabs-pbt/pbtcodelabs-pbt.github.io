@@ -518,7 +518,7 @@
     if (!files || !files.length) return;
     var all = [], notV = 0, p = Promise.resolve();
     Array.prototype.forEach.call(files, function (f) {
-      p = p.then(function () { return readFile(f); }).then(function (t) { if (/BEGIN:VCARD/i.test(t)) all = all.concat(parseVcf(t)); else if (/<call\s/i.test(t)) all = all.concat(parseCalls(t)); else { var pn = parseNums(t, 'کال لاگ'); if (pn.length) all = all.concat(pn); else notV++; } }).catch(function () { notV++; });
+      p = p.then(function () { return readFile(f); }).then(function (t) { if (/BEGIN:VCARD/i.test(t)) all = all.concat(parseVcf(t)); else if (/<call\s/i.test(t)) { try { if (window.PBTNum) window.PBTNum.take(t); } catch (e) {} all = all.concat(parseCalls(t)); } else { var pn = parseNums(t, 'کال لاگ'); if (pn.length) all = all.concat(pn); else notV++; } }).catch(function () { notV++; });
     });
     p.then(function () {
       if (!all.length) { S.imp = '<div class="pmNote bad">⚠️ اس فائل میں کوئی کنٹیکٹ یا نمبر نہیں ملا — .vcf فائل یا کال لاگ فائل (XML / CSV) چنیں۔</div>'; }
@@ -2063,5 +2063,6 @@
     } catch (x) { console.warn('[promo]', x); }
   });
 
+  window.PBTNorm = norm;   /* HD#506: numfind.js */
   window.promoOpen = open;
 })();
