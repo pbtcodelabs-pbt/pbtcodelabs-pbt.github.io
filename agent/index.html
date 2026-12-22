@@ -66,12 +66,19 @@ const E = s => String(s == null ? '' : s).replace(/[<>&"']/g, c => ({'<':'&lt;',
 const N = n => (+n || 0).toLocaleString('en-PK');
 /* AGP0511TH002: ہر ریفرل نمبر / ID کے ساتھ 📋 کاپی */
 const CP = v => `<button class="cp" onclick="cpy('${E(v)}')">📋 کاپی</button>`;
-function cpy(v){ const done = () => toast('📋 Copied: ' + v); try{ navigator.clipboard.writeText(v).then(done, () => prompt('Copy', v)); }catch(e){ prompt('Copy', v); } }
+/* AGP#051 (مالک کا حکم — AG نمبر ختم): ہر ایجنٹ کا MCS نمبر ہی اس کا کوڈ / ریفرل۔ اندر سرور کی چابی AG… ویسی (پرانا حساب نہ ٹوٹے)؛ دکھنے، کاپی، QR، لنک میں MCS نمبر — نقشہ سرور /agmap سے */
+let AGM = {AG001:'MCS001', AG002:'MCS002'}; try{ Object.assign(AGM, JSON.parse(localStorage.getItem('agp_agmap') || '{}') || {}); }catch(e){}
+const AGRX = /\bX?AG-?0*(\d{1,5})(?:-\w+)?\b/g;
+function agShow(v){ return String(v == null ? '' : v).replace(AGRX, (m, n) => m[0] === 'X' ? 'MCS Agent' : (AGM['AG' + n.padStart(3, '0')] || 'MCS Agent')); }
+function agFix(root){ try{ if(root.nodeType === 3) root = root.parentNode; if(!root) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while((n = w.nextNode())){ const v = n.nodeValue; if(v && v.indexOf('AG') >= 0 && !/^(SCRIPT|STYLE|TEXTAREA)$/.test((n.parentNode || {}).nodeName || '')){ const t = agShow(v); if(t !== v) n.nodeValue = t; } } }catch(e){} }
+new MutationObserver(L => L.forEach(m => m.type === 'characterData' ? agFix(m.target) : m.addedNodes.forEach(agFix))).observe(document.documentElement, {childList: true, subtree: true, characterData: true});
+const agMapP = Promise.race([new Promise(r => setTimeout(r, 2500)), fetch(API + '/agmap').then(r => r.json()).then(j => { if(j && j.ok && j.map){ AGM = Object.assign({AG001:'MCS001', AG002:'MCS002'}, j.map); try{ localStorage.setItem('agp_agmap', JSON.stringify(AGM)); }catch(e){} } }).catch(() => {})]);
+function cpy(v){ v = agShow(v); const done = () => toast('📋 Copied: ' + v); try{ navigator.clipboard.writeText(v).then(done, () => prompt('Copy', v)); }catch(e){ prompt('Copy', v); } }
 function toast(t){ let el = document.getElementById('tst'); if(!el){ el = document.createElement('div'); el.id = 'tst'; document.body.appendChild(el); } el.textContent = t; el.className = 'on'; clearTimeout(el._t); el._t = setTimeout(() => el.className = '', 2200); }
 const D = t => t ? new Date(t).toLocaleDateString('en-GB') : '—';
 const ls = { get(k, d){ try{ const v = localStorage.getItem('agp_' + k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem('agp_' + k, JSON.stringify(v)); }catch(e){} }, del(k){ try{ localStorage.removeItem('agp_' + k); }catch(e){} } };
 /* AGP0911MO013 (مالک کا حکم، ہیلپ ڈیسک #174): ایک ہی «PBT Portal» ایپ (APK) — پہلے صفحے پر تین لاگ اِن؛ پچھلا چنا ہوا کردار یاد (agp_role) */
-const AGP_VER = 'AGP#050';   /* AGP2711FR048 (مالک کا حکم): PalmEarn اس پورٹل سے ہٹا دی — وہ اب الگ ایپ ہے (palmearn/، ورژن PE…)؛ پورٹل پہلے جیسا صرف MCS ایجنٹ / ایڈمن */
+const AGP_VER = 'AGP#051';   /* AGP2711FR048 (مالک کا حکم): PalmEarn اس پورٹل سے ہٹا دی — وہ اب الگ ایپ ہے (palmearn/، ورژن PE…)؛ پورٹل پہلے جیسا صرف MCS ایجنٹ / ایڈمن */
 const ROLE = location.hash.startsWith('#admin') ? 'admin' : location.hash.startsWith('#codev') ? 'codev' : location.hash.startsWith('#agent') ? 'agent' : (ls.get('role', '') || '');
 const ADMIN = ROLE === 'admin', CODEV = ROLE === 'codev';
 function roleGo(r){ ls.set('role', r); location.hash = '#' + r; location.reload(); }
@@ -297,7 +304,7 @@ async function admDeact(off){
 async function admFree(){
   if(/^XAG\d+-/.test(String(admCode||''))){ alert('یہ ایجنٹ پہلے ہی ختم ہو چکا ہے — اس کا AG نمبر خالی ہے'); return admHome(); }   /* AGP2611TH045 (ہیلپ ڈیسک #427): دوسری بار دبانے پر غلط «ایڈمن کے لیے پکے ہیں» پیغام آتا تھا */
   if(!confirm('یہ ایجنٹ ختم کریں؟\n\n• اس کا ' + admCode + ' نمبر خالی ہو جائے گا — اگلے نئے ایجنٹ کو ملے گا\n• اس کی MCS ID اور کاروبار ویسے رہیں گے\n• اب تک کا حساب الگ محفوظ رہے گا\n• یہ واپس نہیں ہو سکتا')) return;
-  const r = await admCall('/agadmin', {op: 'free', code: admCode}); if(!r || !r.ok) return alert(r && r.reason === 'admin_code' ? 'AG001 / AG002 ایڈمن کے لیے پکے ہیں — خالی نہیں ہوتے' : 'نہیں ہو سکا');
+  const r = await admCall('/agadmin', {op: 'free', code: admCode}); if(!r || !r.ok) return alert(r && r.reason === 'admin_code' ? 'MCS001 / MCS002 ایڈمن کے لیے پکے ہیں — خالی نہیں ہوتے' : 'نہیں ہو سکا');
   alert('✅ ' + admCode + ' اب خالی ہے — اگلے نئے ایجنٹ کو یہی نمبر ملے گا؛ یہ ایجنٹ اب «ختم شدہ ایجنٹ» میں ہے'); location.hash = '#admin'; admHome();
 }
 async function admPay(){ const amount = parseInt($('#payAmt').value, 10); if(!(amount > 0)) return; if(!confirm('Rs ' + N(amount) + ' ادائیگی درج کریں؟')) return; await admCall('/agadmin', {op:'pay', code: admCode, amount, note: $('#payNote').value}); admOpen(admCode); }
@@ -381,6 +388,7 @@ function agLogin(msg){ ppScreen('agent', msg); }
 function cdLogin(msg){ ppScreen('codev', msg); }
 function admLogin(msg){ if(msg) ls.del('admPps'); ppScreen('dev', msg); }
 window.addEventListener('DOMContentLoaded', async () => {
+  await agMapP;   /* AGP#051 */
   const hs = {admin: ['👨‍💻 MCS Agent — سپر ایڈمن', 'سب ایجنٹ، حساب، ادائیگیاں'], codev: ['👥 MCS Agent — ایڈمن', 'کمپنی کا حساب اور چیٹ'], agent: ['🤝 MCS Agent — ایجنٹ', 'My City Shines — Agent']}[ROLE];
   if(hs){ $('#hdT').textContent = hs[0]; $('#hdS').textContent = hs[1]; }
   if(!ROLE) return rolePick();
@@ -400,7 +408,7 @@ function openHelpDesk(){
   location.href = 'https://pbtcodelabs-pbt.github.io/help/?' + new URLSearchParams({app: 'PBT-Portal', v: AGP_VER, phone: o.phone, name: o.name, text: o.text}) + '#/new/PBT-Portal';
 }
 </script>
-<script src="ui2.js?v=AGP050"></script>
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="PBT-Portal" data-ver="AGP#050" defer></script>
+<script src="ui2.js?v=AGP051"></script>
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="PBT-Portal" data-ver="AGP#051" defer></script>
 </body>
 </html>

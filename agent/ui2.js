@@ -74,7 +74,7 @@ function agHome(s){
       <div class="v2pi"><div class="aid">Agent ID: <span>${E(ph0(s.agent.phone))}</span></div><div class="anm">${E(s.agent.name)}</div><div class="aact">${s.agent.off ? '<span class="off">⛔ Inactive</span>' : `<span>${ic('check', 18, '#fff')} Active Agent</span>`}</div>
         <div class="v2ref2"><span>Referral Code</span><button class="rc" onclick="cpy('${E(s.agent.code)}')">${E(s.agent.code)} ${ic('copy', 18)}</button></div></div>
       <div class="v2div"></div>
-      <div class="v2qr" id="v2qr" data-code="${E(s.agent.code)}" onclick="v2QrBig()"></div></div>
+      <div class="v2qr" id="v2qr" data-code="${E(agShow(s.agent.code))}" onclick="v2QrBig()"></div></div>
     <div class="v2tiles v2t2">${[
       {c:'tb', i:'users', t:'Total<br>Subscriptions', v:N(s.refs.length), g:'subs'},
       {c:'tg', i:'check', t:'Active<br>Subscriptions', v:N(active), g:'subs'},
@@ -227,7 +227,7 @@ window.v2SaleDet = async (id, lx) => {
       box.innerHTML = table(['', ''], [row('Business name', E(x.name) + (x.en && x.en !== x.name ? '<br>' + E(x.en) : '')), row('Owner / details', E(x.owner || '—')), row('Type', E(x.type || x.cat || '—')), row('City / area', E([x.city, x.area].filter(Boolean).join(' — ') || '—'))] .concat(L.length > 1 ? [row('Other cards on this mobile', L.filter(y => y !== x).map(y => E(y.name)).join('<br>'))] : []));
     } else { if(nm && !l.biz) nm.textContent = 'Business (card not found)'; box.innerHTML = '<div class="v2mut">Card for this mobile not found in My City Shines</div>'; } }
 };
-window.v2SetWho = async id => {   /* AGP1111WE029: فہرست سے چنیں (ADMIN1 / ADMIN2 / PBT / ایجنٹ AG-…) */
+window.v2SetWho = async id => {   /* AGP1111WE029: فہرست سے چنیں (ADMIN1 / ADMIN2 / PBT / ایجنٹ MCS…) */
   if(!PEOPLE){ try{ PEOPLE = await finCall({op:'people'}); }catch(e){} }
   const box = document.createElement('div'); box.className = 'v2modal'; box.onclick = e => { if(e.target === box) box.remove(); };
   box.innerHTML = `<div class="v2card en"><h2>✏️ Who brought this business?</h2>${bringerSel('swSel')}<div class="btns"><button onclick="v2SetWhoGo('${id}')">💾 Save</button><button class="sec" onclick="this.closest('.v2modal').remove()">✖ Cancel</button></div></div>`;
@@ -280,7 +280,7 @@ window.v2Img = src => { const b = document.createElement('div'); b.className = '
 /* ---------- رینڈر ---------- */
 /* ===== AGP1011TU024 (مالک کا حکم، ہیلپ ڈیسک #214 — ایڈمن 2 کی دوسری تصویر): ایڈمن 2 / ایڈمن 1 ہوم ایجنٹ جیسے انداز میں، مکمل انگلش —
    Company Overview (اس مہینے)، Your Personal Share + Request Withdrawal، All Subscriptions History، My Transactions؛ تقسیم سرور (AGP1011TU023) سے */
-let SPLIT_TXT = '<b>⭐ Membership (Rs 1,000)</b>: Google 15% (only Google Play; direct / cash → this 15% goes to Maintenance) · Maintenance 15% · <b>15% of the full amount to whoever brought it</b> (Agent AG-… / ADMIN1 / ADMIN2; PBT = half & half) · the remainder Super Admin / Admin 50 / 50'
+let SPLIT_TXT = '<b>⭐ Membership (Rs 1,000)</b>: Google 15% (only Google Play; direct / cash → this 15% goes to Maintenance) · Maintenance 15% · <b>15% of the full amount to whoever brought it</b> (Agent / ADMIN1 / ADMIN2; PBT = half & half) · the remainder Super Admin / Admin 50 / 50'
   + '<br><small>Google Play 1,000 by an agent: Google 150 + Maintenance 150 + Agent 150 → 550 = Super Admin 275 + Admin 275</small>'
   + '<br><small>Direct 1,000 brought by ADMIN1: Maintenance 300 + ADMIN1 150 → 550 = 275 + 275 → Super Admin 425, Admin 275</small>'
   + '<br><b>📢 Ad</b>: Maintenance 15% (no Google) · 15% of the full amount to whoever brought it · the remainder Super Admin / Admin 50 / 50'
@@ -304,7 +304,7 @@ function buildSplit(r){
   const names = A.map(a => E(AN(a.name)) + ' ' + (a.t === 'f' ? 'Rs ' + N(a.v) : rFmt(a) + ' of the remainder')).join(' · ') || 'no Admin';
   const e1 = splitCalc(R, 'mem', 'play', price, price, 'agent'), e2 = splitCalc(R, 'mem', 'direct', price, price, 'dev'), e3 = splitCalc(R, 'ad', 'direct', 800, price, 'dev');
   const adm = e => e.adm.map((v, i) => E(AN(A[i].name)) + ' ' + N(v)).join(' + ');
-  return `<b>⭐ Membership (Rs ${N(price)})</b>: Google ${rFmt(RP(R.google, P15))} (only Google Play; direct / cash → this goes to Maintenance) · Maintenance ${rFmt(RP(R.maint, P15))} · <b>Bringer ${rFmt(RP(R.bring, P15))}${RP(R.bring, P15).t === 'p' ? ' of the full amount' : ''}</b> (Agent AG-… / ADMIN1 / ADMIN2; PBT = stays in the remainder) · from the remainder: ${names} · the rest Super Admin`
+  return `<b>⭐ Membership (Rs ${N(price)})</b>: Google ${rFmt(RP(R.google, P15))} (only Google Play; direct / cash → this goes to Maintenance) · Maintenance ${rFmt(RP(R.maint, P15))} · <b>Bringer ${rFmt(RP(R.bring, P15))}${RP(R.bring, P15).t === 'p' ? ' of the full amount' : ''}</b> (Agent / ADMIN1 / ADMIN2; PBT = stays in the remainder) · from the remainder: ${names} · the rest Super Admin`
   + `<br><small>Google Play ${N(price)} by an agent: Google ${N(e1.google)} + Maintenance ${N(e1.maint)} + Agent ${N(e1.bring)} → ${N(e1.rest)} = ${adm(e1)}${A.length ? ' + ' : ''}Super Admin ${N(e1.admin1)}</small>`
   + `<br><small>Direct ${N(price)} brought by ADMIN1: Maintenance ${N(e2.maint)} + ADMIN1 ${N(e2.bring)} → ${N(e2.rest)} = ${adm(e2)}${A.length ? ' + ' : ''}Super Admin ${N(e2.admin1)} (Super Admin total ${N(e2.bring + e2.admin1)})</small>`
   + `<br><b>📢 Ad</b>: Maintenance ${rFmt(RP(R.maint, P15))} (no Google) · Bringer ${rFmt(RP(R.bring, P15))} · the remainder split the same way`
@@ -617,7 +617,7 @@ window.v2Det = v2Det;
 })();
 /* ===== AGP0911MO019 (ایڈمن 2 کے «MCS Agent» پرامپٹ کی اچھی چیزیں — پلے اسٹور پالیسی کے اندر) ===== */
 const PLAY_ID = 'com.pbtcodelabs.mycityshines';
-function refLink(code){ return 'https://play.google.com/store/apps/details?id=' + PLAY_ID + '&referrer=' + encodeURIComponent('ref=' + code); }
+function refLink(code){ code = agShow(code); return 'https://play.google.com/store/apps/details?id=' + PLAY_ID + '&referrer=' + encodeURIComponent('ref=' + code); }
 function badge(n){ const el = document.getElementById('v2bd'); if(!el) return; el.hidden = !(n > 0); el.textContent = n > 9 ? '9+' : String(n || ''); }
 /* Subscriptions — تلاش، حالت، مہینہ، تفصیل */
 const SF = {q: '', st: 'all', mon: ''};
@@ -673,10 +673,10 @@ window.v2Stmt = () => { const rk = ROLEK(), f = rk === 'agent' ? (S.fin || {}) :
 function agProf(s){
   const a = s.agent, row = (k, v) => `<tr><td>${k}</td><td class="n">${v}</td></tr>`;
   return `${sec('user', 'Agent Profile', table(['',''], [row('Agent ID', E(ph0(a.phone))), row('Account Type', 'Agent'), row('Status', a.off ? '<span class="v2st ex">Inactive</span>' : '<span class="v2st ok">Active</span>'), row('Referral Code', `<b>${E(a.code)}</b> ${CP(a.code)}`), row('Year of Birth', E(a.yob || '—')), row('Mobile', E(ph0(a.phone))), row('WhatsApp', E(ph0(a.wa) || '—')), row('Email', E(a.email || '—')), row('Registration Date', dmy(a.okAt)), row('Business', E(a.biz || '—')), row('City', E(a.city || '—'))]))}
-    <div class="v2card v2refbox"><div class="v2qr big" id="v2qr" data-code="${E(a.code)}"></div><div><b>Referral QR</b><div class="v2mut en">When a shopkeeper scans this QR, My City Shines opens on Google Play — they enter referral code <b class="num">${E(a.code)}</b></div>
+    <div class="v2card v2refbox"><div class="v2qr big" id="v2qr" data-code="${E(agShow(a.code))}"></div><div><b>Referral QR</b><div class="v2mut en">When a shopkeeper scans this QR, My City Shines opens on Google Play — they enter referral code <b class="num">${E(a.code)}</b></div>
       <div class="btns"><button onclick="cpy(refLink('${E(a.code)}'))">🔗 Copy referral link</button><button class="sec" onclick="v2ShareRef('${E(a.code)}')">📤 Share</button></div></div></div>`;
 }
-window.v2ShareRef = code => { const t = 'My City Shines — list your business\n' + refLink(code) + '\nReferral Code: ' + code; if(navigator.share) navigator.share({text: t}).catch(() => {}); else cpy(t); };
+window.v2ShareRef = code => { code = agShow(code); const t = 'My City Shines — list your business\n' + refLink(code) + '\nReferral Code: ' + code; if(navigator.share) navigator.share({text: t}).catch(() => {}); else cpy(t); };
 window.refLink = refLink;
 const oldProf = profHtml;
 profHtml = function(name, lines, acct){ return oldProf(name, lines, acct).replace('<div class="v2card"><div class="v2list">', pinForm() + '<div class="v2card"><div class="v2list">'); };
@@ -694,7 +694,7 @@ window.v2Log = async () => { const r = await finCall({op:'log'}); const L = (r &
   b.innerHTML = `<div class="v2card"><h2>📜 Accounts Audit Log</h2>${table(['Time','Action','Details'], L.map(x => `<tr><td class="n">${new Date(x.ts).toLocaleString('en-GB')}</td><td>${E(x.op)}</td><td style="text-align:left;font-size:11px">${E(x.data)}</td></tr>`), 'Nothing yet')}<div class="btns"><button class="sec" onclick="this.closest('.v2modal').remove()">✖ Close</button></div></div>`;
   document.body.appendChild(b); };
 /* ===== AGP0911MO021 (مالک کا حکم): «لانے والا» فہرست — نام + کوڈ؛ My City Shines کے اشتہار پورٹل میں پڑھ کر حساب میں (MCS ایپ میں کوئی رقم نہیں) ===== */
-function bringerSel(id){   /* AGP1111WE029: صاف فہرست — پہلے ADMIN1 / ADMIN2 / PBT، پھر ایجنٹ AG-… ترتیب سے؛ کوڈ برابر چوڑائی */
+function bringerSel(id){   /* AGP1111WE029: صاف فہرست — پہلے ADMIN1 / ADMIN2 / PBT، پھر ایجنٹ MCS… ترتیب سے؛ کوڈ برابر چوڑائی */
   const L = (PEOPLE && PEOPLE.list) || [], ag = L.filter(p => p.kind === 'agent').sort((a, b) => String(a.code).localeCompare(String(b.code), 'en', {numeric: true})), cd = L.find(p => p.kind === 'codev');
   const pad = c => (String(c) + '\u00A0'.repeat(8)).slice(0, 8);
   return `<select id="${id}" class="bsel" dir="ltr"><option value="">— Choose who brought it —</option>
