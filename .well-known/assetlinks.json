@@ -96,34 +96,9 @@
     ],
     "target": {
       "namespace": "android_app",
-      "package_name": "com.pbtcodelabs.ggkhatabook",
-      "sha256_cert_fingerprints": [
-        "0D:1C:92:E2:FC:31:B0:9F:C5:D7:B6:C6:0A:76:56:E5:B7:42:E6:49:DE:71:8B:88:A2:69:40:6B:B4:63:E0:0E",
-        "C8:EE:E8:54:B9:C0:55:AF:72:E4:B6:62:26:D6:9E:1B:25:CA:CB:4E:FB:90:CF:15:C4:6C:C8:04:94:3A:E9:CE"
-      ]
-    }
-  },
-  {
-    "relation": [
-      "delegate_permission/common.handle_all_urls"
-    ],
-    "target": {
-      "namespace": "android_app",
       "package_name": "com.pbtcodelabs.ddl",
       "sha256_cert_fingerprints": [
         "89:AD:F6:56:AC:11:BE:5D:75:F2:02:F9:E1:95:92:D4:B9:E0:9D:F1:45:DA:67:85:1F:00:CE:18:C7:B0:D0:32"
-      ]
-    }
-  },
-  {
-    "relation": [
-      "delegate_permission/common.handle_all_urls"
-    ],
-    "target": {
-      "namespace": "android_app",
-      "package_name": "com.pbtcodelabs.ggdirect",
-      "sha256_cert_fingerprints": [
-        "17:1B:B5:BC:DD:1F:96:7B:18:A4:4B:5D:AA:ED:20:03:94:F6:16:C0:5B:4B:8A:F0:48:77:28:80:8F:AD:86:60"
       ]
     }
   },
