@@ -23,7 +23,7 @@
   var ov = null, pushed = false;
 
   var CSS = ''
-    + '.pbthd-ov{position:fixed;inset:0;z-index:2147483600;background:rgba(10,18,40,.6);display:flex;align-items:flex-end;justify-content:center;animation:pbthdF .2s}'
+    + '.pbthd-ov{position:fixed;inset:0;z-index:2147483646;background:rgba(10,18,40,.6);display:flex;align-items:flex-end;justify-content:center;animation:pbthdF .2s}'
     + '.pbthd-box{position:relative;width:100%;height:100%;background:#f3f5fb;overflow:hidden;animation:pbthdU .25s ease}'
     + '.pbthd-box iframe{width:100%;height:100%;border:0;display:block;background:#f3f5fb}'
     + '.pbthd-x{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));inset-inline-end:8px;z-index:2;width:36px;height:36px;border-radius:50%;border:0;'
@@ -213,7 +213,7 @@
   var OA_OK = true, SH_OK = CFG.app !== 'FM';   /* HD#467 (مالک کا حکم، 20 دسمبر 2026): فروٹ منڈی (گاہک کی ذاتی ایپ) کسی کو شیئر نہیں کرنی — وہاں شیئر بٹن نہیں، صرف «Other Apps» (فروٹ منڈی خود کسی فہرست میں نہیں، NOPROMO) */
   var XSV_SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/></g><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
   var XSV_APPS = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="9" height="9" rx="2.5" fill="#ef4444"/><rect x="13" y="2" width="9" height="9" rx="2.5" fill="#facc15"/><rect x="2" y="13" width="9" height="9" rx="2.5" fill="#22c55e"/><rect x="13" y="13" width="9" height="9" rx="2.5" fill="#3b82f6"/></svg>';
-  CSS += '#pbtMoreBtn,.gsbHomeIcons .gsbBtn[onclick^="shareAppLink"],#topbarShareBtn,.hbcIconsRow .hbcChatBtn[onclick^="shareAppLink"],.page .share-me[data-appshare],.page #shareApp{display:none !important}'
+  CSS += '#pbtMoreBtn,.gsbHomeIcons .gsbBtn[onclick^="shareAppLink"],#topbarShareBtn,.hbcIconsRow .hbcChatBtn[onclick^="shareAppLink"],.page .share-me[data-appshare],.page #shareApp,#lock-screen .gg049 [data-k="sh"],#loginScreen .hdl570 .sh,#loginScreen .hdl333 .sh{display:none !important}'
     + '.pbthd-edge .pbthd-xb{display:flex !important;align-items:center;justify-content:center;width:36px !important;height:36px !important;min-width:0 !important;min-height:0 !important;margin:0 !important;padding:0 !important;border-radius:50% !important;border:1px solid rgba(0,0,0,.16) !important;box-sizing:border-box;cursor:pointer;'
     + 'background:#fff !important;color:#0f766e !important;box-shadow:0 1px 3px rgba(0,0,0,.22) !important;-webkit-tap-highlight-color:transparent}'
     + '.pbthd-edge .pbthd-xb:active{transform:scale(.93)}.pbthd-edge .pbthd-xb svg{width:19px !important;height:19px !important;display:block;flex:none}'
@@ -282,21 +282,34 @@
     }
   }
   /* ===== HD#496 (مالک کا پکا حکم، 22 دسمبر 2026، #853): شیئر + Other Apps ہر ایپ میں ایک ہی انداز — صرف دائیں کنارے کی سفید پٹی (My City Shines جیسی)،
-     صرف ہوم پیج پر۔ Help Desk بٹن کے ساتھ والے چھوٹے بٹن، «Other Apps» کی لمبی پٹی (#pbtMoreBtn) اور ہوم پر ایپ کا اپنا الگ شیئر بٹن ختم (دوبارہ نہ لگائیں)۔
+     ہوم پیج پر (HD#497 سے لاگ اِن / سائن اپ پر بھی)۔ Help Desk بٹن کے ساتھ والے چھوٹے بٹن، «Other Apps» کی لمبی پٹی (#pbtMoreBtn) اور ہوم پر ایپ کا اپنا الگ شیئر بٹن ختم (دوبارہ نہ لگائیں)۔
      ہوم کی پہچان HOME میں (ایپ کا id → عنصر)؛ جو ایپ یہاں نہیں (ایک ہی صفحے والی) وہاں پورا صفحہ ہوم ہے۔ لاگ اِن / پاپ اپ / اندر کا صفحہ ہوم کو ڈھانپ لے تو پٹی خود غائب۔ */
   var HOME = { AIO: '#screen-home', 'AIO-POS-DIRECT': '#screen-home', SM: '#screen-home', FM: '#screen-home', MCS: '#screen-home', DDL: '#homeScreen', MS: '#home',
-    'Hifz-progress': '#jmaDash .x62,#homeScreen', 'hafiz-musab-app': '#welcomeOverlay', DG: '#app', 'Stylish-listing-': '#tab-list', MA: function () { return document.querySelector('main.page .doors'); } };
+    'Hifz-progress': '#jmaDash .x62,#homeScreen', 'hafiz-musab-app': '#welcomeOverlay', DG: '#app', 'Stylish-listing-': '#tab-list', MA: function () { return document.querySelector('main.page .doors'); },
+    'PBT-Portal': function () { return !document.querySelector('.v2wrap:not(.v2login)') || document.querySelector('.v2nav button:first-child.on'); } };   // لاگ اِن کے صفحے یا پہلا ٹیب (Home)
   /* ایپ کا اپنا مکمل شیئر (پوسٹر + پیغام + صحیح لنک) ہو تو پٹی کا بٹن وہی کھولے */
   var NATIVE = { AIO: 'shareAppLink', 'AIO-POS-DIRECT': 'shareAppLink', SM: 'shareAppLink', MCS: 'openPromoText' };
+  /* ===== HD#497 (مالک کا پکا حکم، 22 دسمبر 2026، #854): یہی پٹی لاگ اِن اور سائن اپ کے صفحے پر بھی — ہوم، لاگ اِن، سائن اپ کے سوا کہیں نہیں۔
+     AUTH = ایپ کا id → لاگ اِن / سائن اپ کا عنصر (یا فنکشن جو عنصر دے؛ ایپ کے اندر سے کھلا «میری معلومات» والا وہی ڈبہ شمار نہیں) */
+  var Q = function (q) { return document.querySelector(q); };
+  function aioAuth() { return window._aioIdCanClose === false ? '#loginScreen,#aioIdModal' : '#loginScreen'; }
+  var AUTH = { AIO: aioAuth, 'AIO-POS-DIRECT': aioAuth, SM: '#loginScreen,#smRegOverlay,#ownerGate', FM: '#loginScreen,#ownerGate', DG: '#lock-screen',
+    MCS: function () { var m = null; try { m = window.uaMe && window.uaMe(); } catch (e) {} return m || window.__uaInvMode ? '' : '#uaOv'; },
+    'Hifz-progress': function () { var h = Q('#md28su h3'); return '#jm52,#jmaLogin' + (h && h.textContent.indexOf('✏') < 0 ? ',#md28su' : ''); } };
+  function onAuth() { var a = AUTH[CFG.app]; if (typeof a === 'function') a = a(); return !!a && onTop(a); }
   function shareTap() {
+    if (onAuth()) { share(); return; }   // لاگ اِن سے پہلے ایپ کا اپنا پوسٹر (دکان کا نام) نہیں — صرف لنک
     var f = NATIVE[CFG.app] && window[NATIVE[CFG.app]];
     if (typeof f === 'function') { try { f(); return; } catch (e) {} }
     var b = CFG.app === 'MA' && document.getElementById('shareApp'); if (b) { b.click(); return; }
     share();
   }
   function onHome() {
-    var h = HOME[CFG.app]; if (typeof h === 'function') h = h() ? 'main.page' : ''; else if (!h) h = 'body';
-    if (!h || !document.querySelector(h)) return false;
+    var h = HOME[CFG.app]; if (typeof h === 'function') h = h() ? (CFG.app === 'MA' ? 'main.page' : 'body') : ''; else if (!h) h = 'body';
+    return !!h && onTop(h);
+  }
+  function onTop(h) {
+    if (!document.querySelector(h)) return false;
     var shown = [].filter.call(document.querySelectorAll(h), function (e) { var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(e).visibility !== 'hidden'; });
     if (!shown.length) return false;
     var W = innerWidth, H = innerHeight, ys = [.12, .3, .5, .7, .85], xs = [.5, .15];
@@ -312,6 +325,8 @@
     }
     return false;
   }
+  /* کی بورڈ کھلا ہو (چھوٹی اسکرین + لکھنے کا خانہ) تو پٹی خانے کے اوپر نہ آئے */
+  function typing() { var a = document.activeElement; return !!a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && innerHeight < 480; }
   var edge = null, edgeT = 0;
   function xtra() { edgeSoon(); }
   function edgeSoon() { clearTimeout(edgeT); edgeT = setTimeout(edgeChk, 250); }
@@ -325,7 +340,11 @@
       if (SH_OK) edge.querySelector('.sh').onclick = shareTap; if (OA_OK) edge.querySelector('.oa').onclick = others;
       document.body.appendChild(edge);
     }
-    var need = false; try { need = !document.querySelector('.pbthd-ov,.pbthd-sh') && onHome(); } catch (e) {}
+    var need = false; try { need = !document.querySelector('.pbthd-ov,.pbthd-sh') && !typing() && (onHome() || onAuth()); } catch (e) {}
+    try {   // لاگ اِن کا پرانا الگ «Share app» خانہ (AIO) — اب شیئر صرف پٹی میں؛ Hifz کے پن والے صفحے پر پٹی ہندسوں سے اوپر
+      [].forEach.call(document.querySelectorAll('#loginTiles button'), function (b) { var i = b.querySelector('i'); if (i && i.textContent === '📤' && b.style.display !== 'none') b.style.display = 'none'; });
+      var pin = CFG.app === 'Hifz-progress' && Q('#jm52'), tp = pin && pin.getBoundingClientRect().height > 0 ? '14%' : ''; if (edge.style.top !== tp) edge.style.top = tp;
+    } catch (e) {}
     var d = need ? '' : 'none'; if (edge.style.display !== d) edge.style.display = d;
   }
   try { document.addEventListener('click', edgeSoon, true); window.addEventListener('popstate', edgeSoon); } catch (e) {}
