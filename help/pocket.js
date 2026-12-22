@@ -8,14 +8,19 @@
     if (!fontP) fontP = Promise.all(['400', '700'].map(function (w) { var f = new FontFace('PktArial', 'url(../fonts/arimo-' + w + '.woff2)', { weight: w }); return f.load().then(function (x) { document.fonts.add(x); }).catch(function () {}); }));
     return fontP;
   }
-  function num(p) { return /^923\d{9}$/.test(p) ? '0' + p.slice(2, 5) + ' ' + p.slice(5, 9) + ' ' + p.slice(9) : '+' + p; }
+  var A2 = /^(2[1245]|4[0-9]|5[1-35-7]|6[1-8]|7[14]|8[16]|91)/;   // دو ہندسوں والے شہر کے کوڈ (042…)، باقی تین والے (0544…)
+  function num(p) {
+    if (/^923\d{9}$/.test(p)) return '0' + p.slice(2, 5) + ' ' + p.slice(5, 9) + ' ' + p.slice(9);
+    if (/^92\d{9,11}$/.test(p)) { var d = p.slice(2), k = A2.test(d) ? 2 : 3, r = d.slice(k); return '0' + d.slice(0, k) + ' ' + (r.length === 9 ? r.slice(0, 3) + ' ' + r.slice(3, 6) + ' ' + r.slice(6) : r.slice(0, r.length - 4) + ' ' + r.slice(-4)); }
+    return '+' + p;
+  }
   function clean(s) { try { s = String(s || '').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, ''); } catch (e) {} return s.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim(); }
-  /* ناپ ملی میٹر میں؛ وہی کالم چنے جن میں حروف سب سے بڑے آئیں */
-  var PW = 210, PH = 297, M = 6, TOP = 6, GAP = 2.2, NUMW = 6.75, NAMEW = 8.2;   // NUMW / NAMEW = حرف کی اونچائی کے حساب سے چوڑائی (em)
+  /* ناپ ملی میٹر میں؛ وہی کالم چنے جن میں حروف سب سے بڑے آئیں۔ HD#498: ہر کنٹیکٹ اپنے ڈبے میں (نام | نمبر)، باریک لائنیں، باہر گول کونوں والا بارڈر، اوپر کونے میں پرنٹ کی تاریخ */
+  var PW = 210, PH = 297, M = 6, TOP = 6, PAD = .7, NUMW = 6.75, NAMEW = 7.6;   // NUMW / NAMEW = حرف کی اونچائی کے حساب سے چوڑائی (em)
   function plan(n, pages) {
     var best = null;
     for (var c = 2; c <= 9; c++) {
-      var rows = Math.ceil(n / pages / c), rh = (PH - 2 * M - TOP) / rows, cw = (PW - 2 * M - GAP * (c - 1)) / c, f = Math.min(rh / 1.16, cw / (NUMW + NAMEW), 4.6);
+      var rows = Math.ceil(n / pages / c), rh = (PH - 2 * M - TOP) / rows, cw = (PW - 2 * M) / c, f = Math.min(rh / 1.2, (cw - 4 * PAD) / (NUMW + NAMEW), 4.4);
       if (!best || f > best.f) best = { c: c, rows: rows, rh: Math.min(rh, f * 1.75), cw: cw, f: f };
     }
     return best;
@@ -23,25 +28,26 @@
   function draw(L, pl, pg, tot, stamp, K) {
     var cv = document.createElement('canvas'); cv.width = Math.round(PW * K); cv.height = Math.round(PH * K);
     var x = cv.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#000'; x.textBaseline = 'middle';
-    var px = pl.f * K, y0 = (M + TOP) * K;
-    x.font = '400 ' + 2.7 * K + 'px ' + FAM; x.textAlign = 'left'; x.fillText('Contacts: ' + L.length + '   ' + stamp, M * K, (M + 1.5) * K); x.textAlign = 'right'; x.fillText('Page ' + (pg + 1) + ' / ' + tot, (PW - M) * K, (M + 1.5) * K);
-    x.fillRect(M * K, (M + 3.8) * K, (PW - 2 * M) * K, Math.max(1, .15 * K));
-    for (var c = 0; c < pl.c; c++) {
-      var x0 = (M + c * (pl.cw + GAP)) * K, x1 = x0 + pl.cw * K;
-      if (c) { x.fillStyle = '#777'; x.fillRect(x0 - GAP / 2 * K, y0, Math.max(1, .1 * K), pl.rh * pl.rows * K); x.fillStyle = '#000'; }
-      for (var r = 0; r < pl.rows; r++) {
-        var o = L[(pg * pl.c + c) * pl.rows + r]; if (!o) break;
-        var y = y0 + (r + .5) * pl.rh * K;
-        x.fillStyle = '#bbb'; x.fillRect(x0, y + pl.rh * K / 2 - 1, x1 - x0, 1); x.fillStyle = '#000';
-        x.textAlign = 'right'; x.font = '700 ' + px + 'px ' + FAM; x.fillText(o.num, x1, y); var nw = x.measureText(o.num).width;
-        var w = x1 - x0 - nw - px * .5; x.textAlign = 'left'; x.font = '400 ' + px + 'px ' + FAM;
-        var t = o.n, q = x.measureText(t).width;
-        if (q > w * 1.18) { while (t.length > 1 && x.measureText(t + '.').width > w * 1.18) t = t.slice(0, -1); t = t.trim() + '.'; q = x.measureText(t).width; }
-        x.save(); x.beginPath(); x.rect(x0, y - pl.rh * K, w + px * .3, pl.rh * 2 * K); x.clip(); x.translate(x0, y); if (q > w) x.scale(w / q, 1); x.fillText(t, 0, 0); x.restore();   // ذرا لمبا نام تھوڑا سکڑ کر پورا آتا ہے
-      }
+    var px = pl.f * K, L0 = M * K, W = (PW - 2 * M) * K, y0 = (M + TOP) * K, H = pl.rh * pl.rows * K, cw = pl.cw * K, rh = pl.rh * K, pad = PAD * K, nb = NUMW * px + 2 * pad, thin = Math.max(1, Math.round(.1 * K));
+    x.font = '700 ' + 3.3 * K + 'px ' + FAM; x.textAlign = 'left'; x.fillText('Print date: ' + stamp, L0 + K, (M + 2.4) * K);
+    x.font = '400 ' + 2.9 * K + 'px ' + FAM; x.textAlign = 'right'; x.fillText('Contacts: ' + L.length + '     Page ' + (pg + 1) + ' / ' + tot, L0 + W - K, (M + 2.4) * K);
+    function vl(X, col, w) { x.fillStyle = col; x.fillRect(Math.round(X - w / 2), y0, w, H); }
+    x.save(); x.beginPath(); x.roundRect(L0, y0, W, H, 2.5 * K); x.clip();
+    for (var r = 1; r < pl.rows; r++) { x.fillStyle = '#888'; x.fillRect(L0, Math.round(y0 + r * rh - thin / 2), W, thin); }
+    for (var c = 0; c < pl.c; c++) { vl(L0 + (c + 1) * cw - nb, '#888', thin); if (c) vl(L0 + c * cw, '#000', thin + 1); }
+    x.restore();
+    x.strokeStyle = '#000'; x.lineWidth = .2 * K; x.beginPath(); x.roundRect(L0, y0, W, H, 2.5 * K); x.stroke(); x.fillStyle = '#000';
+    for (c = 0; c < pl.c; c++) for (r = 0; r < pl.rows; r++) {
+      var o = L[(pg * pl.c + c) * pl.rows + r]; if (!o) break;
+      var y = y0 + (r + .5) * rh, x0 = L0 + c * cw, e = c ? 0 : (r === 0 || r === pl.rows - 1 ? .5 * K : 0);
+      x.font = '700 ' + px + 'px ' + FAM; x.textAlign = 'left'; put(x, o.num, x0 + cw - nb + pad, y, nb - 2 * pad - (c === pl.c - 1 && (r === 0 || r === pl.rows - 1) ? .5 * K : 0));
+      x.font = '400 ' + px + 'px ' + FAM; var w = cw - nb - 2 * pad - e, t = o.n;
+      if (x.measureText(t).width > w * 1.25) { while (t.length > 1 && x.measureText(t + '.').width > w * 1.25) t = t.slice(0, -1); t = t.trim() + '.'; }
+      put(x, t, x0 + pad + e, y, w);   // ذرا لمبا نام تھوڑا سکڑ کر پورا آتا ہے
     }
     return cv;
   }
+  function put(x, t, X, y, w) { var q = x.measureText(t).width; x.save(); x.translate(X, y); if (q > w) x.scale(w / q, 1); x.fillText(t, 0, 0); x.restore(); }
   async function pack(cv) {   // گرے، بے نقصان — چھوٹے حروف صاف رہیں
     var W = cv.width, H = cv.height, x = cv.getContext('2d'), g = new Uint8Array(W * H);
     for (var y = 0; y < H; y += 256) { var h = Math.min(256, H - y), d = x.getImageData(0, y, W, h).data; for (var i = 0, b = y * W; i < d.length; i += 4) g[b++] = d[i]; await new Promise(function (r) { setTimeout(r); }); }
