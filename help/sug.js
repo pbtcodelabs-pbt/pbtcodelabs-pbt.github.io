@@ -14,7 +14,8 @@
   var L = function (u, e) { return EN() ? e : u; };
   var X = function (t) { return typeof esc === 'function' ? esc(t) : String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var all = function () { return typeof SUGS !== 'undefined' ? SUGS : []; };
-  var grpOf = function (i) { return i.sugArc ? 'arc' : (i.reply ? 'rep' : 'new'); };
+  var isSoft = function (i) { return /^(👑[^\n]*\n)?📌 Subject: 💼/.test((i && i.text) || ''); };   /* 💼 HD#496 (#853): «اپنا سافٹ ویئر بنوائیں» (soft.js) */
+  var grpOf = function (i) { return i.sugArc ? 'arc' : (i.reply ? 'rep' : isSoft(i) ? 'soft' : 'new'); };
   var subj = function (i) { var m = /^📌 Subject: (.*)\n\n?/.exec(i.text || ''); return m ? m[1] : String(i.text || '').split('\n')[0].slice(0, 90); };
   var body = function (i) { return String(i.text || '').replace(/^📌 Subject: .*\n\n?/, ''); };
   var dt = function (t) { try { return typeof fullDate === 'function' ? fullDate(t) : new Date(t).toLocaleString(); } catch (e) { return ''; } };
@@ -58,17 +59,17 @@
   /* ---------- فہرست ---------- */
   function listHTML() {
     var A = all(), seen = seenGet(), inTab = A.filter(function (i) { return grpOf(i) === S.tab; });
-    var cnt = { new: 0, rep: 0, arc: 0 }; A.forEach(function (i) { cnt[grpOf(i)]++; });
+    var cnt = { new: 0, soft: 0, rep: 0, arc: 0 }; A.forEach(function (i) { cnt[grpOf(i)]++; });
     var apps = {}; inTab.forEach(function (i) { apps[i.app] = (apps[i.app] || 0) + 1; });
     var L2 = inTab.filter(function (i) { return !S.app || i.app === S.app; }).sort(function (a, b) { return (b.created || 0) - (a.created || 0); });
-    var h = '<div class="tbs">' + [['new', '🆕 ' + L('نئی', 'New')], ['rep', '💬 ' + L('جواب دیا', 'Replied')], ['arc', '🗄️ ' + L('آرکائیو', 'Archive')]].map(function (t) { return '<button type="button" data-s="tab" data-v="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '">' + t[1] + ' (' + cnt[t[0]] + ')</button>'; }).join('') + '</div>';
+    var h = '<div class="tbs">' + [['new', '🆕 ' + L('نئی', 'New')], ['soft', '💼 ' + L('سافٹ ویئر', 'Software')], ['rep', '💬 ' + L('جواب دیا', 'Replied')], ['arc', '🗄️ ' + L('آرکائیو', 'Archive')]].map(function (t) { return '<button type="button" data-s="tab" data-v="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '">' + t[1] + ' (' + cnt[t[0]] + ')</button>'; }).join('') + '</div>';
     var ak = Object.keys(apps);
     if (ak.length) h += '<div class="aps"><button type="button" data-s="app" data-v="" class="' + (!S.app ? 'on' : '') + '">✨ ' + L('سب', 'All') + ' (' + inTab.length + ')</button>' + ak.map(function (a) { return '<button type="button" data-s="app" data-v="' + X(a) + '" class="' + (S.app === a ? 'on' : '') + '">' + icon(a) + X(aname(a)) + ' (' + apps[a] + ')</button>'; }).join('') + '</div>';
-    if (!L2.length) return h + '<div class="em">' + (S.tab === 'new' ? L('🌿 ابھی کوئی نئی تجویز نہیں', '🌿 No new suggestion') : L('— کچھ نہیں —', '— nothing —')) + '</div>';
+    if (!L2.length) return h + '<div class="em">' + (S.tab === 'soft' ? L('💼 ابھی کسی نے سافٹ ویئر کی فرمائش نہیں بھیجی', '💼 No software request yet') : S.tab === 'new' ? L('🌿 ابھی کوئی نئی تجویز نہیں', '🌿 No new suggestion') : L('— کچھ نہیں —', '— nothing —')) + '</div>';
     return h + L2.map(function (i) {
-      return '<div class="cd' + (S.tab === 'new' && !seen[i.id] ? ' nw' : '') + '" data-s="open" data-v="' + X(i.id) + '">' + icon(i.app)
-        + '<div class="m"><div class="t1"><b>' + X(aname(i.app)) + '</b><span>#' + X(i.no) + '</span><span>👤 ' + X(i.name || '—') + '</span><span>' + X(dt(i.created)) + '</span>' + (i.shots ? '<span>🖼️ ' + i.shots + '</span>' : '') + (S.tab === 'new' && !seen[i.id] ? '<span style="color:#b45309;font-weight:800">● ' + L('نئی', 'new') + '</span>' : '') + '</div>'
-        + '<div class="sj" dir="auto">💡 ' + X(subj(i)) + '</div><div class="bd" dir="auto">' + X(body(i).slice(0, 220)) + '</div></div></div>';
+      return '<div class="cd' + (/new|soft/.test(S.tab) && !seen[i.id] ? ' nw' : '') + '" data-s="open" data-v="' + X(i.id) + '">' + icon(i.app)
+        + '<div class="m"><div class="t1"><b>' + X(aname(i.app)) + '</b><span>#' + X(i.no) + '</span><span>👤 ' + X(i.name || '—') + '</span><span>' + X(dt(i.created)) + '</span>' + (i.shots ? '<span>🖼️ ' + i.shots + '</span>' : '') + (/new|soft/.test(S.tab) && !seen[i.id] ? '<span style="color:#b45309;font-weight:800">● ' + L('نئی', 'new') + '</span>' : '') + '</div>'
+        + '<div class="sj" dir="auto">' + (isSoft(i) ? '' : '💡 ') + X(subj(i)) + '</div><div class="bd" dir="auto">' + X(body(i).slice(0, 220)) + '</div></div></div>';
     }).join('');
   }
 
@@ -78,6 +79,11 @@
     ['✅', 'یہ سہولت ایپ میں پہلے سے موجود ہے — طریقہ ساتھ لگی تصویر / آواز میں دیکھ لیں۔', 'This is already in the app — please see the attached picture / voice for how to use it.'],
     ['🙏', 'آپ کی رائے کا بہت شکریہ! ابھی یہ ممکن نہیں، مگر ہم نے آپ کی بات نوٹ کر لی ہے۔', 'Thank you very much for your opinion! It is not possible right now, but we have noted it.']
   ];
+  var QSOFT = [
+    ['📞', 'آپ کی تفصیل مل گئی — شکریہ! ہم جلد آپ کے نمبر پر رابطہ کریں گے، ان شاء اللہ۔', 'We have received your details — thank you! We will contact you on your number soon.'],
+    ['❓', 'براہِ کرم تھوڑی اور تفصیل بتائیں: روزانہ کا کام کیسے ہوتا ہے، کتنے لوگ استعمال کریں گے، اور کون سی رپورٹیں چاہئیں؟', 'Please tell us a little more: how the daily work goes, how many people will use it, and which reports you need?']
+  ];
+  var qk = function (i) { return isSoft(i) ? QSOFT : QUICK; };
   function medHTML(list, rm) {
     return (list || []).map(function (x, k) {
       var el = x.k === 'img' ? '<img src="' + X(x.d) + '" alt="" data-s="view" data-v="' + k + '">' : x.k === 'audio' ? (rm ? '<span class="au">🎤 ' + L('آواز', 'Voice') + '</span>' : '<audio controls src="' + X(x.d) + '"></audio>') : x.k === 'video' ? (rm ? '<span class="au">🎬 ' + L('ویڈیو', 'Video') + '</span>' : '<video controls playsinline src="' + X(x.d) + '"></video>') : '';
@@ -96,14 +102,14 @@
       + '<div class="md" id="sugBl">' + (i.shots || i.audio ? '⏳' : '') + '</div>'
       + (i.reply ? '<div class="rpH">💬 ' + L('آپ کا بھیجا جواب', 'Your reply') + ' <small class="sz">' + X(dt(i.replyAt)) + '</small></div><div class="tx" dir="auto" style="background:#f0fdf4">' + X(i.reply) + '</div><div class="md">' + medHTML(i.rmed) + '</div>' : '')
       + '<div class="rpH">↩️ ' + (i.reply ? L('جواب بدلیں / مزید بتائیں', 'Change / add to the reply') : L('گاہک کو جواب', 'Reply to the customer')) + '</div>'
-      + '<div class="qk">' + QUICK.map(function (q, k) { return '<button type="button" data-s="quick" data-v="' + k + '">' + q[0] + ' ' + X((i.lang === 'en' ? q[2] : q[1]).slice(0, 34)) + '…</button>'; }).join('') + '</div>'
+      + '<div class="qk">' + qk(i).map(function (q, k) { return '<button type="button" data-s="quick" data-v="' + k + '">' + q[0] + ' ' + X((i.lang === 'en' ? q[2] : q[1]).slice(0, 34)) + '…</button>'; }).join('') + '</div>'
       + '<textarea id="sugRep" dir="auto" placeholder="' + L('جواب لکھیں…', 'Write the reply…') + '">' + X(i.reply || '') + '</textarea>'
       + '<div class="at"><button type="button" data-s="pick" data-v="img">🖼️ ' + L('تصویر / اسکرین شاٹ', 'Picture / screenshot') + '</button><button type="button" data-s="pick" data-v="cam">📷</button><button type="button" data-s="pasteImg">📋 ' + L('پیسٹ', 'Paste') + '</button>'
       + '<button type="button" data-s="rec" class="' + (S.rec ? 'rec' : '') + '">' + (S.rec ? '⏹ ' + L('روکیں', 'Stop') + ' <b id="sugRecT">0:00</b>' : '🎤 ' + L('آواز', 'Voice')) + '</button><button type="button" data-s="pick" data-v="vid">🎬 ' + L('ویڈیو / اسکرین ریکارڈ', 'Video / screen recording') + '</button></div>'
       + '<input type="file" id="sugImgIn" accept="image/*" multiple hidden><input type="file" id="sugCamIn" accept="image/*" capture="environment" hidden><input type="file" id="sugVidIn" accept="video/*" hidden>'
       + '<div class="pv">' + medHTML(S.med, true) + '</div>' + (S.med.length ? '<div class="sz">📦 ' + Math.round(size() / 1024) + ' KB / ' + Math.round(MAXB / 1024) + ' KB</div>' : '')
       + '<div class="bb"><button type="button" class="s" data-s="send"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? '⏳ …' : '✅ ' + L('جواب بھیجیں', 'Send reply')) + '</button>'
-      + (arc ? '' : '<button type="button" class="c" data-s="toIssue"' + (S.busy ? ' disabled' : '') + '>🐞 ' + L('مسئلہ بنائیں + 🎒 فری Claude گٹھڑی', 'Make it an issue + 🎒 Free Claude bundle') + '</button>')
+      + (arc || isSoft(i) ? '' : '<button type="button" class="c" data-s="toIssue"' + (S.busy ? ' disabled' : '') + '>🐞 ' + L('مسئلہ بنائیں + 🎒 فری Claude گٹھڑی', 'Make it an issue + 🎒 Free Claude bundle') + '</button>')
       + (arc ? '<button type="button" class="a" data-s="unarc">↩️ ' + L('آرکائیو سے واپس', 'Back from archive') + '</button><button type="button" class="d" data-s="del">🗑️ ' + L('ہمیشہ کے لیے حذف', 'Delete forever') + '</button>' : '<button type="button" class="a" data-s="arc">🗄️ ' + L('آرکائیو — فہرست سے ختم', 'Archive — remove from the list') + '</button>')
       + '</div></div>';
   }
@@ -192,7 +198,7 @@
     if (a === 'app') { S.app = v; return paint(); }
     if (a === 'open') { S.id = v; S.med = []; markSeen(v); paint(); ov().scrollTop = 0; return; }
     if (a === 'back') { if (S.rec) try { S.rec.r.stop(); } catch (x) {} S.id = ''; S.med = []; return paint(); }
-    if (a === 'quick') { var i = cur(), q = QUICK[+v]; var t = document.getElementById('sugRep'); if (t && q) { t.value = i && i.lang === 'en' ? q[2] : q[1]; t.focus(); } return; }
+    if (a === 'quick') { var i = cur(), q = i && qk(i)[+v]; var t = document.getElementById('sugRep'); if (t && q) { t.value = i && i.lang === 'en' ? q[2] : q[1]; t.focus(); } return; }
     if (a === 'pick') { var inp = document.getElementById(v === 'cam' ? 'sugCamIn' : v === 'vid' ? 'sugVidIn' : 'sugImgIn'); if (inp) inp.click(); return; }
     if (a === 'pasteImg') { (async function () { try { var items = await navigator.clipboard.read(), got = []; for (var it of items) { var ty = it.types.find(function (x) { return /^image\//.test(x); }); if (ty) got.push(await it.getType(ty)); } if (!got.length) { toast(L('کلپ بورڈ میں تصویر نہیں', 'No picture on the clipboard')); return; } addImages(got); } catch (x) { toast(L('پیسٹ نہیں ہو سکا — «تصویر» بٹن سے لگائیں', 'Could not paste — use the Picture button')); } })(); return; }
     if (a === 'rec') return recToggle();
@@ -216,7 +222,7 @@
 
   window.sugOpen = function (id) {
     if (!(typeof Store !== 'undefined' && Store.isOwner())) return;
-    css(); S.tab = 'new'; S.app = ''; S.med = []; S.id = id && all().some(function (x) { return x.id === id; }) ? id : '';
+    css(); S.tab = 'new'; if (all().some(function (x) { return grpOf(x) === 'soft'; }) && !all().some(function (x) { return grpOf(x) === 'new'; })) S.tab = 'soft'; S.app = ''; S.med = []; S.id = id && all().some(function (x) { return x.id === id; }) ? id : '';
     if (S.id) { var i = cur(); S.tab = grpOf(i); markSeen(S.id); }
     var p = document.getElementById('sugPop'); if (p) p.remove();
     paint();
@@ -232,7 +238,7 @@
       var p = document.getElementById('sugPop'); if (!nw.length) { if (p) p.remove(); return; }
       css(); if (!p) { p = document.createElement('div'); p.id = 'sugPop'; document.body.appendChild(p); p.addEventListener('click', function (e) { if (e.target.closest('.px')) { p.remove(); return; } window.sugOpen(nw.length === 1 ? p.getAttribute('data-id') : ''); }); }
       var i = nw[0]; p.setAttribute('data-id', i.id);
-      p.innerHTML = icon(i.app) + '<div class="m"><b>💡 ' + (nw.length > 1 ? nw.length + ' ' + L('نئی تجاویز', 'new suggestions') : L('نئی تجویز آئی ہے', 'A new suggestion')) + ' — ' + X(aname(i.app)) + '</b><small dir="auto">👤 ' + X(i.name || '') + ' · ' + X(subj(i)) + '</small><u>' + L('دیکھیں / جواب دیں', 'See / reply') + '</u></div><button type="button" class="px" aria-label="close">✕</button>';
+      p.innerHTML = icon(i.app) + '<div class="m"><b>💡 ' + (nw.length > 1 ? nw.length + ' ' + L('نئی تجاویز', 'new suggestions') : (isSoft(i) ? L('💼 سافٹ ویئر کی فرمائش آئی ہے', '💼 A software request') : L('نئی تجویز آئی ہے', 'A new suggestion'))) + ' — ' + X(aname(i.app)) + '</b><small dir="auto">👤 ' + X(i.name || '') + ' · ' + X(subj(i)) + '</small><u>' + L('دیکھیں / جواب دیں', 'See / reply') + '</u></div><button type="button" class="px" aria-label="close">✕</button>';
     } catch (e) {}
   };
 })();

@@ -500,6 +500,7 @@
   }
   function impMsg(r, extra) {
     return '<div class="pmNote ok">✅ ' + r.cards + ' کنٹیکٹ پڑھے — نئے نمبر <b>' + r.add + '</b> · پہلے سے موجود <b>' + r.dup + '</b>' +
+      (r.sync ? ' · نام بدلے <b>' + r.ren + '</b> · فون بک میں اب نہیں <b>' + r.gone + '</b>' : '') +
       ((r.land || r.bad) ? ' · چھوڑے گئے (لینڈ لائن / غلط) <b>' + (r.land + r.bad) + '</b>' : '') + (extra ? '<br>' + extra : '') + '</div>';
   }
   function readFile(f) {
@@ -516,6 +517,50 @@
       else S.imp = impMsg(addContacts(all), notV ? '⚠️ ' + notV + ' فائل .vcf نہیں تھی' : '');
       if (root && S.tab === 'c') renderC();
     });
+  }
+  /* 🔄 HD#496 (مالک کا حکم، #853): «فون بک سے تازہ کریں» — گوگل فون بک چپ چاپ پڑھنے نہیں دیتا، اس لیے فون کی اپنی فہرست میں «Select all» ← «Done»؛
+     پھر فہرست عین فون بک جیسی: نئے شامل، بدلے نام تازہ، ہٹے ہوئے نمبر `z` (فہرست / پرنٹ سے چھپے، ریکارڈ محفوظ — «📵 فون بک میں نہیں»)۔ مالک کا اپنا بدلا نام نہیں چھیڑتا۔ */
+  function syncPhone(list) {
+    var got = {}, n = 0, had = D.c.filter(function (c) { return !c.z; }).length;
+    list.forEach(function (it) { (it.tels || []).forEach(function (t) { var p = norm(t); if (p && !p.skip && !got[p]) { got[p] = it.n || ' '; n++; } }); });
+    if (!n) { toast('⚠️ کوئی موبائل نمبر نہیں ملا — پرانی فہرست ویسی ہی ہے'); return; }
+    if (n < had * 0.8 && !confirm('آپ نے صرف ' + n + ' نمبر چنے ہیں، پہلے ' + had + ' تھے۔\n\nفہرست صرف انہی ' + n + ' کی رہ جائے؟\n(سب لانے کے لیے «Cancel» کریں، دوبارہ دبائیں اور فہرست میں «Select all» چنیں)')) return;
+    var r = addContacts(list); r.sync = 1; r.ren = 0; r.gone = 0;
+    D.c.forEach(function (c) {
+      var g = got[c.p]; if (!g) { if (!c.z) r.gone++; c.z = 1; return; }
+      delete c.z; g = g.trim(); if (g && g !== c.o) { if (!c.o || c.n === c.o || c.n === showNum(c.p)) { if (c.n !== g) r.ren++; c.n = g; } c.o = g; }
+    });
+    D.g.pbAt = Date.now(); saveC(); saveG(); PKT = null; S.imp = impMsg(r); if (root && S.tab === 'c') renderC();
+  }
+  function syncPick() {
+    if (!canPick()) { S.imp = '<div class="pmNote bad">⚠️ یہ سہولت صرف Android فون کے Chrome / ایپ میں چلتی ہے۔ یہاں فون بک کی تازہ .vcf فائل «📁 VCF» سے ڈالیں۔</div>'; renderC(); return; }
+    navigator.contacts.select(['name', 'tel'], { multiple: true }).then(function (res) {
+      if (res && res.length) syncPhone(res.map(function (x) { return { n: (x.name && x.name[0]) || '', tels: x.tel || [] }; }));
+    }).catch(function () { toast('فون بک نہیں کھلی'); });
+  }
+  /* 🖨️ جیبی لسٹ (help/pocket.js) — غلط / لینڈ لائن نمبر پہلے ہی فہرست میں نہیں آتے، ڈپلیکیٹ ایک بار */
+  var PKT = null, PKB = false;
+  function pktHtml() {
+    var n = D.c.filter(function (c) { return !c.z; }).length;
+    return '<div class="pmCard"><b>🖨️ جیبی لسٹ — PDF</b><div class="pmM">سادہ سیاہ سفید Arial · ' + n + ' نمبر · ڈپلیکیٹ اور غلط نمبر کے بغیر · ' + (D.g.pbAt ? 'فون بک سے تازہ: ' + when(D.g.pbAt) : 'پہلے 🔄 سے فون بک تازہ کر لیں') + '</div>' +
+      '<div class="pmRow"><button class="pmB blue" data-pm="pbsync">🔄 فون بک سے تازہ کریں</button></div><div class="pmM">فون کی فہرست کھلے گی ← «Select all» پر ٹک ← «Done»</div>' +
+      (PKB ? '<div class="pmNote">⏳ PDF بن رہی ہے…</div>' : '<div class="pmRow"><button class="pmB grn" data-pm="pkt" data-v="2">📄 2 صفحے (ایک ورق)</button><button class="pmB" data-pm="pkt" data-v="1">1 صفحہ — باریک</button><button class="pmB" data-pm="pkt" data-v="4">4 صفحے — بڑا</button></div>') +
+      (PKT ? '<div class="pmNote ok">✅ ' + PKT.n + ' نمبر · ' + PKT.pages + ' صفحے · ' + PKT.cols + ' کالم · حرف ' + PKT.pt.toFixed(1) + ' پوائنٹ</div><div class="pmRow"><button class="pmB grn" data-pm="pktsv">⬇️ محفوظ کریں</button><button class="pmB blue" data-pm="pktsh">📤 شیئر / پرنٹ</button></div>' +
+        PKT.urls.map(function (u) { return '<img src="' + u + '" alt="" style="display:block;width:100%;border:1px solid #cbd5e1;margin-top:6px">'; }).join('') : '') + '</div>';
+  }
+  function pktMake(pages) {
+    if (PKB) return; var L = D.c.filter(function (c) { return !c.z; }); if (!L.length) { toast('پہلے کنٹیکٹس ڈالیں'); return; }
+    PKB = true; PKT = null; pktDraw();
+    new Promise(function (res, rej) { if (window.PBTPocket) return res(); var s = document.createElement('script'); s.src = 'pocket.js'; s.onload = res; s.onerror = function () { s.remove(); rej(new Error('انٹرنیٹ دیکھیں')); }; document.head.appendChild(s); })
+      .then(function () { return new Promise(function (r) { setTimeout(r, 60); }); }).then(function () { return window.PBTPocket.make(L, pages); })
+      .then(function (r) { PKT = r; }).catch(function (e) { toast('⚠️ PDF نہیں بنی — ' + (e && e.message || e)); }).then(function () { PKB = false; pktDraw(); });
+  }
+  function pktDraw() { var e = $('#pmPkt'); if (e) e.innerHTML = pktHtml(); }
+  function pktName() { return 'Contacts-' + dayKey(Date.now()) + '.pdf'; }
+  function pktSave() { if (!PKT) return; var a = document.createElement('a'); a.href = URL.createObjectURL(PKT.blob); a.download = pktName(); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000); toast('✅ PDF محفوظ — Downloads میں'); }
+  function pktShare() {
+    if (!PKT) return; var f = new File([PKT.blob], pktName(), { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(function (e) { if (!e || e.name !== 'AbortError') pktSave(); }); else pktSave();
   }
   function pickPhone() {
     try {
@@ -564,7 +609,7 @@
       var cs = [], seen = {};
       o.contacts.forEach(function (c) {
         if (!c || !/^\d{8,15}$/.test(String(c.p || '')) || seen[c.p]) return; seen[c.p] = 1;
-        cs.push({ p: String(c.p), n: String(c.n || ''), o: String(c.o || ''), g: String(c.g || ''), s: String(c.s || ''), x: c.x ? 1 : 0, r: c.r ? 1 : 0, t: +c.t || Date.now() });
+        cs.push({ p: String(c.p), n: String(c.n || ''), o: String(c.o || ''), g: String(c.g || ''), s: String(c.s || ''), x: c.x ? 1 : 0, r: c.r ? 1 : 0, t: +c.t || Date.now() }); if (c.z) cs[cs.length - 1].z = 1;
       });
       var as = (Array.isArray(o.ads) ? o.ads : []).filter(function (a) { return a && a.id; }).map(function (a) {
         return { id: String(a.id), app: String(a.app || ''), kind: KINDS[a.kind] ? a.kind : 'msg', title: String(a.title || ''), link: String(a.link || ''), tx: [0, 1, 2].map(function (i) { return String((a.tx || [])[i] || ''); }), rot: +a.rot || 0, m: (a.m && a.m.n) ? { n: String(a.m.n), t: String(a.m.t || ''), s: +a.m.s || 0 } : null, pu: String(a.pu || ''), t: +a.t || 0, own: a.own ? 1 : 0, tx0: Array.isArray(a.tx0) ? a.tx0.map(String) : undefined };
@@ -870,13 +915,13 @@
 
   /* ───── 📇 کنٹیکٹس ───── */
   function renderC() {
-    var b = $('#pmBody'), tot = D.c.length, sent = 0, no = 0, gl = grpList();
+    var b = $('#pmBody'), tot = D.c.length, sent = 0, no = 0, gl = grpList(), gone = D.c.filter(function (c) { return c.z; }).length; if (!gone && S.f === 'z') S.f = 'all';
     D.c.forEach(function (c) { if (LX.byPhone[c.p]) sent++; if (c.x) no++; });
-    var chips = [['all', 'سب'], ['todo', 'باقی'], ['sent', '📤 بھیجے گئے'], ['no', '🚫 نہ بھیجیں']].map(function (x) {
+    var chips = [['all', 'سب'], ['todo', 'باقی'], ['sent', '📤 بھیجے گئے'], ['no', '🚫 نہ بھیجیں']].concat(gone ? [['z', '📵 فون بک میں نہیں ' + gone]] : []).map(function (x) {
       return '<button class="pmChip' + (S.f === x[0] ? ' on' : '') + '" data-pm="f" data-v="' + x[0] + '">' + x[1] + '</button>';
     }).join('');
     b.innerHTML =
-      '<div class="pmCard"><div class="pmStat">📇 کل <b>' + tot + '</b> · 📤 بھیجے گئے <b>' + sent + '</b> · 🚫 نہ بھیجیں <b>' + no + '</b></div>' +
+      '<div class="pmCard"><div class="pmStat">📇 کل <b>' + (tot - gone) + '</b> · 📤 بھیجے گئے <b>' + sent + '</b> · 🚫 نہ بھیجیں <b>' + no + '</b></div>' +
       '<div class="pmRow"><button class="pmB blue" data-pm="vcf">📁 VCF / کال لاگ فائل</button>' + (canPick() ? '<button class="pmB" data-pm="pick">📱 فون سے چنیں</button>' : '') + '</div>' +
       '<div class="pmRow"><button class="pmB gry" data-pm="bk">⬇️ بیک اپ فائل</button><button class="pmB gry" data-pm="rs">⬆️ بیک اپ واپس</button></div>' +
       '<details><summary>📞 نمبر پیسٹ کریں (مس کال / سیو نہ ہوئے)</summary><textarea class="pmIn ltr" id="pmPaste" rows="3" placeholder="0300 1234567"></textarea><div class="pmRow"><button class="pmB blue" data-pm="paste">➕ شامل کریں</button></div></details>' +
@@ -888,6 +933,7 @@
       '٤) نئے کنٹیکٹس بنیں تو دوبارہ ایکسپورٹ کر کے اپ لوڈ کریں — پرانے نام، نشان اور ریکارڈ ویسے ہی رہیں گے، صرف نئے نمبر شامل ہوں گے۔<br>' +
       'کال لاگ (مس کال سمیت): Play Store سے «SMS Backup &amp; Restore» لگا کر صرف Call Logs کا بیک اپ بنائیں (XML فائل)، پھر وہی فائل اوپر اپ لوڈ کریں؛ مس کال والے «مس کال» گروپ میں آئیں گے۔<br>' +
       'متبادل: contacts.google.com ← Export ← vCard۔<br>🔒 سارا ڈیٹا صرف اسی فون میں رہتا ہے، سرور / فائربیس پر نہیں جاتا۔</details></div>' +
+      '<div id="pmPkt">' + pktHtml() + '</div>' +
       (tot ? '<input class="pmIn" id="pmQ" data-pmc="q" placeholder="🔍 نام یا نمبر ڈھونڈیں" value="' + esc(S.q) + '">' +
         '<div class="pmChips">' + chips + '</div>' +
         (gl.length ? '<select class="pmIn" data-pmc="g"><option value="">🏷️ سب گروپ</option>' + gl.map(function (g) { return '<option value="' + esc(g) + '"' + (S.g === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select>' : '') +
@@ -898,6 +944,7 @@
     var el = $('#pmList'); if (!el) return;
     var q = S.q.trim().toLowerCase(), qd = q.replace(/\D/g, '');
     var res = D.c.filter(function (c) {
+      if ((S.f === 'z') !== !!c.z) return false;   /* HD#496 */
       if (S.g && (c.g || '') !== S.g) return false;
       var n = (LX.byPhone[c.p] || []).length;
       if (S.f === 'todo' && (n || c.x)) return false;
@@ -1335,6 +1382,7 @@
     tab: function (t) { S.back = ''; S.np = null; S.one = ''; S.tx1 = 0; if (t.getAttribute('data-v') === 'a') { S.av = ''; S.avk = ''; S.adEdit = null; } tab(t.getAttribute('data-v')); },
     vcf: function () { var i = $('#pmVcf'); if (i) { i.value = ''; i.click(); } },
     pick: pickPhone,
+    pbsync: syncPick, pkt: function (t) { pktMake(+t.getAttribute('data-v')); }, pktsv: pktSave, pktsh: pktShare,
     paste: function () {
       var el = $('#pmPaste'), l = el ? parseNums(el.value, 'نمبر') : []; if (!l.length) { toast('⚠️ کوئی نمبر نہیں ملا'); return; }
       S.imp = impMsg(addContacts(l)); renderC();
