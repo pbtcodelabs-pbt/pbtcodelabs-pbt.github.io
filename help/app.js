@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#499';
+const APP_VERSION = 'HD#500';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '👁️ کنٹیکٹس کی پرنٹ لسٹ کا پری ویو — صفحہ اسی سائز میں جو کاغذ پر چھپے گا، 2 یا 4 صفحے وہیں بدل کر دیکھیں اور وہیں سے واٹس ایپ پر بھیجیں · نمبر اب «0300 67 93 693» کے انداز میں۔';   /* HD#499 */
+const UPDATE_NOTE = '🪪 Promo ← کنٹیکٹس میں کارڈ پرنٹ کا نیا خانہ — کارڈ صرف اسی فون میں محفوظ، A4 پر 8 یا 4، فرنٹ کے عین پیچھے بیک۔';   /* HD#500 */
+const UPDATE_NOTE_499 = '👁️ کنٹیکٹس کی پرنٹ لسٹ کا پری ویو — صفحہ اسی سائز میں جو کاغذ پر چھپے گا، 2 یا 4 صفحے وہیں بدل کر دیکھیں اور وہیں سے واٹس ایپ پر بھیجیں · نمبر اب «0300 67 93 693» کے انداز میں۔';   /* HD#499 */
 const UPDATE_NOTE_498 = '🖨️ Promo ← کنٹیکٹس: «📤 پرنٹ لسٹ واٹس ایپ پر بھیجیں» — 2 یا 4 صفحے چنیں، پورے A4 کی PDF؛ ہر کنٹیکٹ الگ ڈبے میں، گول بارڈر، کونے میں پرنٹ کی تاریخ · ڈپلیکیٹ اور غلط نمبر نہیں · ☎️ PTCL نمبر بھی پرنٹ میں۔';   /* HD#498 */
 const UPDATE_NOTE_497 = '🔗 شیئر اور Other Apps کی پٹی (اندر «اپنا سافٹ ویئر بنوائیں» سمیت) اب ہر ایپ کے لاگ اِن اور سائن اپ صفحے پر بھی — ہوم، لاگ اِن اور سائن اپ کے سوا کہیں نہیں۔';   /* HD#497 (#854) */
 const UPDATE_NOTE_496 = '🔗 ہر ایپ کے ہوم پر شیئر اور Other Apps ایک ہی انداز میں، دائیں کنارے پر · 💼 Other Apps میں «اپنا سافٹ ویئر بنوائیں» — فرمائش «💡 تجاویز ← 💼 سافٹ ویئر» میں آتی ہے · 🖨️ Promo ← کنٹیکٹس: «🔄 فون بک سے تازہ کریں» اور جیبی لسٹ کی PDF۔';   /* HD#496 (#853) */
