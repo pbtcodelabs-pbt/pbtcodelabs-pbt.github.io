@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#504';
+const APP_VERSION = 'HD#505';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '⚫ ہوم پر بلیک باکس کا بٹن اب سب بٹنوں کے درمیان گول کالا — اندر موٹا «بلیک / باکس»، سب سے الگ۔ باقی بٹن پہلے کی طرح دبا کر آگے پیچھے ہوتے ہیں؛ بلیک باکس درمیان میں ہی رہتا ہے۔';   /* HD#504 */
+const UPDATE_NOTE = '🖨️ کنٹیکٹس کی پرنٹ لسٹ میں ترتیب کے دو بٹن: 🔤 A to Z (نام سے) اور 🔢 نمبر سے — 0300 والے اکٹھے، پھر 0301، 0302 … آخر تک۔ پری ویو میں بھی دونوں بٹن، دباتے ہی لسٹ بدل جاتی ہے۔';   /* HD#505 */
+const UPDATE_NOTE_504 = '⚫ ہوم پر بلیک باکس کا بٹن اب سب بٹنوں کے درمیان گول کالا — اندر موٹا «بلیک / باکس»، سب سے الگ۔ باقی بٹن پہلے کی طرح دبا کر آگے پیچھے ہوتے ہیں؛ بلیک باکس درمیان میں ہی رہتا ہے۔';   /* HD#504 */
 const UPDATE_NOTE_503 = '🎒 فری / پیڈ کی چھانٹی اب ایک لفظ پر نہیں، پورے مضمون پر۔ گٹھڑی بناتے وقت ہر چنے مسئلے پر نظر آتا ہے کہ کہاں جائے گا اور کیوں — غلط لگے تو وہیں 🟢 فری یا 🔴 پیڈ دبا کر بدل دیں۔';   /* HD#503 (#861) */
 const UPDATE_NOTE_502 = '🤝 مدرسہ: ہر ID، درخواست اور تفصیل پر اب صاف لکھا آتا ہے کہ کس قاری صاحب کی دعوت سے آئے۔ دعوت کے دن: 1 مہینہ = 10، 6 مہینے = 20، سال = 30 — کوئی حد نہیں۔';   /* HD#502 */
 const UPDATE_NOTE_500 = '🪪 Promo ← کنٹیکٹس میں کارڈ پرنٹ کا نیا خانہ — کارڈ صرف اسی فون میں محفوظ، A4 پر 8 یا 4، فرنٹ کے عین پیچھے بیک۔';   /* HD#500 */
