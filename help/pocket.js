@@ -1,6 +1,7 @@
 /* 🖨️ HD#496 (مالک کا حکم، 22 دسمبر 2026، #853): «جیبی لسٹ» — Promo ← کنٹیکٹس کی PDF: A4 کا ایک ورق (دو صفحے)، سادہ سیاہ سفید Arial، «0300 67 93 693»۔
    سب کچھ اسی فون میں بنتا ہے — کوئی نام / نمبر باہر نہیں جاتا۔ Android میں Arial نہیں ہوتا، اس لیے اسی ناپ کا Arimo (fonts/arimo-*.woff2، OFL) — انگریزی نام اور ہندسے؛ اردو نام فون کے خط میں۔
-   PBTPocket.make(list, pages) → { blob, urls, n, cols, pt } */
+   HD#505 (مالک کا حکم): sort = 'az' (نام) یا 'num' (0300 والے اکٹھے، پھر 0301 … آخر میں PTCL، پھر باہر کے ملک) — نمبر والی میں کوڈ بدلنے پر موٹی لکیر۔
+   PBTPocket.make(list, pages, sort) → { blob, urls, n, cols, pt } */
 (function () {
   'use strict';
   var FAM = 'PktArial, Arial, "Liberation Sans", Helvetica, "Noto Naskh Arabic", sans-serif', fontP = null;
@@ -25,16 +26,17 @@
     }
     return best;
   }
-  function draw(L, pl, pg, tot, stamp, K) {
+  function draw(L, pl, pg, tot, stamp, K, sort) {
     var cv = document.createElement('canvas'); cv.width = Math.round(PW * K); cv.height = Math.round(PH * K);
     var x = cv.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#000'; x.textBaseline = 'middle';
     var px = pl.f * K, L0 = M * K, W = (PW - 2 * M) * K, y0 = (M + TOP) * K, H = pl.rh * pl.rows * K, cw = pl.cw * K, rh = pl.rh * K, pad = PAD * K, nb = NUMW * px + 2 * pad, thin = Math.max(1, Math.round(.1 * K));
-    x.font = '700 ' + 3.3 * K + 'px ' + FAM; x.textAlign = 'left'; x.fillText('Print date: ' + stamp, L0 + K, (M + 2.4) * K);
+    x.font = '700 ' + 3.3 * K + 'px ' + FAM; x.textAlign = 'left'; x.fillText('Print date: ' + stamp + '     ' + (sort === 'num' ? 'By number: 0300, 0301, 0302 …' : 'A to Z'), L0 + K, (M + 2.4) * K);
     x.font = '400 ' + 2.9 * K + 'px ' + FAM; x.textAlign = 'right'; x.fillText('Contacts: ' + L.length + '     Page ' + (pg + 1) + ' / ' + tot, L0 + W - K, (M + 2.4) * K);
     function vl(X, col, w) { x.fillStyle = col; x.fillRect(Math.round(X - w / 2), y0, w, H); }
     x.save(); x.beginPath(); x.roundRect(L0, y0, W, H, 2.5 * K); x.clip();
     for (var r = 1; r < pl.rows; r++) { x.fillStyle = '#888'; x.fillRect(L0, Math.round(y0 + r * rh - thin / 2), W, thin); }
     for (var c = 0; c < pl.c; c++) { vl(L0 + (c + 1) * cw - nb, '#888', thin); if (c) vl(L0 + c * cw, '#000', thin + 1); }
+    if (sort === 'num') for (c = 0; c < pl.c; c++) for (r = 1; r < pl.rows; r++) { var i0 = (pg * pl.c + c) * pl.rows + r; if (L[i0] && L[i0].k !== L[i0 - 1].k) { x.fillStyle = '#000'; x.fillRect(L0 + c * cw, Math.round(y0 + r * rh - .2 * K), cw, Math.max(3, Math.round(.4 * K))); } }
     x.restore();
     x.strokeStyle = '#000'; x.lineWidth = .2 * K; x.beginPath(); x.roundRect(L0, y0, W, H, 2.5 * K); x.stroke(); x.fillStyle = '#000';
     for (c = 0; c < pl.c; c++) for (r = 0; r < pl.rows; r++) {
@@ -72,17 +74,19 @@
     put(t + 'trailer\n<< /Size ' + tot + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF');
     return new Blob(parts, { type: 'application/pdf' });
   }
-  async function make(list, pages) {
+  async function make(list, pages, sort) {
     await fonts();
     var seen = {}, L = [];
-    list.forEach(function (c) { if (!c.p || seen[c.p]) return; seen[c.p] = 1; var n = clean(c.n), nm = num(c.p); if (!n || n.replace(/\D/g, '') === nm.replace(/\D/g, '')) n = '—'; L.push({ n: n, num: nm }); });
+    list.forEach(function (c) { if (!c.p || seen[c.p]) return; seen[c.p] = 1; var n = clean(c.n), nm = num(c.p); if (!n || n.replace(/\D/g, '') === nm.replace(/\D/g, '')) n = '—'; L.push({ n: n, num: nm, p: c.p, k: nm.split(' ')[0].slice(0, nm.charAt(0) === '+' ? 3 : 9) }); });
     if (!L.length) throw new Error('empty');
     var co = new Intl.Collator('en', { sensitivity: 'base', numeric: true }), rk = function (o) { return o.n === '—' ? 3 : /^[a-z]/i.test(o.n) ? 0 : /^[\u0600-\u06ff]/.test(o.n) ? 1 : 2; };
-    L.sort(function (a, b) { return rk(a) - rk(b) || co.compare(a.n, b.n) || (a.num < b.num ? -1 : 1); });
+    var nk = function (o) { return /^923\d{9}$/.test(o.p) ? 0 : /^92/.test(o.p) ? 1 : 2; };
+    if (sort === 'num') L.sort(function (a, b) { return nk(a) - nk(b) || (a.p < b.p ? -1 : a.p > b.p ? 1 : 0); });
+    else L.sort(function (a, b) { return rk(a) - rk(b) || co.compare(a.n, b.n) || (a.num < b.num ? -1 : 1); });
     var pl = plan(L.length, pages), tot = Math.ceil(L.length / (pl.c * pl.rows)), K = 400 / 25.4, ims = [], urls = [], big = [];
     var d = new Date(), stamp = d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()] + ' ' + d.getFullYear();
     for (var k = 0; k < tot; k++) {
-      var cv = draw(L, pl, k, tot, stamp, K), im;
+      var cv = draw(L, pl, k, tot, stamp, K, sort), im;
       try { if (typeof CompressionStream === 'undefined') throw 0; im = await pack(cv); } catch (e) { im = jpg(cv); }
       ims.push(im);
       var full = await new Promise(function (r) { cv.toBlob(r, 'image/jpeg', .9); }); big.push(full ? URL.createObjectURL(full) : '');   // HD#499: پری ویو کے لیے پوری باریکی والا صفحہ
