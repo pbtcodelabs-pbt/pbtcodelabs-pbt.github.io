@@ -1564,6 +1564,15 @@ html.isHome .urgHome .rsB,html.isHome .urgHome .uh .rs,html.isHome .urgHome .uh>
 html.isHome .issHm{gap:5px!important;margin:0 0 6px!important}
 html.isHome .issHm .issB{height:38px!important;font-size:11px!important;padding:2px!important;border-radius:11px!important;line-height:1.25!important}
 html.isHome .issHm .issB i{font-size:10px!important;padding:0 5px!important}
+/* ⚫ HD#504 (مالک کا حکم): بلیک باکس — سب بٹنوں کے درمیان گول کالا؛ اوپر 3 برابر بٹن، نیچے دونوں طرف 2-2 */
+.issHm{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+html .issHm .issB:nth-child(n){grid-column:span 2!important}
+html .issHm .issB:nth-child(5),html .issHm .issB:nth-child(7){grid-column:1/4!important;margin-inline-end:44px}
+html .issHm .issB:nth-child(6),html .issHm .issB:nth-child(8){grid-column:4/7!important;margin-inline-start:44px}
+html .issHm .issB:nth-child(5),html .issHm .issB:nth-child(6){grid-row:2}
+html .issHm .issB:nth-child(7),html .issHm .issB:nth-child(8){grid-row:3}
+html .issHm .issB.bbR:nth-child(n){grid-column:1/-1!important;grid-row:2/span 2!important;place-self:center;z-index:1;width:82px!important;height:82px!important;padding:0!important;border-radius:50%!important;background:radial-gradient(circle at 35% 28%,#3f3f46,#0a0a0a 62%)!important;border:3px solid #facc15!important;box-shadow:0 4px 12px rgba(0,0,0,.45)!important;color:#fff;gap:0!important}
+html .issHm .issB.bbR span{display:block;font-size:28px;font-weight:900;line-height:1.22;white-space:nowrap;-webkit-text-stroke:.6px currentColor}
 /* فیچرڈ ایپس: 5 فی قطار، دو قطار */
 html.isHome .hCard{padding:5px 6px 6px;margin:0 0 6px;border-radius:14px}
 html.isHome .hCH{margin:0 2px 4px}

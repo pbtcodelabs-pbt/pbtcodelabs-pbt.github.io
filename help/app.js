@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#503';
+const APP_VERSION = 'HD#504';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🎒 فری / پیڈ کی چھانٹی اب ایک لفظ پر نہیں، پورے مضمون پر۔ گٹھڑی بناتے وقت ہر چنے مسئلے پر نظر آتا ہے کہ کہاں جائے گا اور کیوں — غلط لگے تو وہیں 🟢 فری یا 🔴 پیڈ دبا کر بدل دیں۔';   /* HD#503 (#861) */
+const UPDATE_NOTE = '⚫ ہوم پر بلیک باکس کا بٹن اب سب بٹنوں کے درمیان گول کالا — اندر موٹا «بلیک / باکس»، سب سے الگ۔ باقی بٹن پہلے کی طرح دبا کر آگے پیچھے ہوتے ہیں؛ بلیک باکس درمیان میں ہی رہتا ہے۔';   /* HD#504 */
+const UPDATE_NOTE_503 = '🎒 فری / پیڈ کی چھانٹی اب ایک لفظ پر نہیں، پورے مضمون پر۔ گٹھڑی بناتے وقت ہر چنے مسئلے پر نظر آتا ہے کہ کہاں جائے گا اور کیوں — غلط لگے تو وہیں 🟢 فری یا 🔴 پیڈ دبا کر بدل دیں۔';   /* HD#503 (#861) */
 const UPDATE_NOTE_502 = '🤝 مدرسہ: ہر ID، درخواست اور تفصیل پر اب صاف لکھا آتا ہے کہ کس قاری صاحب کی دعوت سے آئے۔ دعوت کے دن: 1 مہینہ = 10، 6 مہینے = 20، سال = 30 — کوئی حد نہیں۔';   /* HD#502 */
 const UPDATE_NOTE_500 = '🪪 Promo ← کنٹیکٹس میں کارڈ پرنٹ کا نیا خانہ — کارڈ صرف اسی فون میں محفوظ، A4 پر 8 یا 4، فرنٹ کے عین پیچھے بیک۔';   /* HD#500 */
 const UPDATE_NOTE_499 = '👁️ کنٹیکٹس کی پرنٹ لسٹ کا پری ویو — صفحہ اسی سائز میں جو کاغذ پر چھپے گا، 2 یا 4 صفحے وہیں بدل کر دیکھیں اور وہیں سے واٹس ایپ پر بھیجیں · نمبر اب «0300 67 93 693» کے انداز میں۔';   /* HD#499 */
@@ -192,7 +193,7 @@ document.addEventListener('pointerdown', e => {
   document.addEventListener('pointerdown', e => {
     const b = e.target.closest && e.target.closest('.issHm .issB[data-bk]'); if (!b || (e.pointerType === 'mouse' && e.button)) return;
     const box = b.parentNode, x0 = e.clientX, y0 = e.clientY, d = { on: false, timer: 0, over: null }; cur = d;
-    const hit = (x, y) => [...box.children].find(c => c !== b && (r => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom)(c.getBoundingClientRect())) || null;
+    const hit = (x, y) => [...box.children].find(c => c !== b && c.dataset.bk && (r => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom)(c.getBoundingClientRect())) || null;
     d.timer = setTimeout(() => { d.on = true; b.classList.add('hbPick'); try { b.setPointerCapture(e.pointerId); } catch (x) {} try { navigator.vibrate && navigator.vibrate(25); } catch (x) {} }, 350);
     const mv = ev => {
       const dx = ev.clientX - x0, dy = ev.clientY - y0;
@@ -205,7 +206,7 @@ document.addEventListener('pointerdown', e => {
       const o = d.over; b.classList.remove('hbPick'); b.style.transform = ''; if (o) o.classList.remove('hbOver');
       if (d.on) { block = true; setTimeout(() => { block = false; }, 450); }
       if (d.on && !cancel && o) {
-        const ids = [...box.children].map(c => c.dataset.bk), from = ids.indexOf(b.dataset.bk), to = ids.indexOf(o.dataset.bk);
+        const ids = [...box.children].map(c => c.dataset.bk).filter(Boolean), from = ids.indexOf(b.dataset.bk), to = ids.indexOf(o.dataset.bk);
         if (from > -1 && to > -1 && from !== to) { ids.splice(to, 0, ids.splice(from, 1)[0]); ids.forEach(k => { const n = box.querySelector(`[data-bk="${k}"]`); if (n) box.appendChild(n); }); hbSave(ids); }
       }
       cur = null;
@@ -640,14 +641,14 @@ function issHomeBtns() {
     fc: `<button data-bk="fc" class="issB b" data-act="expIss">🎒 ${E ? 'Free Claude bundle' : 'فری کلاڈ گٹھڑی'}${n ? ` <i>${n}</i>` : ''}${w ? ` <i class="w">⏳${w}</i>` : ''}</button>`,
     auto: `<button data-bk="auto" class="issB c" data-act="fcAutoTog" style="${fcAutoOn() ? 'background:linear-gradient(135deg,#16a34a,#166534)' : 'background:linear-gradient(135deg,#94a3b8,#64748b)'}">🤖 ${E ? 'Auto bundle' : 'خود گٹھڑی'}: ${fcAutoOn() ? (E ? 'ON' : 'چالو') : (E ? 'OFF' : 'بند')}</button>`,
     zip: `<button data-bk="zip" class="issB c" data-act="zips">📦 ${E ? 'Latest zip' : 'تازہ زپ'}</button>`,
-    rec: `<button data-bk="rec" class="issB c" data-act="recOpen" style="background:linear-gradient(135deg,#166534,#14532d)">📼 ${E ? 'Black Box' : 'بلیک باکس'}</button>`,   /* HD#424 (مالک کا حکم): نظر آنے والا نام «بلیک باکس» — کوڈ کے نام (rec / recOpen) ویسے */
+    rec: `<button class="issB bbR" data-act="recOpen" aria-label="${E ? 'Black Box' : 'بلیک باکس'}"><span>بلیک</span><span>باکس</span></button>`,   /* HD#424: نظر آنے والا نام «بلیک باکس» — کوڈ کے نام (rec / recOpen) ویسے · HD#504 (مالک کا حکم): ہمیشہ اردو (مالک کا ہوم انگریزی میں بنتا ہے)، گول کالا، ہمیشہ درمیان میں — data-bk نہیں، اس لیے کھینچا نہیں جاتا */
     promo: `<button data-bk="promo" class="issB c" data-act="promoOpen" style="background:linear-gradient(135deg,#0f766e,#115e59)">📣 Promo</button>`,   /* HD#436 (#735): صرف مالک — promo.js */
     pkg: `<button data-bk="pkg" class="issB c" data-act="pkgs" style="background:linear-gradient(135deg,#dc2626,#991b1b)">💳 ${E ? 'Packages & subscriptions' : 'پیکج و سبسکرپشن'}</button>`,
     dev: `<button data-bk="dev" class="issB c" data-act="devhub" style="background:linear-gradient(135deg,#7c3aed,#4c1d95)">🔐 ${E ? 'Developer panels' : 'ڈویلپر پینل'}</button>`,
     purge: `<button data-bk="purge" class="issB" data-act="purgeOld" style="background:linear-gradient(135deg,#dc2626,#991b1b)">🧹 ${E ? 'Delete solved > ' + Math.round(KEEP_MS / 36e5) + 'h' : 'حذف — ' + Math.round(KEEP_MS / 36e5) + ' گھنٹے پرانے'}${oldSolved().length ? ` <i>${oldSolved().length}</i>` : ''}</button>`
   };
   const sgN = SUGS.filter(i => !i.sugArc && !i.reply).length;   /* HD#480 (#822): 💡 تجاویز کا بٹن ہمیشہ سب سے پہلے */
-  return `<div class="issHm"><button class="issB c" data-act="sugOpen" style="background:linear-gradient(135deg,#f59e0b,#b45309)">💡 ${E ? 'Suggestions' : 'تجاویز'}${sgN ? ` <i>${sgN}</i>` : ''}</button>${hbList().map(k => BT[k]).join('')}</div>`;
+  return `<div class="issHm"><button class="issB c" data-act="sugOpen" style="background:linear-gradient(135deg,#f59e0b,#b45309)">💡 ${E ? 'Suggestions' : 'تجاویز'}${sgN ? ` <i>${sgN}</i>` : ''}</button>${BT.rec}${hbList().filter(k => k !== 'rec').map(k => BT[k]).join('')}</div>`;
 }
 /* HD3011MO248 (مالک کا حکم): ہوم پر «سب مسائل» بٹن، جامنی «پارٹیاں» بٹن اور درمیان کا «کام جاری / حل شدہ» کارڈ ختم — ان کی جگہ ایک لمبی سرچ بار۔
    بار پر انگلی لگتے ہی سب مسائل کی فہرست: ہر لائن میں حالت + HD نمبر + پارٹی کا نام + ایپ کا آئیکن، نیچے مسئلے کی ایک لائن۔ ایپ چنیں تو صرف اسی ایپ کے، نہ چنیں تو سب۔
