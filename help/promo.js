@@ -397,6 +397,8 @@
     g.cm = Array.isArray(g.cm) ? g.cm.map(String).filter(function (x) { return x.trim(); }).slice(0, 100) : [];
     g.mu = g.mu && typeof g.mu === 'object' ? g.mu : {};
     g.me = String(g.me == null ? 'عبدالحفیظ' : g.me); g.meE = String(g.meE == null ? 'Abdul Hafeez' : g.meE);
+    g.land = Array.isArray(g.land) ? g.land.filter(function (c) { return c && /^\d{10,14}$/.test(c.p); }).map(function (c) { return { p: String(c.p), n: String(c.n || '') }; }) : [];   /* HD#498 */
+    g.bad = Array.isArray(g.bad) ? g.bad.filter(function (c) { return c && c.t; }).slice(0, 300) : [];
     g.src = /^(ur|um|en|cu)$/.test(g.src) ? g.src : 'ur';
     g.wa = g.wa === 'n' ? 'n' : 'b';
     g.sel = Array.isArray(g.sel) ? g.sel.map(String) : [];
@@ -416,6 +418,10 @@
   function grpList() { return uniq(D.c.map(function (c) { return c.g; })).sort(); }
 
   /* ───── نمبر صاف کرنا (پاکستانی ← 92…) ───── */
+  /* ☎️ HD#498: PTCL / لینڈ لائن — واٹس ایپ کی فہرست (D.c) میں نہیں، صرف پرنٹ والی لسٹ میں (D.g.land)۔ 021 / 042 = کوڈ کے بعد 8 ہندسے، باقی شہر = کل 9 (0 کے بغیر)؛ UAN 111 */
+  function landP(d) { return /^(21|42)\d{8}$/.test(d) || (/^[24-9]\d{8}$/.test(d) && !/^(21|42|800|900)/.test(d)) || /^[24-9]\d111\d{6}$/.test(d) ? { skip: 'land', p: '92' + d } : { skip: 'bad' }; }
+  /* پرنٹ کے لیے آخری چھلنی: 038 / 039 جیسے کوڈ نہیں ہوتے، آخر میں سات صفر یا 10 سے کم ہندسے = غلط */
+  function prOk(p) { return /^923/.test(p) ? /^923[0-7]\d{8}$/.test(p) && !/0{7}$/.test(p) : p.length >= 10 && !/^(\d)\1+$/.test(p); }
   function norm(raw) {
     var s = String(raw == null ? '' : raw).replace(/^\s*tel:/i, '').trim(), plus = /^\+/.test(s), d = s.replace(/\D/g, ''), intl = plus;
     if (!d) return { skip: 'bad' };
@@ -423,10 +429,11 @@
     if (!intl) {
       if (/^03\d{9}$/.test(d)) return '92' + d.slice(1);
       if (/^3\d{9}$/.test(d)) return '92' + d;
-      if (d.charAt(0) === '0') return { skip: 'land' };           // لینڈ لائن / نامکمل
+      if (d.charAt(0) === '0') return landP(d.slice(1));          // لینڈ لائن / نامکمل
+      if (d.length < 10) return { skip: 'bad' };                  // HD#498: شہر کے کوڈ کے بغیر / ادھورا — پہلے بیرونِ ملک سمجھا جاتا تھا
     }
     if (d.indexOf('920') === 0) d = '92' + d.slice(3);            // +92 (0)300…
-    if (d.indexOf('92') === 0) return /^923\d{9}$/.test(d) ? d : { skip: 'land' };
+    if (d.indexOf('92') === 0) return /^923\d{9}$/.test(d) ? d : landP(d.slice(2));
     if (d.length >= 8 && d.length <= 15) return d;                // بیرونِ ملک نمبر جیسا ہے
     return { skip: 'bad' };
   }
@@ -468,18 +475,19 @@
 
   /* ───── کنٹیکٹس شامل کرنا (پرانے نام / نشان / ریکارڈ ویسے ہی رہتے ہیں) ───── */
   function addContacts(list) {
-    var map = cmap(), r = { cards: list.length, add: 0, dup: 0, land: 0, bad: 0 }, now = Date.now();
+    var map = cmap(), r = { cards: list.length, add: 0, dup: 0, land: 0, bad: 0 }, now = Date.now(), lm = {}, bm = {};
+    D.g.land.forEach(function (c) { lm[c.p] = c; }); D.g.bad.forEach(function (c) { bm[c.t] = 1; });
     list.forEach(function (it) {
       (it.tels || []).forEach(function (t) {
         var p = norm(t);
-        if (p && p.skip) { if (p.skip === 'land') r.land++; else r.bad++; return; }
+        if (p && p.skip) { if (p.skip === 'land') { r.land++; if (!lm[p.p]) D.g.land.push(lm[p.p] = { p: p.p, n: it.n || '' }); else if (it.n) lm[p.p].n = it.n; } else { r.bad++; t = String(t).slice(0, 40); if (!bm[t] && D.g.bad.length < 300) { bm[t] = 1; D.g.bad.push({ n: String(it.n || '').slice(0, 60), t: t }); } } return; }
         if (!p) { r.bad++; return; }
         if (map[p]) { r.dup++; if (!map[p].o && it.n) { map[p].o = it.n; if (!map[p].n || map[p].n === showNum(p)) map[p].n = it.n; } return; }
         var c = { p: p, n: it.n || showNum(p), o: it.n || '', g: it.g || '', x: 0, t: now };
         D.c.push(c); map[p] = c; r.add++;
       });
     });
-    saveC(); return r;
+    saveC(); saveG(); PKT = null; return r;
   }
   /* ───── کال لاگ / پیسٹ کیے نمبر (سیو نہ ہوں تب بھی) ───── */
   function parseCalls(txt) {
@@ -501,7 +509,7 @@
   function impMsg(r, extra) {
     return '<div class="pmNote ok">✅ ' + r.cards + ' کنٹیکٹ پڑھے — نئے نمبر <b>' + r.add + '</b> · پہلے سے موجود <b>' + r.dup + '</b>' +
       (r.sync ? ' · نام بدلے <b>' + r.ren + '</b> · فون بک میں اب نہیں <b>' + r.gone + '</b>' : '') +
-      ((r.land || r.bad) ? ' · چھوڑے گئے (لینڈ لائن / غلط) <b>' + (r.land + r.bad) + '</b>' : '') + (extra ? '<br>' + extra : '') + '</div>';
+      (r.land ? ' · ☎️ PTCL (صرف پرنٹ میں) <b>' + r.land + '</b>' : '') + (r.bad ? ' · غلط نمبر چھوڑے <b>' + r.bad + '</b>' : '') + (extra ? '<br>' + extra : '') + '</div>';
   }
   function readFile(f) {
     return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result || '')); }; r.onerror = function () { rej(r.error); }; r.readAsText(f, 'utf-8'); });
@@ -525,6 +533,7 @@
     list.forEach(function (it) { (it.tels || []).forEach(function (t) { var p = norm(t); if (p && !p.skip && !got[p]) { got[p] = it.n || ' '; n++; } }); });
     if (!n) { toast('⚠️ کوئی موبائل نمبر نہیں ملا — پرانی فہرست ویسی ہی ہے'); return; }
     if (n < had * 0.8 && !confirm('آپ نے صرف ' + n + ' نمبر چنے ہیں، پہلے ' + had + ' تھے۔\n\nفہرست صرف انہی ' + n + ' کی رہ جائے؟\n(سب لانے کے لیے «Cancel» کریں، دوبارہ دبائیں اور فہرست میں «Select all» چنیں)')) return;
+    D.g.land = []; D.g.bad = [];   /* HD#498: PTCL اور غلط نمبر بھی عین تازہ فون بک کے */
     var r = addContacts(list); r.sync = 1; r.ren = 0; r.gone = 0;
     D.c.forEach(function (c) {
       var g = got[c.p]; if (!g) { if (!c.z) r.gone++; c.z = 1; return; }
@@ -538,19 +547,28 @@
       if (res && res.length) syncPhone(res.map(function (x) { return { n: (x.name && x.name[0]) || '', tels: x.tel || [] }; }));
     }).catch(function () { toast('فون بک نہیں کھلی'); });
   }
-  /* 🖨️ جیبی لسٹ (help/pocket.js) — غلط / لینڈ لائن نمبر پہلے ہی فہرست میں نہیں آتے، ڈپلیکیٹ ایک بار */
-  var PKT = null, PKB = false;
+  /* 🖨️ جیبی لسٹ (help/pocket.js) — HD#498 (مالک کا حکم): «واٹس ایپ پر بھیجیں» ← پوچھے 2 یا 4 صفحے ← PDF بنے ← سبز بٹن سے شیئر۔
+     PDF بننے کے بعد شیئر خود نہیں کھلتا (فون ٹچ مانگتا ہے)، اس لیے دوسرا بٹن۔ ویب لنک نہیں: لوگوں کے نمبر کبھی سرور پر نہیں جاتے */
+  var PKT = null, PKB = false, PKQ = false;
+  function pktList() {
+    var seen = {}, o = { L: [], land: 0, bad: D.g.bad.slice() };
+    D.c.forEach(function (c) { if (c.z || seen[c.p]) return; seen[c.p] = 1; if (prOk(c.p)) o.L.push(c); else o.bad.push({ n: c.n, t: showNum(c.p) }); });
+    if (!D.g.noLand) D.g.land.forEach(function (c) { if (!seen[c.p]) { seen[c.p] = 1; o.L.push(c); o.land++; } });
+    return o;
+  }
   function pktHtml() {
-    var n = D.c.filter(function (c) { return !c.z; }).length;
-    return '<div class="pmCard"><b>🖨️ جیبی لسٹ — PDF</b><div class="pmM">سادہ سیاہ سفید Arial · ' + n + ' نمبر · ڈپلیکیٹ اور غلط نمبر کے بغیر · ' + (D.g.pbAt ? 'فون بک سے تازہ: ' + when(D.g.pbAt) : 'پہلے 🔄 سے فون بک تازہ کر لیں') + '</div>' +
+    var o = pktList(), pick = '<div class="pmRow"><button class="pmB blue" data-pm="pkt" data-v="2">📄 2 صفحے<br>(ایک ورق، باریک)</button><button class="pmB blue" data-pm="pkt" data-v="4">📄 4 صفحے<br>(دو ورق، صاف بڑا)</button></div>';
+    return '<div class="pmCard"><b>🖨️ کنٹیکٹس کی پرنٹ لسٹ — A4</b><div class="pmM">' + o.L.length + ' نمبر' + (o.land ? ' (☎️ PTCL ' + o.land + ')' : '') + ' · ہر نمبر ایک بار · غلط نمبر کے بغیر<br>' + (D.g.pbAt ? 'فون بک سے تازہ: ' + when(D.g.pbAt) : 'پہلے 🔄 سے فون بک تازہ کر لیں') + '</div>' +
       '<div class="pmRow"><button class="pmB blue" data-pm="pbsync">🔄 فون بک سے تازہ کریں</button></div><div class="pmM">فون کی فہرست کھلے گی ← «Select all» پر ٹک ← «Done»</div>' +
-      (PKB ? '<div class="pmNote">⏳ PDF بن رہی ہے…</div>' : '<div class="pmRow"><button class="pmB grn" data-pm="pkt" data-v="2">📄 2 صفحے (ایک ورق)</button><button class="pmB" data-pm="pkt" data-v="1">1 صفحہ — باریک</button><button class="pmB" data-pm="pkt" data-v="4">4 صفحے — بڑا</button></div>') +
-      (PKT ? '<div class="pmNote ok">✅ ' + PKT.n + ' نمبر · ' + PKT.pages + ' صفحے · ' + PKT.cols + ' کالم · حرف ' + PKT.pt.toFixed(1) + ' پوائنٹ</div><div class="pmRow"><button class="pmB grn" data-pm="pktsv">⬇️ محفوظ کریں</button><button class="pmB blue" data-pm="pktsh">📤 شیئر / پرنٹ</button></div>' +
-        PKT.urls.map(function (u) { return '<img src="' + u + '" alt="" style="display:block;width:100%;border:1px solid #cbd5e1;margin-top:6px">'; }).join('') : '') + '</div>';
+      '<div class="pmRow"><button class="pmB gry" data-pm="pktland">' + (D.g.noLand ? '⬜' : '✅') + ' ☎️ PTCL نمبر بھی پرنٹ میں</button></div>' +
+      (PKB ? '<div class="pmNote">⏳ PDF بن رہی ہے…</div>' : '<div class="pmRow"><button class="pmB grn" data-pm="pktask">📤 پرنٹ لسٹ واٹس ایپ پر بھیجیں</button></div>' + (PKQ ? '<div class="pmNote warn"><b>کتنے صفحوں پر پرنٹ کروانا ہے؟</b>' + pick + '</div>' : '')) +
+      (PKT ? '<div class="pmNote ok">✅ لسٹ تیار — ' + PKT.n + ' نمبر · ' + PKT.pages + ' صفحے · حرف ' + PKT.pt.toFixed(1) + ' پوائنٹ' + (PKT.pt < 6 && PKT.pages < 4 ? '<br>حروف باریک ہیں — صاف پڑھنے کے لیے 4 صفحے بہتر' : '') + '</div><div class="pmRow"><button class="pmB grn" data-pm="pktsh">📤 بھیجیں — WhatsApp چنیں</button><button class="pmB gry" data-pm="pktsv">⬇️ فون میں محفوظ</button></div>' +
+        PKT.urls.map(function (u) { return '<img src="' + u + '" alt="" style="display:block;width:100%;border:1px solid #cbd5e1;margin-top:6px">'; }).join('') : '') +
+      (o.bad.length ? '<details><summary>⚠️ غلط / ادھورے نمبر جو پرنٹ میں نہیں (' + o.bad.length + ')</summary>' + o.bad.map(function (c) { return '<div class="pmM">' + esc(c.n || '—') + ' · <span dir="ltr">' + esc(c.t) + '</span></div>'; }).join('') + '</details>' : '') + '</div>';
   }
   function pktMake(pages) {
-    if (PKB) return; var L = D.c.filter(function (c) { return !c.z; }); if (!L.length) { toast('پہلے کنٹیکٹس ڈالیں'); return; }
-    PKB = true; PKT = null; pktDraw();
+    if (PKB) return; var L = pktList().L; if (!L.length) { toast('پہلے کنٹیکٹس ڈالیں'); return; }
+    PKB = true; PKQ = false; PKT = null; pktDraw();
     new Promise(function (res, rej) { if (window.PBTPocket) return res(); var s = document.createElement('script'); s.src = 'pocket.js'; s.onload = res; s.onerror = function () { s.remove(); rej(new Error('انٹرنیٹ دیکھیں')); }; document.head.appendChild(s); })
       .then(function () { return new Promise(function (r) { setTimeout(r, 60); }); }).then(function () { return window.PBTPocket.make(L, pages); })
       .then(function (r) { PKT = r; }).catch(function (e) { toast('⚠️ PDF نہیں بنی — ' + (e && e.message || e)); }).then(function () { PKB = false; pktDraw(); });
@@ -628,7 +646,7 @@
         saveR(); saveQ();
       }
       var g = o.cfg || {}; D.g.lim = Math.max(1, Math.min(500, parseInt(g.lim, 10) || 25)); D.g.last = +g.last || 0; D.g.app = String(g.app || ''); D.g.ad = String(g.ad || '');
-      D.g.me = g.me; D.g.meE = g.meE; D.g.src = g.src; D.g.ri = g.ri; D.g.sel = g.sel; D.g.del = g.del || D.g.del; D.g.bk = +g.bk || D.g.bk || 0; normG();
+      D.g.me = g.me; D.g.meE = g.meE; D.g.src = g.src; D.g.ri = g.ri; D.g.sel = g.sel; D.g.land = g.land || D.g.land; D.g.bad = g.bad || D.g.bad; D.g.noLand = g.noLand ? 1 : 0; D.g.del = g.del || D.g.del; D.g.bk = +g.bk || D.g.bk || 0; normG();
       saveC(); saveA(); saveL(); saveG(); S.imp = '<div class="pmNote ok">✅ بیک اپ واپس آ گیا — ' + cs.length + ' کنٹیکٹ، ' + as.length + ' اشتہار، ' + ls.length + ' ریکارڈ</div>';
       S.app = ''; S.ad = ''; S.sel = {}; D.g.sel.forEach(function (id) { S.sel[id] = 1; }); tab(S.tab);
     }).catch(function () { toast('⚠️ فائل نہیں کھلی'); });
@@ -1382,7 +1400,7 @@
     tab: function (t) { S.back = ''; S.np = null; S.one = ''; S.tx1 = 0; if (t.getAttribute('data-v') === 'a') { S.av = ''; S.avk = ''; S.adEdit = null; } tab(t.getAttribute('data-v')); },
     vcf: function () { var i = $('#pmVcf'); if (i) { i.value = ''; i.click(); } },
     pick: pickPhone,
-    pbsync: syncPick, pkt: function (t) { pktMake(+t.getAttribute('data-v')); }, pktsv: pktSave, pktsh: pktShare,
+    pbsync: syncPick, pkt: function (t) { pktMake(+t.getAttribute('data-v')); }, pktask: function () { PKQ = !PKQ; pktDraw(); }, pktland: function () { D.g.noLand = D.g.noLand ? 0 : 1; saveG(); PKT = null; pktDraw(); }, pktsv: pktSave, pktsh: pktShare,
     paste: function () {
       var el = $('#pmPaste'), l = el ? parseNums(el.value, 'نمبر') : []; if (!l.length) { toast('⚠️ کوئی نمبر نہیں ملا'); return; }
       S.imp = impMsg(addContacts(l)); renderC();
