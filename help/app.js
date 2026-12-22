@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#502';
+const APP_VERSION = 'HD#503';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🤝 مدرسہ: ہر ID، درخواست اور تفصیل پر اب صاف لکھا آتا ہے کہ کس قاری صاحب کی دعوت سے آئے۔ دعوت کے دن: 1 مہینہ = 10، 6 مہینے = 20، سال = 30 — کوئی حد نہیں۔';   /* HD#502 */
+const UPDATE_NOTE = '🎒 فری / پیڈ کی چھانٹی اب ایک لفظ پر نہیں، پورے مضمون پر۔ گٹھڑی بناتے وقت ہر چنے مسئلے پر نظر آتا ہے کہ کہاں جائے گا اور کیوں — غلط لگے تو وہیں 🟢 فری یا 🔴 پیڈ دبا کر بدل دیں۔';   /* HD#503 (#861) */
+const UPDATE_NOTE_502 = '🤝 مدرسہ: ہر ID، درخواست اور تفصیل پر اب صاف لکھا آتا ہے کہ کس قاری صاحب کی دعوت سے آئے۔ دعوت کے دن: 1 مہینہ = 10، 6 مہینے = 20، سال = 30 — کوئی حد نہیں۔';   /* HD#502 */
 const UPDATE_NOTE_500 = '🪪 Promo ← کنٹیکٹس میں کارڈ پرنٹ کا نیا خانہ — کارڈ صرف اسی فون میں محفوظ، A4 پر 8 یا 4، فرنٹ کے عین پیچھے بیک۔';   /* HD#500 */
 const UPDATE_NOTE_499 = '👁️ کنٹیکٹس کی پرنٹ لسٹ کا پری ویو — صفحہ اسی سائز میں جو کاغذ پر چھپے گا، 2 یا 4 صفحے وہیں بدل کر دیکھیں اور وہیں سے واٹس ایپ پر بھیجیں · نمبر اب «0300 67 93 693» کے انداز میں۔';   /* HD#499 */
 const UPDATE_NOTE_498 = '🖨️ Promo ← کنٹیکٹس: «📤 پرنٹ لسٹ واٹس ایپ پر بھیجیں» — 2 یا 4 صفحے چنیں، پورے A4 کی PDF؛ ہر کنٹیکٹ الگ ڈبے میں، گول بارڈر، کونے میں پرنٹ کی تاریخ · ڈپلیکیٹ اور غلط نمبر نہیں · ☎️ PTCL نمبر بھی پرنٹ میں۔';   /* HD#498 */
@@ -1059,14 +1060,48 @@ async function reopenSweep() {   /* مالک کے فون پر: گاہک کی «�
 }
 
 /* ---- (3) 🟢 فری / 🔴 پیڈ ---- */
-const PAID_RX = /سٹاک|اسٹاک|اسٹوک|stock|بکنگ|بُکنگ|booking|سرور|server|worker|sync|سنک|سینک|حساب|کیلکو|calculat|total|ٹوٹل|جمع|تفریق|منافع|profit|balance|بیلنس|بقایا|کھاتہ|رقم|amount|کریش|crash|error|ایرر|exception|بند ہو|اٹک|\bhang|ڈیٹا|\bdata|backup|بیک ?اپ|ریکارڈ|\brecord|غائب|مٹ گ|ضائع|لاگ ?ا?ِ?ن|login|log in|sign ?in|سائن ?اِ?ن|پاس ?ورڈ|password|\bPIN\b|پن کوڈ|فائربیس|firebase|ادائیگی|payment|رپورٹ|\breport|invoice|چالان|آرڈر|\borders?\b|(^|[\s،.,!؟?])بل([\s،.,!؟?]|$)|\bbills?\b/i;
-const FC_SRV_HINT = i => typeof BN_SRV_RX !== 'undefined' && BN_SRV_RX.test(String(i.text || ''));
-function fcKind(i) {
-  if (!i) return 'free';
-  if (isCrash(i) || FC_SRV_HINT(i) || (i.zip && i.zip.path && !zipOnly(i))) return 'paid';
-  if ((i.reopen || 0) >= 2) return 'paid';   /* دو بار دوبارہ کھلا = فری Claude سے نہیں بنا — اب پیڈ */
-  return PAID_RX.test(String(i.text || '').replace(/^🔁[^\n]*\n/, '').replace(/https?:\/\/\S+/g, ' ')) ? 'paid' : 'free';
+/* HD#503 (#861، مالک کا حکم، 22 دسمبر 2026: «ایک لفظ کی وجہ سے پیڈ میں نہ جائے، پورا مضمون دیکھے» — #860 میں صرف «بند ہو» سے پیڈ بنا تھا):
+   پورا متن دیکھ کر فیصلہ — (الف) بھاری موضوع کے پاس ہی خرابی کا لفظ («حساب غلط»، «ڈیٹا غائب») یا صاف کریش → پیڈ؛
+   (ب) بھاری لفظ کا صرف ذکر → پیڈ تب ہی جب بھاری موضوع اسکرین / ڈیزائن کی باتوں سے زیادہ ہوں؛ (ج) مالک کارڈ پر خود بدل دیں تو وہی آخری (صرف اسی فون میں، pbthd_fcwant) */
+const FCK_HARD = [
+  ['حساب / رقم', /حساب|کیلکو|calculat|total|ٹوٹل|تفریق|منافع|profit|balance|بیلنس|بقایا|کھاتہ|رقم|amount/gi],
+  ['سٹاک / بکنگ', /سٹاک|اسٹاک|اسٹوک|stock|بکنگ|بُکنگ|booking/gi],
+  ['بل / رپورٹ', /رپورٹ|\breport|invoice|چالان|آرڈر|\borders?\b|(?:^|[^؀-ۿ])بل(?![؀-ۿ])|\bbills?\b/gi],
+  ['سرور', /سرور|ورکر|server|worker|cloudflare|\bsync|سنک|سینک|فائربیس|firebase/gi],
+  ['ڈیٹا', /ڈیٹا|\bdata|backup|بیک ?اپ|ریسٹور|restore|ریکارڈ|\brecord/gi],
+  ['لاگ اِن', /لاگ ?ا?ِ?ن(?![؀-ۿ])|login|log in|sign.?in|سائن ?اِ?ن(?![؀-ۿ])|پاس ?ورڈ|password|\bPIN\b|پن کوڈ|\botp\b/gi],
+  ['ادائیگی / لائسنس', /ادائیگی|پیمنٹ|payment|billing|سبسکرپشن|subscri|لائسنس|licen[sc]e|ایکٹیو|activat/gi],
+  ['ایپ بند / اٹکنا', /بند ہو|اٹک|\bhang|ہینگ/gi],
+  ['بڑا نیا نظام', /نظام|\bsystem\b|integrat|ریفرل|referral/gi]
+];
+const FCK_SAY = ['ایپ بند / اٹکنا', 'بڑا نیا نظام'];   /* یہ دونوں ہمیشہ صرف «ذکر» گنے جائیں */
+const FCK_CRASH = /کریش|crash|exception|(خود بخود|خودبخود|خود ہی|اچانک|چلتے چلتے) *(ایپ *)?بند/i;
+const FCK_BAD = /غلط|فرق|غائب|مٹ گ|ضائع|ڈبل|دو بار|کم (آ|ہو|دکھ)|زیادہ (آ|ہو|دکھ)|خراب|ایرر|مسئلہ|نہیں (آ|ہو|بن|مل|چل|کھل|لگ|جا|بچ|محفوظ|سیو)|wrong|missing|error|fail|mismatch|\blost\b|(not|n't) (work|show|open|sav|match|load)/i;
+const FCK_SOFT = [/رنگ|colou?r/i, /سائز|بڑا|بڑی|چھوٹا|چھوٹی|لمبا|لمبی|\bقد\b|size|bigger|smaller/i, /بٹن|button/i, /ڈیزائن|خوبصورت|design|style/i, /فونٹ|لکھائی|font/i, /آئیکن|نشان|icon|logo|لوگو/i,
+  /اینیم|حرکت|بلنک|جھپک|animat|blink/i, /تصویر|پوسٹر|image|picture|poster/i, /ہوم|پیج|صفحہ|صفحے|اسکرین|page|screen/i, /بیک بٹن|back button|پیچھے/i, /ترجمہ|عنوان|الفاظ|translat|title|wording/i, /ڈبے|ڈبہ|خانہ|بارڈر|\bbox|border/i, /اوپر|نیچے|دائیں|بائیں|جگہ|align|position/i, /پاپ ?اپ|popup|میسج|message/i];
+const FCW_K = 'pbthd_fcwant';
+const fcWants = () => { try { return JSON.parse(localStorage.getItem(FCW_K) || '{}') || {}; } catch (e) { return {}; } };
+function fcWantSet(id, k) { const w = fcWants(); delete w[id]; w[id] = k; Object.keys(w).slice(0, -300).forEach(x => delete w[x]); try { localStorage.setItem(FCW_K, JSON.stringify(w)); } catch (e) {} }
+function fcWhy(i) {
+  if (!i) return { k: 'free', why: '' };
+  const w = fcWants()[i.id]; if (w === 'paid' || w === 'free') return { k: w, why: 'آپ نے خود چنا' };
+  if (isCrash(i)) return { k: 'paid', why: 'خودکار کریش رپورٹ' };
+  if (i.zip && i.zip.path && !zipOnly(i)) return { k: 'paid', why: 'ساتھ زپ لگی ہے' };
+  if ((i.reopen || 0) >= 2) return { k: 'paid', why: 'دو بار دوبارہ کھلا' };   /* فری Claude سے نہیں بنا — اب پیڈ */
+  const t = String(i.text || '').replace(/^🔁[^\n]*\n/, '').replace(/https?:\/\/\S+/g, ' ');
+  if (FCK_CRASH.test(t)) return { k: 'paid', why: 'ایپ کریش' };
+  const hard = [];
+  for (const [nm, rx] of FCK_HARD) {
+    const ms = [...t.matchAll(rx)]; if (!ms.length) continue;
+    /* «ایپ بند ہو» کے پاس «نہیں» عام بات ہے (بند نہیں ہونی چاہیے) — وہ صرف ذکر گنا جائے */
+    if (!FCK_SAY.includes(nm) && ms.some(m => FCK_BAD.test(t.slice(Math.max(0, m.index - 30), m.index + m[0].length + 30)))) return { k: 'paid', why: nm + ' کی خرابی' };
+    hard.push(nm);
+  }
+  const soft = FCK_SOFT.filter(r => r.test(t)).length;
+  if (hard.length && hard.length > soft) return { k: 'paid', why: hard.join('، ') };
+  return { k: 'free', why: soft ? 'اسکرین / ڈیزائن کا کام' : 'سادہ کام' };
 }
+const fcKind = i => fcWhy(i).k;
 function paidReadme(a, arr, ver, url, withSrv, title) {
   const nos = arr.map(i => i.no);
   return `${title}\n${'='.repeat(70)}\n\n🔴 FOR PAID CLAUDE (Claude Code with the repository) — NOT for free Claude.\nApp: ${a.en}${ver ? '   |   Current live version: ' + ver : ''}\n${url ? 'Repo: ' + url + '\n' : ''}${withSrv ? 'Server: repo pbtcodelabs-pbt/AIO → cloudflare-worker/worker.js (server/worker.js here is only a copy).\n' : ''}\n` +
@@ -4663,6 +4698,7 @@ function aiCard(i) {
     <div class="whoTop" dir="auto">👤 <b>${esc(i.name)}</b> · <b class="num">${esc(i.phone)}</b></div>
     ${txt}
     <div class="when" style="font-size:12.5px;color:var(--mut)">🕒 ${ago(i.created)}${i.shots ? ` · 🖼️ ${i.shots}` : ''}${i.audio ? ' · 🎤' : ''}${ar && i.archAt ? ` · 🗄️ ${ago(i.archAt)}` : ''}</div>
+    ${ex && o && !zipOnly(i) ? (() => { const w = fcWhy(i); return `<div class="aiOpts"><button class="tb ${w.k === 'free' ? 'on' : ''}" data-act="fcWant" data-id="${i.id}|free">🟢 ${E ? 'Free' : 'فری'}</button><button class="tb ${w.k === 'paid' ? 'on' : ''}" data-act="fcWant" data-id="${i.id}|paid">🔴 ${E ? 'Paid' : 'پیڈ'}</button><span style="align-self:center;font-size:13px;color:var(--mut)">${E ? 'Why' : 'وجہ'}: ${esc(w.why)}</span></div>`; })() : ''}
     ${ex && o ? `<div class="aiOpts"><button class="tb ${o.t ? 'on' : ''}" data-act="aiOpt" data-id="${i.id}|t">📝 ${E ? 'Text' : 'متن'}</button><button class="tb ${o.s ? 'on' : ''}" data-act="aiOpt" data-id="${i.id}|s">🖼️ ${E ? 'Screenshots' : 'اسکرین شاٹ'}${i.shots ? ' (' + i.shots + ')' : ''}</button>${canZip ? `<button class="tb ${o.z ? 'on' : ''}" data-act="aiOpt" data-id="${i.id}|z">📦 ${E ? 'Latest zip' : 'لیٹسٹ زپ'}${zl}</button>` : ''}</div>` : ''}
     ${cfBox}${rsBox}
   </div>`;
@@ -4894,14 +4930,14 @@ const FC_WHERE = [
   [/لوکیشن|location|نقشہ|\bmap\b|جی پی ایس|gps/i, 'لوکیشن'], [/فونٹ|font|نستعلیق|اردو|urdu|زبان|language/i, 'زبان / فونٹ'],
   [/ایجنٹ|agent|دعوت|invite|ریفر|referral/i, 'ایجنٹ'], [/ایڈمن|admin|ڈویلپر|developer/i, 'ایڈمن'],
   [/چیٹ|پیغام|میسج|chat|message|واٹس ?ایپ|whatsapp/i, 'پیغام'], [/ویڈیو|video|آواز|audio|voice/i, 'ویڈیو / آواز'],
-  [/بل|انوائس|invoice|bill|رسید|receipt|سیل|sale|پرچیز|خرید|stock|اسٹاک|inventory/i, 'بل / اسٹاک'], [/رپورٹ|report|حساب|account statement|کھاتہ/i, 'رپورٹ'],
+  [/(^|[^؀-ۿ])بل(?![؀-ۿ])|انوائس|invoice|bill|رسید|receipt|سیل|sale|پرچیز|خرید|stock|اسٹاک|inventory/i, 'بل / اسٹاک'], [/رپورٹ|report|حساب|account statement|کھاتہ/i, 'رپورٹ'],
   [/اپڈیٹ|update|ورژن|version|انسٹال|install/i, 'اپڈیٹ'], [/سیٹنگ|setting|پروفائل|profile/i, 'پروفائل'], [/بٹن|button/i, 'بٹن'], [/ڈیلیٹ|delete|حذف|remove/i, 'ڈیلیٹ'], [/ایڈٹ|edit|تبدیل/i, 'ایڈٹ']
 ];
 const FC_WHAT = [
   [/ہل(تا|تی|نا|ے)|ناچ|کود|اچھل|جھول|کانپ|اوپر ?نیچے|ادھر ?ادھر|shake|jump|jitter|flicker|wobbl|bounc/i, 'ہلنا'],
   [/نہیں کھل|کھل نہیں|کھلتا نہیں|کھلتی نہیں|اوپن نہیں|not open|won'?t open|cannot open|can'?t open/i, 'نہیں کھلتا'],
   [/کریش|crash|بند ہو ?(جا|ت|گ)|خود بند|hang|ہینگ|اٹک|پھنس|freeze|stuck|رک ?(جا|ت)/i, 'اٹکنا / بند'],
-  [/سست|slow|دیر|لیٹ|delay|lag/i, 'سست'], [/غلط|wrong|incorrect|فرق|مختلف|mismatch/i, 'غلط'],
+  [/سست|slow|دیر (سے|لگ|کر)|بہت دیر|لیٹ|delay|lag/i, 'سست'], [/غلط|wrong|incorrect|فرق|مختلف|mismatch/i, 'غلط'],
   [/غائب|نظر نہیں|نہیں (آ|دکھ)|دکھائی نہیں|missing|not (show|visible|appear)|disappear|خالی|blank|empty/i, 'غائب'],
   [/ڈبل|دو ?بار|دہرا|duplicate|repeat|بار بار/i, 'بار بار'], [/نہیں (ہو رہا|ہوتا|ہوتی|چل|کر|بن|لگ|جا|مل|بھیج|سیو|محفوظ|آ)|کام نہیں|not working|doesn'?t work|failed|error|ایرر|خرابی|fail|نہیں بنتا|نہیں لگتا/i, 'خرابی'],
   [/چاہیے|چاہئے|چاہتے|کر دیں|کریں|بنائیں|شامل|add|please|feature|فیچر|نیا|مشورہ|suggest/i, 'درخواست']
@@ -5590,6 +5626,7 @@ document.addEventListener('click', async e => {
     case 'aiMode': AI.mode = id; aiRedraw(); break;
     case 'aiSort': AI.sort = id; aiRedraw(); break;
     case 'aiPick': if (AI.sel[id]) delete AI.sel[id]; else AI.sel[id] = { t: 1, s: 1, z: 1 }; aiRedraw(); break;
+    case 'fcWant': { const [iid, k] = id.split('|'); fcWantSet(iid, k); aiRedraw(); break; }   /* HD#503 */
     case 'aiOpt': { const [iid, k] = id.split('|'); const o = AI.sel[iid]; if (o) { o[k] = o[k] ? 0 : 1; aiRedraw(); } break; }
     case 'aiAll': aiList().forEach(i => { if (!AI.sel[i.id] && !FCSK.has(i.id)) AI.sel[i.id] = { t: 1, s: 1, z: 1 }; }); aiRedraw(); break;
     case 'aiNone': AI.sel = {}; aiRedraw(); break;
