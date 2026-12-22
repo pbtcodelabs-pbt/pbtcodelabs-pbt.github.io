@@ -526,26 +526,31 @@
       if (root && S.tab === 'c') renderC();
     });
   }
-  /* 🔄 HD#496 (مالک کا حکم، #853): «فون بک سے تازہ کریں» — گوگل فون بک چپ چاپ پڑھنے نہیں دیتا، اس لیے فون کی اپنی فہرست میں «Select all» ← «Done»؛
+  /* 🔄 HD#496 (مالک کا حکم، #853): «فون بک سے تازہ کریں» — گوگل فون بک چپ چاپ پڑھنے نہیں دیتا، اس لیے فون کی اپنی فہرست میں «Select all» ← «Done» (HD#501 سے .vcf فائل، `syncFile`)؛
      پھر فہرست عین فون بک جیسی: نئے شامل، بدلے نام تازہ، ہٹے ہوئے نمبر `z` (فہرست / پرنٹ سے چھپے، ریکارڈ محفوظ — «📵 فون بک میں نہیں»)۔ مالک کا اپنا بدلا نام نہیں چھیڑتا۔ */
   function syncPhone(list) {
     var got = {}, n = 0, had = D.c.filter(function (c) { return !c.z; }).length;
     list.forEach(function (it) { (it.tels || []).forEach(function (t) { var p = norm(t); if (p && !p.skip && !got[p]) { got[p] = it.n || ' '; n++; } }); });
     if (!n) { toast('⚠️ کوئی موبائل نمبر نہیں ملا — پرانی فہرست ویسی ہی ہے'); return; }
-    if (n < had * 0.8 && !confirm('آپ نے صرف ' + n + ' نمبر چنے ہیں، پہلے ' + had + ' تھے۔\n\nفہرست صرف انہی ' + n + ' کی رہ جائے؟\n(سب لانے کے لیے «Cancel» کریں، دوبارہ دبائیں اور فہرست میں «Select all» چنیں)')) return;
+    if (n < had * 0.8 && !confirm('اس فائل میں صرف ' + n + ' نمبر ہیں، پہلے ' + had + ' تھے۔\n\nفہرست صرف انہی ' + n + ' کی رہ جائے؟\n(شاید فائل پرانی یا ادھوری ہے — «Cancel» کر کے تازہ فائل چنیں)')) return;
     D.g.land = []; D.g.bad = [];   /* HD#498: PTCL اور غلط نمبر بھی عین تازہ فون بک کے */
     var r = addContacts(list); r.sync = 1; r.ren = 0; r.gone = 0;
     D.c.forEach(function (c) {
       var g = got[c.p]; if (!g) { if (!c.z) r.gone++; c.z = 1; return; }
       delete c.z; g = g.trim(); if (g && g !== c.o) { if (!c.o || c.n === c.o || c.n === showNum(c.p)) { if (c.n !== g) r.ren++; c.n = g; } c.o = g; }
     });
-    D.g.pbAt = Date.now(); saveC(); saveG(); PKT = null; S.imp = impMsg(r); if (root && S.tab === 'c') renderC();
+    D.g.pbAt = Date.now(); saveC(); saveG(); PKT = null; S.imp = impMsg(r); if (root && S.tab === 'c') renderC(); return true;
   }
-  function syncPick() {
-    if (!canPick()) { S.imp = '<div class="pmNote bad">⚠️ یہ سہولت صرف Android فون کے Chrome / ایپ میں چلتی ہے۔ یہاں فون بک کی تازہ .vcf فائل «📁 VCF» سے ڈالیں۔</div>'; renderC(); return; }
-    navigator.contacts.select(['name', 'tel'], { multiple: true }).then(function (res) {
-      if (res && res.length) syncPhone(res.map(function (x) { return { n: (x.name && x.name[0]) || '', tels: x.tel || [] }; }));
-    }).catch(function () { toast('فون بک نہیں کھلی'); });
+  /* HD#501 (مالک کی اسکرین شاٹ): Chrome کی «Select contacts» اسکرین میں Select all ہے ہی نہیں اور ہم لگا نہیں سکتے — اس لیے تازہ کرنا فون بک کی .vcf فائل سے (navigator.contacts.select سے پوری فہرست تازہ کرنا دوبارہ نہ لگائیں) */
+  var SYQ = false;
+  function syncFile(files) {
+    if (!files || !files.length) return;
+    var all = [], bad = 0, p = Promise.resolve();
+    Array.prototype.forEach.call(files, function (f) { p = p.then(function () { return readFile(f); }).then(function (t) { if (/BEGIN:VCARD/i.test(t)) all = all.concat(parseVcf(t)); else bad++; }).catch(function () { bad++; }); });
+    p.then(function () {
+      if (bad || !all.length) { toast('⚠️ یہ فون بک کی فائل نہیں — وہ فائل چنیں جس کے آخر میں .vcf لکھا ہو'); return; }
+      if (syncPhone(all)) { SYQ = false; pktDraw(); toast('✅ فون بک تازہ — ' + pktList().L.length + ' نمبر'); var e = $('#pmPkt'); if (e) e.scrollIntoView(); }
+    });
   }
   /* 🖨️ جیبی لسٹ (help/pocket.js) — HD#498 (مالک کا حکم): «واٹس ایپ پر بھیجیں» ← پوچھے 2 یا 4 صفحے ← PDF بنے ← سبز بٹن سے شیئر۔
      PDF بننے کے بعد شیئر خود نہیں کھلتا (فون ٹچ مانگتا ہے)، اس لیے دوسرا بٹن۔ ویب لنک نہیں: لوگوں کے نمبر کبھی سرور پر نہیں جاتے */
@@ -559,7 +564,8 @@
   function pktHtml() {
     var o = pktList(), pick = '<div class="pmRow"><button class="pmB blue" data-pm="pkt" data-v="2">📄 2 صفحے<br>(ایک ورق، باریک)</button><button class="pmB blue" data-pm="pkt" data-v="4">📄 4 صفحے<br>(دو ورق، صاف بڑا)</button></div>';
     return '<div class="pmCard"><b>🖨️ کنٹیکٹس کی پرنٹ لسٹ — A4</b><div class="pmM">' + o.L.length + ' نمبر' + (o.land ? ' (☎️ PTCL ' + o.land + ')' : '') + ' · ہر نمبر ایک بار · غلط نمبر کے بغیر<br>' + (D.g.pbAt ? 'فون بک سے تازہ: ' + when(D.g.pbAt) : 'پہلے 🔄 سے فون بک تازہ کر لیں') + '</div>' +
-      '<div class="pmRow"><button class="pmB blue" data-pm="pbsync">🔄 فون بک سے تازہ کریں</button></div><div class="pmM">فون کی فہرست کھلے گی ← «Select all» پر ٹک ← «Done»</div>' +
+      '<div class="pmRow"><button class="pmB blue" data-pm="pbsync">🔄 فون بک سے تازہ کریں</button></div>' +
+      (SYQ ? '<div class="pmNote warn"><b>1️⃣ فون کی «Contacts» ایپ کھولیں</b><br>نیچے <b dir="ltr">Organize</b> ← <b dir="ltr">Export to file</b> ← <b dir="ltr">Save</b><br><b>2️⃣ واپس یہاں آ کر یہی فائل چنیں</b><div class="pmRow"><button class="pmB grn" data-pm="pbfile">📁 فائل چنیں (contacts.vcf)</button></div>سارے نمبر ایک ساتھ آ جائیں گے، ایک ایک چننا نہیں پڑے گا۔</div>' : '') +
       '<div class="pmRow"><button class="pmB gry" data-pm="pktland">' + (D.g.noLand ? '⬜' : '✅') + ' ☎️ PTCL نمبر بھی پرنٹ میں</button></div>' +
       (PKB ? '<div class="pmNote">⏳ PDF بن رہی ہے…</div>' : '<div class="pmRow"><button class="pmB grn" data-pm="pktask">📤 پرنٹ لسٹ واٹس ایپ پر بھیجیں</button></div>' + (PKQ ? '<div class="pmNote warn"><b>کتنے صفحوں پر پرنٹ کروانا ہے؟</b> چنتے ہی پری ویو کھلے گا' + pick + '</div>' : '')) +
       (PKT ? '<div class="pmNote ok">✅ لسٹ تیار — ' + PKT.n + ' نمبر · ' + PKT.pages + ' صفحے · حرف ' + PKT.pt.toFixed(1) + ' پوائنٹ' + (PKT.pt < 6 && PKT.pages < 4 ? '<br>حروف باریک ہیں — صاف پڑھنے کے لیے 4 صفحے بہتر' : '') + '</div><div class="pmRow"><button class="pmB blue" data-pm="pvopen">👁️ پری ویو — اصل سائز میں دیکھیں</button></div><div class="pmRow"><button class="pmB grn" data-pm="pktsh">📤 بھیجیں — WhatsApp چنیں</button><button class="pmB gry" data-pm="pktsv">⬇️ فون میں محفوظ</button></div>' +
@@ -915,7 +921,7 @@
       '<button data-pm="tab" data-v="g"><i>👥</i>گروپس</button>' +
       '<button data-pm="tab" data-v="r"><i>📜</i>ریکارڈ</button></div><div id="pmBkN"></div>' +
       '<div class="pmBody" id="pmBody"></div><div class="pmToast" id="pmToast"></div>' +
-      '<input type="file" id="pmVcf" multiple hidden><input type="file" id="pmBkIn" hidden><input type="file" id="pmMed" accept="image/*,video/*" hidden>';
+      '<input type="file" id="pmVcf" multiple hidden><input type="file" id="pmSyn" multiple hidden><input type="file" id="pmBkIn" hidden><input type="file" id="pmMed" accept="image/*,video/*" hidden>';
   }
   function open(v) {
     try { if (!(typeof Store !== 'undefined' && Store.isOwner && Store.isOwner())) return; } catch (e) { return; }
@@ -1431,7 +1437,7 @@
     tab: function (t) { S.back = ''; S.np = null; S.one = ''; S.tx1 = 0; if (t.getAttribute('data-v') === 'a') { S.av = ''; S.avk = ''; S.adEdit = null; } tab(t.getAttribute('data-v')); },
     vcf: function () { var i = $('#pmVcf'); if (i) { i.value = ''; i.click(); } },
     pick: pickPhone,
-    pbsync: syncPick, pkt: function (t) { pktMake(+t.getAttribute('data-v')); }, idc: idcOpen, pvopen: function () { if (PKT) { PV = { i: 0, m: 'real', cal: 0 }; pvDraw(); } }, pvx: pvClose, pvpg: function (t) { PV.i = +t.getAttribute('data-v'); PV.cal = 0; pvDraw(); }, pvm: function (t) { PV.m = t.getAttribute('data-v'); PV.cal = 0; pvDraw(); }, pvn: function (t) { var n = +t.getAttribute('data-v'); if (n !== PKN) { PV.cal = 0; pktMake(n); } },
+    pbsync: function () { SYQ = !SYQ; pktDraw(); }, pbfile: function () { var i = $('#pmSyn'); if (i) { i.value = ''; i.click(); } }, pkt: function (t) { pktMake(+t.getAttribute('data-v')); }, idc: idcOpen, pvopen: function () { if (PKT) { PV = { i: 0, m: 'real', cal: 0 }; pvDraw(); } }, pvx: pvClose, pvpg: function (t) { PV.i = +t.getAttribute('data-v'); PV.cal = 0; pvDraw(); }, pvm: function (t) { PV.m = t.getAttribute('data-v'); PV.cal = 0; pvDraw(); }, pvn: function (t) { var n = +t.getAttribute('data-v'); if (n !== PKN) { PV.cal = 0; pktMake(n); } },
     pvcal: function () { PV.cal = 1; PV.v = pvMM(); pvDraw(); }, pvok: function () { D.g.mm = PV.v; saveG(); PV.cal = 0; pvDraw(); toast('✅ ناپ محفوظ — اب پری ویو کاغذ جتنا ہے'); }, pktask: function () { PKQ = !PKQ; pktDraw(); }, pktland: function () { D.g.noLand = D.g.noLand ? 0 : 1; saveG(); PKT = null; pktDraw(); }, pktsv: pktSave, pktsh: pktShare,
     paste: function () {
       var el = $('#pmPaste'), l = el ? parseNums(el.value, 'نمبر') : []; if (!l.length) { toast('⚠️ کوئی نمبر نہیں ملا'); return; }
@@ -1561,6 +1567,7 @@
   document.addEventListener('change', function (e) {
     if (!root || !e.target.getAttribute) return;
     var el = e.target;
+    if (el.id === 'pmSyn') { syncFile(el.files); return; }
     if (el.id === 'pmVcf') { importFiles(el.files); return; }
     if (el.id === 'pmBkIn') { restore(el.files && el.files[0]); return; }
     var k = el.getAttribute('data-pmc'); if (k && k !== 'q' && k !== 'rq' && k !== 'sq' && k !== 'me' && k !== 'meE' && C[k]) { try { C[k](el); } catch (x) { console.warn('[promo]', x); } }
