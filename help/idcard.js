@@ -1,0 +1,216 @@
+/* 🪪 HD#500 (مالک کا حکم، 22 دسمبر 2026): Promo ← کنٹیکٹس ← «شناختی کارڈ» — مالک اور گھر والوں کے کارڈ نام کے ساتھ صرف اسی فون میں (IndexedDB `pbthd_idcards`)۔
+   🔒 تصویر کبھی سرور / فائربیس / ریپو / Promo کے بیک اپ میں نہیں جاتی — اپنا الگ بیک اپ بٹن ہے۔
+   چار کونوں سے سیدھا کرنا ← اصل سائز 85.6 × 53.98 ملی میٹر ← A4: ورق کے دونوں طرف (8 / 4؛ پیچھے کالم الٹے تاکہ فرنٹ کے عین پیچھے بیک) یا ایک ہی طرف فرنٹ + بیک۔
+   PBTId.open(host, {toast, mm}) ، PBTId.up() = ایک قدم واپس */
+(function () {
+  'use strict';
+  var CW = 85.6, CH = 53.98, GAP = 6, PW = 210, PH = 297, IW = 1712, IH = 1080, OFK = 'pbthd_idc_off';
+  var el = null, opt = {}, V = 'list', C = [], E = null, X = null, P = null, urls = [], busy = false;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function $(s) { return el ? el.querySelector(s) : null; }
+  function toast(m) { if (opt.toast) opt.toast(m); }
+  function url(b) { var u = URL.createObjectURL(b); urls.push(u); return u; }
+  /* ───── فون کا ذخیرہ ───── */
+  var dbP = null;
+  function db() {
+    if (!dbP) { dbP = new Promise(function (ok, no) { var r = indexedDB.open('pbthd_idcards', 1); r.onupgradeneeded = function () { r.result.createObjectStore('c', { keyPath: 'id' }); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; }); dbP.catch(function () { dbP = null; }); }
+    return dbP;
+  }
+  function tx(mode, fn) { return db().then(function (d) { return new Promise(function (ok, no) { var t = d.transaction('c', mode), r = fn(t.objectStore('c')); t.oncomplete = function () { ok(r && r.result); }; t.onerror = t.onabort = function () { no(t.error); }; }); }); }
+  function load() { return tx('readonly', function (s) { return s.getAll(); }).then(function (l) { C = (l || []).sort(function (a, b) { return a.t - b.t; }); }); }
+  function put(c) { return tx('readwrite', function (s) { return s.put(c); }); }
+  /* ───── تصویر ───── */
+  function canvas(w, h) { var c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); return c; }
+  function toBlob(c, q) { return new Promise(function (ok, no) { c.toBlob(function (b) { if (b) ok(b); else no(new Error('تصویر نہیں بنی')); }, 'image/jpeg', q); }); }
+  function pic(b) { return new Promise(function (ok, no) { var i = new Image(), u = URL.createObjectURL(b); i.onload = function () { URL.revokeObjectURL(u); ok(i); }; i.onerror = function () { URL.revokeObjectURL(u); no(new Error('تصویر نہیں کھلی')); }; i.src = u; }); }
+  /* سیدھے کارڈ (u,v) سے تصویر کے نقطے تک — چار کونوں کا پرسپیکٹو */
+  function homo(p) {
+    var a = p[0], b = p[1], c = p[2], d = p[3], dx1 = b.x - c.x, dx2 = d.x - c.x, dy1 = b.y - c.y, dy2 = d.y - c.y, sx = a.x - b.x + c.x - d.x, sy = a.y - b.y + c.y - d.y, k = dx1 * dy2 - dx2 * dy1;
+    var g = (sx * dy2 - dx2 * sy) / k, h = (dx1 * sy - sx * dy1) / k;
+    return [b.x - a.x + g * b.x, d.x - a.x + h * d.x, a.x, b.y - a.y + g * b.y, d.y - a.y + h * d.y, a.y, g, h];
+  }
+  function warp(src, p, tidy) {
+    var W = src.width, H = src.height, S = src.getContext('2d').getImageData(0, 0, W, H).data, out = canvas(IW, IH), cx = out.getContext('2d'), I = cx.createImageData(IW, IH), D = I.data, m = homo(p), o = 0, hist = new Uint32Array(256);
+    for (var y = 0; y < IH; y++) for (var x = 0; x < IW; x++, o += 4) {
+      var u = (x + .5) / IW, v = (y + .5) / IH, w = m[6] * u + m[7] * v + 1, sx = (m[0] * u + m[1] * v + m[2]) / w - .5, sy = (m[3] * u + m[4] * v + m[5]) / w - .5;
+      sx = Math.max(0, Math.min(W - 1.001, sx)); sy = Math.max(0, Math.min(H - 1.001, sy));
+      var ix = sx | 0, iy = sy | 0, fx = sx - ix, fy = sy - iy, i = (iy * W + ix) * 4, a = (1 - fx) * (1 - fy), b = fx * (1 - fy), c = (1 - fx) * fy, d = fx * fy, j = i + W * 4;
+      for (var k = 0; k < 3; k++) D[o + k] = S[i + k] * a + S[i + 4 + k] * b + S[j + k] * c + S[j + 4 + k] * d;
+      D[o + 3] = 255; hist[(D[o] * 77 + D[o + 1] * 150 + D[o + 2] * 29) >> 8]++;
+    }
+    if (tidy) {   // روشنی برابر — فرنٹ اور بیک ایک جیسے صاف
+      var N = IW * IH, lo = 0, hi = 255, s = 0; while (lo < 70 && (s += hist[lo]) < N * .01) lo++; s = 0; while (hi > 130 && (s += hist[hi]) < N * .03) hi--;
+      var T = new Uint8ClampedArray(256); for (var q = 0; q < 256; q++) T[q] = (q - lo) * 250 / (hi - lo);
+      for (o = 0; o < D.length; o += 4) { D[o] = T[D[o]]; D[o + 1] = T[D[o + 1]]; D[o + 2] = T[D[o + 2]]; }
+    }
+    cx.putImageData(I, 0, 0); return out;
+  }
+  /* ───── اسکرینیں ───── */
+  function b(k, t, cls, v) { return '<button class="pmB ' + (cls || 'blue') + '" data-id="' + k + '"' + (v != null ? ' data-v="' + esc(v) + '"' : '') + '>' + t + '</button>'; }
+  function row() { return '<div class="pmRow">' + Array.prototype.join.call(arguments, '') + '</div>'; }
+  function draw() {
+    if (!el) return; urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = [];
+    var t = { list: '🪪 شناختی کارڈ', edit: '🪪 کارڈ', crop: '✂️ کونے ملائیں', print: '🖨️ کارڈ پرنٹ' }[V], h = '';
+    if (V === 'list') h = list(); else if (V === 'edit') h = edit(); else if (V === 'crop') h = cropH(); else h = printH();
+    el.innerHTML = '<div style="flex:0 0 auto;display:flex;align-items:center;gap:8px;background:#1e3a8a;color:#fff;padding:6px 10px"><button class="pmB sm gry" data-id="up">→ واپس</button><b style="font-size:18px">' + t + '</b></div><div id="idB" style="flex:1 1 auto;min-height:0;overflow:auto;padding:8px;background:#f3f5fb">' + h + '</div>';
+    if (V === 'crop') cropInit();
+  }
+  function thumb(bl, t) { return '<div style="flex:1 1 0;min-width:0;text-align:center">' + (bl ? '<img src="' + url(bl) + '" alt="" style="display:block;width:100%;border-radius:4%;border:1px solid #cbd5e1">' : '<div style="aspect-ratio:1.586;border:2px dashed #94a3b8;border-radius:8px;display:flex;align-items:center;justify-content:center">' + t + '</div>') + '<small>' + t + '</small></div>'; }
+  /* مالک کا حکم: «حلوہ ملائی کی طرح آسان» — سامنے صرف ایک ایک بڑا بٹن، باقی سب «⋯ مزید» میں */
+  function list() {
+    return row(b('new', '➕ نیا کارڈ ڈالیں', 'blue')) +
+      (C.map(function (c) { return '<div class="pmCard"><b style="font-size:18px">' + esc(c.n) + '</b><div style="display:flex;gap:8px">' + thumb(c.f, 'فرنٹ') + thumb(c.b, 'بیک') + '</div>' + row(b('p1', '🖨️ پرنٹ نکالیں', 'grn', c.id)) + '<details><summary>⋯ مزید</summary>' + row(b('shr', '📤 تصویریں بھیجیں', 'gry', c.id), b('ed', '✏️ بدلیں', 'gry', c.id), b('rm', '🗑️ ہٹائیں', 'gry', c.id)) + '</details></div>'; }).join('') || '<div class="pmCard pmEmpty">ابھی کوئی کارڈ نہیں — اوپر نیلا بٹن دبائیں۔</div>') +
+      (C.length > 1 ? row(b('pall', '🖨️ سب کے کارڈ ایک ہی ورق پر', 'blue')) : '') +
+      '<div class="pmM">🔒 کارڈ صرف اسی فون میں ہیں، انٹرنیٹ پر نہیں جاتے۔</div>' +
+      '<details><summary>💾 بیک اپ (نیا فون لیں تو)</summary><div class="pmM">فون بدلنے یا ایپ کا ڈیٹا صاف ہونے پر کارڈ چلے جاتے ہیں، اس لیے فائل رکھ لیں۔ اس میں کارڈوں کی تصویریں ہیں — کسی اور کو نہ بھیجیں۔</div>' + row(C.length ? b('bk', '⬇️ بیک اپ فائل', 'gry') : '', '<label class="pmB gry" style="text-align:center;line-height:40px">⬆️ بیک اپ واپس<input type="file" data-f="rs" accept=".json,application/json" hidden></label>') + '</details>';
+  }
+  function src(k, t) {
+    var i = '<label class="pmB blue" style="text-align:center;line-height:40px">';
+    return '<div class="pmCard"><b>' + t + '</b><div style="display:flex;max-width:340px;margin:auto">' + thumb(E[k], E[k] ? '✅' : '🪪') + '</div>' + row(i + '📷 کیمرہ<input type="file" data-f="' + k + '" accept="image/*" capture="environment" hidden></label>', i + '🖼️ گیلری<input type="file" data-f="' + k + '" accept="image/*" hidden></label>') + '</div>';
+  }
+  function edit() {
+    if (E.wiz) {   // نیا کارڈ: ایک وقت میں ایک ہی کام
+      if (!E.n) return '<div class="pmCard"><b style="font-size:19px">1️⃣ کس کا کارڈ ہے؟</b><div class="pmRow">' + ['میرا کارڈ', 'بیگم', 'بیٹا', 'بیٹی', 'والد', 'والدہ'].map(function (n) { return b('wn', n, 'blue', n); }).join('') + '</div><input class="pmIn" id="idN" maxlength="50" placeholder="یا نام لکھیں">' + row(b('wn', 'آگے ←', 'grn', '')) + '</div>';
+      return '<div class="pmNote ok"><b>' + esc(E.n) + '</b></div>' + (!E.f ? src('f', '2️⃣ سامنے والی طرف (فرنٹ)') : src('b', '3️⃣ پچھلی طرف (بیک)')) + '<div class="pmM">کارڈ گہرے رنگ کی میز یا کپڑے پر رکھ کر اوپر سے تصویر لیں۔</div>';
+    }
+    return '<div class="pmCard"><b>کس کا کارڈ ہے؟</b><input class="pmIn" id="idN" maxlength="50" placeholder="نام" value="' + esc(E.n) + '"><div class="pmChips">' + ['میرا کارڈ', 'بیگم', 'بیٹا', 'بیٹی', 'والد', 'والدہ'].map(function (n) { return '<button class="pmChip" data-id="nm" data-v="' + n + '">' + n + '</button>'; }).join('') + '</div></div>' +
+      src('f', 'فرنٹ') + src('b', 'بیک') + row(b('save', '✅ محفوظ کریں', 'grn')) + '<div class="pmM">کارڈ گہرے رنگ کی سطح پر رکھ کر، روشنی میں، اوپر سے سیدھی تصویر لیں۔</div>';
+  }
+  /* ───── کونے ───── */
+  function cropH() { return '<div class="pmNote ' + (X.auto ? 'ok">✅ کارڈ مل گیا — سبز لکیر کارڈ پر ٹھیک ہے تو «ٹھیک ہے» دبائیں۔' : 'warn">چاروں گول نشان انگلی سے کارڈ کے کونوں پر لے جائیں۔') + '</div><canvas id="idC" style="display:block;margin:0 auto;touch-action:none;max-width:100%"></canvas>' + row(b('cok', '✅ ٹھیک ہے', 'grn')) + row(b('rot', '↻ کارڈ گھمائیں', 'gry')); }
+  /* کارڈ خود ڈھونڈنا: کنارے کے رنگ سے مختلف سب سے بڑا ٹکڑا ← اس کے چار کونے؛ شک ہو تو null (مالک خود رکھیں) */
+  function detect(c) {
+    var s = 320 / Math.max(c.width, c.height), w = Math.round(c.width * s), h = Math.round(c.height * s), k = canvas(w, h), x = k.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, w, h);
+    var d = x.getImageData(0, 0, w, h).data, R = [[], [], []], i, j, y, z, n = w * h, M = new Uint8Array(n);
+    for (y = 0; y < h; y++) for (j = 0; j < w; j++) if (y < 4 || j < 4 || y >= h - 4 || j >= w - 4) for (z = 0; z < 3; z++) R[z].push(d[(y * w + j) * 4 + z]);
+    var bg = R.map(function (a) { a.sort(function (p, q) { return p - q; }); return a[a.length >> 1]; }), sp = Math.max.apply(null, R.map(function (a) { return a[a.length * .9 | 0] - a[a.length * .1 | 0]; })), th = Math.max(36, sp * .9);
+    for (i = 0; i < n; i++) M[i] = Math.abs(d[i * 4] - bg[0]) + Math.abs(d[i * 4 + 1] - bg[1]) + Math.abs(d[i * 4 + 2] - bg[2]) > th * 1.5 ? 1 : 0;
+    var best = null, st = new Int32Array(n);
+    for (i = 0; i < n; i++) if (M[i] === 1) {
+      var top = 0, a = 0, e = [1e9, 0, -1e9, 0, -1e9, 0, 1e9, 0]; st[top++] = i; M[i] = 2;
+      while (top) { var q = st[--top], X0 = q % w, Y0 = q / w | 0, p = X0 + Y0, m = X0 - Y0; a++; if (p < e[0]) { e[0] = p; e[1] = q; } if (m > e[2]) { e[2] = m; e[3] = q; } if (p > e[4]) { e[4] = p; e[5] = q; } if (m < e[6]) { e[6] = m; e[7] = q; }
+        if (X0 > 0 && M[q - 1] === 1) { M[q - 1] = 2; st[top++] = q - 1; } if (X0 < w - 1 && M[q + 1] === 1) { M[q + 1] = 2; st[top++] = q + 1; } if (Y0 > 0 && M[q - w] === 1) { M[q - w] = 2; st[top++] = q - w; } if (Y0 < h - 1 && M[q + w] === 1) { M[q + w] = 2; st[top++] = q + w; } }
+      if (!best || a > best.a) best = { a: a, e: e };
+    }
+    if (!best || best.a < n * .1) return null;
+    var P4 = [1, 3, 5, 7].map(function (o) { var q = best.e[o]; return { x: q % w + (o === 3 || o === 5 ? 1 : 0), y: (q / w | 0) + (o >= 5 ? 1 : 0) }; }), L = function (u, v) { return Math.hypot(P4[u].x - P4[v].x, P4[u].y - P4[v].y); }, W4 = (L(0, 1) + L(3, 2)) / 2, H4 = (L(0, 3) + L(1, 2)) / 2, ra = W4 / H4, ar = 0;
+    P4.forEach(function (p, u) { var v = P4[(u + 1) % 4]; ar += p.x * v.y - v.x * p.y; }); ar /= 2;
+    if (Math.max(ra, 1 / ra) < 1.25 || Math.max(ra, 1 / ra) > 2.05 || ar < n * .12 || ar > n * .97 || best.a < ar * .6 || best.a > ar * 1.15) return null;
+    /* گول کونے: کونا ذرا باہر */
+    var cx = 0, cy = 0; P4.forEach(function (p) { cx += p.x / 4; cy += p.y / 4; });
+    return { tall: ra < 1, p: P4.map(function (p) { return { x: Math.max(0, Math.min(c.width, (p.x + (p.x - cx) * .002) / s)), y: Math.max(0, Math.min(c.height, (p.y + (p.y - cy) * .002) / s)) }; }) };
+  }
+  function turn(c0) { var c = canvas(c0.height, c0.width), x = c.getContext('2d', { willReadFrequently: true }); x.translate(c.width, 0); x.rotate(Math.PI / 2); x.drawImage(c0, 0, 0); return c; }
+  function setX(k, c) { var a = detect(c); if (a && a.tall) { c = turn(c); a = detect(c); } X = { k: k, c: c, p: a ? a.p : corners(c), auto: !!a, tidy: true }; }
+  function corners(c) { var w = c.width, h = c.height, cw = Math.min(w * .84, h * .84 * CW / CH), ch = cw * CH / CW, x = (w - cw) / 2, y = (h - ch) / 2; return [{ x: x, y: y }, { x: x + cw, y: y }, { x: x + cw, y: y + ch }, { x: x, y: y + ch }]; }
+  function cropInit() {
+    var cv = $('#idC'), B = $('#idB'), dpr = Math.min(3, window.devicePixelRatio || 1), s = Math.min((B.clientWidth - 16) / X.c.width, Math.max(240, B.clientHeight - 215) / X.c.height), w = X.c.width * s, h = X.c.height * s, x = cv.getContext('2d'), at = -1, dx = 0, dy = 0;
+    cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    function paint() {
+      x.setTransform(dpr, 0, 0, dpr, 0, 0); x.drawImage(X.c, 0, 0, w, h);
+      x.beginPath(); X.p.forEach(function (p, i) { x[i ? 'lineTo' : 'moveTo'](p.x * s, p.y * s); }); x.closePath(); x.lineWidth = 2; x.strokeStyle = '#22c55e'; x.stroke();
+      X.p.forEach(function (p, i) { x.beginPath(); x.arc(p.x * s, p.y * s, 13, 0, 7); x.fillStyle = i === at ? 'rgba(220,38,38,.35)' : 'rgba(34,197,94,.35)'; x.fill(); x.strokeStyle = '#fff'; x.stroke(); });
+      if (at >= 0) {   // انگلی کے نیچے والا کونا بڑا کر کے دوسری طرف
+        var p = X.p[at], R = 52, lx = p.x * s < w / 2 ? w - R - 6 : R + 6, ly = R + 6, z = s * 3, q = R / z; if (h < 2 * R) return;
+        x.save(); x.beginPath(); x.arc(lx, ly, R, 0, 7); x.fillStyle = '#000'; x.fill(); x.clip(); x.drawImage(X.c, p.x - q, p.y - q, 2 * q, 2 * q, lx - R, ly - R, 2 * R, 2 * R); x.strokeStyle = '#dc2626'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(lx - R, ly); x.lineTo(lx + R, ly); x.moveTo(lx, ly - R); x.lineTo(lx, ly + R); x.stroke(); x.restore(); x.beginPath(); x.arc(lx, ly, R, 0, 7); x.strokeStyle = '#fff'; x.stroke();
+      }
+    }
+    function pos(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / s, y: (e.clientY - r.top) / s }; }
+    cv.onpointerdown = function (e) { var q = pos(e), best = 1e9; X.p.forEach(function (p, i) { var d = Math.hypot(p.x - q.x, p.y - q.y); if (d < best) { best = d; at = i; } }); if (best * s > 70) { at = -1; return; } dx = X.p[at].x - q.x; dy = X.p[at].y - q.y; try { cv.setPointerCapture(e.pointerId); } catch (z) {} paint(); };
+    cv.onpointermove = function (e) { if (at < 0) return; var q = pos(e); X.p[at] = { x: Math.max(0, Math.min(X.c.width, q.x + dx)), y: Math.max(0, Math.min(X.c.height, q.y + dy)) }; paint(); };
+    cv.onpointerup = cv.onpointercancel = function () { at = -1; paint(); };
+    paint();
+  }
+  function convex(p) { var s = 0; for (var i = 0; i < 4; i++) { var a = p[i], c = p[(i + 1) % 4], d = p[(i + 2) % 4], z = (c.x - a.x) * (d.y - c.y) - (c.y - a.y) * (d.x - c.x); if (z <= 0) return false; s += z; } return s > 4000; }
+  function picked(k, f) {
+    pic(f).then(function (i) { var s = Math.min(1, 2800 / Math.max(i.naturalWidth, i.naturalHeight)), c = canvas(i.naturalWidth * s, i.naturalHeight * s); c.getContext('2d', { willReadFrequently: true }).drawImage(i, 0, 0, c.width, c.height); if (!E) return; setX(k, c); V = 'crop'; draw(); }).catch(function (e) { toast('⚠️ ' + e.message); });
+  }
+  /* ───── پرنٹ ───── */
+  function off() { try { var o = JSON.parse(localStorage.getItem(OFK)) || {}; return { x: +o.x || 0, y: +o.y || 0 }; } catch (e) { return { x: 0, y: 0 }; } }
+  function slots(m) { return m === 'side' || m === '4' ? 4 : 8; }
+  function chosen() { return C.filter(function (c) { return P.ids[c.id]; }); }
+  function printH() {
+    var o = off(), dup = P.m !== 'side', L = chosen(), n = slots(P.m);
+    var more = '<details class="pmCard"' + (P.more ? ' open' : '') + '><summary data-id="mr">⚙️ مزید — تعداد، کس کس کا، ایک طرف پرنٹ</summary>' +
+      (C.length > 1 ? '<b>کس کس کا؟</b><div class="pmChips">' + C.map(function (c) { return '<button class="pmChip' + (P.ids[c.id] ? ' on' : '') + '" data-id="who" data-v="' + esc(c.id) + '">' + esc(c.n) + '</button>'; }).join('') + '</div>' : '') + (L.length > n ? '<div class="pmM">⚠️ ایک ورق پر صرف پہلے ' + n + ' لوگ آئیں گے</div>' : '') +
+      '<b>کتنے کارڈ؟</b>' + row(b('pm', '8 — دونوں طرف', P.m === '8' ? 'blue' : 'gry', '8'), b('pm', '4 — دونوں طرف', P.m === '4' ? 'blue' : 'gry', '4'), b('pm', '4 — ایک ہی طرف، فرنٹ کے ساتھ بیک', P.m === 'side' ? 'blue' : 'gry', 'side')) +
+      '<b>کارڈ پر ہلکی تحریر (مرضی ہو تو)</b><input class="pmIn" id="idT" maxlength="60" placeholder="مثلاً: صرف سم کے لیے" value="' + esc(P.note) + '">' + row(b('note', 'لگائیں', 'gry')) +
+      (dup ? '<b>بیک ذرا سرکی ہوئی چھپے تو</b><div class="pmM">دائیں ' + o.x + ' · نیچے ' + o.y + ' ملی میٹر</div>' + row(b('of', '→ دائیں', 'gry', 'x+'), b('of', '← بائیں', 'gry', 'x-'), b('of', '↑ اوپر', 'gry', 'y-'), b('of', '↓ نیچے', 'gry', 'y+')) : '') + '</details>';
+    return (!L.length ? '<div class="pmNote warn">نیچے «مزید» سے نام چنیں</div>' : busy || !P.r ? '<div class="pmNote">⏳ صفحہ بن رہا ہے…</div>' :
+      '<div class="pmCard"><b>✅ ' + n + ' کارڈ تیار</b>' + row(b('send', '📤 واٹس ایپ پر بھیجیں', 'grn'), b('sv', '⬇️ فون میں محفوظ', 'gry')) +
+      '<div class="pmNote warn">پرنٹ والے کو کہیں: «' + (dup ? 'ورق کے <b>دونوں طرف</b>، ' : '') + '<b>A4</b>، <b>اصل سائز</b>»<br><small dir="ltr">Actual size 100%' + (dup ? ' · Flip on long edge' : '') + '</small></div>' +
+      P.r.pg.map(function (x, i) { return '<b>' + (dup ? (i ? 'پچھلی طرف' : 'اگلی طرف') : 'صفحہ') + '</b><div dir="ltr" style="overflow:auto;border:1px solid #cbd5e1;background:#fff"><img src="' + url(x) + '" alt="" style="display:block;' + (P.real ? 'max-width:none;width:' + Math.round(PW * (opt.mm ? opt.mm() : 6.3)) + 'px' : 'width:100%') + '"></div>'; }).join('') + row(b('real', P.real ? '📄 پورا صفحہ دیکھیں' : '📏 اصل سائز میں دیکھیں', 'gry', P.real ? '' : '1')) + '</div>') + more;
+  }
+  function page(items, K, dx, dy, ticks, note) {
+    var cv = canvas(PW * K, PH * K), x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.imageSmoothingQuality = 'high';
+    items.forEach(function (it) {
+      var X0 = (it.x + dx) * K, Y0 = (it.y + dy) * K, w = CW * K, h = CH * K, r = 3.18 * K;
+      x.save(); x.beginPath(); x.roundRect(X0, Y0, w, h, r); x.clip(); x.drawImage(it.i, X0, Y0, w, h);
+      if (note) { x.translate(X0 + w / 2, Y0 + h / 2); x.rotate(-.42); x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = /[\u0600-\u06ff]/.test(note) ? 'rtl' : 'ltr'; var f = 6 * K; x.font = '700 ' + f + 'px Arial, sans-serif'; f = Math.min(f, f * w * .85 / x.measureText(note).width); x.font = '700 ' + f + 'px Arial, sans-serif'; x.fillStyle = 'rgba(190,20,20,.42)'; x.fillText(note, 0, 0); }
+      x.restore(); x.strokeStyle = '#9ca3af'; x.lineWidth = .12 * K; x.beginPath(); x.roundRect(X0, Y0, w, h, r); x.stroke();
+      if (ticks) { x.strokeStyle = '#000'; x.beginPath(); [[X0, -1], [X0 + w, 1]].forEach(function (a) { [[Y0, -1], [Y0 + h, 1]].forEach(function (c) { x.moveTo(a[0] + a[1] * .7 * K, c[0]); x.lineTo(a[0] + a[1] * 2.4 * K, c[0]); x.moveTo(a[0], c[0] + c[1] * .7 * K); x.lineTo(a[0], c[0] + c[1] * 2.4 * K); }); }); x.stroke(); }
+    });
+    return cv;
+  }
+  function pocket() { return new Promise(function (ok, no) { if (window.PBTPocket && window.PBTPocket.pdf) return ok(); var s = document.createElement('script'); s.src = 'pocket.js'; s.onload = ok; s.onerror = function () { s.remove(); no(new Error('انٹرنیٹ دیکھیں')); }; document.head.appendChild(s); }); }
+  var job = 0;
+  function build() {
+    var L = chosen(), me = ++job, pm = P, n = slots(P.m); P.r = null; if (!L.length) { busy = false; draw(); return; }
+    busy = true; draw(); L = L.slice(0, n);
+    pocket().then(function () { return Promise.all(L.map(function (c) { return Promise.all([pic(c.f), pic(c.b)]); })); }).then(async function (im) {
+      var x0 = (PW - 2 * CW - GAP) / 2, y0 = (PH - 4 * CH - 3 * GAP) / 2, at = function (r, c) { return { x: x0 + c * (CW + GAP), y: y0 + r * (CH + GAP) }; }, A = [], B = [], K = 400 / 25.4, o = off(), i, f, k;
+      for (i = 0; i < n; i++) {
+        k = im[Math.floor(i * im.length / n)];
+        if (pm.m === 'side') { f = at(i, 0); f.i = k[0]; A.push(f); f = at(i, 1); f.i = k[1]; A.push(f); }
+        else { f = at(i >> 1, i & 1); f.i = k[0]; A.push(f); f = at(i >> 1, 1 - (i & 1)); f.i = k[1]; B.push(f); }   // لمبے کنارے سے پلٹنے پر کالم الٹ جاتے ہیں
+      }
+      var out = [], pg = [], sets = B.length ? [[A, 0, 0, true], [B, o.x, o.y, false]] : [[A, 0, 0, true]];
+      for (i = 0; i < sets.length; i++) { var s = sets[i], cv = page(s[0], K, s[1], s[2], s[3], pm.note); out.push(window.PBTPocket.jpg(cv)); pg.push(new Blob([out[i].d], { type: 'image/jpeg' })); cv.width = cv.height = 1; await new Promise(function (r) { setTimeout(r); }); }
+      if (me !== job || P !== pm) return; pm.r = { blob: window.PBTPocket.pdf(out), pg: pg };
+    }).catch(function (e) { if (me === job) toast('⚠️ صفحہ نہیں بنا — ' + (e && e.message || e)); }).then(function () { if (me !== job) return; busy = false; if (V === 'print') { var t = $('#idB').scrollTop; draw(); $('#idB').scrollTop = t; } });
+  }
+  function save(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000); toast('✅ محفوظ — Downloads میں'); }
+  function share(files) { if (navigator.canShare && navigator.canShare({ files: files })) navigator.share({ files: files }).catch(function (e) { if (!e || e.name !== 'AbortError') files.forEach(function (f) { save(f, f.name); }); }); else files.forEach(function (f) { save(f, f.name); }); }
+  function day() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function by(id) { return C.filter(function (c) { return c.id === id; })[0]; }
+  function goPrint(ids) { P = { ids: {}, m: '8', note: '', real: false, r: null }; ids.forEach(function (i) { P.ids[i] = 1; }); V = 'print'; build(); }
+  function b64(bl) { return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; r.readAsDataURL(bl); }); }
+  function unb64(s) { if (!/^data:image\/jpeg;base64,/.test(s)) throw new Error('فائل خراب ہے'); var t = atob(s.split(',')[1]), u = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return new Blob([u], { type: 'image/jpeg' }); }
+  function restore(f) {
+    f.text().then(function (t) { var o; try { o = JSON.parse(t); } catch (e) {} if (!o || o.app !== 'pbthd-idcards' || !Array.isArray(o.cards)) throw new Error('یہ کارڈوں کی بیک اپ فائل نہیں'); return o.cards.map(function (c) { return { id: String(c.id), n: String(c.n || '').slice(0, 50), t: +c.t || Date.now(), f: unb64(c.f), b: unb64(c.b) }; }); })
+      .then(function (l) { var nw = l.filter(function (c) { return !by(c.id); }); return Promise.all(nw.map(put)).then(load).then(function () { toast('✅ ' + nw.length + ' کارڈ واپس آ گئے'); draw(); }); }).catch(function (e) { toast('⚠️ ' + (e && e.message || 'فائل نہیں کھلی')); });
+  }
+  function nameIn() { var i = $('#idN'); if (i && E) E.n = i.value.trim(); }
+  var A = {
+    up: function () { up(); },
+    'new': function () { E = { id: 'c' + Date.now().toString(36), n: '', t: Date.now(), wiz: 1 }; V = 'edit'; draw(); },
+    ed: function (v) { E = Object.assign({}, by(v)); V = 'edit'; draw(); },
+    wn: function (v) { E.n = v || $('#idN').value.trim(); if (!E.n) return toast('نام لکھیں یا اوپر سے چنیں'); draw(); },
+    nm: function (v) { $('#idN').value = v; },
+    rm: function (v) { var c = by(v); if (c && confirm('«' + c.n + '» کا کارڈ اس فون سے ہٹا دیں؟ واپس نہیں آئے گا۔')) tx('readwrite', function (s) { return s.delete(v); }).then(load).then(draw).catch(function () { toast('⚠️ نہیں ہٹا'); }); },
+    save: function () { if ($('#idN')) nameIn(); if (!E.n) return toast('پہلے نام لکھیں'); if (!E.f || !E.b) return toast('فرنٹ اور بیک دونوں تصویریں ڈالیں'); put(E).then(load).then(function () { E = null; V = 'list'; draw(); toast('✅ کارڈ محفوظ'); try { navigator.storage.persist(); } catch (e) {} }).catch(function () { toast('⚠️ محفوظ نہیں ہوا — فون میں جگہ دیکھیں'); }); },
+    rot: function () { var c = X.c, H = c.height; X.p = X.p.map(function (p) { return { x: H - p.y, y: p.x }; }); X.p.unshift(X.p.pop()); X.c = turn(c); draw(); },
+    cok: function (v, t) { if (!convex(X.p)) return toast('⚠️ کونے ترتیب سے کارڈ کے کونوں پر رکھیں'); t.disabled = true; t.textContent = '⏳'; var x = X; setTimeout(function () { var c; Promise.resolve().then(function () { c = warp(x.c, x.p, x.tidy); return toBlob(c, .93); }).then(function (bl) { if (X !== x || !E) return; E[x.k] = bl; X = null; V = 'edit'; if (E.wiz && E.f && E.b) { delete E.wiz; A.save(); } else draw(); }).catch(function (e) { toast('⚠️ ' + (e && e.message || e)); draw(); }); }, 40); },
+    mr: function () { P.more = !P.more; },
+    p1: function (v) { goPrint([v]); }, pall: function () { goPrint(C.map(function (c) { return c.id; })); },
+    who: function (v) { if (P.ids[v]) delete P.ids[v]; else P.ids[v] = 1; build(); }, pm: function (v) { P.m = v; build(); },
+    note: function () { P.note = $('#idT').value.trim(); build(); }, real: function (v) { P.real = !!v; draw(); },
+    of: function (v) { var o = off(), k = v.charAt(0); o[k] = Math.max(-5, Math.min(5, o[k] + (v.charAt(1) === '+' ? .5 : -.5))); localStorage.setItem(OFK, JSON.stringify(o)); build(); },
+    send: function () { if (P.r) share([new File([P.r.blob], 'ID-Card-A4-' + day() + '.pdf', { type: 'application/pdf' })]); }, sv: function () { if (P.r) save(P.r.blob, 'ID-Card-A4-' + day() + '.pdf'); },
+    shr: function (v) { var c = by(v); share([new File([c.f], 'ID-front.jpg', { type: 'image/jpeg' }), new File([c.b], 'ID-back.jpg', { type: 'image/jpeg' })]); },
+    bk: function () { Promise.all(C.map(function (c) { return Promise.all([b64(c.f), b64(c.b)]).then(function (z) { return { id: c.id, n: c.n, t: c.t, f: z[0], b: z[1] }; }); })).then(function (l) { save(new Blob([JSON.stringify({ app: 'pbthd-idcards', v: 1, cards: l })], { type: 'application/json' }), 'ID-Cards-Backup-' + day() + '.json'); }).catch(function () { toast('⚠️ بیک اپ نہیں بنا'); }); }
+  };
+  function up() {
+    if (!el) return false;
+    if (V === 'crop') { X = null; V = 'edit'; } else if (V === 'edit' && E.wiz && (E.n || E.f)) { if (E.f) delete E.f; else E.n = ''; } else if (V === 'edit') { E = null; V = 'list'; } else if (V === 'print') { job++; busy = false; P = null; V = 'list'; } else { close(); return true; }
+    draw(); return true;
+  }
+  function close() { job++; busy = false; urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; if (el) el.remove(); el = null; E = X = P = null; C = []; }
+  function open(host, o) {
+    close(); opt = o || {}; V = 'list'; el = document.createElement('div'); el.id = 'pmIdc'; el.style.cssText = 'position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;background:#f3f5fb'; host.appendChild(el);
+    el.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-id]'); if (t && A[t.getAttribute('data-id')]) A[t.getAttribute('data-id')](t.getAttribute('data-v'), t); });
+    el.addEventListener('change', function (e) { var k = e.target.getAttribute('data-f'), f = e.target.files && e.target.files[0]; if (!k || !f) return; nameIn(); if (k === 'rs') restore(f); else picked(k, f); });
+    load().then(draw).catch(function () { draw(); toast('⚠️ فون کا ذخیرہ نہیں کھلا'); });
+  }
+  window.PBTId = { open: open, up: up, close: close };
+})();

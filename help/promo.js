@@ -597,6 +597,11 @@
     e.innerHTML = h;
     var r = $('#pmPvR'); if (r) r.oninput = function () { PV.v = +r.value; $('#pmPvC').style.width = 53.98 * PV.v + 'px'; };
   }
+  /* 🪪 HD#500: شناختی کارڈ — سب کچھ help/idcard.js میں */
+  function idcOpen() {
+    new Promise(function (res, rej) { if (window.PBTId) return res(); var s = document.createElement('script'); s.src = 'idcard.js'; s.onload = res; s.onerror = function () { s.remove(); rej(); }; document.head.appendChild(s); })
+      .then(function () { if (root) window.PBTId.open(root, { toast: toast, mm: pvMM }); }).catch(function () { toast('⚠️ نہیں کھلا — انٹرنیٹ دیکھیں'); });
+  }
   function pktName() { return 'Contacts-' + dayKey(Date.now()) + '.pdf'; }
   function pktSave() { if (!PKT) return; var a = document.createElement('a'); a.href = URL.createObjectURL(PKT.blob); a.download = pktName(); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000); toast('✅ PDF محفوظ — Downloads میں'); }
   function pktShare() {
@@ -926,12 +931,13 @@
     tab(typeof v === 'string' && /^[casmgr]$/.test(v) ? v : 'a');   /* HD#495: ہمیشہ پہلے ایپس کے آئیکن */
   }
   function close(fromPop) {
-    stopTick(); PV = null; if (root) { root.remove(); root = null; }
+    stopTick(); PV = null; if (window.PBTId) window.PBTId.close(); if (root) { root.remove(); root = null; }
     if (!fromPop && S.hist) { S.hist = false; try { history.back(); } catch (e) {} }
     S.hist = false;
   }
   /* HD#495: «واپس» ایک قدم پیچھے — شیٹ ← چیز ← ایپ ← سب ایپس ← پھر Promo بند */
   function up() {
+    if (window.PBTId && window.PBTId.up()) return true;   /* HD#500 */
     if (PV) { if (PV.cal) { PV.cal = 0; pvDraw(); } else pvClose(); return true; }   /* HD#499 */
     if ($('#pmSheet')) { closeSheet(); return true; }
     if (S.tab === 'a' && S.adEdit !== null) { H.acancel(); return true; }
@@ -963,6 +969,7 @@
       return '<button class="pmChip' + (S.f === x[0] ? ' on' : '') + '" data-pm="f" data-v="' + x[0] + '">' + x[1] + '</button>';
     }).join('');
     b.innerHTML =
+      '<div class="pmCard"><b>🪪 شناختی کارڈ</b><div class="pmRow"><button class="pmB blue" data-pm="idc">کارڈ کھولیں — اپنا، بیگم، بچے</button></div></div>' +
       '<div class="pmCard"><div class="pmStat">📇 کل <b>' + (tot - gone) + '</b> · 📤 بھیجے گئے <b>' + sent + '</b> · 🚫 نہ بھیجیں <b>' + no + '</b></div>' +
       '<div class="pmRow"><button class="pmB blue" data-pm="vcf">📁 VCF / کال لاگ فائل</button>' + (canPick() ? '<button class="pmB" data-pm="pick">📱 فون سے چنیں</button>' : '') + '</div>' +
       '<div class="pmRow"><button class="pmB gry" data-pm="bk">⬇️ بیک اپ فائل</button><button class="pmB gry" data-pm="rs">⬆️ بیک اپ واپس</button></div>' +
@@ -1424,7 +1431,7 @@
     tab: function (t) { S.back = ''; S.np = null; S.one = ''; S.tx1 = 0; if (t.getAttribute('data-v') === 'a') { S.av = ''; S.avk = ''; S.adEdit = null; } tab(t.getAttribute('data-v')); },
     vcf: function () { var i = $('#pmVcf'); if (i) { i.value = ''; i.click(); } },
     pick: pickPhone,
-    pbsync: syncPick, pkt: function (t) { pktMake(+t.getAttribute('data-v')); }, pvopen: function () { if (PKT) { PV = { i: 0, m: 'real', cal: 0 }; pvDraw(); } }, pvx: pvClose, pvpg: function (t) { PV.i = +t.getAttribute('data-v'); PV.cal = 0; pvDraw(); }, pvm: function (t) { PV.m = t.getAttribute('data-v'); PV.cal = 0; pvDraw(); }, pvn: function (t) { var n = +t.getAttribute('data-v'); if (n !== PKN) { PV.cal = 0; pktMake(n); } },
+    pbsync: syncPick, pkt: function (t) { pktMake(+t.getAttribute('data-v')); }, idc: idcOpen, pvopen: function () { if (PKT) { PV = { i: 0, m: 'real', cal: 0 }; pvDraw(); } }, pvx: pvClose, pvpg: function (t) { PV.i = +t.getAttribute('data-v'); PV.cal = 0; pvDraw(); }, pvm: function (t) { PV.m = t.getAttribute('data-v'); PV.cal = 0; pvDraw(); }, pvn: function (t) { var n = +t.getAttribute('data-v'); if (n !== PKN) { PV.cal = 0; pktMake(n); } },
     pvcal: function () { PV.cal = 1; PV.v = pvMM(); pvDraw(); }, pvok: function () { D.g.mm = PV.v; saveG(); PV.cal = 0; pvDraw(); toast('✅ ناپ محفوظ — اب پری ویو کاغذ جتنا ہے'); }, pktask: function () { PKQ = !PKQ; pktDraw(); }, pktland: function () { D.g.noLand = D.g.noLand ? 0 : 1; saveG(); PKT = null; pktDraw(); }, pktsv: pktSave, pktsh: pktShare,
     paste: function () {
       var el = $('#pmPaste'), l = el ? parseNums(el.value, 'نمبر') : []; if (!l.length) { toast('⚠️ کوئی نمبر نہیں ملا'); return; }

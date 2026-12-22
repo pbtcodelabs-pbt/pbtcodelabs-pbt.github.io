@@ -90,5 +90,5 @@
     }
     return { blob: pdf(ims), urls: urls, big: big, n: L.length, cols: pl.c, pages: tot, pt: pl.f * 72 / 25.4 };
   }
-  window.PBTPocket = { make: make, num: num };
+  window.PBTPocket = { make: make, num: num, pdf: pdf, jpg: jpg };
 })();
