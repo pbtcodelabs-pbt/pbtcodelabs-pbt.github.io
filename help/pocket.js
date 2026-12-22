@@ -1,4 +1,4 @@
-/* 🖨️ HD#496 (مالک کا حکم، 22 دسمبر 2026، #853): «جیبی لسٹ» — Promo ← کنٹیکٹس کی PDF: A4 کا ایک ورق (دو صفحے)، سادہ سیاہ سفید Arial، «0300 1234 567»۔
+/* 🖨️ HD#496 (مالک کا حکم، 22 دسمبر 2026، #853): «جیبی لسٹ» — Promo ← کنٹیکٹس کی PDF: A4 کا ایک ورق (دو صفحے)، سادہ سیاہ سفید Arial، «0300 67 93 693»۔
    سب کچھ اسی فون میں بنتا ہے — کوئی نام / نمبر باہر نہیں جاتا۔ Android میں Arial نہیں ہوتا، اس لیے اسی ناپ کا Arimo (fonts/arimo-*.woff2، OFL) — انگریزی نام اور ہندسے؛ اردو نام فون کے خط میں۔
    PBTPocket.make(list, pages) → { blob, urls, n, cols, pt } */
 (function () {
@@ -10,13 +10,13 @@
   }
   var A2 = /^(2[1245]|4[0-9]|5[1-35-7]|6[1-8]|7[14]|8[16]|91)/;   // دو ہندسوں والے شہر کے کوڈ (042…)، باقی تین والے (0544…)
   function num(p) {
-    if (/^923\d{9}$/.test(p)) return '0' + p.slice(2, 5) + ' ' + p.slice(5, 9) + ' ' + p.slice(9);
-    if (/^92\d{9,11}$/.test(p)) { var d = p.slice(2), k = A2.test(d) ? 2 : 3, r = d.slice(k); return '0' + d.slice(0, k) + ' ' + (r.length === 9 ? r.slice(0, 3) + ' ' + r.slice(3, 6) + ' ' + r.slice(6) : r.slice(0, r.length - 4) + ' ' + r.slice(-4)); }
+    if (/^923\d{9}$/.test(p)) return '0' + p.slice(2, 5) + ' ' + p.slice(5, 7) + ' ' + p.slice(7, 9) + ' ' + p.slice(9);   // مالک کا پکا انداز (HD#499): 0300 67 93 693
+    if (/^92\d{9,11}$/.test(p)) { var d = p.slice(2), k = A2.test(d) ? 2 : 3, r = d.slice(k); return '0' + d.slice(0, k) + ' ' + (r.length === 9 ? r.slice(0, 3) + ' ' + r.slice(3, 6) + ' ' + r.slice(6) : r.slice(0, 2) + ' ' + r.slice(2, 4) + ' ' + r.slice(4)); }
     return '+' + p;
   }
   function clean(s) { try { s = String(s || '').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, ''); } catch (e) {} return s.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim(); }
   /* ناپ ملی میٹر میں؛ وہی کالم چنے جن میں حروف سب سے بڑے آئیں۔ HD#498: ہر کنٹیکٹ اپنے ڈبے میں (نام | نمبر)، باریک لائنیں، باہر گول کونوں والا بارڈر، اوپر کونے میں پرنٹ کی تاریخ */
-  var PW = 210, PH = 297, M = 6, TOP = 6, PAD = .7, NUMW = 6.75, NAMEW = 7.6;   // NUMW / NAMEW = حرف کی اونچائی کے حساب سے چوڑائی (em)
+  var PW = 210, PH = 297, M = 6, TOP = 6, PAD = .7, NUMW = 7.05, NAMEW = 7.6;   // NUMW / NAMEW = حرف کی اونچائی کے حساب سے چوڑائی (em)
   function plan(n, pages) {
     var best = null;
     for (var c = 2; c <= 9; c++) {
@@ -79,15 +79,16 @@
     if (!L.length) throw new Error('empty');
     var co = new Intl.Collator('en', { sensitivity: 'base', numeric: true }), rk = function (o) { return o.n === '—' ? 3 : /^[a-z]/i.test(o.n) ? 0 : /^[\u0600-\u06ff]/.test(o.n) ? 1 : 2; };
     L.sort(function (a, b) { return rk(a) - rk(b) || co.compare(a.n, b.n) || (a.num < b.num ? -1 : 1); });
-    var pl = plan(L.length, pages), tot = Math.ceil(L.length / (pl.c * pl.rows)), K = 400 / 25.4, ims = [], urls = [];
+    var pl = plan(L.length, pages), tot = Math.ceil(L.length / (pl.c * pl.rows)), K = 400 / 25.4, ims = [], urls = [], big = [];
     var d = new Date(), stamp = d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()] + ' ' + d.getFullYear();
     for (var k = 0; k < tot; k++) {
       var cv = draw(L, pl, k, tot, stamp, K), im;
       try { if (typeof CompressionStream === 'undefined') throw 0; im = await pack(cv); } catch (e) { im = jpg(cv); }
       ims.push(im);
+      var full = await new Promise(function (r) { cv.toBlob(r, 'image/jpeg', .9); }); big.push(full ? URL.createObjectURL(full) : '');   // HD#499: پری ویو کے لیے پوری باریکی والا صفحہ
       var s = document.createElement('canvas'); s.width = 1000; s.height = Math.round(1000 * PH / PW); s.getContext('2d').drawImage(cv, 0, 0, s.width, s.height); urls.push(s.toDataURL('image/jpeg', .8)); cv.width = cv.height = 1;
     }
-    return { blob: pdf(ims), urls: urls, n: L.length, cols: pl.c, pages: tot, pt: pl.f * 72 / 25.4 };
+    return { blob: pdf(ims), urls: urls, big: big, n: L.length, cols: pl.c, pages: tot, pt: pl.f * 72 / 25.4 };
   }
   window.PBTPocket = { make: make, num: num };
 })();
