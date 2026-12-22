@@ -195,7 +195,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     let h = '';
     if (R.length) h += '<div class="aBox" style="border:3px solid #ea580c;background:#fff7ed"><b style="font-size:17px;color:#9a3412">📩 پیکج کی درخواستیں (' + R.length + ')</b><div class="aSub">گاہک نے ایپ سے پیکج مانگا ہے — پیسے وصول کر کے چالو کریں، فون خود چالو ہو جائے گا۔</div>'
       + R.map(x => { const p = PK.find(y => y.id === x.want.pkg), am = amtOf(x.want); return '<div style="margin-top:8px;padding:8px;border:1px solid #fdba74;border-radius:12px;background:#fff"><div class="aRow" style="flex-wrap:nowrap"><b dir="ltr" style="color:#0369a1;font:900 17px Arial,sans-serif">' + esc(x.aio) + '</b><b style="flex:1;min-width:0;margin-inline-start:8px">' + esc(x.name || '') + '</b></div>'
-        + '<div class="aSub" style="color:#0f172a">📱 <span dir="ltr">' + esc(aPh(x.mobile) || '—') + '</span>' + (x.district ? ' · 📍 ' + esc(x.district) : '') + ' · 📦 ' + esc(p ? p.name : x.want.pkg) + ' · 💰 <b dir="ltr">Rs ' + am.toLocaleString('en-US') + '</b>' + (x.want.at ? ' · ' + dmy(x.want.at) + ' ' + hm(x.want.at) : '') + '</div>'
+        + '<div class="aSub" style="color:#0f172a">📱 <span dir="ltr">' + esc(aPh(x.mobile) || '—') + '</span>' + (x.district ? ' · 📍 ' + esc(x.district) : '') + ' · 📦 ' + esc(p ? p.name : x.want.pkg) + ' · 💰 <b dir="ltr">Rs ' + am.toLocaleString('en-US') + '</b>' + (x.want.at ? ' · ' + dmy(x.want.at) + ' ' + hm(x.want.at) : '') + '</div>' + refBy(x.aio)
         + '<div class="aRow" style="margin-top:6px;flex-wrap:nowrap"><button class="aBtn grn" data-a="rqopen" data-v="' + esc(x.aio) + '" style="flex:1">💰 پیسے وصول کر کے چالو کریں</button><button class="aBtn" data-a="rqdel" data-v="' + esc(x.aio) + '" style="border-color:#dc2626;color:#b91c1c" aria-label="درخواست حذف">🗑️</button></div></div>'; }).join('') + '</div>';
     if (D.length) h += '<div class="aBox" style="border:3px solid #dc2626;background:#fef2f2"><b style="font-size:17px;color:#991b1b">⏳ پیسے باقی (' + D.length + ') — کل Rs ' + D.reduce((t, x) => t + (x.ent.due.amt || 0), 0).toLocaleString('en-US') + '</b>'
       + D.map(x => '<div style="margin-top:8px;padding:8px;border:1px solid #fca5a5;border-radius:12px;background:#fff"><div class="aRow" style="flex-wrap:nowrap"><b dir="ltr" style="color:#0369a1;font:900 17px Arial,sans-serif">' + esc(x.aio) + '</b><b style="flex:1;min-width:0;margin-inline-start:8px">' + esc(x.name || '') + '</b></div>'
@@ -205,11 +205,11 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   }
 
   /* 🤝 HD#481 / MD#257 (مالک کا حکم، ہیلپ ڈیسک #823): مدرسہ ریفرل — ہر ریفرل کا کارڈ (کس نے کس کو بلایا، حالت، دن)، واٹس ایپ کا پوسٹر، اور «↩️ واپس»۔
-     دن خود جڑتے ہیں (پہلا پیکج لگتے ہی سرور: بلانے والے کو +15، نئے کو +7؛ 12 مہینے میں 90 تک) — یہاں مالک کا کوئی بٹن ضروری نہیں */
+     دن خود جڑتے ہیں (پہلا پیکج لگتے ہی سرور: بلانے والے کو 10 / 20 / 30، نئے کو +7؛ کوئی حد نہیں — HD#502 / MD#259) — یہاں مالک کا کوئی بٹن ضروری نہیں */
   const REF_WHY = { self: 'اپنی ID / اپنا فون / اپنا نمبر', old_mobile: 'اسی موبائل نمبر پر پہلے بھی MD ID رہی', no_ref: 'بلانے والی ID نہیں ملی' };
   const refSeenAt = () => { try { return +localStorage.getItem('pbthd_refseen') || 0; } catch (e) { return 0; } };
   function refTag(x) {
-    if (x.st === 'ok') return '<span class="aTag g">✅ +' + (x.days || 0) + ' دن' + (x.nd ? ' · نئے کو +' + x.nd : '') + (x.capped ? ' · حد پوری' : '') + '</span>';
+    if (x.st === 'ok') return '<span class="aTag g">✅ +' + (x.days || 0) + ' دن' + (x.nd ? ' · نئے کو +' + x.nd : '') + '</span>';
     if (x.st === 'block') return '<span class="aTag d" title="' + esc(REF_WHY[x.why] || x.why || '') + '">⛔ روکا: ' + esc(REF_WHY[x.why] || x.why || '') + '</span>';
     if (x.st === 'undo') return '<span class="aTag d">↩️ واپس لیا</span>';
     return '<span class="aTag" style="background:#fef3c7;color:#92400e">⏳ پیکج کا انتظار</span>';
@@ -220,17 +220,22 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     const days = ok.reduce((t, x) => t + (x.days || 0), 0);
     return '<div class="aBox" style="border:3px solid #d4af37;background:#fffbeb"><div class="aRow" style="justify-content:space-between"><b style="font-size:17px;color:#78350f">🤝 دعوت / ریفرل (' + REFL.length + ')</b>'
       + '<span class="aSub">✅ ' + ok.length + ' · ' + days + ' دن دیے</span></div>'
-      + '<div class="aSub">نئے مدرسے کا پہلا پیکج لگتے ہی دن خود جڑ جاتے ہیں (بلانے والے کو +15، نئے کو +7؛ سال میں 90 تک)۔ دھوکہ لگے تو «↩️ واپس»۔</div>'
+      + '<div class="aSub">نئے مدرسے کا پہلا پیکج لگتے ہی دن خود جڑ جاتے ہیں (بلانے والے کو 1 مہینہ = 10، 6 مہینے = 20، سال = 30 دن؛ نئے کو +7؛ کوئی حد نہیں)۔ دھوکہ لگے تو «↩️ واپس»۔</div>'
       + (REFL.length ? L.map(x => { const nw = x.st === 'ok' && (x.okAt || 0) > seen;
         return '<div style="margin-top:8px;padding:8px;border:1px solid ' + (nw ? '#16a34a' : '#fcd34d') + ';border-radius:12px;background:#fff">'
           + '<div class="aRow" style="flex-wrap:nowrap;gap:6px"><b dir="ltr" style="color:#0369a1;font:900 15px Arial,sans-serif">' + esc(x.id) + '</b><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (nw ? '🆕 ' : '') + esc(x.newName || '—') + '</b>' + refTag(x) + '</div>'
           + '<div class="aSub" style="color:#0f172a">🤝 دعوت: <b dir="ltr">' + esc(x.ref) + '</b> ' + esc(x.refName || '') + (x.refMob ? ' · 📱 <span dir="ltr">' + esc(aPh(x.refMob)) + '</span>' : '') + '</div>'
-          + '<div class="aSub">📝 کوڈ لکھا: ' + dmy(x.at) + (x.okAt ? ' · ✅ پہلا پیکج: ' + dmy(x.okAt) + ' ' + hm(x.okAt) : '') + (x.refExp ? ' · 📅 بلانے والے کی نئی تاریخ: ' + dmy(x.refExp) : '') + (x.undoAt ? ' · ↩️ ' + dmy(x.undoAt) : '') + '</div>'
+          + '<div class="aSub">📝 کوڈ لکھا: ' + dmy(x.at) + (x.okAt ? ' · ✅ پہلا پیکج: ' + (x.pkg ? esc(x.pkg) + ' · ' : '') + dmy(x.okAt) + ' ' + hm(x.okAt) : '') + (x.refExp ? ' · 📅 بلانے والے کی نئی تاریخ: ' + dmy(x.refExp) : '') + (x.undoAt ? ' · ↩️ ' + dmy(x.undoAt) : '') + '</div>'
           + (x.st === 'ok' ? '<div class="aRow" style="margin-top:6px"><button class="aBtn grn" data-a="refpost" data-v="' + esc(x.id) + '" style="flex:2">🖼️ پوسٹر + واٹس ایپ</button><button class="aBtn" data-a="refundo" data-v="' + esc(x.id) + '" style="flex:1;border-color:#dc2626;color:#b91c1c">↩️ واپس</button></div>' : '')
           + '</div>'; }).join('')
         + (REFL.length > 5 ? '<button class="aBtn" data-a="refall" style="width:100%;margin-top:8px">' + (REFALL ? '▲ کم دکھائیں' : '▼ سب ' + REFL.length + ' دیکھیں') + '</button>' : '')
         : '<div class="aSub" style="margin-top:6px">ابھی کوئی ریفرل نہیں — قاری صاحبان ایپ کے «🤝 دعوت دیں» سے اپنا کوڈ بھیجیں گے۔</div>')
       + '</div>';
+  }
+  /* 🤝 HD#502 (مالک کا حکم): ہر مدرسے کے کارڈ / درخواست / تفصیل پر — کس قاری صاحب کی دعوت سے آیا */
+  function refBy(id) {
+    const x = APP === 'MD' && (REFL || []).find(y => y.id === id); if (!x) return '';
+    return '<div class="aSub" style="color:#78350f;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:2px 8px;margin-top:4px">🤝 دعوت دی: <b>' + esc(x.refName || '—') + '</b> <b dir="ltr">' + esc(x.ref) + '</b> ' + refTag(x) + '</div>';
   }
   function refLine(ref) {
     if (!ref) return '';
@@ -277,7 +282,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     nm('«' + (x.newName || x.id) + '»', 762, 66, '#0f766e');
     tx('نے مدرسہ ایپ استعمال کرنا شروع کر دی', 858, "$px Noori, serif", 46, '#334155', W - 290);
     /* «+15 دن تحفہ» — ایک ہی گروپ، درمیان میں، صحیح ترتیب */
-    const num = '+' + (x.days || 15), lab = 'دن تحفہ';
+    const num = '+' + (x.days || 10), lab = 'دن تحفہ';
     g.direction = 'ltr'; g.font = '900 90px Arial, sans-serif'; const nw = g.measureText(num).width;
     g.direction = 'rtl'; g.font = '62px NooriK, Noori, serif'; const lw = g.measureText(lab).width;
     const gap = 26, tot = nw + gap + lw, pw = Math.min(W - 200, tot + 150), px0 = (W - pw) / 2, py0 = 955;
@@ -290,10 +295,10 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     g.textAlign = 'center'; g.direction = 'rtl';
     if (x.refExp) { const dl = 'نئی ختم ہونے کی تاریخ: ' + dmy(x.refExp); g.fillStyle = 'rgba(255,255,255,.08)'; rr(190, 1098, W - 380, 72, 36); g.fill(); g.strokeStyle = 'rgba(212,175,55,.6)'; g.lineWidth = 2; g.stroke(); tx('📅 ' + dl, 1135, "$px Noori, serif", 44, '#ecfdf5', W - 440); }
     tx('جزاک اللہ خیراً', 1210, "$px NooriK, Noori, serif", 58, '#facc15');
-    tx('مزید مدرسوں کو دعوت دیں — ہر مدرسے پر 15 دن مفت', 1260, "$px Noori, serif", 34, '#fde68a', W - 400);
+    tx('مزید مدرسوں کو دعوت دیں — ہر مدرسے پر 10 سے 30 دن مفت', 1260, "$px Noori, serif", 34, '#fde68a', W - 400);
     return await new Promise(res => c.toBlob(b => res(b), 'image/png'));
   }
-  function refMsg(x) { return 'السلام علیکم و رحمۃ اللہ و برکاتہ\n\n🤝 مبارک ہو! «' + (x.newName || x.id) + '» نے آپ کی دعوت پر مدرسہ ایپ استعمال کرنا شروع کی اور پہلا پیکج لیا۔\nان کی محبت میں *' + (x.days || 15) + ' دن* آپ کی MD ID میں جوڑ دیے گئے ہیں۔' + (x.refExp ? '\n📅 نئی ختم ہونے کی تاریخ: ' + dmy(x.refExp) : '') + '\n\nجزاک اللہ خیراً — مزید مدرسوں کو دعوت دیں، ہر مدرسے پر 15 دن مفت۔'; }
+  function refMsg(x) { return 'السلام علیکم و رحمۃ اللہ و برکاتہ\n\n🤝 مبارک ہو! «' + (x.newName || x.id) + '» نے آپ کی دعوت پر مدرسہ ایپ استعمال کرنا شروع کی اور پہلا پیکج لیا۔\nان کی محبت میں *' + (x.days || 10) + ' دن* آپ کی MD ID میں جوڑ دیے گئے ہیں۔' + (x.refExp ? '\n📅 نئی ختم ہونے کی تاریخ: ' + dmy(x.refExp) : '') + '\n\nجزاک اللہ خیراً — مزید مدرسوں کو دعوت دیں، ہر مدرسے پر 10 سے 30 دن مفت۔'; }
   async function refPostOpen(x) {
     const old = document.getElementById('aiRefP'); if (old) old.remove();
     const m = document.createElement('div'); m.id = 'aiRefP'; m.setAttribute('dir', 'rtl');
@@ -690,7 +695,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     return '<div class="aBox" style="border:2px solid #0e7490">' + resHTML() +
       '<div style="font:900 15px/1.4 inherit">👤 ' + esc(w.name || '—') + ' <span class="aCode" style="font-size:14px;color:#0e7490">' + esc(w.aio) + '</span></div>' +
       '<div class="aSub" style="font-size:12px;color:#0f172a;direction:ltr;text-align:right">📱 ' + esc(aPh(w.mobile)) + (w.district ? ' · 📍 ' + esc(w.district) : '') + (w.gmail ? ' · ✉️ ' + esc(w.gmail) : '') + '</div>' +
-      capsHTML(w, own) + wantTag(w.want) +
+      refBy(w.aio) + capsHTML(w, own) + wantTag(w.want) +
       '<div class="aSub">🗓️ بنی ' + dmy(w.made) + ' ' + hm(w.made) + (w.replacedBy ? ' · 🔁 ' + esc(w.replacedBy) : '') + '</div>' + hist + othHTML +
       (APP === 'SM' ? shopHTML(w) : '') + discHTML(w) +
       (APP === 'SM' && w.mobile ? '<div class="aBox" style="border:1px solid #fca5a5;background:#fef2f2"><b>🎁 مفت ٹرائل (موبائل <span dir="ltr">' + esc(w.mobile) + '</span>)</b><div class="aSub">ٹرائل اسی نمبر پر یاد ہے — دوبارہ انسٹال / نیا براؤزر کر کے نیا 7 دن نہیں ملتا۔ پیکج والے گاہک پر کوئی اثر نہیں۔</div>'
@@ -790,7 +795,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       return '<div class="aItem aC' + (on ? ' aOn' : '') + '" data-a="pick" data-v="' + esc(a.aio) + '" style="' + (nw ? 'border:2px solid #dc2626;' : '') + (dup > 1 ? 'border-right:5px solid #f59e0b;' : '') + (SEL && SEL.who.aio === a.aio ? 'background:#ecfeff' : '') + '">' + rib
         + '<div class="aRow" style="flex-wrap:nowrap"><span class="aCode" style="color:#0e7490">' + esc(a.aio) + '</span><b class="aNm">' + esc(a.name || '—') + (dup > 1 ? ' <small>⚠️×' + dup + '</small>' : '') + '</b><span class="aTag ' + ch[0] + '">' + esc(ch[1]) + '</span></div>'
         + (nw ? '<div class="aSub" style="margin:2px 0 0;color:#b91c1c;font-weight:900">🔴 نیا سائن اپ — ' + (nwH ? nwH + ' گھنٹے پہلے' : 'ابھی ابھی') + ' · خوش آمدید پیغام بھیجیں</div>' : '')
-        + '<div class="aL2">' + L2.filter(Boolean).map(I).join(' · ') + '</div>'
+        + '<div class="aL2">' + L2.filter(Boolean).map(I).join(' · ') + '</div>' + refBy(a.aio)
         + '<div class="aRow" style="flex-wrap:nowrap;justify-content:space-between;margin-top:2px"><span class="aL2" style="flex:1;min-width:0">' + [ph ? I('☎️ ' + esc(ph)) : '', seen ? I(seen) : '', a.district ? I('📍 ' + esc(a.district)) : ''].filter(Boolean).join(' · ') + '</span><span style="display:flex;gap:4px;flex:0 0 auto">' + tools + '</span></div>'
         + ((FIL === 'fu' && !q) || (FIL === 'su' && !q && fu && (fk || Date.now() - (a.made || 0) < 3 * 864e5)) || (nw && !q && fu) ? '<div class="aFuR">' + fu + '</div>' : '')
         + '<button class="aBtn grn aPkGo" data-a="pickpk" data-v="' + esc(a.aio) + '" style="width:100%;margin-top:5px;padding:6px;font-size:14px;font-weight:900">' + (live(st) ? '➕ پیکج بڑھائیں / بدلیں' : '✅ پیکج لگائیں') + '</button>'
