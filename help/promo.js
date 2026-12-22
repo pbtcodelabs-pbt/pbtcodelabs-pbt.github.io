@@ -143,6 +143,13 @@
     return '';
   }
   function hasF(a) { return !!(a && (a.m || rmed(a))); }
+  /* HD#493 (#846): کئی صفحوں والا پوسٹر (PROMO_POSTERS میں more) — ایک ہی اشتہار، بھیجتے وقت سارے صفحے اکٹھے */
+  function rmeds(a) {
+    var l = rmed(a), P = []; if (!l) return [];
+    try { P = (typeof PROMO_POSTERS !== 'undefined' && PROMO_POSTERS) || []; } catch (e) {}
+    var p = P.filter(function (x) { return x && x.file === l; })[0];
+    return [l].concat((p && p.more) || []);
+  }
   function fileReady() {
     if (!root) return;
     Array.prototype.forEach.call(root.querySelectorAll('[data-pm="csfile"],[data-pm="gsfile"]'), function (b) { b.textContent = '📤 فائل تیار — ابھی بھیجیں'; b.className = 'pmB grn pmBig'; b.disabled = false; });
@@ -171,7 +178,7 @@
   function hdVids() {
     var V = [], VA = {}, MAP = { MCS: 'MCS', AIO: 'AIO', DR: 'AIO-POS-DIRECT', MA: 'MA', MD: 'Hifz-progress', HP: 'hafiz-musab-app' }, out = [], ok = {};
     appList().forEach(function (a) { ok[a.id] = 1; });   /* HD#450: سبزی منڈی، کھاتہ بک، دودھ ڈائری… سب — ایپ کا اپنا id بھی چلے؛ FM / ARCHIVE نہیں */
-    try { [].concat((typeof PROMO_POSTERS !== 'undefined' && PROMO_POSTERS) || []).forEach(function (p) { if (p && p.file) V.push({ id: p.id, file: p.file, poster: p.file, ur: p.ur, en: p.en, share: p.share, app: p.app, _k: 'poster' }); }); } catch (e) {}
+    try { [].concat((typeof PROMO_POSTERS !== 'undefined' && PROMO_POSTERS) || []).forEach(function (p) { if (p && p.file) V.push({ id: p.id, file: p.file, poster: p.file, ur: p.ur, en: p.en, share: p.share, app: p.app, link: p.link || '', _k: 'poster' }); }); } catch (e) {}
     try { V = ((typeof VIDEOS !== 'undefined' && VIDEOS) || []).concat(V); } catch (e) {}
     try { VA =(typeof VAPP !== 'undefined' && VAPP) || {}; } catch (e) {}
     V.forEach(function (v) {
@@ -188,7 +195,7 @@
     hvNew().forEach(function (x) {
       if (del[x.id] && !force) return;
       var v = x.v, pst = v._k === 'poster';
-      D.a.push({ id: x.id, app: x.app, kind: pst ? 'poster' : 'video', title: String(v.ur || v.en || v.id).slice(0, 80), link: v.file,
+      D.a.push({ id: x.id, app: x.app, kind: pst ? 'poster' : 'video', title: String(v.ur || v.en || v.id).slice(0, 80), link: (pst && v.link) || v.file,
         tx: [v.share ? 'السلام علیکم {نام}!\n' + v.share : 'السلام علیکم {نام}! «{ایپ}» کی یہ ' + (pst ? 'تصویر' : 'ویڈیو') + ' دیکھیں۔ {لنک}', '', ''], rot: 0, m: null, pu: v.poster || '' });
       delete del[x.id]; n++;
     });
@@ -307,11 +314,13 @@
       toast('⏳ فائل تیار ہو رہی ہے…');
       Array.prototype.forEach.call(root ? root.querySelectorAll('[data-pm="csfile"],[data-pm="gsfile"]') : [], function (b) { b.disabled = true; b.textContent = '⏳ فائل تیار ہو رہی ہے…'; });
       return Promise.all(need.map(function (a) {
-        var u = absLink(rmed(a));
-        return fetch(u).then(function (r) { if (!r.ok) throw new Error('http'); return r.blob(); }).then(function (b) {
-          var nm = decodeURIComponent(u.split('/').pop().split('?')[0] || '') || (a.id + (a.kind === 'video' ? '.mp4' : '.jpg'));
-          RF[a.id] = new File([b], nm, { type: b.type || (a.kind === 'video' ? 'video/mp4' : 'image/jpeg') });
-        });
+        return Promise.all(rmeds(a).map(function (l) {
+          var u = absLink(l);
+          return fetch(u).then(function (r) { if (!r.ok) throw new Error('http'); return r.blob(); }).then(function (b) {
+            var nm = decodeURIComponent(u.split('/').pop().split('?')[0] || '') || (a.id + (a.kind === 'video' ? '.mp4' : '.jpg'));
+            return new File([b], nm, { type: b.type || (a.kind === 'video' ? 'video/mp4' : 'image/jpeg') });
+          });
+        })).then(function (fs) { RF[a.id] = fs; });
       })).then(function () { fileReady(); toast('✅ فائل تیار — اب «📤 فائل تیار — ابھی بھیجیں» دبائیں'); return false; })
         .catch(function () { fileReady(); toast('⚠️ فائل نہیں آ سکی — انٹرنیٹ دیکھ کر دوبارہ دبائیں'); return false; });
     }
@@ -319,7 +328,7 @@
       if (RF[a.id]) return RF[a.id];
       return mGet(a.id).then(function (b) { return b ? new File([b], a.m.n || (a.id + (/^video/.test(a.m.t) ? '.mp4' : '.jpg')), { type: a.m.t || b.type }) : null; });
     })).then(function (fs) {
-      fs = fs.filter(Boolean);
+      fs = [].concat.apply([], fs).filter(Boolean);
       if (!fs.length) { toast('⚠️ فائل فون میں نہیں ملی — اشتہار میں دوبارہ چنیں'); return false; }
       if (navigator.canShare && navigator.canShare({ files: fs })) {
         return navigator.share({ files: fs, text: text }).then(function () { return true; }).catch(function (e) { if (!(e && e.name === 'AbortError')) toast('⚠️ شیئر نہیں ہو سکا'); return false; });
@@ -911,6 +920,7 @@
         return '<div class="pmC"><div class="pmLn">' + thumb(a) + '<div class="pmNm"><b>' + esc(a.title || '(بغیر عنوان)') + '</b> · ' + (KINDS[a.kind] || '') + (a.m ? ' · 📎' : '') + '</div></div>' +
           (a.link ? '<div class="pmM"><span class="ltr">' + esc(a.link) + '</span></div>' : '') +
           '<div class="pmM">متن: ' + adTexts(a).length + ' · 📤 بھیجا گیا: ' + n + ' کنٹیکٹ</div>' +
+          (rmeds(a).length > 1 ? '<div class="pmRow"><button class="pmB grn" data-pm="ashare" data-id="' + esc(a.id) + '">📤 ' + rmeds(a).length + ' صفحے + تعارفی متن کسی کو بھیجیں</button></div>' : '') +   /* HD#493 (#846) */
           '<div class="pmAc"><button class="pmB gry sm" data-pm="aw" data-id="' + esc(a.id) + '">👥 ' + n + '</button><button class="pmB gry sm" data-pm="aed" data-id="' + esc(a.id) + '">✏️ بدلیں</button><button class="pmB gry sm" data-pm="adel" data-id="' + esc(a.id) + '">🗑️</button></div>' + (S.aw === a.id ? whoHtml(a) : '') + '</div>';
       }).join('');
     });
@@ -1704,6 +1714,23 @@
     vch: function (t) { S.vt = t.getAttribute('data-id') || ''; renderV(); },
     vplay: function (t) { vPlay(t.getAttribute('data-id')); },
     vshare: function (t) { vShare(t, t.getAttribute('data-id')); },
+    /* HD#493 (#846): تعارفی پوسٹر سیدھا اشتہار کے کارڈ سے — کنٹیکٹ چنے بغیر؛ پہلی بار فائلیں آتی ہیں، دوسرا ٹچ شیئر ونڈو کھولتا ہے */
+    ashare: function (t) {
+      var id = t.getAttribute('data-id'), a = D.a.filter(function (x) { return x.id === id; })[0]; if (!a) return;
+      var lb = '📤 ' + rmeds(a).length + ' صفحے + تعارفی متن کسی کو بھیجیں';
+      if (!RF[id]) {
+        t.disabled = true; t.textContent = '⏳ صفحے تیار ہو رہے ہیں…';
+        shareFiles([a], '', '').then(function () { t.disabled = false; t.textContent = RF[id] ? '📤 تیار — ابھی بھیجیں' : lb; });
+        return;
+      }
+      var text = adMsg(a, { n: '' }, pickVariant(a)), fs = RF[id];
+      try { navigator.clipboard.writeText(text).catch(function () {}); } catch (e) {}
+      if (navigator.canShare && navigator.canShare({ files: fs })) {
+        navigator.share({ files: fs, text: text }).then(function () { toast('✅ متن کاپی بھی ہے — واٹس ایپ میں نہ آئے تو پیسٹ کر دیں'); }).catch(function (e) { if (!(e && e.name === 'AbortError')) toast('⚠️ شیئر نہیں ہو سکا — دوبارہ دبائیں'); });
+        return;
+      }
+      fs.forEach(function (f) { saveBlob(f.name, f); }); toast('📥 صفحے ڈاؤن لوڈ ہو گئے، متن کاپی ہے — واٹس ایپ میں لگائیں');
+    },
     vgrp: function (t) { vGrp(t.getAttribute('data-id')); },
     rv: function (t) { S.rv = t.getAttribute('data-v') || ''; S.rn = 40; S.rgn = 40; renderR(); },
     rgmore: function () { S.rgn += 40; listRG(); }
