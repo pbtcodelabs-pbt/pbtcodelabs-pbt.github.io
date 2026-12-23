@@ -11,7 +11,7 @@
   /* 🧭 ایپ کا تالا (HD#391، PBT-PLAN قدم 3 — «ایپس ایک دوسرے کے اندر کھلتی ہیں»): سب ایپس ایک ہی پتے pbtcodelabs-pbt.github.io پر ہیں؛
      پرانی پلے اسٹور / TWA ایپ (جس کا لنک پکڑنا پوری ویب سائٹ کا تھا) کسی دوسری ایپ کا لنک اپنے اندر کھول لیتی تھی۔ اب TWA کے اندر (referrer = android-app://پیکج)
      کسی اور ایپ کا صفحہ کھلے تو فوراً اسی ایپ کے اپنے فولڈر پر واپس۔ ہیلپ ڈیسک (/help/) ہر ایپ میں کھلتا ہے۔ یہی فہرست جڑ کی index.html کے «گھر کا تالا» میں بھی۔ */
-  try { if (location.hostname === 'pbtcodelabs-pbt.github.io') { var tw = (document.referrer || '').match(/^android-app:\/\/([\w.]+)/), TH = {'com.pbtcodelabs.aiopos':'/AIO/','com.pbtcodelabs.mycityshines':'/MCS/','com.pbtcodelabs.pbtportal':'/agent/','com.pbtcodelabs.aioposdirect':'/AIO-POS-DIRECT/','com.pbtcodelabs.ggkhatabook':'/DG/','com.pbtcodelabs.ggdirect':'/DG/','com.pbtcodelabs.sm':'/SM/','com.pbtcodelabs.ma':'/MA/','com.pbtcodelabs.ddl':'/DDL/','io.github.pbtcodelabs_pbt.twa':'/hafiz-musab-app/'};
+  try { if (location.hostname === 'pbtcodelabs-pbt.github.io') { var tw = (document.referrer || '').match(/^android-app:\/\/([\w.]+)/), TH = {'com.pbtcodelabs.aiopos':'/AIO/','com.pbtcodelabs.mycityshines':'/MCS/','com.pbtcodelabs.pbtportal':'/agent/','com.pbtcodelabs.aioposdirect':'/AIO-POS-DIRECT/','com.pbtcodelabs.ggkhatabook':'/DG/','com.pbtcodelabs.sm':'/SM/','com.pbtcodelabs.ma':'/MA/','com.pbtcodelabs.ddl':'/DDL/','io.github.pbtcodelabs_pbt.twa':'/hafiz-musab-app/'};
     if (tw && TH[tw[1]]) { var tp = location.pathname.toLowerCase(), th = TH[tw[1]].toLowerCase(); if (tp.indexOf(th) !== 0 && tp.indexOf('/help/') !== 0) { var tg = TH[tw[1]] + 'index.html';
       /* HD#469: AIO کا نیا گھر — جس فون کا ڈیٹا منتقل ہو چکا (aioHomeDone) وہ نئے پتے پر؛ باقی پرانے /AIO/ پر (ڈیٹا نہ ہلے) */
       try { if (tw[1] === 'com.pbtcodelabs.aiopos' && localStorage.getItem('aioHomeDone')) tg = 'https://pbt-aio-pos.pages.dev/'; } catch (e2) {}
@@ -202,7 +202,7 @@
     { id: 'SM', n: 'Sabzi Mandi', d: 'Billing & khata for vegetable-market traders', i: 'sm.webp', u: 'https://pbt-sabzi-mandi.pages.dev/' },
     { id: 'MA', n: 'Maktaba', d: 'Library — books, issue & return', i: 'ma.webp', u: 'https://pbt-maktaba.pages.dev/' },
     { id: 'Hifz-progress', n: 'Madrasa', d: 'Students, hifz progress & attendance', i: 'hifz.webp', u: GH + 'Hifz-progress/' },
-    { id: 'DG', n: 'GG Khatabook', d: 'Simple khata — who owes whom', i: 'dg.webp', u: GH + 'DG/' },
+    { id: 'DG', n: 'GG Khatabook', d: 'Simple khata — who owes whom', i: 'dg.webp', u: 'https://pbt-ggkhata.pages.dev/' },
     { id: 'DDL', n: 'Doodh Diary', d: 'Daily milk record & monthly bill', i: 'ddl.webp', u: GH + 'DDL/' },
     { id: 'MS', n: 'Medicine Record', d: 'Medicines & reminders for the family', i: 'ms.svg', u: GH + 'MR/' },
     { id: 'Stylish-listing-', n: 'Shopping List', d: 'Make & share your shopping list', i: 'list.webp', u: GH + 'Stylish-listing-/' },
