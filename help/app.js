@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#507';
+const APP_VERSION = 'HD#508';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '📢 Google Play بٹن کے اندر «اعلانات» — Play Console کی نئی خبریں، آخری تاریخیں اور ہماری ایپ کا ریویو پاس یا مسترد، اردو خلاصے کے ساتھ۔ نئی خبر سب سے اوپر والی پٹی میں اورنج پر سرخ لکھائی میں چلتی ہے؛ پڑھتے ہی ہٹ جاتی ہے۔';   /* HD#507 */
+const UPDATE_NOTE = '📒 «Other Apps» اور ویب سائٹ میں جی جی کھاتہ کا لنک اب اس کے اپنے الگ پتے پر۔';   /* HD#508 */
+const UPDATE_NOTE_507 = '📢 Google Play بٹن کے اندر «اعلانات» — Play Console کی نئی خبریں، آخری تاریخیں اور ہماری ایپ کا ریویو پاس یا مسترد، اردو خلاصے کے ساتھ۔ نئی خبر سب سے اوپر والی پٹی میں اورنج پر سرخ لکھائی میں چلتی ہے؛ پڑھتے ہی ہٹ جاتی ہے۔';   /* HD#507 */
 const UPDATE_NOTE_506 = '📞 ہوم پر نیا خانہ: نمبر لکھتے ہی نیچے اس بندے کا نام اور آخری کال کا دن اور وقت۔ نام فون بک والی فائل سے، کال کا وقت کال ریکارڈ کی فائل سے — سب صرف اسی فون میں۔';   /* HD#506 */
 const UPDATE_NOTE_505 = '🖨️ کنٹیکٹس کی پرنٹ لسٹ میں ترتیب کے دو بٹن: 🔤 A to Z (نام سے) اور 🔢 نمبر سے — 0300 والے اکٹھے، پھر 0301، 0302 … آخر تک۔ پری ویو میں بھی دونوں بٹن، دباتے ہی لسٹ بدل جاتی ہے۔';   /* HD#505 */
 const UPDATE_NOTE_504 = '⚫ ہوم پر بلیک باکس کا بٹن اب سب بٹنوں کے درمیان گول کالا — اندر موٹا «بلیک / باکس»، سب سے الگ۔ باقی بٹن پہلے کی طرح دبا کر آگے پیچھے ہوتے ہیں؛ بلیک باکس درمیان میں ہی رہتا ہے۔';   /* HD#504 */
