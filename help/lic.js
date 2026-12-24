@@ -40,8 +40,10 @@
   const day0 = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
   const hm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
   /* ایک سطر: «📨 کل 3 بار پیغام بھیجا · آخری: 21/11/2026 (2 دن پہلے)»؛ none=true ہو تو نہ بھیجا ہو تب بھی «ابھی پیغام نہیں بھیجا» لکھے */
-  function slTag(k, none, full) {
-    const a = SLOG[k] || [];
+  /* HD#524: MCS نمبر نئے بندے کو دوبارہ مل جاتا ہے — since (سائن اپ کا وقت) سے پہلے کے پیغام پرانے بندے کے ہیں، نہ گنیں */
+  const slSince = (k, since) => (SLOG[k] || []).filter(t => t >= (since || 0));
+  function slTag(k, none, full, since) {
+    const a = slSince(k, since);
     if (!a.length) return none ? `<div class="lcSl n">📭 ${L('No message sent yet', 'ابھی تک پیغام نہیں بھیجا')}</div>` : '';
     const last = a[a.length - 1], d = Math.round((day0(Date.now()) - day0(last)) / 864e5), ago = d <= 0 ? L('today', 'آج') : d + L(' day(s) ago', ' دن پہلے');
     return `<div class="lcSl ${d <= 2 ? 'w' : 's'}">📨 ${L('Message sent', 'پیغام بھیجا جا چکا')}: ${L('total', 'کل')} <b>${a.length}</b> ${L('time(s)', 'بار')} · ${L('last', 'آخری')}: <b>${dmy(last)}</b> (${ago})</div>`
@@ -229,9 +231,15 @@ ${list.map(x => { const s = status(x); return `<div class="lcItem"><div class="l
     const isReg = m => m.until > now;
     /* HD#523 (مالک کا حکم، 24 دسمبر 2026): سائن اپ میں نئے لوگ سب سے اوپر، پرانے سب سے نیچے؛ «پرانے پہلے» کے بٹن سے الٹ۔ ٹیسٹ اکاؤنٹ ہمیشہ اوپر۔ (پہلے ٹرائل ختم والے اوپر تھے — ختم) */
     const TRIAL_MS = 7 * 86400000, tEnd = m => (m.at || 0) + TRIAL_MS, tOver = m => tEnd(m) <= now, tLeft = m => Math.max(1, Math.ceil((tEnd(m) - now) / 86400000));
-    const SU = L2.filter(m => !isReg(m)).sort((a, b) => (b.test ? 1 : 0) - (a.test ? 1 : 0) || (MORD === 'old' ? (a.at || 0) - (b.at || 0) : (b.at || 0) - (a.at || 0)));
+    /* HD#524 (مالک کا حکم، 24 دسمبر 2026): «نئے سائن اپ» = صرف وہ جنہیں ابھی خوش آمدید / کوئی پیغام نہیں گیا؛ پیغام جاتے ہی (مالک کی «ہاں، چلا گیا») بندہ خود
+       «ٹرائل» میں، اور ٹرائل کے دن پورے ہوں تو «ٹرائل ختم» میں */
+    slLoad();
+    const since = m => isReg(m) ? 0 : (m.at || 0), sent = m => slSince('MCS|' + m.sid, since(m)).length > 0;
+    const NR = L2.filter(m => !isReg(m)).sort((a, b) => (b.test ? 1 : 0) - (a.test ? 1 : 0) || (MORD === 'old' ? (a.at || 0) - (b.at || 0) : (b.at || 0) - (a.at || 0)));
     const RG = L2.filter(isReg).sort((a, b) => a.until - b.until);
-    const SHOWL = MTAB === 'reg' ? RG : SU;
+    const BK = { signup: NR.filter(m => m.test || !sent(m)), trial: NR.filter(m => !m.test && sent(m) && !tOver(m)), over: NR.filter(m => !m.test && sent(m) && tOver(m)), reg: RG };
+    const TAB = q && !BK[MTAB].length ? (Object.keys(BK).find(k => BK[k].length) || MTAB) : MTAB;   /* تلاش: بندہ جس ٹیب میں ہو وہی خود کھلے */
+    const SHOWL = BK[TAB];
     const dLeft = m => Math.max(0, Math.ceil((m.until - now) / 86400000));
     /* HD0412FR297 (مالک کا حکم — «سب ایپس ایک جیسی»): باقی ایپس والا چھوٹا کارڈ — انگوری گول کنارہ؛ رجسٹرڈ = سبز + بائیں ربن «ACTIVE · پیکج · دن باقی»؛
        (1) MCS · نام · حالت (2) پیکج / ٹرائل: کب لگا، کب ختم، کاروبار (3) موبائل · شہر + 📞 💬 🖼️ */
@@ -244,7 +252,7 @@ ${list.map(x => { const s = status(x); return `<div class="lcItem"><div class="l
       const st = reg ? { k: 'act', left: left, exp: m.until } : left > 0 ? { k: 'trial', left: left, exp: tEnd(m) } : { k: 'tend', exp: tEnd(m) };
       let msg = '';
       try { msg = reg ? (left <= 3 && window.PBTRemind ? PBTRemind.content({ app: 'MCS', name: m.name, aio: sid, idn: 'MCS ID', st: st, mobile: wa }).text : '') : inviteMsg(m, left); } catch (e) {}
-      const n = (SLOG['MCS|' + m.sid] || []).length;
+      const n = slSince('MCS|' + m.sid, since(m)).length;
       const tools = m.test ? '' : (mob ? `<a class="lcIc" href="tel:${esc(mob)}" title="${L('Call', 'کال')}">📞</a><a class="lcIc g" data-lg="MCS|${esc(m.sid)}" href="https://wa.me/${esc(wa)}${msg ? '?text=' + encodeURIComponent(msg) : ''}" target="_blank" rel="noopener" title="WhatsApp">💬${n ? '<small>' + n + '</small>' : ''}</a>` : '')
         + (!reg || left <= 3 ? `<button class="lcIc g" data-mpost="${esc(sid)}" data-key="${esc(m.sid)}" data-nm="${esc(m.name || '')}" data-mob="${esc(wa)}" data-left="${reg ? 0 : left}"${reg ? ` data-reg="${left}" data-exp="${m.until}"` : ''} title="${L('Poster', 'پوسٹر')}">🖼️</button>` : '');
       const tag = reg ? (left <= 3 ? ['r', '⚠️ ' + left + L(' days', ' دن')] : ['u', '✅ ' + L('Registered', 'رجسٹرڈ')]) : m.test ? ['d', '🆕'] : left > 0 ? ['d', '🎁 ' + L('Trial ', 'ٹرائل ') + left + L(' days', ' دن')] : ['r', '⛔ ' + L('Trial over', 'ٹرائل ختم')];
@@ -253,7 +261,7 @@ ${list.map(x => { const s = status(x); return `<div class="lcItem"><div class="l
         + `<div class="lcRow" style="flex-wrap:nowrap"><span class="lcCode" style="flex:0 0 auto;color:#166534">${m.test ? '🧪 ' : ''}${esc(sid)}</span><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.name || '—')}</b><span class="lcTag ${tag[0]}">${esc(tag[1])}</span></div>`
         + `<div class="lcL2">${L2.map(I).join(' · ')}</div>`
         + `<div class="lcRow" style="flex-wrap:nowrap;justify-content:space-between;margin-top:2px;gap:4px"><span class="lcL2" style="flex:1;min-width:0">${[mob ? I('☎️ ' + esc(mob)) : '', m.city ? I('📍 ' + esc(m.city)) : '', m.hasImg ? '📷' : ''].filter(Boolean).join(' · ')}</span><span style="display:flex;gap:4px;flex:0 0 auto">${tools}</span></div>`
-        + (m.test ? '' : `<div class="lcRow" style="justify-content:space-between;gap:4px;margin-top:4px">${slTag('MCS|' + m.sid, !reg)}<button class="lcIc g" style="margin-inline-start:auto;padding:0 9px;font-size:13px;font-weight:800;color:#166534" data-mpost="${esc(sid)}" data-key="${esc(m.sid)}" data-wel="1" data-nm="${esc(m.name || '')}" data-mob="${esc(wa)}" data-left="${reg ? 0 : left}" data-exp="${reg ? m.until : tEnd(m)}"${reg ? ` data-reg="${left}"` : ''}>🎉 ${L('Welcome', 'خوش آمدید')}</button></div>`) + '</div>';
+        + (m.test ? '' : `<div class="lcRow" style="justify-content:space-between;gap:4px;margin-top:4px">${slTag('MCS|' + m.sid, !reg, false, since(m))}<button class="lcIc g" style="margin-inline-start:auto;padding:0 9px;font-size:13px;font-weight:800;color:#166534" data-mpost="${esc(sid)}" data-key="${esc(m.sid)}" data-wel="1" data-nm="${esc(m.name || '')}" data-mob="${esc(wa)}" data-left="${reg ? 0 : left}" data-exp="${reg ? m.until : tEnd(m)}"${reg ? ` data-reg="${left}"` : ''}>🎉 ${L('Welcome', 'خوش آمدید')}</button></div>`) + '</div>';
     };
     let det = '';
     if (x) {
@@ -261,7 +269,7 @@ ${list.map(x => { const s = status(x); return `<div class="lcItem"><div class="l
       det = `<div class="lcItem" style="background:#f8fafc;border:2px solid #16a34a">
 <div class="lcRow" style="flex-wrap:nowrap;align-items:flex-start">${x.img ? `<img src="${esc(x.img)}" alt="" style="width:86px;height:86px;border-radius:12px;object-fit:cover;border:2px solid #16a34a;flex:0 0 86px">` : `<div style="width:86px;height:86px;border-radius:12px;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-size:36px;flex:0 0 86px">👤</div>`}
 <div style="flex:1;min-width:0"><div style="font:900 19px/1.3 inherit">${esc(x.name || g.owner || '—')}</div><div class="lcCode" style="font-size:18px;color:#166534">${x.test ? '🧪 ' : ''}${esc(x.sid)}${x.test ? ' <span class="lcTag d">' + L('Test mode', 'ٹیسٹ موڈ') + '</span>' : ''}</div>
-<span class="lcTag ${live ? 'u' : 'd'}" style="margin-top:4px">${live ? '✅ ' + L('Active till ', 'ایکٹیو: ') + dmy(till) : '⏳ ' + L('Not active yet', 'ابھی ایکٹیو نہیں')}</span>${x.test ? '' : slTag('MCS|' + x.sid, true, true)}</div></div>
+<span class="lcTag ${live ? 'u' : 'd'}" style="margin-top:4px">${live ? '✅ ' + L('Active till ', 'ایکٹیو: ') + dmy(till) : '⏳ ' + L('Not active yet', 'ابھی ایکٹیو نہیں')}</span>${x.test ? '' : slTag('MCS|' + x.sid, true, true, (m => m ? since(m) : 0)(MLIST.find(m => m.sid === x.sid && !m.test)))}</div></div>
 ${live || till ? (() => { const st0 = till - 365 * 864e5, left = Math.max(0, Math.ceil((till - now) / 864e5)), r2 = (k, v) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed #cbd5e1"><span style="color:#475569">${k}</span><b>${v}</b></div>`;
   return `<div style="background:#f8fafc;border:1.5px solid #16a34a;border-radius:12px;padding:8px 10px;margin-top:8px;font-size:13.5px;line-height:1.7">${r2('📦 ' + L('Package', 'پیکج'), L('1 year registration', '1 سال رجسٹریشن'))}${r2('📅 ' + L('Started', 'لگا'), dmy(st0))}${r2('⏳ ' + L('Ends', 'ختم'), dmy(till) + (live ? ' · ' + L('left ', 'باقی ') + left + L(' days', ' دن') : ''))}${live ? r2('🕒 ' + L('Passed', 'گزرے'), Math.max(0, Math.floor((now - st0) / 864e5)) + L(' days', ' دن')) : ''}</div>`; })() : ''}   <!-- HD2211SU166: باقی ایپس جیسا پیکج کا ڈبہ -->
 ${row('📱', L('Mobile', 'موبائل'), ph(x.mob), 1)}${row('📧', 'Gmail', x.gmail, 1)}${row('🪪', L('CNIC', 'شناختی کارڈ'), cnicF(g.cnic), 1)}
@@ -277,15 +285,15 @@ ${x.test ? '' : `<div class="lcRow" style="margin-top:8px;flex-wrap:nowrap">${li
 <button class="lcBtn" data-l="mclose" style="width:100%;margin-top:6px">↩️ ${L('Back to list', 'فہرست پر واپس')}</button></div>`;
     }
     /* HD2211SU166 (مالک کا حکم — سب ایپس برابر): اوپر خلاصہ — رجسٹرڈ، 15 دن سے کم، ٹرائل، ٹرائل ختم */
-    const nLow = RG.filter(m => dLeft(m) <= 3).length, nTr = SU.filter(m => !m.test && !tOver(m)).length, nTo = SU.filter(m => !m.test && tOver(m)).length;
+    const nLow = RG.filter(m => dLeft(m) <= 3).length, nTr = BK.trial.length, nTo = BK.over.length;
     const sumB = `<div class="lcItem" style="background:#f0fdf4;border-color:#86efac;margin:0 0 8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between;font-size:14px"><span>⭐ ${L('Registered', 'رجسٹرڈ')}: <b>${RG.length}</b></span><span style="color:#c2410c">⚠️ ${L('≤3 days', '3 دن سے کم')}: <b>${nLow}</b></span><span style="color:#075985">🎁 ${L('Trial', 'ٹرائل')}: <b>${nTr}</b></span><span style="color:#b91c1c">🚫 ${L('Trial over', 'ٹرائل ختم')}: <b>${nTo}</b></span></div>`;
     return `<div class="lcBox"><h3>📋 ${L('New MCS accounts', 'نئے MCS اکاؤنٹ')} (${MDIST ? L2.length : MLIST.length})</h3>${sumB}
 <div class="lcRow" style="flex-wrap:nowrap"><input type="text" id="lcSid" maxlength="40" value="${esc(MQ)}" placeholder="${L('MCS ID / name / mobile', 'MCS نمبر / نام / موبائل')}" style="direction:ltr"><button class="lcBtn" data-l="look" ${BUSY ? 'disabled' : ''}>🔍</button><button class="lcBtn" data-l="mref" ${BUSY ? 'disabled' : ''}>🔄</button><select id="lcDist" class="lcDist" data-l="dist"><option value="">${L('All districts', 'سب ضلعے')}</option>${DISTS.map(d => `<option value="${esc(d[0])}"${MDIST === d[0] ? ' selected' : ''}>${esc(d[0])}</option>`).join('')}</select></div>
-<div class="lcTabs" style="margin:8px 0 4px"><button class="${MTAB === 'signup' ? 'on' : ''}" data-l="mtab" data-v="signup">📲 ${L('Sign Up', 'سائن اپ')} (${SU.length})</button><button class="${MTAB === 'reg' ? 'on' : ''}" data-l="mtab" data-v="reg">⭐ ${L('Registered', 'رجسٹرڈ')} (${RG.length})</button></div>
-${MTAB === 'reg' ? '' : `<div class="lcTabs"><button class="${MORD === 'new' ? 'on' : ''}" data-l="mord" data-v="new">🆕 ${L('Newest first', 'نئے پہلے')}</button><button class="${MORD === 'old' ? 'on' : ''}" data-l="mord" data-v="old">🕰️ ${L('Oldest first', 'پرانے پہلے')}</button></div>`}
+<div class="lcTabs" style="margin:8px 0 4px;display:grid;grid-template-columns:1fr 1fr">${[['signup', '📲', L('New sign-ups', 'نئے سائن اپ')], ['trial', '🎁', L('Trial', 'ٹرائل')], ['over', '🚫', L('Trial over', 'ٹرائل ختم')], ['reg', '⭐', L('Registered', 'رجسٹرڈ')]].map(([k, ic, t]) => `<button class="${TAB === k ? 'on' : ''}" data-l="mtab" data-v="${k}">${ic} ${t} (${BK[k].length})</button>`).join('')}</div>
+${TAB === 'reg' ? '' : `<div class="lcTabs"><button class="${MORD === 'new' ? 'on' : ''}" data-l="mord" data-v="new">🆕 ${L('Newest first', 'نئے پہلے')}</button><button class="${MORD === 'old' ? 'on' : ''}" data-l="mord" data-v="old">🕰️ ${L('Oldest first', 'پرانے پہلے')}</button></div>`}
 ${det}
 ${L2.some(m => m.test) ? `<button class="lcBtn red" data-l="twipe" style="width:100%;margin-top:8px" ${BUSY ? 'disabled' : ''}>🗑️ ${L('Clear all test accounts', 'سب ٹیسٹ صاف کریں')} (🧪 ${L2.filter(m => m.test).length})</button>` : ''}
-${SHOWL.slice(0, MSHOW).map(m => mcsCard(m, x)).join('') || `<div class="lcSub" style="margin-top:8px">${BUSY ? '⏳' : L('Nothing here', 'یہاں کوئی نہیں')}</div>`}
+${SHOWL.slice(0, MSHOW).map(m => mcsCard(m, x)).join('') || `<div class="lcSub" style="margin-top:8px">${BUSY ? '⏳' : TAB === 'signup' && !q ? L('Everyone has been messaged ✅', 'سب نئے لوگوں کو پیغام جا چکا ہے ✅') : L('Nothing here', 'یہاں کوئی نہیں')}</div>`}
 ${SHOWL.length > MSHOW ? `<button class="lcBtn" data-l="mmore" style="width:100%;margin-top:8px">⬇️ ${L('Show more', 'مزید دکھائیں')} (${SHOWL.length - MSHOW})</button>` : ''}</div>`;
   }
   /* HD1811WE125 (مالک کا حکم — AIO میں کوڈ ختم): AIO ID لکھیں → بندے کی تفصیل → Play والے پیکج (قیمت) چنیں → ادائیگی کا پیغام → ✅ ایکٹیو
@@ -417,7 +425,7 @@ ${list.length > ASHOW ? `<button class="lcBtn" data-l="amore" style="width:100%;
       finally { BUSY = false; draw(); }
       return;
     }
-    if (a === 'mtab') { MTAB = v === 'reg' ? 'reg' : 'signup'; MSHOW = 30; draw(); return; }
+    if (a === 'mtab') { MTAB = ['reg', 'trial', 'over'].includes(v) ? v : 'signup'; MSHOW = 30; draw(); return; }
     if (a === 'mord') { MORD = v === 'old' ? 'old' : 'new'; MSHOW = 30; draw(); return; }   /* HD#523 */
     if (a === 'mmore') { MSHOW += 30; draw(); return; }
     if (a === 'mclose') { LOOK = null; MSG = ''; draw(); return; }

@@ -149,7 +149,10 @@
     const mkP = async () => { try { if (window.PBTPosterEd) return await window.PBTPosterEd.poster(o); } catch (er) {} return poster(o); };
     let P = await mkP(), fn = (o.app || 'APP') + '-' + o.aio + '.png', file = new File([P.blob], fn, { type: 'image/png' }), n = waNum(o.mobile);
     const box = ov.firstChild, B = (id, lbl, bg) => '<button data-r="' + id + '" style="flex:1;min-width:120px;border:0;border-radius:12px;padding:11px 8px;font:16px Noori,system-ui,sans-serif;color:#fff;background:' + bg + '">' + lbl + '</button>';
-    box.innerHTML = '<b style="font-size:19px;display:block;margin-bottom:6px">💬 ' + esc(P.C.a.n) + ' — ' + (o.welcome ? 'خوش آمدید کا پوسٹر' : 'یاد دہانی کا پوسٹر') + '</b>'
+    /* HD#524 (مالک کا حکم): اوپر چپکی پٹی — «📦 پیکجز» سے سیدھا اسی فہرست پر جہاں سے چلے تھے */
+    const TB = (id, lbl, bg) => '<button data-r="' + id + '" style="border:0;border-radius:12px;padding:8px 16px;font:17px Noori,system-ui,sans-serif;color:#fff;background:' + bg + '">' + lbl + '</button>';
+    box.innerHTML = '<div style="position:sticky;top:-12px;z-index:3;margin:-12px -12px 8px;padding:8px 12px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15);display:flex;justify-content:space-between;align-items:center">' + TB('pkgs', '📦 پیکجز', '#1e293b') + TB('close', '✕', '#94a3b8') + '</div>'
+      + '<b style="font-size:19px;display:block;margin-bottom:6px">💬 ' + esc(P.C.a.n) + ' — ' + (o.welcome ? 'خوش آمدید کا پوسٹر' : 'یاد دہانی کا پوسٹر') + '</b>'
       + '<img src="' + P.url + '" style="width:100%;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.2)">'
       + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">' + B('share', '📤 پوسٹر + پیغام بھیجیں', '#16a34a') + B('wa', '💬 صرف پیغام (واٹس ایپ)', '#0e7490') + (window.PBTPosterEd ? B('edit', '✏️ پوسٹر ایڈیٹ', '#7c3aed') : '') + B('save', '⬇️ تصویر محفوظ', '#475569') + B('close', '✕ بند', '#94a3b8') + '</div>'
       + '<details style="margin-top:8px;text-align:right"><summary style="cursor:pointer">📝 پیغام کا متن</summary><pre style="white-space:pre-wrap;font:15px Noori,system-ui;direction:' + (P.C.ur ? 'rtl' : 'ltr') + ';text-align:' + (P.C.ur ? 'right' : 'left') + '">' + esc(P.C.text) + '</pre></details>'
@@ -157,6 +160,7 @@
     box.addEventListener('click', async e => {
       const b = e.target.closest('[data-r]'); if (!b) return; const r = b.dataset.r;
       if (r === 'close') { ov.remove(); return; }
+      if (r === 'pkgs') { ov.remove(); if (!document.getElementById('aiOv') && !document.getElementById('licOv') && window.licOpen) window.licOpen(o.app); return; }   /* فہرست پیچھے ویسے ہی کھلی ہے؛ نہ ہو تو اسی ایپ کی کھلے */
       if (r === 'edit') { try { window.PBTPosterEd.edit(o, P, np => { P = np; file = new File([P.blob], fn, { type: 'image/png' }); const im = box.querySelector('img'); if (im) im.src = P.url; }); } catch (er) {} return; }   /* HD#459 */
       if (r === 'save') { const l = document.createElement('a'); l.href = P.url; l.download = fn; document.body.appendChild(l); l.click(); l.remove(); return; }
       if (r === 'wa') { try { if (o.onSend) o.onSend(P.C.text); } catch (er) {} window.open('https://wa.me/' + (n || '') + '?text=' + encodeURIComponent(P.C.text), '_blank'); return; }
@@ -168,5 +172,24 @@
       }
     });
   }
+  /* HD#524 (مالک کا حکم — «بیک سے پوری ایپ بند ہو جاتی ہے»): پیکجز کا صفحہ، پوسٹر اور پوسٹر ایڈیٹر اب فون کے بیک سے ایک ایک کر کے بند ہوتے ہیں
+     (ایڈیٹر → پوسٹر → پیکجز → ہیلپ ڈیسک)۔ ہر کھلی تہہ کا history میں ایک خانہ؛ ✕ سے بند ہو تو خانہ خود واپس۔ */
+  const LAY = [['aiOv', 'licOv'], ['pbtRem'], ['pbtPEd']];
+  const layEl = i => LAY[i].map(id => document.getElementById(id)).find(Boolean);
+  const layN = () => LAY.filter((x, i) => layEl(i)).length;
+  let depth = 0, layT = 0;
+  function laySync() {
+    const n = layN();
+    try {
+      if (n > depth) while (depth < n) { depth++; history.pushState({ pbtLay: depth }, ''); }
+      else if (n < depth) { const d = depth - n, mine = history.state && history.state.pbtLay === depth; depth = n; if (mine) history.go(-d); }
+    } catch (e) {}
+  }
+  new MutationObserver(() => { clearTimeout(layT); layT = setTimeout(laySync, 60); }).observe(document.body || document.documentElement, { childList: true });
+  window.addEventListener('popstate', e => {
+    const to = (e.state && e.state.pbtLay) || 0; if (to >= depth) return;
+    depth = to;
+    for (let i = LAY.length - 1; i >= 0 && layN() > to; i--) { const el = layEl(i); if (!el) continue; const c = el.querySelector('[data-a="cancel"]'); if (i === 2 && c) c.click(); if (el.isConnected) el.remove(); if (i === 0) document.body.style.overflow = ''; }
+  });
   window.PBTRemind = { open, poster, content, icon: k => (A[k] || {}).ic || '' };
 })();
