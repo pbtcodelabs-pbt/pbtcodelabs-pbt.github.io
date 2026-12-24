@@ -30,7 +30,7 @@
       f: [['✒️', 'دلکش اردو فونٹ', 'Lovely Urdu fonts'], ['🎨', 'رنگ اور بارڈر', 'Colours & borders'], ['🖼️', 'تصویر اور پوسٹر', 'Image & poster'], ['📄', 'PDF کتاب', 'PDF book']] }
   ];
   var idx = -1, tm = 0, fx = 0, FXN = 6;
-  /* ⏩ HD#520 (#925، مالک کا حکم): کارڈ کے نیچے «آہستہ» / «تیز» — پسند اسی فون میں محفوظ۔ ہر کارڈ نئے انداز (fx0–fx5) سے آتا ہے */
+  /* ⏩ HD#521 (#925، مالک کا حکم): کارڈ کے نیچے «آہستہ» / «تیز» — پسند اسی فون میں محفوظ۔ ہر کارڈ نئے انداز (fx0–fx5) سے آتا ہے */
   var SPD = [10000, 7000, 4500, 3000, 2000], SK = 'pbthd_cardSpeed', sp = 2;
   try { var v0 = localStorage.getItem(SK); if (v0 !== null && SPD[+v0]) sp = +v0; } catch (e) {}
   function run() { clearInterval(tm); tm = setInterval(step, SPD[sp]); }
@@ -96,7 +96,7 @@
     return `<a class="hdcC${e ? ' en' : ''}${on}" href="${esc(k.u)}" target="_blank" rel="noopener" data-hdk="${k.k}" style="--a:${c.c[0]};--b:${c.c[1]};--k:${c.c[2]}"><i class="hdcG"></i><div class="hdcH"><img src="${esc(a.img || '')}" alt=""><div><div class="hdcN"><b>${esc(c.n)}</b></div><div class="hdcT">${esc(c.t[e ? 1 : 0])}</div></div></div>
       <div class="hdcF">${c.f.map(function (x) { return `<span><u>${x[0]}</u>${esc(x[e ? 2 : 1])}</span>`; }).join('')}</div><div class="hdcA">${CTA[k.k][e ? 1 : 0]}</div></a>`;
   }
-  /* 📲 HD#520 (مالک کا حکم): کارڈ دبائیں تو ایپ — پلے اسٹور والی: Google Play؛ باقی: اینڈرائیڈ پر سیدھی APK؛ کمپیوٹر / آئی فون / بغیر APK: ویب۔
+  /* 📲 HD#521 (مالک کا حکم): کارڈ دبائیں تو ایپ — پلے اسٹور والی: Google Play؛ باقی: اینڈرائیڈ پر سیدھی APK؛ کمپیوٹر / آئی فون / بغیر APK: ویب۔
      لنک صرف APKS (app.js) سے۔ پلے اسٹور ایپ کے اندر کھلے ہیلپ ڈیسک میں APK نہیں، ویب لنک (گوگل کی پالیسی — Other Apps بھی یہی کرتا ہے) */
   var CTA = {
     play: ['▶ Google Play سے انسٹال کریں', '▶ Install from Google Play'],
