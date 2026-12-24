@@ -227,7 +227,7 @@ ${list.map(x => { const s = status(x); return `<div class="lcItem"><div class="l
     const L2 = MLIST.filter(m => !q || (m.sid + ' ' + (m.name || '') + ' ' + (m.biz || '') + ' ' + ph(m.mob) + ' ' + (m.city || '')).toUpperCase().indexOf(q) >= 0).filter(distOk);
     /* HD2011FR140 (مالک کا حکم): دو بٹن — «سائن اپ» (ایپ ڈاؤن لوڈ کر کے سائن اپ کیا، ابھی سال کی رجسٹریشن نہیں) اور «رجسٹرڈ» (سال کے لیے رجسٹر؛ سب سے کم دن والا سب سے اوپر) */
     const isReg = m => m.until > now;
-    /* HD#522 (مالک کا حکم، 24 دسمبر 2026): سائن اپ میں نئے لوگ سب سے اوپر، پرانے سب سے نیچے؛ «پرانے پہلے» کے بٹن سے الٹ۔ ٹیسٹ اکاؤنٹ ہمیشہ اوپر۔ (پہلے ٹرائل ختم والے اوپر تھے — ختم) */
+    /* HD#523 (مالک کا حکم، 24 دسمبر 2026): سائن اپ میں نئے لوگ سب سے اوپر، پرانے سب سے نیچے؛ «پرانے پہلے» کے بٹن سے الٹ۔ ٹیسٹ اکاؤنٹ ہمیشہ اوپر۔ (پہلے ٹرائل ختم والے اوپر تھے — ختم) */
     const TRIAL_MS = 7 * 86400000, tEnd = m => (m.at || 0) + TRIAL_MS, tOver = m => tEnd(m) <= now, tLeft = m => Math.max(1, Math.ceil((tEnd(m) - now) / 86400000));
     const SU = L2.filter(m => !isReg(m)).sort((a, b) => (b.test ? 1 : 0) - (a.test ? 1 : 0) || (MORD === 'old' ? (a.at || 0) - (b.at || 0) : (b.at || 0) - (a.at || 0)));
     const RG = L2.filter(isReg).sort((a, b) => a.until - b.until);
@@ -358,7 +358,7 @@ ${list.length > ASHOW ? `<button class="lcBtn" data-l="amore" style="width:100%;
     if (lg) { const k = lg.dataset.lg, a0 = SLOG[k] || [];
       if (a0.length && day0(a0[a0.length - 1]) === day0(Date.now()) && !confirm(L('A message was already sent to this person today. Send again?', 'اس بندے کو آج ہی پیغام بھیجا جا چکا ہے۔ کیا دوبارہ بھیجنا ہے؟'))) { ev.preventDefault(); return; }
       armHref(k, lg.href); return; }
-    /* HD0412FR294: My City Shines کا یاد دہانی پوسٹر؛ HD#522: «🎉 خوش آمدید» پوسٹر (باقی ایپس جیسا) + پوسٹر بھیجنے پر بھی «پیغام بھیجا» کا نشان */
+    /* HD0412FR294: My City Shines کا یاد دہانی پوسٹر؛ HD#523: «🎉 خوش آمدید» پوسٹر (باقی ایپس جیسا) + پوسٹر بھیجنے پر بھی «پیغام بھیجا» کا نشان */
     { const pb = ev.target.closest('[data-mpost]'); if (pb && window.PBTRemind) {
       const D = pb.dataset, lf = +D.left || 0, exp = +D.exp || undefined, k = 'MCS|' + (D.key || D.mpost), a0 = SLOG[k] || [];
       if (a0.length && day0(a0[a0.length - 1]) === day0(Date.now()) && !confirm(L('A message was already sent to this person today. Send again?', 'اس بندے کو آج ہی پیغام بھیجا جا چکا ہے۔ کیا دوبارہ بھیجنا ہے؟'))) return;
@@ -418,7 +418,7 @@ ${list.length > ASHOW ? `<button class="lcBtn" data-l="amore" style="width:100%;
       return;
     }
     if (a === 'mtab') { MTAB = v === 'reg' ? 'reg' : 'signup'; MSHOW = 30; draw(); return; }
-    if (a === 'mord') { MORD = v === 'old' ? 'old' : 'new'; MSHOW = 30; draw(); return; }   /* HD#522 */
+    if (a === 'mord') { MORD = v === 'old' ? 'old' : 'new'; MSHOW = 30; draw(); return; }   /* HD#523 */
     if (a === 'mmore') { MSHOW += 30; draw(); return; }
     if (a === 'mclose') { LOOK = null; MSG = ''; draw(); return; }
     if (a === 'mref') { MQ = val('lcSid'); BUSY = true; draw(); try { await loadAll(); } finally { BUSY = false; draw(); } return; }
