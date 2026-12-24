@@ -248,7 +248,7 @@
     ${curFilled() ? `<div class="vfPv" data-m="vfOpen" dir="auto">${M.type === 'sug' ? '💡 ' : ''}${esc(String(M.text || '').trim().slice(0, 160)) || '🖼️'}</div>${M.shots.length ? `<div class="th vfTh" id="mhdTh">${shotsHTML()}</div>` : ''}` : ''}
     <div class="er ${E.text || E.subj ? 'on' : ''}">${L('تفصیل لکھیں', 'Please write the details')}</div>
     ${curFilled() || drMine().length ? `<div class="bt b3"><button type="button" class="sm" data-m="submit" ${M.sending ? 'disabled' : ''}>${M.sending ? '⏳ ' + L('بھیج رہے ہیں…', 'Submitting…') : '✔ ' + L('بھیجیں', 'Submit') + ((drMine().length + (curFilled() ? 1 : 0)) > 1 ? ' (' + drNo(drMine().length + (curFilled() ? 1 : 0)) + ')' : '')}</button><button type="button" class="pl" data-m="vfOpen" ${M.sending ? 'disabled' : ''}>✏️ ${L('کھولیں', 'Open')}</button><button type="button" class="cx" data-m="cancel">✕ ${L('منسوخ', 'Cancel')}</button></div>` : ''}
-  </section>`;
+  </section>${window.HDCards ? HDCards.html(APPID) : ''}`;   /* 💳 HD#519: ایپس کے وزٹنگ کارڈ (cards.js) */
   }
   /* HD#485 (مالک کا حکم): مالک کا اپنا «نیا مسئلہ / مشورہ» صفحہ (#/new/<ایپ>) بھی اسی ڈیزائن میں — اوپر ایپ کا ڈراپ ڈاؤن، دو بٹن، پورا بڑا لکھنے کا صفحہ؛ فونٹ چپس / قسم کے بٹن ختم؛ پرانا مکمل فارم (آواز ریکارڈ) نیچے چھوٹے لنک میں */
   function nfView() {
