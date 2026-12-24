@@ -202,7 +202,7 @@
     { id: 'SM', n: 'Sabzi Mandi', d: 'Billing & khata for vegetable-market traders', i: 'sm.webp', u: 'https://pbt-sabzi-mandi.pages.dev/' },
     { id: 'MA', n: 'Maktaba', d: 'Library — books, issue & return', i: 'ma.webp', u: 'https://pbt-maktaba.pages.dev/' },
     { id: 'Hifz-progress', n: 'Madrasa', d: 'Students, hifz progress & attendance', i: 'hifz.webp', u: GH + 'Hifz-progress/' },
-    { id: 'DG', n: 'GG Khatabook', d: 'Simple khata — who owes whom', i: 'dg.webp', u: 'https://pbt-ggkhata.pages.dev/' },
+    { id: 'DG', n: 'GG Khatabook', d: 'Simple khata — who owes whom', i: 'dg.webp', u: 'https://pbt-ggkhata.pages.dev/', off: 1 },   /* HD#511 (مالک کا حکم، 24 دسمبر 2026): Google Play نے «Khatabook» نام پر ایپ معطل کی — off: کسی ایپ کی «Other Apps» میں نہیں، یہاں سے صرف اس کا اپنا شیئر لنک۔ نئے نام تک واپس نہ لگائیں */
     { id: 'DDL', n: 'Doodh Diary', d: 'Daily milk record & monthly bill', i: 'ddl.webp', u: GH + 'DDL/' },
     { id: 'MS', n: 'Medicine Record', d: 'Medicines & reminders for the family', i: 'ms.svg', u: GH + 'MR/' },
     { id: 'Stylish-listing-', n: 'Shopping List', d: 'Make & share your shopping list', i: 'list.webp', u: GH + 'Stylish-listing-/' },
@@ -250,7 +250,7 @@
     css(); document.body.appendChild(o); return o;
   }
   function others() {
-    var L = OA.filter(function (a) { return !sameApp(a); });
+    var L = OA.filter(function (a) { return !a.off && !sameApp(a); });
     var o = sheet('<div class="pbthd-shh"><b>📱 Other Apps</b><button type="button" data-x aria-label="Close">✖</button></div>'
       + L.map(function (a) {
         return '<div class="pbthd-oa"><img src="' + IMG + a.i + '" alt="" loading="lazy"><span><b>' + esc(a.n) + '</b><small>' + esc(a.d) + '</small></span>'
