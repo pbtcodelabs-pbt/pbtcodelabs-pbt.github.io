@@ -9,7 +9,7 @@
   const OLD = window.licOpen;
   if (typeof OLD !== 'function') return;
   const API = 'https://aio-pos-verify.pbtcodelabs.workers.dev/entadmin';
-  const TD = () => APP === 'MA' ? 3 : 7;   /* ⚠️ مفت ٹرائل کے دن — ID بننے کی تاریخ سے؛ MD#262 (مالک کا حکم): مدرسہ 7 دن */
+  const TD = () => 7;   /* ⚠️ مفت ٹرائل کے دن — ID بننے کی تاریخ سے؛ سب ایپس 7 دن (MD#262 مدرسہ، MA#190 مکتبہ — مالک کا حکم) */
   const TABS = [['MCS', 'My City Shines'], ['SM', 'سبزی منڈی'], ['MD', 'مدرسہ'], ['FM', 'فروٹ منڈی'], ['MA', 'مکتبہ'], ['DR', 'AIO Direct'], ['AIO', 'AIO POS'], ['FF', 'FFPOS'], ['DG', 'کھاتہ بک']];   /* MD2311MO028 (مالک کا حکم): مدرسہ سافٹ ویئر بھی MD ID پر — سبزی منڈی جیسا */   /* HD2211SU163 (مالک کا حکم): سبزی منڈی بھی SM ID پر — AIO Direct جیسا */
   window.PBT_ACT_TABS = TABS;
   /* HD0412FR298: ARCHIVE والی ایپ یہاں کی قطار میں نہیں (app.js hdArchived) */

@@ -1,5 +1,5 @@
-/* 💳 HD#516 (ہیلپ ڈیسک #914، مالک کا حکم 24 دسمبر 2026 — مشورہ عمران صاحب): «نیا مسئلہ / مشورہ» کے دو بڑے بٹنوں کے نیچے خالی جگہ میں
-   ہماری ایپس کے وزٹنگ کارڈ — ایک کے بعد ایک، فیڈ اِن / فیڈ آؤٹ، ہر کارڈ کا اپنا رنگ۔ hdapp.js (newSec) → HDCards.html()۔
+/* 💳 HD#517 (ہیلپ ڈیسک #914، مالک کا حکم 24 دسمبر 2026 — مشورہ عمران صاحب): «نیا مسئلہ / مشورہ» کے دو بڑے بٹنوں کے نیچے خالی جگہ میں
+   ہماری ایپس کے وزٹنگ کارڈ — ایک کے بعد ایک، فیڈ اِن / فیڈ آؤٹ، ہر کارڈ کا اپنا رنگ؛ ایپ کی زبان کچھ بھی ہو، ایک کارڈ اردو، اگلا انگلش — اگلے چکر میں الٹ (مالک کا حکم)۔ hdapp.js (newSec) → HDCards.html()۔
    نئی ایپ = CARDS میں ایک لائن (آئیکن APPS سے خود)۔ فروٹ منڈی (گاہک کی ذاتی ایپ)، ARCHIVE والی ایپس اور AIO Direct یہاں کبھی نہیں؛
    قیمت / کمیشن / ادائیگی کا ذکر کبھی نہیں (یہ صفحہ پلے اسٹور ایپس کے اندر بھی کھلتا ہے)۔ */
 (function () {
@@ -29,7 +29,7 @@
     { id: 'urdu-fonts-studio', n: 'Urdu Fonts', c: ['#312e81', '#7c3aed', '#ddd6fe'], t: ['خوبصورت اردو لکھیں، پوسٹر بنائیں', 'Write and design in Urdu'],
       f: [['✒️', 'دلکش اردو فونٹ', 'Lovely Urdu fonts'], ['🎨', 'رنگ اور بارڈر', 'Colours & borders'], ['🖼️', 'تصویر اور پوسٹر', 'Image & poster'], ['📄', 'PDF کتاب', 'PDF book']] }
   ];
-  var HOLD = 4500, idx = -1, tm = 0, E = function () { return LANG === 'en'; };
+  var HOLD = 4500, idx = -1, tm = 0;
   function live() { return CARDS.filter(function (c) { try { return !(typeof isArc === 'function' && isArc(c.id)); } catch (e) { return true; } }); }
   function css() {
     if (document.getElementById('hdcCss')) return;
@@ -55,26 +55,26 @@
 .hdcD{display:flex;justify-content:center;gap:5px;margin-top:9px}
 .hdcD i{width:6px;height:6px;border-radius:6px;background:#cbd5d0;transition:width .5s,background .5s}
 .hdcD i.on{width:18px;background:#0e7a3c}
-.hdc.en{direction:ltr}.hdc.en .hdcN{justify-content:flex-start}.hdc.en .hdcC:before{left:auto;right:-62px}.hdc.en .hdcC:after{left:auto;right:34px}
-.hdc.en .hdcT{font:600 13.5px/1.5 system-ui,'Segoe UI',Roboto,Arial,sans-serif}
-.hdc.en .hdcF span{font:600 12.5px/1.3 system-ui,'Segoe UI',Roboto,Arial,sans-serif;padding:8px 9px;white-space:normal}
+.hdcC.en{direction:ltr}.hdcC.en .hdcN{justify-content:flex-start}.hdcC.en:before{left:auto;right:-62px}.hdcC.en:after{left:auto;right:34px}
+.hdcC.en .hdcT{font:600 13.5px/1.5 system-ui,'Segoe UI',Roboto,Arial,sans-serif}
+.hdcC.en .hdcF span{font:600 12.5px/1.3 system-ui,'Segoe UI',Roboto,Arial,sans-serif;padding:8px 9px;white-space:normal}
 @media(max-width:400px){.hdcN{gap:6px}.hdcN b{font-size:19px}.hdcN i{font-size:9.5px;padding:4px 6px}}
 @media(max-width:356px){.hdcN b{font-size:18px}.hdcF span{font-size:14px;padding:1px 6px;gap:5px}.hdcN i{display:none}}
 @media(prefers-reduced-motion:reduce){.hdcC,.hdcC.on{transform:none}}`;
     document.head.appendChild(s);
   }
-  function card(c, on) {
-    var e = E(), a = appOf(c.id);
-    return `<div class="hdcC${on ? ' on' : ''}" style="--a:${c.c[0]};--b:${c.c[1]};--k:${c.c[2]}"><div class="hdcH"><img src="${esc(a.img || '')}" alt=""><div><div class="hdcN">${c.p && !e ? '<i>▶ Google Play</i>' : ''}<b>${esc(c.n)}</b>${c.p && e ? '<i>▶ Google Play</i>' : ''}</div><div class="hdcT">${esc(c.t[e ? 1 : 0])}</div></div></div>
+  function card(c, on, e) {
+    var a = appOf(c.id);
+    return `<div class="hdcC${e ? ' en' : ''}${on ? ' on' : ''}" style="--a:${c.c[0]};--b:${c.c[1]};--k:${c.c[2]}"><div class="hdcH"><img src="${esc(a.img || '')}" alt=""><div><div class="hdcN">${c.p && !e ? '<i>▶ Google Play</i>' : ''}<b>${esc(c.n)}</b>${c.p && e ? '<i>▶ Google Play</i>' : ''}</div><div class="hdcT">${esc(c.t[e ? 1 : 0])}</div></div></div>
       <div class="hdcF">${c.f.map(function (x) { return `<span><u>${x[0]}</u>${esc(x[e ? 2 : 1])}</span>`; }).join('')}</div></div>`;
   }
   /* صفحہ بیچ میں دوبارہ بنے تو وہی کارڈ سامنے رہے؛ پہلی بار کھلی ہوئی ایپ کے اگلے کارڈ سے شروع (وہ ایپ تو بندے کے پاس ہے) */
   function html(appId) {
     css(); var L = live(); if (!L.length) return '';
     if (idx < 0) idx = L.findIndex(function (c) { return c.id === appId; }) + 1;
-    idx %= L.length;
+    var N = L.length, S = L.concat(L); idx %= S.length;   // S = دو چکر: دوسرے میں زبان الٹ
     if (!tm) tm = setInterval(step, HOLD);
-    return `<div class="hdc${E() ? ' en' : ''}" id="hdCards" aria-hidden="true"><div class="hdcS">${L.map(function (c, k) { return card(c, k === idx); }).join('')}</div><div class="hdcD">${L.map(function (c, k) { return `<i${k === idx ? ' class="on"' : ''}></i>`; }).join('')}</div></div>`;
+    return `<div class="hdc" id="hdCards" aria-hidden="true"><div class="hdcS">${S.map(function (c, k) { return card(c, k === idx, (k + (k < N ? 0 : N + 1)) % 2 === 1); }).join('')}</div><div class="hdcD">${L.map(function (c, k) { return `<i${k === idx % N ? ' class="on"' : ''}></i>`; }).join('')}</div></div>`;
   }
   function step() {
     var o = document.getElementById('hdCards'); if (!o) { clearInterval(tm); tm = 0; return; }   // صفحہ بند — ٹائمر بھی بند
@@ -82,7 +82,7 @@
     var C = o.querySelectorAll('.hdcC'), D = o.querySelectorAll('.hdcD i'); if (C.length < 2) return;
     idx = (idx + 1) % C.length;
     C.forEach(function (x, k) { x.classList.toggle('on', k === idx); });
-    D.forEach(function (x, k) { x.classList.toggle('on', k === idx); });
+    D.forEach(function (x, k) { x.classList.toggle('on', k === idx % D.length); });
   }
   window.HDCards = { html: html };
 })();
