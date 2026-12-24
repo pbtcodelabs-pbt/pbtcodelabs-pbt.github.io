@@ -1730,7 +1730,7 @@ function zipSheet() {
       <div class="zpTop">
         <span class="zpNo">${ix + 1}</span>
         <div class="zpIc">${appIcon(a, 'appMini')}</div>
-        <div class="zpNm"><b>${esc(ZN(a))}</b><small class="num${c && (c.err || c.busy) ? '' : ' zv'}">${c && c.err ? '⚠️ ' + esc(c.err) : c && c.busy ? '⏳ ' + esc(c.busy) : zipNum(a.id, c)}</small>${ZUP[a.id] ? `<div class="zpU" dir="auto">${esc(ZUP[a.id])}</div>` : ''}</div>
+        <div class="zpNm"><b>${esc(ZN(a))}</b><small class="num${c && (c.err || c.busy) ? '' : ' zv'}">${c && c.err ? '⚠️ ' + esc(c.err) : c && c.busy ? '⏳ ' + esc(c.busy) : zipNum(a.id, c)}</small>${ZUP[a.id] ? `<div class="zpU" dir="auto" data-act="zWhy" data-id="${esc(a.id)}" role="button">${esc(ZUP[a.id])}</div>` : ''}</div>
         ${(a.id === 'AIO' || a.id === 'MCS' || a.id === 'AIO-POS-DIRECT' || a.id === 'SM' || a.id === 'MA' || a.id === 'FM' || a.id === 'Hifz-progress') ? `<div class="zpLic"><div class="zpLicBox"><button class="zpLicB" data-act="lic" data-id="${esc(a.id === 'AIO-POS-DIRECT' ? 'DR' : a.id === 'Hifz-progress' ? 'MD' : a.id)}">${a.id === 'MCS' ? '✅ Activate business (1 year)' : a.id === 'SM' ? '✅ Activate package (SM ID)' : a.id === 'Hifz-progress' ? '✅ Activate package (MD ID)' : a.id === 'MA' ? '✅ Activate package (MA ID)' : a.id === 'FM' ? '✅ Activate package (FM ID)' : '✅ Activate package (AIO ID)'}</button></div></div>` : ''}
       </div>
       ${'' && zSecOrder().map(k => k === 'dl' ? `<div class="zq zqD zq2" title="DOWNLOAD"><span class="zqL"><s>DOWNLOAD</s></span><button class="tb sq" data-act="zipGo" data-id="${esc(a.id)}"><i>${ZSV(ZIC.box)}</i><s>Zip</s></button><button class="tb sq zW zZW" data-act="zipSrv" data-id="${esc(a.id)}" title="Zip + worker.js"><em>📦<b>+</b>🖥️</em><s>Zip + worker</s></button>${c && c.blob ? `<button class="tb sq zpRdy" data-act="zipDl" data-id="${esc(a.id)}"><i>${ZSV(ZIC.ok)}</i><s>Save</s></button>` : ''}</div>` : k === 'ul' ? `<div class="zq zqU zq2" title="UPLOAD"><span class="zqL"><s>UPLOAD</s></span><button class="tb sq" data-act="zipUp" data-id="${esc(a.id)}"><i>${ZSV(ZIC.box)}</i><s>Zip</s></button><button class="tb sq zW" data-act="zipSrvUp" data-id="${esc(a.id)}"><i>${ZSV(ZIC.srv)}</i><s>worker</s></button><button class="tb sq zpCx${(PEND[a.id] || ZTRK[a.id] || ZXHR[a.id] || zlsGet(ZPK)[a.id] || ZPG[a.id]) ? '' : ' idle'}" data-act="zipCx" data-id="${esc(a.id)}" title="Cancel"><i>${ZSV('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>')}</i><s>Cancel</s></button></div>` : apkRow(a)).join('')}
@@ -2671,6 +2671,20 @@ async function srvUpGo(f, id) {
     srvSet('⚠️ Uploaded, but the deploy status could not be read. Check again in a few minutes.');
   } catch (e) { srvSet('❌ ' + (navigator.onLine ? e.message : 'No internet')); }
 }
+/* HD#527: زپ رد ہو تو پوری وجہ صاف ڈبے میں (قطار کا چھوٹا خانہ تین لائنوں پر کٹ جاتا ہے)؛ بند ہو جائے تو خانے پر ٹچ سے دوبارہ */
+function zWhyBox(id) {
+  const t = String(ZUP[id] || ''); if (!t) return;
+  const old = $('#zWhy'); if (old) old.remove();
+  const a = id === 'HD' ? { id: 'HD', en: 'PBT Help Desk', ur: 'ہیلپ ڈیسک' } : appOf(id), bad = /^❌/.test(t), L = t.replace(/^[❌⏳⚠️\s]+/u, '').split('\n').filter(x => x.trim()), ov = document.createElement('div');
+  ov.id = 'zWhy'; ov.dir = 'rtl'; ov.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:rgba(15,23,42,.6);display:grid;place-items:center;padding:16px';
+  ov.innerHTML = `<div style="background:#fff;border-radius:16px;max-width:400px;width:100%;max-height:80vh;overflow:auto;padding:16px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);color:#0f172a">
+    <div style="font-size:18px;font-weight:700;color:${bad ? '#b91c1c' : '#334155'}">${bad ? '❌ زپ نہیں لگی' : 'زپ کی حالت'} — ${esc(ZN(a))}</div>
+    <div style="margin-top:8px;font-size:15px;line-height:1.9">${esc(L[0] || '')}</div>
+    ${L.slice(1).map(x => `<div dir="auto" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#fff1f1;border:1px solid #fecaca;font-size:15px;line-height:1.8;word-break:break-word">${esc(x)}</div>`).join('')}
+    <button type="button" style="margin-top:14px;width:100%;min-height:48px;border:0;border-radius:10px;background:#1d4ed8;color:#fff;font-size:16px;font-weight:700">ٹھیک ہے</button></div>`;
+  ov.onclick = e => { if (e.target === ov || e.target.closest('button')) ov.remove(); };
+  document.body.appendChild(ov);
+}
 /* HD1111WE081 (مالک کا حکم): اپلوڈ شروع کرتے ہی ریپو میں موجود پرانی زپ کا نمبر دکھا کر تنبیہ؛ پھر صرف اسی ایپ کے پری فکس والی زپ قبول */
 /* HD1511SU098 (مالک کا حکم): اپ لوڈ سے پہلے مختصر کھڑکی — ریپو میں موجود (لائیو) زپ کا نمبر بڑے موٹے سرخ حروف میں ڈبے کے اندر، نیچے «تازہ ترین ورژن اپ لوڈ کریں» */
 function zipUpAsk(appName, old) {
@@ -2824,7 +2838,7 @@ async function editUpGo(id, f) {
   const dir = z.dir ? String(z.dir).replace(/\/$/, '') + '/' : '', vf = z.vf || 'sw.js', old = LATEST[id] || '', enc = new TextEncoder();
   const set = m => { ZUP[id] = m; zipSheet(); };
   let ver = '', solved = null, txt = '';
-  const fail = (m, awc = true) => { delete ZPG[id]; delete PEND[id]; set('❌ 🔧 ' + m + (awc ? ' — 🔁 retry bundle downloading' : '')); toast('❌ ' + m, 9000); if (awc) edFailAwc(id, ver || f.name, m, txt, solved); };
+  const fail = (m, awc = true) => { delete ZPG[id]; delete PEND[id]; set('❌ 🔧 ' + m + (awc ? '\n🔁 دوبارہ کام والی گٹھڑی ڈاؤن لوڈ ہو رہی ہے — فری Claude کو دیں' : '')); zWhyBox(id); if (awc) edFailAwc(id, ver || f.name, m, txt, solved); };
   try {
     if (/\.txt$/i.test(f.name)) txt = await f.text();
     else {
@@ -2882,7 +2896,7 @@ async function zipUpGo(id, f) {
   const repo = z.repo || a.repo, pre = HDZips.prefix(id);
   let ver = '';
   try { ver = zipInnerVer(id, await zipRead(new Uint8Array(await f.arrayBuffer()))); } catch (e) {}   /* HD0212WE264 (#523): ورژن زپ کے اندر (sw.js / app.js / index.html) سے؛ زپ کا نام ورژن نہیں */
-  const set = m => { ZUP[id] = m; zipSheet(); }, bad = m => { delete ZPG[id]; delete PEND[id]; set('❌ ' + m); toast('❌ ' + m, 7000); };
+  const set = m => { ZUP[id] = m; zipSheet(); }, bad = m => { delete ZPG[id]; delete PEND[id]; set('❌ ' + m); zWhyBox(id); };
   // ① پری فکس: صرف اسی ایپ کی زپ (مثلاً MCS…) — ورنہ قبول ہی نہیں
   try { const zn = zipNames(new Uint8Array(await f.arrayBuffer())); if (zn.some(n => /^server\/|(^|\/)worker\.js$|^READ-ME\.txt$/i.test(n))) return bad(`“${f.name}” contains server/worker.js or READ-ME — this zip must have ONLY the changed app files. Upload worker.js separately from «🖥️ Server file».`); } catch (e) {}   /* HD1511SU097 */
   if (/server/i.test(f.name)) return bad(`“${f.name}” has the server inside — upload the app zip (without the server folder) here, and worker.js from «🖥️ Server file».`);   /* HD1511SU096 */
@@ -2948,7 +2962,7 @@ async function zipTrack(id, ver, g) {
       if (!live()) return;
       if (cur >= 50 && cur < 75 && !tGone) tGone = Date.now();
       const gone = tGone ? Date.now() - tGone : 0;
-      if (cur < 75 && (Date.now() - t0 > 10 * 60e3 || gone > 3 * 60e3 || (gone > 8e3 && await zipRunBad(ver, repo, H)))) { delete PEND[id]; zlsSet(ZPK, id, null); zpUpd(id, null, `❌ ${ver} لائیو نہیں ہوئی — ایپ ویسی ہی ہے۔ وجہ لا رہا ہوں…`); const w = await zipFailAwc(id, ver, repo, H, cur); if (live()) { zpUpd(id, null, `❌ ${ver} لائیو نہیں ہوئی — ایپ ویسی ہی ہے۔\n${w}`); zipRefresh(); } return; }
+      if (cur < 75 && (Date.now() - t0 > 10 * 60e3 || gone > 3 * 60e3 || (gone > 8e3 && await zipRunBad(ver, repo, H)))) { delete PEND[id]; zlsSet(ZPK, id, null); zpUpd(id, null, `❌ ${ver} لائیو نہیں ہوئی — ایپ ویسی ہی ہے۔ وجہ لا رہا ہوں…`); const w = await zipFailAwc(id, ver, repo, H, cur); if (live()) { zpUpd(id, null, `❌ ${ver} لائیو نہیں ہوئی — ایپ ویسی ہی ہے۔\n${w}`); zipRefresh(); zWhyBox(id); } return; }
       if (Date.now() - t0 > 10 * 60e3) { zpUpd(id, null, `⏳ ${cur}% — not live yet after 10 minutes. Press 🔄 to keep checking.`); return; }
       await zWait(id, first ? 800 : (Date.now() - t0 < 90e3 ? 2000 : 4000)); first = false; if (!live()) return;
       let reach = cur; try { reach = Math.max(cur, await probe()); } catch (e) {}
@@ -2991,7 +3005,7 @@ async function zipFailAwc(id, ver, repo, H, pct) {
   } catch (e) { why = 'could not read GitHub Actions'; }
   if (again) return why;
   const ed = zlsGet(ZEDK)[id];   /* تبدیلی نامہ تھا — وجہ کے ساتھ «دوبارہ کام» والی گٹھڑی خود */
-  if (ed && ed.ver === ver) { zlsSet(ZEDK, id, null); edFailAwc(id, ver, why, ed.txt, ed.solved); return why + '\n🔁 retry bundle downloading'; }
+  if (ed && ed.ver === ver) { zlsSet(ZEDK, id, null); edFailAwc(id, ver, why, ed.txt, ed.solved); return why + '\n🔁 دوبارہ کام والی گٹھڑی ڈاؤن لوڈ ہو رہی ہے — فری Claude کو دیں'; }
   const text = `[AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL: ${ver} (${id}) stopped at ${pct}% — zip removed from repo but version never reached main.\n📝 زپ ${ver} اپلوڈ ہوئی مگر ایپ میں نہیں لگی — ریپو کے نظام نے روک دی۔\n${why}${url ? '\n' + url : ''}`;
   try { await Store.add({ app: id, type: 'bug', text, name: '', phone: '', ver, dev: DEV, shots: 0, audio: false, lang: LANG }, []); } catch (e) {}
   return why;
@@ -5420,6 +5434,7 @@ document.addEventListener('click', async e => {
     case 'srvUp': srvUp(); break;
     case 'zipSrvUp': srvUp(id); break;
     case 'zipRf': zipRf(id); break;
+    case 'zWhy': zWhyBox(id); break;   /* HD#527 */
     case 'zipCx': zipCx(id); break;
     case 'apkSh': apkShare(id); break;
     case 'apkCp': apkCopy(id); break;
