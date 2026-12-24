@@ -14,7 +14,11 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
+<<<<<<< HEAD
 const UPDATE_NOTE = '💳 مسئلہ لکھنے والے صفحے پر دو بٹنوں کے نیچے ہماری سب ایپس کے رنگین وزٹنگ کارڈ — آئیکن اور خوبیوں کے ساتھ، باری باری خود بدلتے ہوئے۔';   /* HD#517 */
+=======
+const UPDATE_NOTE = '🤝 مکتبہ میں بھی دعوت / ریفرل (پہلے پیکج پر بلانے والے کو 30 دن) اور نئے تین پیکج — 1,500 / 2,800 / 5,000۔';   /* HD#517 */
+>>>>>>> origin/main
 const UPDATE_NOTE_516 = '🎁 مکتبہ کا مفت ٹرائل اب 7 دن گنا جاتا ہے — باقی سب ایپس کے برابر۔';   /* HD#516 */
 const UPDATE_NOTE_515 = '🚫 فری Claude کی گٹھڑی میں اب ایپ کے پکے فیصلے («دوبارہ نہ لگائیں») خود شامل — ختم کروائی چیز واپس نہ آئے۔';   /* HD#515 */
 const UPDATE_NOTE_514 = '📞پیکج اور نئے موبائل کی ہر درخواست پر کال اور واٹس ایپ کا بٹن — ایک ٹچ سے تصدیق۔';   /* HD#514 */
