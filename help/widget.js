@@ -202,7 +202,7 @@
     { id: 'SM', n: 'Sabzi Mandi', d: 'Billing & khata for vegetable-market traders', i: 'sm.webp', u: 'https://pbt-sabzi-mandi.pages.dev/' },
     { id: 'MA', n: 'Maktaba', d: 'Library — books, issue & return', i: 'ma.webp', u: 'https://pbt-maktaba.pages.dev/' },
     { id: 'Hifz-progress', n: 'Madrasa', d: 'Students, hifz progress & attendance', i: 'hifz.webp', u: GH + 'Hifz-progress/' },
-    { id: 'DG', n: 'GG Khatabook', d: 'Simple khata — who owes whom', i: 'dg.webp', u: 'https://pbt-ggkhata.pages.dev/', off: 1 },   /* HD#511 (مالک کا حکم، 24 دسمبر 2026): Google Play نے «Khatabook» نام پر ایپ معطل کی — off: کسی ایپ کی «Other Apps» میں نہیں، یہاں سے صرف اس کا اپنا شیئر لنک۔ نئے نام تک واپس نہ لگائیں */
+    /* HD#513 (مالک کا پکا حکم، 24 دسمبر 2026): DG رکی ہوئی ایپ ہے — یہاں دوبارہ نہ لگائیں (تفصیل PBT-PLAN.md) */
     { id: 'DDL', n: 'Doodh Diary', d: 'Daily milk record & monthly bill', i: 'ddl.webp', u: GH + 'DDL/' },
     { id: 'MS', n: 'Medicine Record', d: 'Medicines & reminders for the family', i: 'ms.svg', u: GH + 'MR/' },
     { id: 'Stylish-listing-', n: 'Shopping List', d: 'Make & share your shopping list', i: 'list.webp', u: GH + 'Stylish-listing-/' },
@@ -250,7 +250,7 @@
     css(); document.body.appendChild(o); return o;
   }
   function others() {
-    var L = OA.filter(function (a) { return !a.off && !sameApp(a); });
+    var L = OA.filter(function (a) { return !sameApp(a); });
     var o = sheet('<div class="pbthd-shh"><b>📱 Other Apps</b><button type="button" data-x aria-label="Close">✖</button></div>'
       + L.map(function (a) {
         return '<div class="pbthd-oa"><img src="' + IMG + a.i + '" alt="" loading="lazy"><span><b>' + esc(a.n) + '</b><small>' + esc(a.d) + '</small></span>'
@@ -394,7 +394,7 @@
   window.addEventListener('message', function (e) { if (e.data && e.data.pbthdCrashReady && crFrame && e.source === crFrame.contentWindow) { crReady = true; crFlush(); } });
   /* 🛰️ HD#384 (مالک کا حکم، 13 دسمبر 2026): AWC کی ہر خبر کے اوپر صاف اردو جملہ (📝) + اسکرین کی خبروں (کریش، خرابی کا پیغام، رکا بل) کے ساتھ
      اسی لمحے کی اسکرین کی تصویر — help/h2c.min.js (html2canvas 1.4.1، MIT)، صرف دکھتا حصہ، چھوٹا JPEG، ایک فون سے دن میں زیادہ سے زیادہ 4؛ تصویر صرف مالک دیکھتا ہے (blobs اصول)۔ */
-  var AWN = { FM: 'فروٹ منڈی', SM: 'سبزی منڈی', AIO: 'AIO POS', 'AIO-POS-DIRECT': 'AIO Direct', MCS: 'My City Shines', DG: 'جی جی کھاتہ بک', DDL: 'دودھ ڈائری', 'Hifz-progress': 'مدرسہ', 'hafiz-musab-app': 'حفظ پرو', MA: 'مکتبہ', MS: 'میڈیسن ریکارڈ', 'Stylish-listing-': 'سامان لسٹ', MT: 'میٹر ٹریکر', 'PBT-Portal': 'MCS Agent پورٹل', PalmEarn: 'پام ارن', 'urdu-fonts-studio': 'اردو فونٹس اسٹوڈیو' };
+  var AWN = { FM: 'فروٹ منڈی', SM: 'سبزی منڈی', AIO: 'AIO POS', 'AIO-POS-DIRECT': 'AIO Direct', MCS: 'My City Shines', DG: 'DG', DDL: 'دودھ ڈائری', 'Hifz-progress': 'مدرسہ', 'hafiz-musab-app': 'حفظ پرو', MA: 'مکتبہ', MS: 'میڈیسن ریکارڈ', 'Stylish-listing-': 'سامان لسٹ', MT: 'میٹر ٹریکر', 'PBT-Portal': 'MCS Agent پورٹل', PalmEarn: 'پام ارن', 'urdu-fonts-studio': 'اردو فونٹس اسٹوڈیو' };
   var SHOT_K = 'pbthd_awshot', h2cP = null;
   function shotOk() { try { var d = JSON.parse(localStorage.getItem(SHOT_K) || '{}') || {}, day = new Date().toDateString(); if (d.day !== day) d = { day: day, n: 0 }; if (d.n >= 4) return false; d.n++; localStorage.setItem(SHOT_K, JSON.stringify(d)); return true; } catch (e) { return false; } }
   function h2c() { if (window.html2canvas) return Promise.resolve(window.html2canvas); if (!h2cP) h2cP = new Promise(function (res, rej) { var s = document.createElement('script'); s.src = BASE + 'h2c.min.js'; s.onload = function () { window.html2canvas ? res(window.html2canvas) : rej(); }; s.onerror = rej; document.head.appendChild(s); }); return h2cP; }
@@ -487,7 +487,7 @@
     return null;
   }
   var serial = function (v) { var m = /(\d{3,})\D*$/.exec(String(v || '')); return m ? parseInt(m[1].slice(-3), 10) : -1; };
-  var PLAY = { AIO: 'com.pbtcodelabs.aiopos', FFPOS: 'com.pbtcodelabs.ffpos', MCS: 'com.pbtcodelabs.mycityshines', DG: 'com.pbtcodelabs.ggkhatabook', 'hafiz-musab-app': 'io.github.pbtcodelabs_pbt.twa' };
+  var PLAY = { AIO: 'com.pbtcodelabs.aiopos', FFPOS: 'com.pbtcodelabs.ffpos', MCS: 'com.pbtcodelabs.mycityshines', 'hafiz-musab-app': 'io.github.pbtcodelabs_pbt.twa' };
   function ctlShow(kind, c) {
     var old = document.getElementById('pbthdCtl'); if (old) { if (old.getAttribute('data-k') === kind) return; old.remove(); }
     if (!kind) return;
