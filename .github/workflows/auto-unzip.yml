@@ -52,7 +52,7 @@ jobs:
             # زپ کے اندر agent/ یا help/ فولڈر ہو تو اسی کے اندر سے
             if [ "$DIR" != "." ] && [ -d "/tmp/x/$DIR" ]; then SRC="/tmp/x/$DIR"; fi
             # اندر کی فائلوں میں اسی ایپ کا ورژن ہونا ضروری (غلط ایپ کی فائلیں نہ آئیں)
-            if ! grep -rqE "${EXP}[0-9]{4}[A-Za-z]{2}[0-9]{3}" "$SRC" --include='*.html' --include='*.js'; then
+            if ! grep -rqE "${EXP}(#[0-9]{3,4}|[0-9]{4}[A-Za-z]{2}[0-9]{3})" "$SRC" --include='*.html' --include='*.js'; then
               echo "::error::REJECTED $name — اندر $EXP ورژن نہیں ملا"; BAD=1; rm -f "$z"; continue
             fi
             mkdir -p "$DIR"

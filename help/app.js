@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#526';
+const APP_VERSION = 'HD#527';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🥬 سبزی منڈی کی پیکج درخواست پر بھی تین بٹن: پیسے مل گئے، میری طرف سے، ادھار — گاہک کی ایپ خود چالو۔ دوست کو دعوت دینے پر ایک مہینہ فری، اور نئی دکان کا ضلع بھی۔';   /* HD#526 */
+const UPDATE_NOTE = '🧪 فری Claude کی زپ اب لائیو ہونے سے پہلے خود جانچی جاتی ہے: ایپ اصل براؤزر میں کھلتی ہے؛ خرابی، خالی صفحہ یا پرانا ورژن ہو تو زپ نہیں لگتی اور وجہ اردو میں سامنے آتی ہے۔';   /* HD#527 */
+const UPDATE_NOTE_526 = '🥬سبزی منڈی کی پیکج درخواست پر بھی تین بٹن: پیسے مل گئے، میری طرف سے، ادھار — گاہک کی ایپ خود چالو۔ دوست کو دعوت دینے پر ایک مہینہ فری، اور نئی دکان کا ضلع بھی۔';   /* HD#526 */
 const UPDATE_NOTE_525 = '📲 اب سب ایپس میں: «نئے سائن اپ» میں صرف وہ لوگ جنہیں ابھی پیغام نہیں گیا — خوش آمدید جاتے ہی بندہ خود «🎁 ٹرائل» میں؛ ساتھ «نئے پہلے / پرانے پہلے»۔';   /* HD#525 */
 const UPDATE_NOTE_524 = '📲 My City Shines: «نئے سائن اپ» میں صرف وہ لوگ جنہیں ابھی پیغام نہیں گیا — خوش آمدید جاتے ہی بندہ خود «🎁 ٹرائل» میں، اور دن پورے ہوں تو «🚫 ٹرائل ختم» میں۔ پوسٹر کے اوپر «📦 پیکجز» کا بٹن، اور فون کے بیک سے اب ایپ بند نہیں ہوتی۔';   /* HD#524 */
 const UPDATE_NOTE_523 = '🎉 My City Shines کی فہرست: نئے سائن اپ سب سے اوپر («نئے پہلے / پرانے پہلے»)، اور ہر بندے پر «خوش آمدید» کا بٹن — پوسٹر اور پیغام کے ساتھ۔';   /* HD#523 */
@@ -2703,7 +2704,7 @@ async function zipUp(id) {
 }
 const b64 = buf => { const a = new Uint8Array(buf); let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode.apply(null, a.subarray(i, i + 32768)); return btoa(s); };
 /* چار مرحلے، آہستہ آہستہ: 25٪ زپ قبول ہو کر ریپو میں لوڈ ← 50٪ انزپ ← 75٪ گیٹ ہب (main) پر پش ← 100٪ ایپ میں لائیو (صرف تب جب لائیو صفحے پر نیا ورژن نظر آ جائے) */
-const ZSTG = { 25: '1/4 · 25% — zip accepted & uploaded to the repo. Waiting for unzip…', 50: '2/4 · 50% — unzipped. Waiting for the GitHub push…', 75: '3/4 · 75% — pushed to GitHub. Waiting to go live in the app…' };
+const ZSTG = { 25: '1/4 · 25% — uploaded. 🧪 لائیو سے پہلے جانچ: ورژن، کوڈ، اصل براؤزر (1–2 منٹ)…', 50: '2/4 · 50% — unzipped. Waiting for the GitHub push…', 75: '3/4 · 75% — pushed to GitHub. Waiting to go live in the app…' };
 /* HD0112TU259 (مالک کا حکم — «لمبا ٹک والا پیغام نہیں»): زپ کے اندر SOLVED.txt (فری Claude کے حل کیے نمبر) — پڑھ کر زپ سے نکالتے ہیں، لائیو ہوتے ہی وہی خود «✅ حل» */
 async function zipRead(u) {
   const dv = new DataView(u.buffer, u.byteOffset, u.byteLength); let e = -1;
@@ -2748,7 +2749,7 @@ async function zipTakeSolved(id, f) {
 }
 /* 🔧 HD#398 (مالک کا حکم، 15 دسمبر 2026 — «تبدیلی نامہ»): فری Claude کو گٹھڑی پوری (پہلے کی طرح)، مگر واپسی میں پوری فائلیں نہیں —
    صرف EDITS.txt (ڈھونڈو ← بدل دو)۔ وہی «⬆️ Upload zip» بٹن: زپ میں EDITS.txt ہو (یا .txt فائل) تو ہیلپ ڈیسک خود ریپو کی اصل فائل میں لگاتا ہے
-   (Git Data API، ایک commit)۔ سب یا کچھ نہیں: ہر FIND فائل میں ٹھیک ایک بار، ورژن sw.js میں آگے، JS / inline script میں نئی غلطی نہیں — ورنہ کچھ نہیں بدلتا + 🛰️ AWC لال خبر۔
+   (HD#527 سے تیار فائلوں کی زپ بن کر اسی چوکیدار سے گزرتا ہے)۔ سب یا کچھ نہیں: ہر FIND فائل میں ٹھیک ایک بار، ورژن sw.js میں آگے، JS / inline script میں نئی غلطی نہیں — ورنہ کچھ نہیں بدلتا + 🛰️ AWC لال خبر۔
    پرانا ✂️ ٹکڑا / 🩹 پیوند (patch.js) نہیں — وہاں گٹھڑی ادھوری تھی، یہاں گٹھڑی پوری ہے، صرف واپسی چھوٹی۔ */
 const EDFMT = 'RETURN FORMAT (owner\'s firm order — saves time and limit): do NOT return whole files. Return ONE zip named with the NEW version (e.g. MCS800.zip, no #) containing ONLY:\n' +
   '  • EDITS.txt — every change as a block:\n' +
@@ -2757,6 +2758,7 @@ const EDFMT = 'RETURN FORMAT (owner\'s firm order — saves time and limit): do 
   '    The version bump is ALSO edit blocks (sw.js CACHE_NAME, APP_VERSION, update note …) — sw.js MUST get the new version.\n' +
   '  • SOLVED.txt (if asked).\n' +
   '  The Help Desk applies ALL blocks or NOTHING: a FIND that is missing or appears twice, no new version in sw.js, or a new JS syntax error rejects the whole thing. So copy FIND text exactly and syntax-check the final files yourself before writing EDITS.txt.\n' +
+  '  Before it goes live an automatic check opens the app in a real browser (360 / 412 / 1366 px) and rejects: any new JS error, a blank page, new sideways scrolling, the old version left in any file, or an UPDATE_NOTE that was not rewritten.\n' +
   '  Only if one file changes almost completely may you return that file whole instead (old way).';
 function edParse(t) {
   const L = String(t).replace(/^﻿/, '').replace(/\r\n/g, '\n').split('\n'), out = [], END = /^>>>>>>> END\s*$/; let i = 0;
@@ -2835,7 +2837,7 @@ async function editUpGo(id, f) {
     const H = { Authorization: 'token ' + ghTok() }, HJ = Object.assign({ 'Content-Type': 'application/json' }, H), api = `https://api.github.com/repos/${repo}`;
     const j = async (u, o) => { const r = await fetch(api + u, Object.assign({ headers: HJ, cache: 'no-store' }, o || {})); if (!r.ok) throw new Error(`GitHub ${r.status} (${u.split('?')[0]})${r.status === 422 ? ' — the repo changed meanwhile, upload again' : ''}`); return r.json(); };
     ZPG[id] = { pct: 0 }; set(`⏳ 🔧 ${eds.length} change(s) — reading the repo files…`);
-    const head = (await j('/git/ref/heads/main')).object.sha, base = (await j('/git/commits/' + head)).tree.sha;
+    const head = (await j('/git/ref/heads/main')).object.sha;
     const paths = [...new Set(eds.map(e => e.path).concat(vf))], files = {};
     for (const p of paths) {
       const r = await fetch(`${api}/contents/${encodeURI(dir + p)}?ref=${head}`, { headers: Object.assign({ Accept: 'application/vnd.github.raw' }, H), cache: 'no-store' });
@@ -2860,16 +2862,14 @@ async function editUpGo(id, f) {
     if (!files[vf] || !files[vf].includes(ver) || (orig[vf] || '').includes(ver)) return fail(`${ver}: ${vf} must get the NEW version (no version raised — add an edit block for its CACHE_NAME / APP_VERSION)`);
     if (old && (ver === old || (HDZips.serial(ver) >= 0 && HDZips.serial(ver) <= HDZips.serial(old)))) return fail(`${ver} is not newer than the live ${old}`);
     for (const p of ch) { const eo = orig[p] == null ? [] : edSyntax(p, orig[p]), en = edSyntax(p, files[p]); if (en.length > eo.length) return fail(`${p}: code error after the change — ${en.find(x => !eo.includes(x)) || en[0]}`); }
-    set(`⏳ 🔧 ${ver}: ${eds.length} change(s) fit ✓ — saving to GitHub…`); zpUpd(id, 25);
-    const tree = [];
-    for (const p of ch) { const b = await j('/git/blobs', { method: 'POST', body: JSON.stringify({ content: files[p], encoding: 'utf-8' }) }); tree.push({ path: dir + p, mode: '100644', type: 'blob', sha: b.sha }); }
-    const nt = await j('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: base, tree }) });
-    const cm = await j('/git/commits', { method: 'POST', body: JSON.stringify({ message: `${ver}: 🔧 تبدیلی نامہ (ہیلپ ڈیسک) — ${eds.length} تبدیلیاں، ${ch.length} فائلیں`, tree: nt.sha, parents: [head] }) });
-    await j('/git/refs/heads/main', { method: 'PATCH', body: JSON.stringify({ sha: cm.sha, force: false }) });
+    const no = z.only && ch.find(p => !z.only.includes(p)); if (no) return fail(`${no}: this app accepts changes only in ${z.only.join(' / ')}`);
+    /* 🧪 HD#527 (7a): تبدیلی نامہ اب سیدھا main پر نہیں — تیار فائلوں کی زپ اسی چوکیدار (zipguard: ورژن، اپڈیٹ نوٹ، اصل براؤزر) سے گزرتی ہے۔ index.html ہمیشہ ساتھ (MCS / Hifz Pro کا نظام مانگتا ہے)؛ سرور کی نہ بدلی فائل پر کوئی اثر نہیں */
+    if (files['index.html'] === undefined) { const r = await fetch(`${api}/contents/${encodeURI(dir + 'index.html')}?ref=${head}`, { headers: Object.assign({ Accept: 'application/vnd.github.raw' }, H), cache: 'no-store' }); if (r.ok) files['index.html'] = new TextDecoder('utf-8', { ignoreBOM: true }).decode(await r.arrayBuffer()); }
+    set(`⏳ 🔧 ${ver}: ${eds.length} change(s) fit ✓ — uploading…`);
+    const zf = await HDZips.zipSmall([...new Set(ch.concat(vf, 'index.html'))].filter(p => files[p] != null).map(p => ({ name: p, data: enc.encode(files[p]) })));
     if (solved) zlsSet(FCSOLVED, id, { ver, nos: solved, t: Date.now() });
-    zlsSet(EDTRY, id, null);   /* HD#399: کامیاب — کوشش کی گنتی صفر */
-    const g = ZGEN[id] || 0; PEND[id] = ver; zipRefresh(); ZPG[id] = { pct: 50 }; zpUpd(id, 50, '⏳ ' + ZSTG[50]);
-    zlsSet(ZPK, id, { ver, t0: Date.now() }); zipTrack(id, ver, g);
+    zlsSet(ZEDK, id, { ver, txt, solved });   /* چوکیدار رد کرے تو اسی سے «دوبارہ کام» والی گٹھڑی */
+    ZSZ[id] = zf.size; await zipSend(id, ver, zf, repo, `${ver}: 🔧 تبدیلی نامہ (ہیلپ ڈیسک) — ${eds.length} تبدیلیاں، ${ch.length} فائلیں`);
   } catch (e) { fail(e && e.message || String(e), false); }
 }
 async function zipUpGo(id, f) {
@@ -2892,18 +2892,23 @@ async function zipUpGo(id, f) {
   if (other && other !== id) return bad(`“${f.name}” rejected — this looks like another app's version (${other}), not ${ZN(a)}.`);
   const okName = new RegExp('^(' + z.v + ')$').test(ver), old = LATEST[id] || '';
   if (!okName && !confirm(`⚠️ “${f.name}” starts with ${pre} but is not a normal ${ZN(a)} version name. The repo may reject it. Upload anyway?`)) return;
-  // ② وہی ورژن دوبارہ / پرانا ورژن — تنبیہ
-  if (okName && old) {
-    if (ver === old && !confirm(`⚠️ SAME version!\n\n“${ver}” is already in the repo. You are uploading the same zip again.\n\nUpload anyway?`)) return;
-    if (ver !== old && HDZips.serial(ver) >= 0 && HDZips.serial(ver) < HDZips.serial(old) && !confirm(`⚠️ This looks OLDER than the existing zip.\n\nExisting: ${old}\nYou picked: ${ver}\n\nUpload anyway?`)) return;
-  }
+  // ② HD#527 (7b، مالک کی منظوری): وہی یا پرانا ورژن اب صاف رد — پہلے صرف پوچھتا تھا (گیٹ ہب کا چوکیدار بھی یہی روکتا ہے)
+  if (okName && old && (ver === old || (HDZips.serial(ver) >= 0 && HDZips.serial(ver) < HDZips.serial(old)))) return bad(`${ver} رد — ایپ میں پہلے سے ${old} ہے۔ فری Claude سے ${pre}#${String(HDZips.serial(old) + 1).padStart(3, '0')} کی زپ بنوائیں۔ (${ver === old ? 'SAME' : 'OLD'} version — nothing was uploaded)`);
+  zlsSet(ZEDK, id, null);
+  return zipSend(id, ver, f, repo, `${ver}: زپ اپلوڈ (ہیلپ ڈیسک)`, okName);
+}
+const ZEDK = 'pbthd_zed';
+/* زپ ریپو میں ڈالنا + نگرانی — پوری فائلوں والی زپ اور تبدیلی نامہ دونوں یہیں سے */
+async function zipSend(id, ver, f, repo, msg, okName = true) {
+  const E = true, old = LATEST[id] || '', set = m => { ZUP[id] = m; zipSheet(); };
   const g = ZGEN[id] || 0, live = () => (ZGEN[id] || 0) === g;
   const name = String(ver).replace(/#/g, '') + '.zip', H = { Authorization: 'token ' + ghTok(), 'Content-Type': 'application/json' };   /* HD#328: نیا ورژن «MD#211» — فائل کے نام / گیٹ ہب پتے میں # نہیں */
   try {
+    zfClear(ver);   /* وہی نمبر دوبارہ درست ہو کر آئے تو پچھلی ناکامی کا نشان نہ روکے */
     ZPG[id] = { pct: 0 }; set('⏳ ' + (old ? `Existing zip: ${old} · ` : '') + 'uploading ' + name + '…');
     /* HD2211SU152: «پہلے سے موجود؟» کی جانچ اور base64 تیاری ساتھ ساتھ — اپلوڈ شروع ہونے میں کم انتظار */
     const [ex, content] = await Promise.all([fetch(`https://api.github.com/repos/${repo}/contents/${encodeURIComponent(name)}?ref=main`, { headers: H, cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined }).catch(() => null), f.arrayBuffer().then(b64)]);
-    const body = { message: `${ver}: زپ اپلوڈ (ہیلپ ڈیسک)`, content, branch: 'main' };
+    const body = { message: msg, content, branch: 'main' };
     if (ex && ex.ok) body.sha = (await ex.json()).sha;
     const r = await new Promise((res, rej) => {
       const x = new XMLHttpRequest(); ZXHR[id] = x; x.open('PUT', `https://api.github.com/repos/${repo}/contents/${encodeURIComponent(name)}`);
@@ -2942,11 +2947,12 @@ async function zipTrack(id, ver, g) {
     while (cur < 100) {
       if (!live()) return;
       if (cur >= 50 && cur < 75 && !tGone) tGone = Date.now();
-      if (cur < 75 && (Date.now() - t0 > 10 * 60e3 || (tGone && Date.now() - tGone > 3 * 60e3))) { zpUpd(id, null, `❌ ${cur}% — ${ver} did not go live. Reason sent to 🛰️ AWC.`); zipFailAwc(id, ver, repo, H, cur); return; }
+      const gone = tGone ? Date.now() - tGone : 0;
+      if (cur < 75 && (Date.now() - t0 > 10 * 60e3 || gone > 3 * 60e3 || (gone > 8e3 && await zipRunBad(ver, repo, H)))) { delete PEND[id]; zlsSet(ZPK, id, null); zpUpd(id, null, `❌ ${ver} لائیو نہیں ہوئی — ایپ ویسی ہی ہے۔ وجہ لا رہا ہوں…`); const w = await zipFailAwc(id, ver, repo, H, cur); if (live()) { zpUpd(id, null, `❌ ${ver} لائیو نہیں ہوئی — ایپ ویسی ہی ہے۔\n${w}`); zipRefresh(); } return; }
       if (Date.now() - t0 > 10 * 60e3) { zpUpd(id, null, `⏳ ${cur}% — not live yet after 10 minutes. Press 🔄 to keep checking.`); return; }
       await zWait(id, first ? 800 : (Date.now() - t0 < 90e3 ? 2000 : 4000)); first = false; if (!live()) return;
       let reach = cur; try { reach = Math.max(cur, await probe()); } catch (e) {}
-      if (reach >= 75) { zlsSet(ZFLK, id, { ver, t: Date.now() }); if (LATEST[id] !== ver) { LATEST[id] = ver; delete PEND[id]; zipRefresh(); } }   /* main پر پہنچتے ہی لسٹ میں نیا نمبر پکا */
+      if (reach >= 75) { zlsSet(ZFLK, id, { ver, t: Date.now() }); if (zlsGet(ZEDK)[id]) { zlsSet(ZEDK, id, null); zlsSet(EDTRY, id, null); }   /* HD#399: تبدیلی نامہ کامیاب — کوشش کی گنتی صفر */ if (LATEST[id] !== ver) { LATEST[id] = ver; delete PEND[id]; zipRefresh(); } }   /* main پر پہنچتے ہی لسٹ میں نیا نمبر پکا */
       if (reach > cur) { await advance(reach); if (reach < 100) continue; cur = 100; }
       else zpUpd(id, null, '⏳ ' + ZSTG[cur] + ' ' + Math.round((Date.now() - t0) / 1000) + 's');
     }
@@ -2958,23 +2964,37 @@ async function zipTrack(id, ver, g) {
   finally { delete ZTRK[id]; }
 }
 /* HD#397 (مالک کا حکم): زپ نہ لگے تو ریپو کے workflow سے سبب نکال کر 🛰️ AWC میں لال خبر — ہر ورژن پر صرف ایک بار */
+const zfMap = () => { try { return JSON.parse(localStorage.getItem('pbthd_zipfail') || '{}') || {}; } catch (e) { return {}; } };
+const zfClear = ver => { const m = zfMap(); if (m[ver]) { delete m[ver]; try { localStorage.setItem('pbthd_zipfail', JSON.stringify(m)); } catch (e) {} } };
+async function zipRun(ver, repo, H) {   /* اسی زپ کی GitHub Action (سب سے نئی) */
+  const r = await (await fetch(`https://api.github.com/repos/${repo}/actions/runs?per_page=8`, { headers: H, cache: 'no-store' })).json(), v0 = String(ver).replace(/#/g, '');
+  return (r.workflow_runs || []).find(w => { const s = ((w.head_commit && w.head_commit.message) || '') + ' ' + (w.display_title || ''); return /zip/i.test((w.name || '') + (w.path || '')) && (s.includes(v0) || s.includes(ver)); }) || null;
+}
+/* HD#527: چوکیدار نے رد کیا تو 3 منٹ انتظار نہیں — Action کا نتیجہ آتے ہی */
+async function zipRunBad(ver, repo, H) { try { const r = await zipRun(ver, repo, H); return !!r && r.conclusion === 'failure'; } catch (e) { return false; } }
+/* HD#527: اصل وجہ صرف ##[error] / annotations سے — پہلے اسکرپٹ کا اپنا متن بھی وجہ بن جاتا تھا */
+async function zipWhy(run, repo, H) {
+  const ok = x => x && !/^Process completed with exit code|زپ کی جانچ ناکام|zip guard failed/.test(x), get = u => fetch(u, { headers: H, cache: 'no-store' });
+  const job = ((await (await get(run.jobs_url)).json()).jobs || [])[0]; if (!job) return '';
+  let L = [];
+  try { const a = await get(`https://api.github.com/repos/${repo}/check-runs/${job.id}/annotations`); if (a.ok) L = (await a.json()).filter(x => x.annotation_level === 'failure').map(x => String(x.message || '').trim()).filter(ok); } catch (e) {}
+  if (!L.length) { const lg = await get(`https://api.github.com/repos/${repo}/actions/jobs/${job.id}/logs`); if (lg.ok) { const all = (await lg.text()).split('\n').map(x => x.replace(/^\S+Z\s/, '').trim()); L = all.filter(x => /^##\[error\]/.test(x)).map(x => x.replace(/^##\[error\]/, '').trim()).filter(ok); if (!L.length) L = all.filter(x => /^(❌|error:|fatal:|CONFLICT)/i.test(x)); } }
+  return L.slice(0, 6).join('\n').slice(0, 900);
+}
 async function zipFailAwc(id, ver, repo, H, pct) {
-  const K = 'pbthd_zipfail', m = (() => { try { return JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) { return {}; } })();
-  if (m[ver]) return; m[ver] = Date.now(); try { localStorage.setItem(K, JSON.stringify(m)); } catch (e) {}
+  const m = zfMap(), again = !!m[ver]; m[ver] = Date.now(); try { localStorage.setItem('pbthd_zipfail', JSON.stringify(m)); } catch (e) {}
   let why = '', url = '';
   try {
-    const r = await (await fetch(`https://api.github.com/repos/${repo}/actions/runs?per_page=8`, { headers: H, cache: 'no-store' })).json();
-    const v0 = String(ver).replace(/#/g, ''), run = (r.workflow_runs || []).find(w => { const s = ((w.head_commit && w.head_commit.message) || '') + ' ' + (w.display_title || ''); return s.includes(v0) || s.includes(ver); }) || null;
-    if (run) {
-      url = run.html_url; why = `workflow «${run.name}» = ${run.conclusion || run.status}`;
-      try {
-        const j = await (await fetch(run.jobs_url, { headers: H, cache: 'no-store' })).json(), job = (j.jobs || [])[0];
-        if (job) { const lg = await fetch(`https://api.github.com/repos/${repo}/actions/jobs/${job.id}/logs`, { headers: H }); if (lg.ok) { const L = (await lg.text()).split('\n').map(x => x.replace(/^\S+Z\s/, '').trim()).filter(x => /❌|REJECT|Error|error:|not match|skip/i.test(x) && !/^##\[group\]/.test(x)); if (L.length) why += '\n' + L.slice(0, 4).join('\n').slice(0, 500); } }
-      } catch (e) {}
-    } else why = 'no workflow run found for this zip';
+    const run = await zipRun(ver, repo, H);
+    if (run) { url = run.html_url; try { why = await zipWhy(run, repo, H); } catch (e) {} if (!why) why = `workflow «${run.name}» = ${run.conclusion || run.status}`; }
+    else why = 'no workflow run found for this zip';
   } catch (e) { why = 'could not read GitHub Actions'; }
+  if (again) return why;
+  const ed = zlsGet(ZEDK)[id];   /* تبدیلی نامہ تھا — وجہ کے ساتھ «دوبارہ کام» والی گٹھڑی خود */
+  if (ed && ed.ver === ver) { zlsSet(ZEDK, id, null); edFailAwc(id, ver, why, ed.txt, ed.solved); return why + '\n🔁 retry bundle downloading'; }
   const text = `[AUTO-CRASH] ⬆️ ZIP-UPLOAD-FAIL: ${ver} (${id}) stopped at ${pct}% — zip removed from repo but version never reached main.\n📝 زپ ${ver} اپلوڈ ہوئی مگر ایپ میں نہیں لگی — ریپو کے نظام نے روک دی۔\n${why}${url ? '\n' + url : ''}`;
   try { await Store.add({ app: id, type: 'bug', text, name: '', phone: '', ver, dev: DEV, shots: 0, audio: false, lang: LANG }, []); } catch (e) {}
+  return why;
 }
 function zipResume() {
   if (!window.HDZips || !ghTok()) return;
