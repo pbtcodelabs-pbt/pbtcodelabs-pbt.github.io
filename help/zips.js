@@ -100,5 +100,23 @@
     const miss = names.filter((n, i) => !got[i]);   /* HD#484: جو فائل نہ آئی وہ چپکے سے نہیں چھوٹتی — گٹھڑی میں صاف لکھا جاتا ہے */
     return { ver: ver || (id + '-' + new Date().toISOString().slice(0, 10)), files: out, miss, blob: zip(out), repo, dir: z.dir || '' };
   }
-  window.HDZips = { ZA, zip, build, latest, freshText, prefix, whose, serial, liveUrl, has: id => !!ZA[id] };
+  /* 🚫 HD#515 (PBT-PLAN 7c): ایپ کے ریپو کی CLAUDE.md / HISTORY.md سے صرف «دوبارہ نہ لگائیں / کبھی نہ …» والی سطریں → RULES-DO-NOT-REDO.txt۔
+     وجہ: MA#185 کی فری زپ وہ لال پٹی واپس لے آئی تھی جو مالک MA#181 میں ختم کروا چکے تھے — گٹھڑی میں .md فائلیں جاتی ہی نہیں تھیں۔
+     واپسی { file, note }: file نہ ہو = اصول نہیں ملے؛ note = فائل نہ پڑھی جا سکی */
+  const RULE_RX = /دوبارہ\s+(?:کبھی\s+)?نہ|کبھی\s+نہ|نہ\s+(?:چھیڑ|بدل|ہٹا|لگا|مٹا)|جڑ سے (?:ختم|حذف)/;
+  async function rules(id, repo, title) {
+    repo = (ZA[id] && ZA[id].repo) || repo; const out = [], bad = []; if (!repo) return { file: null, note: '' };
+    await Promise.all(['CLAUDE.md', 'HISTORY.md'].map(async (n, k) => {
+      try {
+        const r = await fetch(`https://raw.githubusercontent.com/${repo}/main/${n}?${bust()}`, { cache: 'no-store', signal: tmo(30000) });
+        if (r.status === 404) return; if (!r.ok) throw new Error(n + ' ' + r.status);
+        const L = (await r.text()).split(/\r?\n/).map(x => x.trim()).filter(x => RULE_RX.test(x));
+        if (L.length) out[k] = `──────── ${n} (${L.length}) ────────\n${L.join('\n\n')}`;
+      } catch (e) { bad.push(n); }
+    }));
+    const T = out.filter(Boolean);
+    return { note: bad.length ? `RULES-DO-NOT-REDO.txt: ${bad.join(', ')} could not be read (slow internet) — do not add or restore anything that issues.txt does not ask for.` : '',
+      file: T.length ? { name: 'RULES-DO-NOT-REDO.txt', data: new TextEncoder().encode(`OWNER'S FIRM DECISIONS — ${title || id}\n${'='.repeat(60)}\nThings the owner already removed or fixed for good. NEVER bring any of them back, and never rename / delete what is protected here,\neven if an old issue text, an old file or an old note asks for it. If an issue in issues.txt clearly conflicts with a line here,\nskip that part and tell the owner in Urdu.\n\n${T.join('\n\n')}\n`) } : null };
+  }
+  window.HDZips = { ZA, zip, build, rules, latest, freshText, prefix, whose, serial, liveUrl, has: id => !!ZA[id] };
 })();

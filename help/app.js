@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#514';
+const APP_VERSION = 'HD#515';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '📞 پیکج اور نئے موبائل کی ہر درخواست پر کال اور واٹس ایپ کا بٹن — ایک ٹچ سے تصدیق۔';   /* HD#514 */
+const UPDATE_NOTE = '🚫 فری Claude کی گٹھڑی میں اب ایپ کے پکے فیصلے («دوبارہ نہ لگائیں») خود شامل — ختم کروائی چیز واپس نہ آئے۔';   /* HD#515 */
+const UPDATE_NOTE_514 = '📞پیکج اور نئے موبائل کی ہر درخواست پر کال اور واٹس ایپ کا بٹن — ایک ٹچ سے تصدیق۔';   /* HD#514 */
 const UPDATE_NOTE_512 = '🌐 نیا بٹن «ویب سائٹ»: ہماری ویب سائٹ کھولیں، کسی کو بھیجیں یا لنک کاپی کریں۔';   /* HD#512 */
 const UPDATE_NOTE_510 = '📢 Play Console اعلانات: ہر اعلان پر «🗄️ ختم» — دباتے ہی فہرست اور اوپر والی پٹی سے غائب، ہر فون میں۔ سب سے نیچے «🗄️ الماری» سے جب چاہیں «↩️ واپس»۔';   /* HD#510 */
 const UPDATE_NOTE_507 = '📢 Google Play بٹن کے اندر «اعلانات» — Play Console کی نئی خبریں، آخری تاریخیں اور ہماری ایپ کا ریویو پاس یا مسترد، اردو خلاصے کے ساتھ۔ نئی خبر سب سے اوپر والی پٹی میں اورنج پر سرخ لکھائی میں چلتی ہے؛ پڑھتے ہی ہٹ جاتی ہے۔';   /* HD#507 */
@@ -2784,12 +2785,13 @@ async function edRetryBundle(id, ver, why, edits, solved) {
     const iss = ISSUES.filter(i => i.fcApp === id && i.fcAt && i.status !== 'done' && i.status !== 'dup' && !isCrash(i)), sol = new Set(solved || []);
     const pick = sol.size ? ISSUES.filter(i => sol.has(i.no)).concat(iss.filter(i => !sol.has(i.no))) : iss;
     const nos = pick.map(i => i.no);
+    const rul = await HDZips.rules(id, a.repo, a.en); if (rul.file) files.unshift(rul.file);   /* 🚫 HD#515 */
     files.unshift({ name: 'REJECTED-EDITS.txt', data: enc.encode(edits || '') });
     if (pick.length) files.unshift({ name: 'issues.txt', data: enc.encode(pick.map(i => `──────── ISSUE #${i.no} — ${i.type || ''} ────────\n${(claudeText(i) || i.text || '').trim()}`).join('\n\n')) });
     files.unshift({ name: '00-NOT-ACCEPTED-TRY-' + n + '.txt', data: enc.encode(
       `❌ NOT ACCEPTED — TRY ${n} — ${a.en} — your last EDITS.txt (${ver}) was REJECTED. NOTHING was changed in the repo.\n${'='.repeat(70)}\n\n` +
       `REASON (from the Help Desk):\n${why}\n\n` +
-      `=== FILES IN THIS ZIP ===\n- Root files = the ${a.en} app EXACTLY as it is in the repo right now (current version ${r.ver}). Copy every FIND text from THESE files, not from memory or an older copy.\n- REJECTED-EDITS.txt = your previous answer that failed — fix it; do not repeat the same mistake.\n${pick.length ? '- issues.txt = the issues to solve' + (nos.length ? ' (' + nos.map(x => '#' + x).join(', ') + ')' : '') + '.\n' : ''}\n` +
+      `=== FILES IN THIS ZIP ===\n- Root files = the ${a.en} app EXACTLY as it is in the repo right now (current version ${r.ver}). Copy every FIND text from THESE files, not from memory or an older copy.\n- REJECTED-EDITS.txt = your previous answer that failed — fix it; do not repeat the same mistake.\n${rul.file ? '- RULES-DO-NOT-REDO.txt = things the owner removed for good. Read it FIRST; never bring any of them back.\n' : ''}${rul.note ? '- ⚠️ ' + rul.note + '\n' : ''}${pick.length ? '- issues.txt = the issues to solve' + (nos.length ? ' (' + nos.map(x => '#' + x).join(', ') + ')' : '') + '.\n' : ''}\n` +
       `=== WHAT TO DO ===\n1. Find why it failed (FIND not matching exactly / appearing twice / version not raised in ${(HDZips.ZA[id] || {}).vf || 'sw.js'} / syntax error) and redo the work correctly.\n2. Version: use ${ver} again (it was NOT applied) — it must be newer than ${r.ver}.\n3. ${EDFMT}\n4. SOLVED.txt: ${nos.length ? nos.join(' / ') : 'the issue numbers you really solved'} (only those really solved).\n5. ${PERMA}\n${NOASK}\n\n` +
       `=== مالک کے لیے ===\n❌ پچھلی زپ رد ہوئی — یہ کوشش نمبر ${n} ہے۔ یہ گٹھڑی فری Claude کو دیں: «پچھلا تبدیلی نامہ رد ہوا، دوبارہ درست بناؤ»۔ واپسی والی زپ: ہیلپ ڈیسک «📦 تازہ زپ» ← ${nm} ← «⬆️ Upload zip»۔\n`) });
     download(HDZips.zip(files), fn);
@@ -5073,6 +5075,7 @@ async function fcBundles() {
           try { const key = sv.repo + sv.path; if (!wks[key]) { const r = await fetch(`https://raw.githubusercontent.com/${sv.repo}/main/${sv.path}?t=${Date.now()}`, { cache: 'no-store' }); if (!r.ok) throw new Error('worker.js ' + r.status); wks[key] = new Uint8Array(await r.arrayBuffer()); }
             files.push({ name: 'server/worker.js', data: wks[key] }); } catch (e) { notes.push('server/worker.js: could not read (' + (e.message || e) + ')'); }
         }
+        const rul = zo ? {} : await HDZips.rules(a.id, a.repo, a.en); if (rul.file) files.push(rul.file); if (rul.note) notes.push(rul.note);   /* 🚫 HD#515 */
         const parts = [];
         for (let q = 0; q < arr.length; q++) {
           const i = arr[q]; busy(true, `🖼️ ${nm} #${i.no} (${q + 1}/${arr.length})`);
@@ -5098,7 +5101,7 @@ async function fcBundles() {
         const briefs = arr.map(i => '#' + i.no + ' ' + fcBrief(i)), title = `${fcTag(a, arr, ver)} — ${a.en}${a.ur && a.ur !== a.en ? ' (' + a.ur + ')' : ''} — ${arr.length} issue(s): ${briefs.join(' • ')}`;
         const readme = `${title}\n${'='.repeat(70)}\n\nApp: ${a.en}${ver ? '   |   Current version: ' + ver : ''}\n${url ? 'Repo: ' + url + '\n' : ''}\n` +
           `=== FILES IN THIS ZIP ===\n- Root files (index.html, sw.js …) = the ${a.en} app, exactly as live now.\n${withSrv ? '- server/worker.js = the Cloudflare server (repo ' + sv.repo + ', ' + sv.path + ').\n' : ''}- issues.txt = every issue, one by one, exactly as the customers wrote it.\n- screenshots/, voice/ = named by issue number.\n- blackbox/ = (Fruit / Sabzi Mandi) the app's black box problem lines for that issue, named by issue number.\n\n` +
-          `=== RULES FOR CLAUDE (must follow) ===\n1. Solve EVERY issue in issues.txt, one by one, carefully (not by guesswork). Do not change prices, payments, subscriptions, or delete data.\n2. Give back ONLY the files you actually changed. NEVER return an unchanged file.\n` +
+          `=== RULES FOR CLAUDE (must follow) ===\n${rul.file ? '0. READ RULES-DO-NOT-REDO.txt FIRST: things the owner removed for good. Never bring any of them back.\n' : ''}1. Solve EVERY issue in issues.txt, one by one, carefully (not by guesswork). Do not change prices, payments, subscriptions, or delete data.\n2. Give back ONLY the files you actually changed. NEVER return an unchanged file.\n` +
           `3. App changed: return ONE zip named with the NEW app version${ver ? ' (same pattern as ' + ver + ', serial +1)' : ''}. No server folder, no worker.js, no screenshots, no READ-ME.\n${EDFMT}\n` +
           (withSrv ? `4. Server changed: return worker.js ALONE (not zipped, not inside the app zip).\n` : '') +
           `${withSrv ? '5' : '4'}. ${NOASK}LANGUAGE: Talk to the owner ONLY in Urdu (اردو) in the chat — every reply, explanation and question, from the first message to the last. Never write the chat in English (code, file names and version numbers may stay in English). Write everyday, natural spoken Urdu, the way people really talk: keep the common English words Urdu speakers use daily (check, test, update, file, app, version, zip, button, screen, problem, setting, login, backup) exactly as they are, and do NOT swap them for stiff, bookish or machine-translated Urdu words (say «چیک کریں» not «جانچیں»). At the end, tell the owner in Urdu, for EACH issue number: solved or not, what you changed, and exactly which file to upload where.\n` +
