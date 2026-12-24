@@ -15,7 +15,7 @@
     'MCS': { v: 'MCS(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' }, 'urdu-fonts-studio': { v: 'UF(?:#\\d{3}|\\d{3,4}[A-Za-z]{2}\\d{3,4}(?:AM|PM)?)' },
     'PBT-Portal': { v: 'AGP(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', dir: 'agent', files: ['index.html', 'ui2.js', 'ui2.css', 'manifest.json'], vf: 'index.html' },
     'PalmEarn': { v: 'PE(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', dir: 'palmearn', files: ['index.html', 'pe-api.js', 'pe.js', 'manifest.json'], vf: 'index.html' },
-    'HD': { v: 'HD(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', dir: 'help', repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io', files: ['index.html', 'sw.js', 'app.js', 'hdapp.js', 'store.js', 'upd.js', 'widget.js', 'zips.js', 'lic.js', 'aioid.js', 'promo.js', 'shotedit.js', 'faq.js', 'rec.js', 'remind.js', 'remindfix.js', 'sug.js', 'posted.js', 'postmake.js', 'cloud-config.js', 'fonts.css', 'manifest.json', 'crash.html', 'devhub.html'], dyn: 1, skip: '^pf-', vf: 'app.js' }   /* HD#484: فہرست ریپو سے خود (نئی فائل خود شامل)؛ اوپر والی صرف تب جب گیٹ ہب فہرست نہ دے */
+    'HD': { v: 'HD(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', dir: 'help', repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io', files: ['index.html', 'sw.js', 'app.js', 'hdapp.js', 'cards.js', 'store.js', 'upd.js', 'widget.js', 'zips.js', 'lic.js', 'aioid.js', 'promo.js', 'shotedit.js', 'faq.js', 'rec.js', 'remind.js', 'remindfix.js', 'sug.js', 'posted.js', 'postmake.js', 'cloud-config.js', 'fonts.css', 'manifest.json', 'crash.html', 'devhub.html'], dyn: 1, skip: '^pf-', vf: 'app.js' }   /* HD#484: فہرست ریپو سے خود (نئی فائل خود شامل)؛ اوپر والی صرف تب جب گیٹ ہب فہرست نہ دے */
   };
   const CODE = /\.(html|js|css|json)$/i, SKIP = /^(package(-lock)?\.json|firebase\.json|twa-manifest\.json|.*\.min\.js|block\.json)$/i;
   // ---- چھوٹا زپ بنانے والا ----
