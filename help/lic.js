@@ -36,6 +36,7 @@
     slLoad(); (SLOG[k] = SLOG[k] || []).push(Date.now()); SLOG[k] = SLOG[k].slice(-60);
     try { localStorage.setItem('lic_sendlog', JSON.stringify(SLOG)); } catch (e) {}
     try { if (window.Store && Store.setCfg) Store.setCfg({ licSendLog: SLOG }); } catch (e) {}
+    try { window.__tkDraw && window.__tkDraw(); } catch (e) {}   /* HD#530: پیغام جاتے ہی نام چلتی پٹی سے ہٹے */
   }
   const day0 = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
   const hm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };

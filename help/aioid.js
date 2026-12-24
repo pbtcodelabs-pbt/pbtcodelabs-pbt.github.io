@@ -1154,7 +1154,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   };
   /* 📺 HD0212WE277 (مالک کا حکم — «ٹی وی کی پٹی کی طرح»): ہیلپ ڈیسک کے اوپر ہر وقت چلتی پٹی — سب ایپس (AIO، Direct، سبزی منڈی، فروٹ منڈی، مدرسہ، مکتبہ)
      کے وہ گاہک جن کا پیکج یا مفت ٹرائل 7 دن یا کم رہ گیا؛ نام دبائیں تو اسی ایپ کی «Activate package» میں اسی ID کی پوری تفصیل کھلے۔ صرف مالک؛ ہر 10 منٹ تازہ۔ */
-  const TK_APPS = [['AIO', 'AIO'], ['DR', 'Direct'], ['SM', 'سبزی منڈی'], ['FM', 'فروٹ منڈی'], ['MD', 'مدرسہ'], ['MA', 'مکتبہ'], ['FF', 'FFPOS'], ['DG', 'کھاتہ بک']];
+  const TK_APPS = [['MCS', 'My City Shines'], ['AIO', 'AIO'], ['DR', 'Direct'], ['SM', 'سبزی منڈی'], ['FM', 'فروٹ منڈی'], ['MD', 'مدرسہ'], ['MA', 'مکتبہ'], ['FF', 'FFPOS'], ['DG', 'کھاتہ بک']];
   /* HD0212WE280 (مالک کا حکم — «تین الگ پٹیاں، ہر ایک کا پورا رنگ الگ، پتلی»): HD#529 (مالک کا حکم، 24 دسمبر 2026) سے صرف دو — 🔴 پیکج 3 دن یا کم · 🔵 نئے سائن اپ (7 دن) جنہیں ابھی کوئی پیغام نہیں گیا؛ پیغام جاتے ہی نام پٹی سے غائب؛ 🟢 ٹرائل والی پٹی ختم؛
      ہر پٹی میں نام · موبائل · پیکج / ٹرائل کے دن — سب سے کم دن والا سب سے آگے؛ خالی پٹی چھپی؛ ٹچ = اسی گاہک کی پوری تفصیل؛ «👁️» سے تینوں چھپائیں / دکھائیں */
   let TK = { pk: [], su: [] }, TKAT = 0, TKBUSY = false;
@@ -1165,6 +1165,14 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     try {
       for (const [ap, nm] of TK_APPS.filter(([a]) => !(window.PBT_TAB_ARC && PBT_TAB_ARC(a)))) {   /* HD0412FR307: الماری والی ایپ نہیں */
         try {
+          if (ap === 'MCS') {   /* HD#530 (مالک کا حکم — سب ایپس ایک ہی فارمولے سے): My City Shines کی فہرست الگ (mcsnew)؛ اصول وہی — پیکج 3 دن یا کم، 7 دن کے نئے سائن اپ بغیر پیغام */
+            ((await call({ op: 'mcsnew', app: 'MCS' })).list || []).forEach(m => { if (!m || !m.sid || m.test) return;
+              const base = { ap, nm, aio: m.sid, name: m.name || m.sid, mob: m.mob || '' }, left = dayLeft(m.until || 0);
+              if ((m.until || 0) > now) { if (left <= 3) out.pk.push(Object.assign({ left, st: { k: 'act', left, exp: m.until }, idn: 'MCS ID', pname: m.name || '', pkg: 'پیکج' }, base)); }
+              else if ((m.at || 0) > now - 7 * 864e5) out.su.push(Object.assign({ pkg: 'سائن اپ ' + dmy(m.at), made: m.at }, base));
+            });
+            continue;
+          }
           APP = ap; const l = await call({ op: 'list' }), n = await call({ op: 'aionew' });
           ENTS = l.list || []; AIDS = n.list || []; PAYACC = n.pay || null; buildGroups();
           AIDS.forEach(a => { const s = idState(a); if (!s || s.extra) return;
@@ -1181,7 +1189,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   /* HD0212WE281 (مالک کا حکم): ہر پٹی کی اپنی سمت (⬅️ / ➡️ — اردو والی پہلے سے بائیں سے دائیں) اور رفتار (🐢 / 🐇)؛ پٹی کا نام دبائیں تو چھوٹا مینو */
   function tkCfg() { let c = {}; try { c = JSON.parse(localStorage.getItem('pbthd_tkcfg') || '{}') || {}; } catch (e) {} TK_ROWS.concat([['aw'], ['rv']]).forEach(r => { c[r[0]] = Object.assign({ dir: 'lr', sp: 1 }, c[r[0]] || {}); }); return c; }   /* HD#386: AWC پٹی کی بھی اپنی سمت / رفتار */
   function tkCfgSet(k, f) { const c = tkCfg(); f(c[k]); c[k].sp = Math.max(0.25, Math.min(4, Math.round(c[k].sp * 100) / 100)); try { localStorage.setItem('pbthd_tkcfg', JSON.stringify(c)); } catch (e) {} const b = document.getElementById('tkBar'); if (b) b.dataset.h = ''; tkDraw(); }
-  const TK_HSMAP = { AIO: 'AIO', 'AIO-POS-DIRECT': 'DR', SM: 'SM', FM: 'FM', 'Hifz-progress': 'MD', MA: 'MA', FFPOS: 'FF', DG: 'DG' };
+  const TK_HSMAP = { MCS: 'MCS', AIO: 'AIO', 'AIO-POS-DIRECT': 'DR', SM: 'SM', FM: 'FM', 'Hifz-progress': 'MD', MA: 'MA', FFPOS: 'FF', DG: 'DG' };
   function tkPick() { try { return localStorage.getItem('pbthd_tkapp') || ''; } catch (e) { return ''; } }
   /* HD#529: پٹی میں دکھنے والے نام — «نئے» میں سے وہ نکل جائیں جنہیں سائن اپ کے بعد پیغام جا چکا (وہی نشان جو فہرست کے «نئے سائن اپ» میں: SLOG)؛ دوسرے فون سے بھیجا ہو تو بھی */
   const tkList = k => (TK[k] || []).filter(x => k !== 'su' || !(SLOG[x.ap + '|' + x.aio] || []).some(t => t >= (x.made || 0)));
@@ -1254,7 +1262,8 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
         if (ev.target.closest('.tkE')) { try { localStorage.setItem('pbthd_tkhide', tkHidden() ? '0' : '1'); } catch (e) {} b.dataset.h = ''; tkDraw(); return; }
         const ab = ev.target.closest('.tkA'); if (ab) { tkAppMenu(ab); return; }
         const lb = ev.target.closest('.tkL'); if (lb) { tkMenu(lb.dataset.k, lb); return; } const t = ev.target.closest('[data-tk]'); if (!t) return;
-        const [ap, aio] = t.dataset.tk.split('|'); window.licOpen(ap); setTimeout(() => { try { pick(aio); } catch (e) {} }, 350);
+        const [ap, aio] = t.dataset.tk.split('|'); window.licOpen(ap);
+        setTimeout(() => { try { if (ap !== 'MCS') { pick(aio); return; } const o = document.getElementById('licOv'); if (!o) return; const i = document.createElement('i'); i.dataset.l = 'mpick'; i.dataset.v = aio; o.appendChild(i); i.click(); i.remove(); } catch (e) {} }, 350);
       });
       document.body.appendChild(b);
     }
