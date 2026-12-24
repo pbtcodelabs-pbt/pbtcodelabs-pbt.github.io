@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#527';
+const APP_VERSION = 'HD#528';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🧪 فری Claude کی زپ اب لائیو ہونے سے پہلے خود جانچی جاتی ہے: ایپ اصل براؤزر میں کھلتی ہے؛ خرابی، خالی صفحہ یا پرانا ورژن ہو تو زپ نہیں لگتی اور وجہ اردو میں سامنے آتی ہے۔';   /* HD#527 */
+const UPDATE_NOTE = '🍎 فروٹ منڈی کی پیکج درخواست پر بھی تین بٹن: پیسے مل گئے، میری طرف سے، ادھار۔ گاہک کی ایپ خود چالو، اور ادھار کی یاد دہانی خود جاتی ہے۔';   /* HD#528 */
+const UPDATE_NOTE_527 = '🧪 فری Claude کی زپ اب لائیو ہونے سے پہلے خود جانچی جاتی ہے: ایپ اصل براؤزر میں کھلتی ہے؛ خرابی، خالی صفحہ یا پرانا ورژن ہو تو زپ نہیں لگتی اور وجہ اردو میں سامنے آتی ہے۔';   /* HD#527 */
 const UPDATE_NOTE_526 = '🥬سبزی منڈی کی پیکج درخواست پر بھی تین بٹن: پیسے مل گئے، میری طرف سے، ادھار — گاہک کی ایپ خود چالو۔ دوست کو دعوت دینے پر ایک مہینہ فری، اور نئی دکان کا ضلع بھی۔';   /* HD#526 */
 const UPDATE_NOTE_525 = '📲 اب سب ایپس میں: «نئے سائن اپ» میں صرف وہ لوگ جنہیں ابھی پیغام نہیں گیا — خوش آمدید جاتے ہی بندہ خود «🎁 ٹرائل» میں؛ ساتھ «نئے پہلے / پرانے پہلے»۔';   /* HD#525 */
 const UPDATE_NOTE_524 = '📲 My City Shines: «نئے سائن اپ» میں صرف وہ لوگ جنہیں ابھی پیغام نہیں گیا — خوش آمدید جاتے ہی بندہ خود «🎁 ٹرائل» میں، اور دن پورے ہوں تو «🚫 ٹرائل ختم» میں۔ پوسٹر کے اوپر «📦 پیکجز» کا بٹن، اور فون کے بیک سے اب ایپ بند نہیں ہوتی۔';   /* HD#524 */
