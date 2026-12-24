@@ -6,11 +6,11 @@
   const RX = s => new RegExp(s);
   const ZA = {
     'AIO': { v: 'AIO(?!DR)(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', up: 'pbtcodelabs-pbt/AIO' },
-    'AIO-POS-DIRECT': { v: 'AIODR(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' },
+    'AIO-POS-DIRECT': { v: 'AIODR(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', only: ['index.html', 'sw.js'] },
     'FFPOS': { v: 'FF(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' },
     'SM': { v: 'SM(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' }, 'FM': { v: 'FM(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' }, 'AB': { v: 'AB(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' },
     'DG': { v: 'GG(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' }, 'DDL': { v: 'DDL(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' }, 'Hifz-progress': { v: 'MD(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' },
-    'hafiz-musab-app': { v: 'HFZ(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' }, 'MA': { v: 'MA(?:#\\d{3}|\\d{3,4}[A-Z]{2}\\d{3})', extra: ['diary/index.html'] },
+    'hafiz-musab-app': { v: 'HFZ(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', only: ['index.html', 'sw.js'] }, 'MA': { v: 'MA(?:#\\d{3}|\\d{3,4}[A-Z]{2}\\d{3})', extra: ['diary/index.html'] },
     'MS': { v: '(?:MR|MS)(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', pre: 'MR' },   /* HD#393: Medicine Record کا مخفف MR (ایپ id MS ویسی) */ 'Stylish-listing-': { v: 'SL(?:#\\d{3}|\\d{3}[a-zA-Z]{2}\\d{4})' }, 'MT': { v: '(?:MT#\\d{3}|mt\\d{4}[a-zA-Z]{2}\\d{3})', pre: 'MT' },
     'MCS': { v: 'MCS(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' }, 'urdu-fonts-studio': { v: 'UF(?:#\\d{3}|\\d{3,4}[A-Za-z]{2}\\d{3,4}(?:AM|PM)?)' },
     'PBT-Portal': { v: 'AGP(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', dir: 'agent', files: ['index.html', 'ui2.js', 'ui2.css', 'manifest.json'], vf: 'index.html' },
@@ -25,15 +25,20 @@
     const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
     const d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
     for (const f of list) {
-      const nm = enc.encode(f.name), c = crc(f.data), n = f.data.length;
-      const h = new DataView(new ArrayBuffer(30)); [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, dt, 2], [12, dd, 2], [14, c, 4], [18, n, 4], [22, n, 4], [26, nm.length, 2], [28, 0, 2]].forEach(([o, v, s]) => s === 4 ? h.setUint32(o, v, true) : h.setUint16(o, v, true));
-      parts.push(new Uint8Array(h.buffer), nm, f.data);
-      const ch = new DataView(new ArrayBuffer(46)); [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, dt, 2], [14, dd, 2], [16, c, 4], [20, n, 4], [24, n, 4], [28, nm.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, off, 4]].forEach(([o, v, s]) => s === 4 ? ch.setUint32(o, v, true) : ch.setUint16(o, v, true));
-      cen.push(new Uint8Array(ch.buffer), nm); off += 30 + nm.length + n;
+      const nm = enc.encode(f.name), c = crc(f.data), n = f.data.length, D = f.def || f.data, m = f.def ? 8 : 0, cn = D.length;   /* HD#527: f.def = سکڑا ہوا ڈیٹا (deflate) */
+      const h = new DataView(new ArrayBuffer(30)); [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, m, 2], [10, dt, 2], [12, dd, 2], [14, c, 4], [18, cn, 4], [22, n, 4], [26, nm.length, 2], [28, 0, 2]].forEach(([o, v, s]) => s === 4 ? h.setUint32(o, v, true) : h.setUint16(o, v, true));
+      parts.push(new Uint8Array(h.buffer), nm, D);
+      const ch = new DataView(new ArrayBuffer(46)); [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, m, 2], [12, dt, 2], [14, dd, 2], [16, c, 4], [20, cn, 4], [24, n, 4], [28, nm.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, off, 4]].forEach(([o, v, s]) => s === 4 ? ch.setUint32(o, v, true) : ch.setUint16(o, v, true));
+      cen.push(new Uint8Array(ch.buffer), nm); off += 30 + nm.length + cn;
     }
     const cs = cen.reduce((a, b) => a + b.length, 0), e = new DataView(new ArrayBuffer(22));
     [[0, 0x06054b50, 4], [8, list.length, 2], [10, list.length, 2], [12, cs, 4], [16, off, 4]].forEach(([o, v, s]) => s === 4 ? e.setUint32(o, v, true) : e.setUint16(o, v, true));
     return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], { type: 'application/zip' });
+  }
+  /* HD#527: چھوٹی زپ — ہر فائل سکیڑ کر (فون کے نیٹ پر کئی MB کی index.html تیز جائے)؛ پرانا براؤزر ہو تو ویسے ہی */
+  async function zipSmall(list) {
+    if (typeof CompressionStream !== 'undefined') for (const f of list) { try { f.def = new Uint8Array(await new Response(new Blob([f.data]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); } catch (e) { delete f.def; } }
+    return zip(list);
   }
   const bust = () => 't=' + Date.now();
   async function listFiles(repo, dir, skip) {
@@ -118,5 +123,5 @@
     return { note: bad.length ? `RULES-DO-NOT-REDO.txt: ${bad.join(', ')} could not be read (slow internet) — do not add or restore anything that issues.txt does not ask for.` : '',
       file: T.length ? { name: 'RULES-DO-NOT-REDO.txt', data: new TextEncoder().encode(`OWNER'S FIRM DECISIONS — ${title || id}\n${'='.repeat(60)}\nThings the owner already removed or fixed for good. NEVER bring any of them back, and never rename / delete what is protected here,\neven if an old issue text, an old file or an old note asks for it. If an issue in issues.txt clearly conflicts with a line here,\nskip that part and tell the owner in Urdu.\n\n${T.join('\n\n')}\n`) } : null };
   }
-  window.HDZips = { ZA, zip, build, rules, latest, freshText, prefix, whose, serial, liveUrl, has: id => !!ZA[id] };
+  window.HDZips = { ZA, zip, zipSmall, build, rules, latest, freshText, prefix, whose, serial, liveUrl, has: id => !!ZA[id] };
 })();
