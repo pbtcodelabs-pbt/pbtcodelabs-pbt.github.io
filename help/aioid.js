@@ -179,6 +179,9 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   /* HD2411TU181 (مالک کا حکم — «کوئی لسٹ نہیں آ رہی»): سبزی منڈی ٹیب پر انتظار والے فون پیغام پیسٹ کیے بغیر سیدھے سامنے (`WL`)؛ کسی فون پر «✅ اس فون پر چالو» → دکان کا پیغام پیسٹ → وہیں بھیج */
   /* HD2411TU186 (مالک کا حکم): «📩 پیکج کی درخواستیں» (گاہک نے ایپ سے مانگا — SM ID، نام، موبائل، پیکج، رقم) اور «⏳ پیسے باقی» (ادھار پر دیے پیکج) — فہرست کے اوپر ہمیشہ، اور ہر بار کھولنے پر ایک پاپ اپ */
   /* HD0412FR310 (مالک کا حکم — «پیکج دے دیا، پھر بھی درخواست کا پاپ اپ بار بار»): درخواست کے بعد پیکج لگ چکا ہو (`ent.lastAt` ≥ `want.at`) تو درخواست پوری — فہرست / پاپ اپ میں نہیں */
+  /* 💰 HD#518 (مالک کا حکم، 24 دسمبر 2026): جس ایپ میں گاہک کو اکاؤنٹ نمبر ملتا ہے (سرور `McsStats.PAY` — ابھی MA) وہاں درخواست پر سیدھے دو بٹن: «پیسے مل گئے» / «میری طرف سے»؛ گاہک کی اطلاع (`want.paid`) اوپر اور نمایاں */
+  const PAYAPP = () => APP === 'MA';
+  const paidTag = w => w && w.paid && w.paid.at ? '<div style="margin-top:5px;padding:4px 9px;border-radius:10px;background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;font-weight:800">💸 گاہک نے لکھا: پیسے بھیج دیے · ' + dmy(w.paid.at) + ' ' + hm(w.paid.at) + (w.paid.nm ? '<br>👤 بھیجنے والا: <bdi>' + esc(w.paid.nm) + '</bdi>' : '') + (w.paid.t4 ? '<br>🔢 ٹرانزیکشن کے آخری ہندسے: <b dir="ltr">' + esc(w.paid.t4) + '</b>' : '') + '<br><span style="font-weight:400">پہلے اپنے ایزی پیسہ میں رقم دیکھ لیں</span></div>' : '';
   const wantOpen = x => !!(x && x.want && x.want.pkg && !(x.ent && (x.ent.lastAt || 0) >= (x.want.at || 0)));
   /* HD0412FR310 (مالک کا حکم — «سرچ میں IDs نام کے ساتھ نیچے آئیں»): تلاش کے خانے میں لکھتے ہی سب IDs (ID — نام — موبائل) کی فہرست؛ چنتے ہی وہی ID کھل جائے */
   function qList(){ return '<datalist id="aiQL">' + (AIDS || []).slice(0, 400).map(x => '<option value="' + esc(x.aio + ' — ' + (x.name || '—') + (x.mobile ? ' — ' + aPh(x.mobile) : '')) + '"></option>').join('') + '</datalist>'; }
@@ -197,11 +200,12 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     const R = (AIDS || []).filter(wantOpen), D = (AIDS || []).filter(x => x.ent && x.ent.due && x.ent.due.amt > 0);
     if (!R.length && !D.length) return mvHTML();
     const amtOf = w => { const p = PK.find(x => x.id === w.pkg); return Number(String(w.amt || PRICE[w.pkg] || (p && p.price) || 0).replace(/[^0-9]/g, '')) || 0; };
+    R.sort((p, q) => (q.want.paid ? 1 : 0) - (p.want.paid ? 1 : 0));   /* HD#518: پیسے بھیجنے کی اطلاع والے پہلے */
     let h = '';
     if (R.length) h += '<div class="aBox" style="border:3px solid #ea580c;background:#fff7ed"><b style="font-size:17px;color:#9a3412">📩 پیکج کی درخواستیں (' + R.length + ')</b><div class="aSub">گاہک نے ایپ سے پیکج مانگا ہے — پیسے وصول کر کے چالو کریں، فون خود چالو ہو جائے گا۔</div>'
       + R.map(x => { const p = PK.find(y => y.id === x.want.pkg), am = amtOf(x.want); return '<div style="margin-top:8px;padding:8px;border:1px solid #fdba74;border-radius:12px;background:#fff"><div class="aRow" style="flex-wrap:nowrap"><b dir="ltr" style="color:#0369a1;font:900 17px Arial,sans-serif">' + esc(x.aio) + '</b><b style="flex:1;min-width:0;margin-inline-start:8px">' + esc(x.name || '') + '</b></div>'
         + '<div class="aSub" style="color:#0f172a">📱 <span dir="ltr">' + esc(aPh(x.mobile) || '—') + '</span>' + (x.district ? ' · 📍 ' + esc(x.district) : '') + ' · 📦 ' + esc(p ? p.name : x.want.pkg) + ' · 💰 <b dir="ltr">Rs ' + am.toLocaleString('en-US') + '</b>' + (x.want.at ? ' · ' + dmy(x.want.at) + ' ' + hm(x.want.at) : '') + '</div>' + refBy(x.aio)
-        + askRow(x) + '<div class="aRow" style="margin-top:6px;flex-wrap:nowrap"><button class="aBtn grn" data-a="rqopen" data-v="' + esc(x.aio) + '" style="flex:1">💰 پیسے وصول کر کے چالو کریں</button><button class="aBtn" data-a="rqdel" data-v="' + esc(x.aio) + '" style="border-color:#dc2626;color:#b91c1c" aria-label="درخواست حذف">🗑️ حذف</button></div></div>'; }).join('') + '</div>';
+        + paidTag(x.want) + askRow(x) + (PAYAPP() ? '<div class="aRow" style="margin-top:6px;flex-wrap:nowrap"><button class="aBtn grn" data-a="rqgot" data-v="' + esc(x.aio) + '" style="flex:1">💰 پیسے مل گئے</button><button class="aBtn" data-a="rqgift" data-v="' + esc(x.aio) + '" style="flex:1;border-color:#7c3aed;color:#6d28d9">🎁 میری طرف سے</button></div>' : '') + '<div class="aRow" style="margin-top:6px;flex-wrap:nowrap"><button class="aBtn' + (PAYAPP() ? '' : ' grn') + '" data-a="rqopen" data-v="' + esc(x.aio) + '" style="flex:1">' + (PAYAPP() ? '👁️ تفصیل' : '💰 پیسے وصول کر کے چالو کریں') + '</button><button class="aBtn" data-a="rqdel" data-v="' + esc(x.aio) + '" style="border-color:#dc2626;color:#b91c1c" aria-label="درخواست حذف">🗑️ حذف</button></div></div>'; }).join('') + '</div>';
     if (D.length) h += '<div class="aBox" style="border:3px solid #dc2626;background:#fef2f2"><b style="font-size:17px;color:#991b1b">⏳ پیسے باقی (' + D.length + ') — کل Rs ' + D.reduce((t, x) => t + (x.ent.due.amt || 0), 0).toLocaleString('en-US') + '</b>'
       + D.map(x => '<div style="margin-top:8px;padding:8px;border:1px solid #fca5a5;border-radius:12px;background:#fff"><div class="aRow" style="flex-wrap:nowrap"><b dir="ltr" style="color:#0369a1;font:900 17px Arial,sans-serif">' + esc(x.aio) + '</b><b style="flex:1;min-width:0;margin-inline-start:8px">' + esc(x.name || '') + '</b></div>'
         + '<div class="aSub" style="color:#0f172a">📱 <span dir="ltr">' + esc(aPh(x.mobile) || '—') + '</span> · 📦 ' + esc(x.ent.due.pkg || x.ent.pkg || '') + ' · <b style="color:#b91c1c">⏳ باقی Rs ' + Number(x.ent.due.amt).toLocaleString('en-US') + '</b> · ' + dmy(x.ent.due.at) + ' سے</div>'
@@ -333,8 +337,8 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   let RQPOP = {};
   function rqPop(){ try { const R = (AIDS || []).filter(wantOpen), D = (AIDS || []).filter(x => x.ent && x.ent.due && x.ent.due.amt > 0); if (!R.length && !D.length || RQPOP[APP]) return; RQPOP[APP] = 1;
     /* HD0412FR310: ایک ہی درخواست / ادھار کا پاپ اپ صرف ایک بار — نئی آئے تب دوبارہ */
-    const sig = APP + '|' + R.map(x => x.aio + ':' + (x.want.at || 0)).join(',') + '|' + D.map(x => x.aio + ':' + x.ent.due.amt).join(','); let seen = ''; try { seen = localStorage.getItem('pbthd_rqseen_' + APP) || ''; } catch (e) {} if (seen === sig) return; try { localStorage.setItem('pbthd_rqseen_' + APP, sig); } catch (e) {}
-    setTimeout(() => alert((R.length ? '📩 ' + R.length + ' نئی پیکج درخواست' + (R.length > 1 ? 'یں' : '') + ':\n' + R.slice(0, 5).map(x => '• ' + x.aio + ' ' + (x.name || '') + ' — ' + aPh(x.mobile) + (x.district ? ' — ' + x.district : '')).join('\n') + '\n\n' : '') + (D.length ? '⏳ ' + D.length + ' گاہک کے پیسے ابھی باقی ہیں — کل Rs ' + D.reduce((t, x) => t + (x.ent.due.amt || 0), 0).toLocaleString('en-US') + '\n' + D.slice(0, 5).map(x => '• ' + x.aio + ' ' + (x.name || '') + ' — Rs ' + Number(x.ent.due.amt).toLocaleString('en-US')).join('\n') : '')), 300); } catch (e) {} }
+    const sig = APP + '|' + R.map(x => x.aio + ':' + (x.want.at || 0) + (x.want.paid ? ':' + x.want.paid.at : '')).join(',') + '|' + D.map(x => x.aio + ':' + x.ent.due.amt).join(','); let seen = ''; try { seen = localStorage.getItem('pbthd_rqseen_' + APP) || ''; } catch (e) {} if (seen === sig) return; try { localStorage.setItem('pbthd_rqseen_' + APP, sig); } catch (e) {}
+    setTimeout(() => alert((R.length ? '📩 ' + R.length + ' نئی پیکج درخواست' + (R.length > 1 ? 'یں' : '') + ':\n' + R.slice(0, 5).map(x => '• ' + x.aio + ' ' + (x.name || '') + ' — ' + aPh(x.mobile) + (x.district ? ' — ' + x.district : '') + (x.want.paid ? ' — 💸 پیسے بھیج دیے' : '')).join('\n') + '\n\n' : '') + (D.length ? '⏳ ' + D.length + ' گاہک کے پیسے ابھی باقی ہیں — کل Rs ' + D.reduce((t, x) => t + (x.ent.due.amt || 0), 0).toLocaleString('en-US') + '\n' + D.slice(0, 5).map(x => '• ' + x.aio + ' ' + (x.name || '') + ' — Rs ' + Number(x.ent.due.amt).toLocaleString('en-US')).join('\n') : '')), 300); } catch (e) {} }
   let WL = null, WLB = false;
   function parseShop(t){ const u = String(t || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
     const mm = u.replace(/[\s-]/g, '').match(/(?:\+?92|0)3\d{9}/), mob = mm ? '0' + mm[0].replace(/^\+?92|^0/, '') : '';
@@ -708,7 +712,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     return '<div class="aBox" style="border:2px solid #0e7490">' + resHTML() +
       '<div style="font:900 15px/1.4 inherit">👤 ' + esc(w.name || '—') + ' <span class="aCode" style="font-size:14px;color:#0e7490">' + esc(w.aio) + '</span></div>' +
       '<div class="aSub" style="font-size:12px;color:#0f172a;direction:ltr;text-align:right">📱 ' + esc(aPh(w.mobile)) + (w.district ? ' · 📍 ' + esc(w.district) : '') + (w.gmail ? ' · ✉️ ' + esc(w.gmail) : '') + '</div>' +
-      refBy(w.aio) + capsHTML(w, own) + wantTag(w.want) +
+      refBy(w.aio) + capsHTML(w, own) + wantTag(w.want) + paidTag(w.want) +
       '<div class="aSub">🗓️ بنی ' + dmy(w.made) + ' ' + hm(w.made) + (w.replacedBy ? ' · 🔁 ' + esc(w.replacedBy) : '') + '</div>' + hist + othHTML +
       (APP === 'SM' ? shopHTML(w) : '') + discHTML(w) +
       (APP === 'SM' && w.mobile ? '<div class="aBox" style="border:1px solid #fca5a5;background:#fef2f2"><b>🎁 مفت ٹرائل (موبائل <span dir="ltr">' + esc(w.mobile) + '</span>)</b><div class="aSub">ٹرائل اسی نمبر پر یاد ہے — دوبارہ انسٹال / نیا براؤزر کر کے نیا 7 دن نہیں ملتا۔ پیکج والے گاہک پر کوئی اثر نہیں۔</div>'
@@ -889,7 +893,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   async function onClick(ev) {
     const t = ev.target.closest('[data-a]'); if (!t) return;
     if (t.dataset.a === 'tel') return;   /* کال کا لنک — تفصیل نہ کھلے */
-    let a = t.dataset.a, v = t.dataset.v; const id = t.dataset.id;
+    let a = t.dataset.a, v = t.dataset.v, gift = false; const id = t.dataset.id;
     if (a === 'close') { const o = document.getElementById('aiOv'); if (o) o.remove(); document.body.style.overflow = ''; return; }
     if (a === 'tab') {
       if (v === 'MCS') { const o = document.getElementById('aiOv'); if (o) o.remove(); document.body.style.overflow = ''; OLD('MCS'); return; }
@@ -932,6 +936,11 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
         RES = null; MSG = '✅ ' + v + ' کی درخواست حذف ہو گئی'; OK = true;
       });
       return;
+    }
+    if (a === 'rqgot' || a === 'rqgift') {   /* HD#518: وہی پرانا ایکٹیو کا راستہ (aact) — «پیسے مل گئے» میں رقم کی تصدیق، «میری طرف سے» میں سیدھا مفت */
+      if (BUSY) return; await pick(v); const wn = SEL && SEL.who && SEL.who.aio === v && SEL.who.want;
+      if (!wn || !PK.some(p => p.id === wn.pkg)) { say('درخواست نہیں ملی — صفحہ تازہ کریں', false); return; }
+      APK = wn.pkg; gift = a === 'rqgift'; a = 'aact';
     }
     if (a === 'rqopen') { await pick(v); if (SEL && SEL.who && SEL.who.want && SEL.who.want.pkg) { APK = SEL.who.want.pkg; SHOWPK = true; draw(); } return; }
     if (a === 'dpay') { const x = (AIDS || []).find(y => y.aio === v) || (SEL && SEL.who && SEL.who.aio === v ? { aio: v, name: SEL.who.name, ent: SEL.ent } : null); const left = x && x.ent && x.ent.due ? x.ent.due.amt : 0;
@@ -1070,16 +1079,16 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       const wa = (w.want && w.want.pkg === p.id && w.want.amt) ? String(w.want.amt) : '', dc0 = discOf(w, p.id), full0 = fullOf(p.id) || Number(String(wa).replace(/[^0-9]/g, '')) || 0;
       const due = dc0 ? String(dc0) : String(PRICE[p.id] || wa || '').replace(/[^0-9]/g, '');   /* HD0212WE276: خاص قیمت ہو تو وصولی وہی، اصل قیمت ریکارڈ میں */
       /* HD2411TU186 (مالک کا حکم — «دو تین دفعہ کنفرم، اور پیسے باقی ہوں تب بھی چالو مگر بار بار یاد»): (1/3) کتنی رقم وصول ہوئی (0 = ابھی کچھ نہیں) → (2/3) «واقعی Rs X وصول؟» → کم ہو تو «باقی Rs Y ادھار — پھر بھی چالو؟» → (3/3) پاس ورڈ؛ باقی رقم سرور پر (`due`) — فہرست میں «⏳ پیسے باقی» ہر بار */
-      const got0 = window.prompt('💰 پیسوں کی تصدیق (1/3)\n\n' + (name || w.aio) + ' (' + w.aio + ')' + (w.mobile ? ' · ' + aPh(w.mobile) : '') + '\nپیکج: ' + p.name + (dc0 && full0 > dc0 ? '\nاصل قیمت: ' + full0.toLocaleString('en-US') + ' روپے\n🏷️ اس گاہک کی خاص قیمت: ' + dc0.toLocaleString('en-US') + ' روپے' : due ? '\nپیکج کی رقم: ' + Number(due).toLocaleString('en-US') + ' روپے' : '') + (wa && wa !== due ? '\nگاہک کو ایپ میں دکھی رقم: ' + Number(wa).toLocaleString('en-US') + ' روپے' : '') + '\n\nآپ کے اکاؤنٹ میں کتنی رقم واقعی وصول ہو چکی ہے؟ (روپے لکھیں — ابھی کچھ نہیں آیا تو 0)', due);
+      const got0 = gift ? '0' : window.prompt('💰 پیسوں کی تصدیق (1/3)\n\n' + (name || w.aio) + ' (' + w.aio + ')' + (w.mobile ? ' · ' + aPh(w.mobile) : '') + '\nپیکج: ' + p.name + (dc0 && full0 > dc0 ? '\nاصل قیمت: ' + full0.toLocaleString('en-US') + ' روپے\n🏷️ اس گاہک کی خاص قیمت: ' + dc0.toLocaleString('en-US') + ' روپے' : due ? '\nپیکج کی رقم: ' + Number(due).toLocaleString('en-US') + ' روپے' : '') + (wa && wa !== due ? '\nگاہک کو ایپ میں دکھی رقم: ' + Number(wa).toLocaleString('en-US') + ' روپے' : '') + '\n\nآپ کے اکاؤنٹ میں کتنی رقم واقعی وصول ہو چکی ہے؟ (روپے لکھیں — ابھی کچھ نہیں آیا تو 0)', due);
       if (got0 === null) { say('⏸️ پیکج نہیں لگا', false); return; }
       const got = Number(String(pn(got0)).replace(/[^0-9]/g, '') || 0), dueN = Number(due || 0);
       /* HD2511WE187 (مالک کا حکم — اپنا / ٹیسٹ مدرسہ): 0 لکھیں تو پوچھے «مفت؟» — ہاں = کوئی باقی (ادھار) نہیں لکھا جاتا */
-      const free = got === 0 && dueN > 0 && window.confirm('🎁 کیا یہ پیکج مفت ہے؟ (اپنا / ٹیسٹ / تحفہ)\n\nOK = مفت — کوئی باقی رقم نہیں لکھی جائے گی\nCancel = نہیں، پیسے بعد میں آئیں گے (ادھار)');
+      const free = gift || got === 0 && dueN > 0 && window.confirm('🎁 کیا یہ پیکج مفت ہے؟ (اپنا / ٹیسٹ / تحفہ)\n\nOK = مفت — کوئی باقی رقم نہیں لکھی جائے گی\nCancel = نہیں، پیسے بعد میں آئیں گے (ادھار)');
       const left = free ? 0 : Math.max(0, dueN - got);
       if (!free && !window.confirm('💰 دوسری تصدیق (2/3)\n\nکیا آپ نے واقعی ' + got.toLocaleString('en-US') + ' روپے وصول کر لیے ہیں؟' + (left ? '\n\n⏳ باقی: ' + left.toLocaleString('en-US') + ' روپے' : '\n\n✅ پوری رقم وصول'))) { say('⏸️ پیکج نہیں لگا', false); return; }
       if (left && !window.confirm('⏳ پیسے باقی (ادھار)\n\n' + left.toLocaleString('en-US') + ' روپے ابھی باقی ہیں۔\n\nپھر بھی پیکج ابھی چالو کرنا ہے؟\n(ہیلپ ڈیسک میں «⏳ پیسے باقی» کی یاد دہانی تب تک آتی رہے گی جب تک آپ «✅ باقی رقم وصول» نہ کریں)')) { say('⏸️ پیکج نہیں لگا', false); return; }
       PRICE[p.id] = PRICE[p.id] || due;
-      guarded('<b>' + esc(w.aio) + '</b> (' + esc(name) + ') پر <b>«' + esc(p.name) + '»</b> · 💰 وصول: <b>Rs ' + esc(got.toLocaleString('en-US')) + '</b>' + (left ? ' · <b style="color:#b91c1c">⏳ باقی Rs ' + esc(left.toLocaleString('en-US')) + '</b>' : '') + (free ? ' · <b style="color:#15803d">🎁 مفت</b>' : '') + ' — ایکٹیو ہو گا (3/3 — آخری تصدیق)۔ پاس ورڈ لکھیں:', async () => {
+      guarded('<b>' + esc(w.aio) + '</b> (' + esc(name) + ') پر <b>«' + esc(p.name) + '»</b> · 💰 وصول: <b>Rs ' + esc(got.toLocaleString('en-US')) + '</b>' + (left ? ' · <b style="color:#b91c1c">⏳ باقی Rs ' + esc(left.toLocaleString('en-US')) + '</b>' : '') + (free ? ' · <b style="color:#15803d">🎁 مفت</b>' : '') + ' — ایکٹیو ہو گا' + (gift ? ' — گاہک کو ایپ میں لکھا آئے گا کہ یہ تحفہ ہے، رقم نہیں بھیجنی' : ' (3/3 — آخری تصدیق)') + '۔ پاس ورڈ لکھیں:', async () => {
         const r = await call({ op: 'aiogrant', aio: w.aio, pkgId: p.id, price: free ? '0 (مفت)' : String(got), full: full0 ? String(full0) : '', got, due: left });
         APK = ''; SHOWPK = false; SHARE = aioMsg(r.who, r.ent); await refresh(w.aio); showAct(w.aio); makeRes('✅ پیکج ایکٹیو ہو گیا' + (left ? ' — ⏳ باقی ' + left.toLocaleString('en-US') + ' روپے' : '') + refLine(r.ref), SEL && SEL.ent ? SEL : r); MSG = '';   /* 🤝 HD#481: دعوت کا نتیجہ */
       });
