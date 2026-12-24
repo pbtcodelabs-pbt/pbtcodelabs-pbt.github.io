@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#511';
+const APP_VERSION = 'HD#512';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '📱 «Other Apps» کی فہرست سے جی جی کھاتہ ہٹا دیا گیا۔';   /* HD#511 */
+const UPDATE_NOTE = '🌐 نیا بٹن «ویب سائٹ»: ہماری ویب سائٹ کھولیں، کسی کو بھیجیں یا لنک کاپی کریں۔';   /* HD#512 */
+const UPDATE_NOTE_511 = '📱 «Other Apps» کی فہرست سے جی جی کھاتہ ہٹا دیا گیا۔';   /* HD#511 */
 const UPDATE_NOTE_510 = '📢 Play Console اعلانات: ہر اعلان پر «🗄️ ختم» — دباتے ہی فہرست اور اوپر والی پٹی سے غائب، ہر فون میں۔ سب سے نیچے «🗄️ الماری» سے جب چاہیں «↩️ واپس»۔';   /* HD#510 */
 const UPDATE_NOTE_509 = '📒 جی جی کھاتہ کا پرانا پتہ مکمل ختم — ڈویلپر پینل بھی اب نئے پتے پر کھلتا ہے۔';   /* HD#509 */
 const UPDATE_NOTE_508 = '📒 «Other Apps» اور ویب سائٹ میں جی جی کھاتہ کا لنک اب اس کے اپنے الگ پتے پر۔';   /* HD#508 */
@@ -111,7 +112,7 @@ let ordT = 0;
 const ordCloudSoon = () => { clearTimeout(ordT); ordT = setTimeout(ordCloud, 800); };
 async function ordCloud() { clearTimeout(ordT); try { if (Store.isOwner() && Store.setCfg) { await Store.setCfg({ appOrder: { mode: APPORD.mode, ids: APPORD.ids, at: APPORD.at } }); return true; } } catch (e) { console.warn('[appOrder]', e && e.message); } return false; }
 /* HD0512SA317 (مالک کا حکم): ہوم کے بٹن (فری کلاڈ گٹھڑی، خود گٹھڑی، تازہ زپ، پیکج و سبسکرپشن، ڈویلپر پینل، حذف) — دبائے رکھ کر کھینچیں تو آگے پیچھے؛ ترتیب فون + فائربیس (meta/cfg.homeBtnOrder) میں محفوظ */
-const HB_KEY = 'pbthd_homeBtnOrder', HB_DEF = ['fc', 'auto', 'zip', 'rec', 'pkg', 'dev', 'purge'];   /* HD#442 (#749): «مشہوری» بٹن یہاں سے ہٹا — اب نیچے والے ٹیب «مشہوری» میں */   /* HD#412: rec = 📼 ریکارڈر (rec.js) */
+const HB_KEY = 'pbthd_homeBtnOrder', HB_DEF = ['fc', 'auto', 'zip', 'web', 'rec', 'pkg', 'dev', 'purge'];   /* HD#442 (#749): «مشہوری» بٹن یہاں سے ہٹا — اب نیچے والے ٹیب «مشہوری» میں */   /* HD#412: rec = 📼 ریکارڈر (rec.js) */
 let HBORD = (() => { try { const o = JSON.parse(localStorage.getItem(HB_KEY) || 'null'); return o && Array.isArray(o.ids) ? { ids: o.ids, at: +o.at || 0 } : { ids: [], at: 0 }; } catch (e) { return { ids: [], at: 0 }; } })();
 let hbT = 0;
 function hbList() { const k = HBORD.ids.filter(x => HB_DEF.includes(x)); return k.concat(HB_DEF.filter(x => !k.includes(x))); }
@@ -648,6 +649,7 @@ function issHomeBtns() {
     fc: `<button data-bk="fc" class="issB b" data-act="expIss">🎒 ${E ? 'Free Claude bundle' : 'فری کلاڈ گٹھڑی'}${n ? ` <i>${n}</i>` : ''}${w ? ` <i class="w">⏳${w}</i>` : ''}</button>`,
     auto: `<button data-bk="auto" class="issB c" data-act="fcAutoTog" style="${fcAutoOn() ? 'background:linear-gradient(135deg,#16a34a,#166534)' : 'background:linear-gradient(135deg,#94a3b8,#64748b)'}">🤖 ${E ? 'Auto bundle' : 'خود گٹھڑی'}: ${fcAutoOn() ? (E ? 'ON' : 'چالو') : (E ? 'OFF' : 'بند')}</button>`,
     zip: `<button data-bk="zip" class="issB c" data-act="zips">📦 ${E ? 'Latest zip' : 'تازہ زپ'}</button>`,
+    web: `<button data-bk="web" class="issB c" data-act="siteOpen" style="background:linear-gradient(135deg,#2563eb,#1e3a8a)">🌐 ${E ? 'Website' : 'ویب سائٹ'}</button>`,   /* HD#512 */
     rec: `<button class="issB bbR" data-act="recOpen" aria-label="${E ? 'Black Box' : 'بلیک باکس'}"><span>بلیک</span><span>باکس</span></button>`,   /* HD#424: نظر آنے والا نام «بلیک باکس» — کوڈ کے نام (rec / recOpen) ویسے · HD#504 (مالک کا حکم): ہمیشہ اردو (مالک کا ہوم انگریزی میں بنتا ہے)، گول کالا، ہمیشہ درمیان میں — data-bk نہیں، اس لیے کھینچا نہیں جاتا */
     promo: `<button data-bk="promo" class="issB c" data-act="promoOpen" style="background:linear-gradient(135deg,#0f766e,#115e59)">📣 Promo</button>`,   /* HD#436 (#735): صرف مالک — promo.js */
     pkg: `<button data-bk="pkg" class="issB c" data-act="pkgs" style="background:linear-gradient(135deg,#dc2626,#991b1b)">💳 ${E ? 'Packages & subscriptions' : 'پیکج و سبسکرپشن'}</button>`,
@@ -656,6 +658,20 @@ function issHomeBtns() {
   };
   const sgN = SUGS.filter(i => !i.sugArc && !i.reply).length;   /* HD#480 (#822): 💡 تجاویز کا بٹن ہمیشہ سب سے پہلے */
   return `<div class="issHm"><button class="issB c" data-act="sugOpen" style="background:linear-gradient(135deg,#f59e0b,#b45309)">💡 ${E ? 'Suggestions' : 'تجاویز'}${sgN ? ` <i>${sgN}</i>` : ''}</button>${BT.rec}${hbList().filter(k => k !== 'rec').map(k => BT[k]).join('')}</div>`;
+}
+/* 🌐 HD#512 (مالک، 24 دسمبر 2026: «ویب سائٹ کہاں سے کھولوں، کہاں سے بھیجوں؟»): جڑ کی ویب سائٹ کھولنا / شیئر / کاپی — صرف مالک کے ہوم پر */
+const SITE_URL = 'https://pbtcodelabs-pbt.github.io/';
+const SITE_TXT = '*PBT Code Labs* — آپ کے کاروبار کی ایپس ایک جگہ 📱\nکھولیں اور مفت آزمائیں 👇';
+function siteSheet() {
+  sheet(`<h2>🌐 ہماری ویب سائٹ<button class="x" data-act="close">✕</button></h2>
+    <div dir="ltr" style="margin:6px 0 12px;padding:12px;background:#f1f5f9;color:#0f172a;border-radius:12px;font:600 15px/1.4 monospace;word-break:break-all;text-align:center;user-select:all">${SITE_URL}</div>
+    <a class="bigBtn" style="background:#2563eb;display:block;text-align:center;text-decoration:none;box-sizing:border-box" href="${SITE_URL}" target="_blank" rel="noopener">🌐 ویب سائٹ کھولیں</a>
+    <button class="bigBtn" style="background:#16a34a;margin-top:10px" data-act="siteShare">📤 کسی کو بھیجیں</button>
+    <button class="bigBtn" style="background:#475569;margin-top:10px" data-act="siteCopy">📋 لنک کاپی کریں</button>`);
+}
+async function siteShare() {
+  if (navigator.share) { try { await navigator.share({ title: 'PBT Code Labs', text: SITE_TXT, url: SITE_URL }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  window.open('https://wa.me/?text=' + encodeURIComponent(SITE_TXT + '\n' + SITE_URL), '_blank', 'noopener');
 }
 /* HD3011MO248 (مالک کا حکم): ہوم پر «سب مسائل» بٹن، جامنی «پارٹیاں» بٹن اور درمیان کا «کام جاری / حل شدہ» کارڈ ختم — ان کی جگہ ایک لمبی سرچ بار۔
    بار پر انگلی لگتے ہی سب مسائل کی فہرست: ہر لائن میں حالت + HD نمبر + پارٹی کا نام + ایپ کا آئیکن، نیچے مسئلے کی ایک لائن۔ ایپ چنیں تو صرف اسی ایپ کے، نہ چنیں تو سب۔
@@ -5345,6 +5361,9 @@ document.addEventListener('click', async e => {
     case 'recOpen': try { window.recOpen && recOpen('FM'); } catch (e) {} break;
     case 'promoOpen': try { window.promoOpen && promoOpen(); } catch (e) {} break;   // 📣 HD#436 (#735): مشہوری (promo.js)
     case 'recSnap': try { window.recOpen && recOpen('AIO', { no: +id }); } catch (e) {} break;   // 📼 HD#432: AWC ٹکٹ کا AIO بلیک باکس   // 📼 HD#412: ریکارڈر (rec.js)
+    case 'siteOpen': siteSheet(); break;   // 🌐 HD#512
+    case 'siteShare': siteShare(); break;
+    case 'siteCopy': rbClip(SITE_URL); break;
     case 'devhub': location.href = 'devhub.html'; break;   // 🔐 HD1611MO102: سب ڈویلپر پینل ایک جگہ
     case 'zAZ': zipSort(1); break;
     case 'zZA': zipSort(-1); break;
