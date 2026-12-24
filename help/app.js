@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#517';
+const APP_VERSION = 'HD#518';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🤝 مکتبہ میں بھی دعوت / ریفرل (پہلے پیکج پر بلانے والے کو 30 دن) اور نئے تین پیکج — 1,500 / 2,800 / 5,000۔';   /* HD#517 */
+const UPDATE_NOTE = '💰 مکتبہ کی درخواستوں پر دو سیدھے بٹن: «پیسے مل گئے» اور «میری طرف سے» — گاہک کو ایپ میں خود پیغام؛ گاہک کی «پیسے بھیج دیے» والی اطلاع بھی۔';   /* HD#518 */
+const UPDATE_NOTE_517 = '🤝 مکتبہ میں بھی دعوت / ریفرل (پہلے پیکج پر بلانے والے کو 30 دن) اور نئے تین پیکج — 1,500 / 2,800 / 5,000۔';   /* HD#517 */
 const UPDATE_NOTE_516 = '🎁 مکتبہ کا مفت ٹرائل اب 7 دن گنا جاتا ہے — باقی سب ایپس کے برابر۔';   /* HD#516 */
 const UPDATE_NOTE_515 = '🚫 فری Claude کی گٹھڑی میں اب ایپ کے پکے فیصلے («دوبارہ نہ لگائیں») خود شامل — ختم کروائی چیز واپس نہ آئے۔';   /* HD#515 */
 const UPDATE_NOTE_514 = '📞پیکج اور نئے موبائل کی ہر درخواست پر کال اور واٹس ایپ کا بٹن — ایک ٹچ سے تصدیق۔';   /* HD#514 */
