@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#522';
+const APP_VERSION = 'HD#523';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '⏳ نئی ٹیب «ادھار»: پیکج ابھی چالو، پیسے وعدے کی تاریخ پر — گاہک کی ایپ خود یاد دلائے، پیسے ملتے ہی شکریہ کا پیغام۔';   /* HD#522 */
+const UPDATE_NOTE = '🎉 My City Shines کی فہرست: نئے سائن اپ سب سے اوپر («نئے پہلے / پرانے پہلے»)، اور ہر بندے پر «خوش آمدید» کا بٹن — پوسٹر اور پیغام کے ساتھ۔';   /* HD#523 */
+const UPDATE_NOTE_522 ='⏳ نئی ٹیب «ادھار»: پیکج ابھی چالو، پیسے وعدے کی تاریخ پر — گاہک کی ایپ خود یاد دلائے، پیسے ملتے ہی شکریہ کا پیغام۔';   /* HD#522 */
 const UPDATE_NOTE_521 = '🎬 وزٹنگ کارڈ کو ٹچ کریں اور ایپ وہیں سے انسٹال یا ڈاؤن لوڈ کریں · کارڈ اب اشتہار کی طرح چھ مختلف انداز سے آتے ہیں · نیچے «آہستہ» / «تیز» سے رفتار اپنی پسند کی۔';   /* HD#521 */
 const UPDATE_NOTE_520 = '💰 «پیسے مل گئے» پر اب صرف ایک تصدیق؛ مدرسہ کی درخواستوں پر بھی «پیسے مل گئے» اور «میری طرف سے» کے بٹن۔';   /* HD#520 */
 const UPDATE_NOTE_519 = '💳مسئلہ لکھنے والے صفحے پر دو بٹنوں کے نیچے ہماری سب ایپس کے رنگین وزٹنگ کارڈ — آئیکن اور خوبیوں کے ساتھ، باری باری اردو اور انگلش میں۔';   /* HD#519 */
