@@ -9,7 +9,7 @@ jobs:
         with: { fetch-depth: 0 }
       - run: |
           C=${{ matrix.c }}
-          [ $C = old ] || { sed -i 's/PBT#016/PBT#017/' sw.js index.html; sed -i "s/const UPDATE_NOTE = '/&نئی /" index.html; }
+          [ $C = old ] || { sed -i 's/PBT#016/PBT#017/' sw.js index.html; sed -i "s/UPDATE_NOTE *= *'/&نئی /" index.html; }
           [ $C = js ] && echo '<script>nopeFn_();</script>' >> index.html
           [ $C = old ] && echo '<!-- x -->' >> index.html
           git diff --stat
