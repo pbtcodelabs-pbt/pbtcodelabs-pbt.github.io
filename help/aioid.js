@@ -179,8 +179,8 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   /* HD2411TU181 (مالک کا حکم — «کوئی لسٹ نہیں آ رہی»): سبزی منڈی ٹیب پر انتظار والے فون پیغام پیسٹ کیے بغیر سیدھے سامنے (`WL`)؛ کسی فون پر «✅ اس فون پر چالو» → دکان کا پیغام پیسٹ → وہیں بھیج */
   /* HD2411TU186 (مالک کا حکم): «📩 پیکج کی درخواستیں» (گاہک نے ایپ سے مانگا — SM ID، نام، موبائل، پیکج، رقم) اور «⏳ پیسے باقی» (ادھار پر دیے پیکج) — فہرست کے اوپر ہمیشہ، اور ہر بار کھولنے پر ایک پاپ اپ */
   /* HD0412FR310 (مالک کا حکم — «پیکج دے دیا، پھر بھی درخواست کا پاپ اپ بار بار»): درخواست کے بعد پیکج لگ چکا ہو (`ent.lastAt` ≥ `want.at`) تو درخواست پوری — فہرست / پاپ اپ میں نہیں */
-  /* 💰 HD#518 (مالک کا حکم، 24 دسمبر 2026): جس ایپ میں گاہک کو اکاؤنٹ نمبر ملتا ہے (سرور `McsStats.PAY` — ابھی MA) وہاں درخواست پر سیدھے دو بٹن: «پیسے مل گئے» / «میری طرف سے»؛ گاہک کی اطلاع (`want.paid`) اوپر اور نمایاں */
-  const PAYAPP = () => APP === 'MA';
+  /* 💰 HD#518 (مالک کا حکم، 24 دسمبر 2026): جس ایپ میں گاہک کو اکاؤنٹ نمبر ملتا ہے (سرور `McsStats.PAY` — ابھی MA، MD) وہاں درخواست پر سیدھے دو بٹن: «پیسے مل گئے» / «میری طرف سے»؛ گاہک کی اطلاع (`want.paid`) اوپر اور نمایاں */
+  const PAYAPP = () => APP === 'MA' || APP === 'MD';
   const paidTag = w => w && w.paid && w.paid.at ? '<div style="margin-top:5px;padding:4px 9px;border-radius:10px;background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;font-weight:800">💸 گاہک نے لکھا: پیسے بھیج دیے · ' + dmy(w.paid.at) + ' ' + hm(w.paid.at) + (w.paid.nm ? '<br>👤 بھیجنے والا: <bdi>' + esc(w.paid.nm) + '</bdi>' : '') + (w.paid.t4 ? '<br>🔢 ٹرانزیکشن کے آخری ہندسے: <b dir="ltr">' + esc(w.paid.t4) + '</b>' : '') + '<br><span style="font-weight:400">پہلے اپنے ایزی پیسہ میں رقم دیکھ لیں</span></div>' : '';
   const wantOpen = x => !!(x && x.want && x.want.pkg && !(x.ent && (x.ent.lastAt || 0) >= (x.want.at || 0)));
   /* HD0412FR310 (مالک کا حکم — «سرچ میں IDs نام کے ساتھ نیچے آئیں»): تلاش کے خانے میں لکھتے ہی سب IDs (ID — نام — موبائل) کی فہرست؛ چنتے ہی وہی ID کھل جائے */
@@ -879,10 +879,10 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       });
     });
   }
-  async function guarded(text, fn) {
+  async function guarded(text, fn, sure) {   /* sure: تصدیق پہلے ہو چکی */
     if (BUSY) return;
     /* HD2011FR136 (مالک کا حکم): الگ پاس ورڈ ختم — ڈویلپر لاگ اِن ہی کافی؛ سرور پہلے ہی مالک کے ٹوکن سے پہچانتا ہے۔ صرف «ٹھیک ہے؟» کی تصدیق */
-    if (!window.confirm(String(text).replace(/<[^>]+>/g, '').replace(/\s*پاس ورڈ لکھیں:?\s*$/, '') + '\n\nٹھیک ہے؟')) return;
+    if (!sure && !window.confirm(String(text).replace(/<[^>]+>/g, '').replace(/\s*پاس ورڈ لکھیں:?\s*$/, '') + '\n\nٹھیک ہے؟')) return;
     BUSY = true; draw();
     try { await fn(); } catch (e) { MSG = '⚠️ ' + e.message; OK = false; }
     finally { BUSY = false; draw(); const o = document.getElementById('aiOv'); if (o) o.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -1074,24 +1074,21 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     }
     if (a === 'aact') {
       const p = PK.find(x => x.id === APK); if (!p) return;
-      /* MD2311MO028 (مالک کا حکم — سب ایپس): پیسے وصول ہونے سے پہلے ایکٹیو نہیں — پہلے پیسوں کی تصدیق، پھر ایکٹیو کی دوسری تصدیق */
-      /* HD2411TU185 (مالک کا حکم — «کتنی رقم وصول کی ہے، دو دفعہ تصدیق»): (1/2) پہلے پوچھیں کتنی رقم وصول ہوئی (پیکج کی رقم / گاہک کی مانگی رقم پہلے سے لکھی)؛ کم ہو تو الگ تنبیہ؛ پھر (2/2) پاس ورڈ */
+      /* HD#520 (مالک کا حکم، 24 دسمبر 2026 — پہلے والی تین تصدیقیں ختم، دوبارہ نہ لگائیں): صرف ایک خانہ — رقم پہلے سے لکھی، OK = چالو۔
+         کم لکھیں تو باقی سرور پر ادھار (`due`) اور «⏳ پیسے باقی» کی یاد دہانی؛ 0 لکھیں تو صرف یہ سوال کہ مفت ہے یا ادھار؛ رقم کا پتہ ہی نہ ہو تو عام «ٹھیک ہے؟» */
       const wa = (w.want && w.want.pkg === p.id && w.want.amt) ? String(w.want.amt) : '', dc0 = discOf(w, p.id), full0 = fullOf(p.id) || Number(String(wa).replace(/[^0-9]/g, '')) || 0;
       const due = dc0 ? String(dc0) : String(PRICE[p.id] || wa || '').replace(/[^0-9]/g, '');   /* HD0212WE276: خاص قیمت ہو تو وصولی وہی، اصل قیمت ریکارڈ میں */
-      /* HD2411TU186 (مالک کا حکم — «دو تین دفعہ کنفرم، اور پیسے باقی ہوں تب بھی چالو مگر بار بار یاد»): (1/3) کتنی رقم وصول ہوئی (0 = ابھی کچھ نہیں) → (2/3) «واقعی Rs X وصول؟» → کم ہو تو «باقی Rs Y ادھار — پھر بھی چالو؟» → (3/3) پاس ورڈ؛ باقی رقم سرور پر (`due`) — فہرست میں «⏳ پیسے باقی» ہر بار */
-      const got0 = gift ? '0' : window.prompt('💰 پیسوں کی تصدیق (1/3)\n\n' + (name || w.aio) + ' (' + w.aio + ')' + (w.mobile ? ' · ' + aPh(w.mobile) : '') + '\nپیکج: ' + p.name + (dc0 && full0 > dc0 ? '\nاصل قیمت: ' + full0.toLocaleString('en-US') + ' روپے\n🏷️ اس گاہک کی خاص قیمت: ' + dc0.toLocaleString('en-US') + ' روپے' : due ? '\nپیکج کی رقم: ' + Number(due).toLocaleString('en-US') + ' روپے' : '') + (wa && wa !== due ? '\nگاہک کو ایپ میں دکھی رقم: ' + Number(wa).toLocaleString('en-US') + ' روپے' : '') + '\n\nآپ کے اکاؤنٹ میں کتنی رقم واقعی وصول ہو چکی ہے؟ (روپے لکھیں — ابھی کچھ نہیں آیا تو 0)', due);
+      const got0 = gift ? '0' : window.prompt('💰 پیسے مل گئے؟\n\n' + (name || w.aio) + ' (' + w.aio + ')' + (w.mobile ? ' · ' + aPh(w.mobile) : '') + '\nپیکج: ' + p.name + (dc0 && full0 > dc0 ? '\nاصل قیمت: ' + full0.toLocaleString('en-US') + ' روپے\n🏷️ اس گاہک کی خاص قیمت: ' + dc0.toLocaleString('en-US') + ' روپے' : due ? '\nپیکج کی رقم: ' + Number(due).toLocaleString('en-US') + ' روپے' : '') + (wa && wa !== due ? '\nگاہک کو ایپ میں دکھی رقم: ' + Number(wa).toLocaleString('en-US') + ' روپے' : '') + '\n\nجتنی رقم ملی وہ لکھیں (کم لکھیں تو باقی ادھار لکھی جائے گی)۔\nOK دباتے ہی پیکج چالو ہو جائے گا۔', due);
       if (got0 === null) { say('⏸️ پیکج نہیں لگا', false); return; }
       const got = Number(String(pn(got0)).replace(/[^0-9]/g, '') || 0), dueN = Number(due || 0);
       /* HD2511WE187 (مالک کا حکم — اپنا / ٹیسٹ مدرسہ): 0 لکھیں تو پوچھے «مفت؟» — ہاں = کوئی باقی (ادھار) نہیں لکھا جاتا */
       const free = gift || got === 0 && dueN > 0 && window.confirm('🎁 کیا یہ پیکج مفت ہے؟ (اپنا / ٹیسٹ / تحفہ)\n\nOK = مفت — کوئی باقی رقم نہیں لکھی جائے گی\nCancel = نہیں، پیسے بعد میں آئیں گے (ادھار)');
       const left = free ? 0 : Math.max(0, dueN - got);
-      if (!free && !window.confirm('💰 دوسری تصدیق (2/3)\n\nکیا آپ نے واقعی ' + got.toLocaleString('en-US') + ' روپے وصول کر لیے ہیں؟' + (left ? '\n\n⏳ باقی: ' + left.toLocaleString('en-US') + ' روپے' : '\n\n✅ پوری رقم وصول'))) { say('⏸️ پیکج نہیں لگا', false); return; }
-      if (left && !window.confirm('⏳ پیسے باقی (ادھار)\n\n' + left.toLocaleString('en-US') + ' روپے ابھی باقی ہیں۔\n\nپھر بھی پیکج ابھی چالو کرنا ہے؟\n(ہیلپ ڈیسک میں «⏳ پیسے باقی» کی یاد دہانی تب تک آتی رہے گی جب تک آپ «✅ باقی رقم وصول» نہ کریں)')) { say('⏸️ پیکج نہیں لگا', false); return; }
       PRICE[p.id] = PRICE[p.id] || due;
-      guarded('<b>' + esc(w.aio) + '</b> (' + esc(name) + ') پر <b>«' + esc(p.name) + '»</b> · 💰 وصول: <b>Rs ' + esc(got.toLocaleString('en-US')) + '</b>' + (left ? ' · <b style="color:#b91c1c">⏳ باقی Rs ' + esc(left.toLocaleString('en-US')) + '</b>' : '') + (free ? ' · <b style="color:#15803d">🎁 مفت</b>' : '') + ' — ایکٹیو ہو گا' + (gift ? ' — گاہک کو ایپ میں لکھا آئے گا کہ یہ تحفہ ہے، رقم نہیں بھیجنی' : ' (3/3 — آخری تصدیق)') + '۔ پاس ورڈ لکھیں:', async () => {
+      guarded('<b>' + esc(w.aio) + '</b> (' + esc(name) + ') پر <b>«' + esc(p.name) + '»</b> · 💰 وصول: <b>Rs ' + esc(got.toLocaleString('en-US')) + '</b>' + (left ? ' · <b style="color:#b91c1c">⏳ باقی Rs ' + esc(left.toLocaleString('en-US')) + '</b>' : '') + (free ? ' · <b style="color:#15803d">🎁 مفت</b>' : '') + ' — ایکٹیو ہو گا' + (gift ? ' — گاہک کو ایپ میں لکھا آئے گا کہ یہ تحفہ ہے، رقم نہیں بھیجنی' : '') + '۔ پاس ورڈ لکھیں:', async () => {
         const r = await call({ op: 'aiogrant', aio: w.aio, pkgId: p.id, price: free ? '0 (مفت)' : String(got), full: full0 ? String(full0) : '', got, due: left });
         APK = ''; SHOWPK = false; SHARE = aioMsg(r.who, r.ent); await refresh(w.aio); showAct(w.aio); makeRes('✅ پیکج ایکٹیو ہو گیا' + (left ? ' — ⏳ باقی ' + left.toLocaleString('en-US') + ' روپے' : '') + refLine(r.ref), SEL && SEL.ent ? SEL : r); MSG = '';   /* 🤝 HD#481: دعوت کا نتیجہ */
-      });
+      }, !gift && (got > 0 || dueN > 0));
       return;
     }
     if (a === 'xend') return endPkg(id);
