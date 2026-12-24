@@ -59,7 +59,7 @@
 .hdc.en .hdcT{font:600 13.5px/1.5 system-ui,'Segoe UI',Roboto,Arial,sans-serif}
 .hdc.en .hdcF span{font:600 12.5px/1.3 system-ui,'Segoe UI',Roboto,Arial,sans-serif;padding:8px 9px;white-space:normal}
 @media(max-width:400px){.hdcN{gap:6px}.hdcN b{font-size:19px}.hdcN i{font-size:9.5px;padding:4px 6px}}
-@media(max-width:345px){.hdcN b{font-size:18px}.hdcF span{font-size:14px;padding:1px 6px;gap:5px}.hdcN i{display:none}}
+@media(max-width:356px){.hdcN b{font-size:18px}.hdcF span{font-size:14px;padding:1px 6px;gap:5px}.hdcN i{display:none}}
 @media(prefers-reduced-motion:reduce){.hdcC,.hdcC.on{transform:none}}`;
     document.head.appendChild(s);
   }
