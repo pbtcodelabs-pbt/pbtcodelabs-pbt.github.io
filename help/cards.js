@@ -9,7 +9,7 @@
     { id: 'AIO', n: 'AIO POS', p: 1, c: ['#0b3b52', '#0d9488', '#5eead4'], t: ['دکان کا مکمل حساب، ایک ایپ میں', 'Your whole shop in one app'],
       f: [['🧾', 'فوری بل اور پرنٹ', 'Fast bill & print'], ['📦', 'سٹاک اور منافع', 'Stock & profit'], ['📒', 'گاہک کا کھاتہ', 'Customer khata'], ['👥', 'ملازم، الگ PIN', 'Staff with own PIN']] },
     { id: 'MCS', n: 'My City Shines', p: 1, c: ['#581c87', '#db2777', '#fbcfe8'], t: ['آپ کا شہر، آپ کی پہچان', 'Your city, your identity'],
-      f: [['🏪', 'شہر کے کاروبار', 'Local businesses'], ['👨‍⚕️', 'ڈاکٹر اور سروسز', 'Doctors & services'], ['🪪', 'اپنا بزنس کارڈ', 'Own business card'], ['📢', 'اپنا اشتہار', 'Your own ad']] },
+      f: [['🏪', 'شہر کے کاروبار', 'Local businesses'], ['👨‍⚕️', 'ڈاکٹر اور سروسز', 'Doctors & services'], ['🪪', 'اپنا بزنس کارڈ', 'Business card'], ['📢', 'اپنا اشتہار', 'Your own ad']] },
     { id: 'hafiz-musab-app', n: 'Hifz Pro', p: 1, c: ['#0f1f4d', '#1d4ed8', '#fde68a'], t: ['حفظِ قرآن کا بہترین ساتھی', 'Your Quran hifz companion'],
       f: [['🎧', 'پسند کے قاری', 'Choose your qari'], ['🔁', 'آیت بار بار سنیں', 'Repeat any ayah'], ['📖', 'اردو ترجمہ', 'Urdu translation'], ['🗓️', 'روز کا شیڈول', 'Daily schedule']] },
     { id: 'SM', n: 'Sabzi Mandi', c: ['#1a5c12', '#4d9a0c', '#d9f99d'], t: ['منڈی کا سارا حساب، آسان اردو میں', 'Complete mandi accounts'],
@@ -21,7 +21,7 @@
     { id: 'DDL', n: 'Doodh Diary', c: ['#075985', '#0284c7', '#e0f2fe'], t: ['دودھ اور گھر کا روز کا کھاتہ', 'Daily milk & home khata'],
       f: [['🥛', 'روز کا اندراج', 'Daily entry'], ['🧮', 'مہینے کا حساب', 'Monthly total'], ['💰', 'ادائیگی اور بقایا', 'Payments & dues'], ['☁️', 'ڈرائیو بیک اپ', 'Drive backup']] },
     { id: 'MS', n: 'Medicine Record', c: ['#881337', '#e11d48', '#fecdd3'], t: ['گھر بھر کی دوائیں، ایک جگہ', "Your family's medicines in one place"],
-      f: [['💊', 'دوا، تصویر کے ساتھ', 'Medicines with photo'], ['📋', 'ڈاکٹر کے نسخے', 'Prescriptions'], ['👤', 'مریض کا ریکارڈ', 'Patient record'], ['🔍', 'نام سے تلاش', 'Search by name']] },
+      f: [['💊', 'دوا، تصویر کے ساتھ', 'Medicine photos'], ['📋', 'ڈاکٹر کے نسخے', 'Prescriptions'], ['👤', 'مریض کا ریکارڈ', 'Patient record'], ['🔍', 'نام سے تلاش', 'Search by name']] },
     { id: 'Stylish-listing-', n: 'Shopping List', c: ['#7c2d12', '#d9480f', '#fed7aa'], t: ['سامان کی خوبصورت لسٹ، فوراً', 'Beautiful lists in seconds'],
       f: [['🛒', 'سامان کی لسٹ', 'Shopping list'], ['💰', 'پرائس لسٹ', 'Price list'], ['🎨', 'رنگین پوسٹر', 'Colourful poster'], ['📲', 'واٹس ایپ شیئر', 'WhatsApp share']] },
     { id: 'MT', n: 'Meter Tracker', c: ['#18181b', '#52525b', '#facc15'], t: ['میٹر کی ریڈنگ، ہر وقت نظر میں', 'Your meter readings, always in view'],
@@ -55,11 +55,11 @@
 .hdcD{display:flex;justify-content:center;gap:5px;margin-top:9px}
 .hdcD i{width:6px;height:6px;border-radius:6px;background:#cbd5d0;transition:width .5s,background .5s}
 .hdcD i.on{width:18px;background:#0e7a3c}
-.hdcC.en{direction:ltr}.hdcC.en .hdcN{justify-content:flex-start}.hdcC.en:before{left:auto;right:-62px}.hdcC.en:after{left:auto;right:34px}
+.hdcC.en{direction:ltr;text-align:left}.hdcC.en .hdcN{justify-content:flex-start}.hdcC.en:before{left:auto;right:-62px}.hdcC.en:after{left:auto;right:34px}
 .hdcC.en .hdcT{font:600 13.5px/1.5 system-ui,'Segoe UI',Roboto,Arial,sans-serif}
-.hdcC.en .hdcF span{font:600 12.5px/1.3 system-ui,'Segoe UI',Roboto,Arial,sans-serif;padding:8px 9px;white-space:normal}
-@media(max-width:400px){.hdcN{gap:6px}.hdcN b{font-size:19px}.hdcN i{font-size:9.5px;padding:4px 6px}}
-@media(max-width:356px){.hdcN b{font-size:18px}.hdcF span{font-size:14px;padding:1px 6px;gap:5px}.hdcN i{display:none}}
+.hdcC.en .hdcF span{font:600 12.5px/1.3 system-ui,'Segoe UI',Roboto,Arial,sans-serif;padding:9px 9px}
+@media(max-width:400px){.hdcC.en .hdcF span{font-size:11.5px;padding:9px 7px;gap:6px}.hdcN{gap:6px}.hdcN b{font-size:19px}.hdcN i{font-size:9.5px;padding:4px 6px}}
+@media(max-width:356px){.hdcC.en .hdcF span{font-size:10.5px;padding:9px 5px;gap:4px}.hdcN b{font-size:18px}.hdcF span{font-size:14px;padding:1px 6px;gap:5px}.hdcN i{display:none}}
 @media(prefers-reduced-motion:reduce){.hdcC,.hdcC.on{transform:none}}`;
     document.head.appendChild(s);
   }
