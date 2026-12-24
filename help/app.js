@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO-POS-DIRECT&v=AIODR0111SU111&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#513';
+const APP_VERSION = 'HD#514';
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -14,7 +14,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🗄️ ایپس کی فہرست تازہ: رکی ہوئی ایپ صرف ARCHIVE میں، گاہکوں کو نظر نہیں آتی۔';   /* HD#513 */
+const UPDATE_NOTE = '📞 پیکج اور نئے موبائل کی ہر درخواست پر کال اور واٹس ایپ کا بٹن — ایک ٹچ سے تصدیق۔';   /* HD#514 */
 const UPDATE_NOTE_512 = '🌐 نیا بٹن «ویب سائٹ»: ہماری ویب سائٹ کھولیں، کسی کو بھیجیں یا لنک کاپی کریں۔';   /* HD#512 */
 const UPDATE_NOTE_510 = '📢 Play Console اعلانات: ہر اعلان پر «🗄️ ختم» — دباتے ہی فہرست اور اوپر والی پٹی سے غائب، ہر فون میں۔ سب سے نیچے «🗄️ الماری» سے جب چاہیں «↩️ واپس»۔';   /* HD#510 */
 const UPDATE_NOTE_507 = '📢 Google Play بٹن کے اندر «اعلانات» — Play Console کی نئی خبریں، آخری تاریخیں اور ہماری ایپ کا ریویو پاس یا مسترد، اردو خلاصے کے ساتھ۔ نئی خبر سب سے اوپر والی پٹی میں اورنج پر سرخ لکھائی میں چلتی ہے؛ پڑھتے ہی ہٹ جاتی ہے۔';   /* HD#507 */
