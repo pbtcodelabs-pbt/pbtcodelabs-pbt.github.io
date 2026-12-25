@@ -522,6 +522,63 @@
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') ctlCheck(); });
 
   var open0 = open; open = function (o) { rememberWho(Object.assign({}, CFG, o || {})); return open0(o); };
+  /* ===== 💬 HD#545 (مالک کی منظوری، ماسٹر پلان «یکساں نظام»): مدرسہ، مکتبہ، سبزی منڈی — ٹرائل کے چوتھے دن «ایپ کیسی لگی؟»، اور ٹرائل ختم ہونے پر نرم دعوت۔
+     ایک ہی بار، صرف مفت ٹرائل والے کو (پیکج والے / ملازم کو کبھی نہیں)۔ جواب ہیلپ ڈیسک کے فارم میں لکھا ہوا کھلتا ہے، بھیجتا گاہک خود ہے۔ پلے اسٹور ایپس اور فروٹ منڈی میں نہیں۔
+     TR = ایپ کا id → {l: ٹرائل کے باقی دن (0 یا کم = ختم)، n: نام، p: موبائل، pk: پیکج کا صفحہ} یا null */
+  var DAY = 864e5;
+  function jg(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function ymd(v) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(v || '')); return m ? new Date(+m[1], m[2] - 1, +m[3]).getTime() : 0; }
+  function dl(end) { var d = new Date(); d.setHours(0, 0, 0, 0); return Math.round((end - d.getTime()) / DAY); }
+  var TR = {
+    MA: function () {   /* MA_LIC صرف maktaba.html میں — اس لیے محفوظ ریکارڈ سے، ہوم پر بھی چلے */
+      var s = jg('maktaba-aziz-lic') || {}, a = jg('maAccV1') || {}, t = s.trial || '';
+      try { t = t || localStorage.getItem('maktaba-aziz-trial') || ''; } catch (e) {}
+      if (s.blk || s.exp || !a.name || !ymd(t)) return null;
+      return { l: dl(ymd(t)) + 7, n: a.name, p: a.mobile, pk: function () { if (window.MA_LIC) MA_LIC.gate(); else location.href = 'maktaba.html?buy=1'; } };
+    },
+    'Hifz-progress': function () {
+      var m = jg('jamia_mdid_v1') || {}, t = jg('jamia_trial_v4'), a = jg('jamia_act_v4');
+      if (!m.id || !t || !t.start || (a && a.expiry)) return null;
+      return { l: Math.ceil((t.start + 7 * DAY - Date.now()) / DAY), n: m.per, p: m.mob, pk: window.mdPkgOpen };
+    },
+    SM: function () {
+      var s = null; try { s = AppState.currentRole === 'admin' || onTop('#subscriptionGateScreen') ? AppState.settings : null; } catch (e) {}   // eslint-disable-line no-undef
+      if (!s || !s.smRegistered || s.smJoinedAsStaff || !s.isOnFreeTrial || !ymd(s.subscriptionExpiry)) return null;
+      return { l: dl(ymd(s.subscriptionExpiry)), n: s.ownerName, p: s.businessPhone, pk: window.smPkgOpen };
+    }
+  };
+  function trChk() {
+    try {
+      if (!TR[CFG.app] || ov || onAuth() || document.visibilityState !== 'visible' || document.getElementById('pbtTr') || typing()) return;
+      var x = TR[CFG.app](); if (!x) return;
+      var end = x.l <= 0, K = 'pbt_tr_' + CFG.app + (end ? '_end' : '_d4');
+      if (end ? x.l < -10 : x.l > 4 || x.l < 2) return;   // چوتھا دن = 4 باقی (یا اس کے بعد پہلی بار کھولے)؛ ختم ہوئے 10 دن سے زیادہ پرانے کو نہیں
+      if (localStorage.getItem(K) || (!end && !onHome())) return;
+      trShow(x, end, K);
+    } catch (e) {}
+  }
+  function trShow(x, end, K) {
+    var B = 'display:block;width:100%;margin:8px 0 0;border:0;border-radius:14px;padding:7px 8px;font:inherit;font-size:19px;cursor:pointer;';
+    var o = document.createElement('div'); o.id = 'pbtTr'; o.dir = 'rtl';
+    o.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
+    o.innerHTML = '<div style="width:100%;max-width:380px;box-sizing:border-box;background:#fff;border-radius:20px;padding:14px 16px;text-align:center;color:#1f2937;line-height:2;box-shadow:0 14px 40px rgba(0,0,0,.35);font-family:\'Jameel Noori Nastaleeq\',\'JameelNooriNastaleeq\',\'JNN\',\'Noto Nastaliq Urdu\',serif">'
+      + (end
+        ? '<div style="font-size:24px;color:#0b5a44">آپ کا مفت ہفتہ مکمل ہوا 🌹</div><div style="font-size:18px">ایپ چلانے کا شکریہ۔ پسند آئی ہو تو پیکج لے کر کام جاری رکھیں۔ آپ کا سارا ریکارڈ محفوظ ہے۔</div>'
+          + '<button type="button" data-t="pk" style="' + B + 'background:#0f766e;color:#fff">📦 پیکج دیکھیں</button><button type="button" data-t="کوئی کمی رہ گئی" style="' + B + 'background:#f1f5f9;color:#334155">کوئی کمی رہ گئی؟ ہمیں بتائیں</button>'
+        : '<div style="font-size:24px;color:#0b5a44">ایپ کیسی لگی؟</div><div style="font-size:18px">آپ کی رائے سے ہم اسے اور بہتر بنائیں گے</div>'
+          + '<button type="button" data-t="😊 بہت اچھی" style="' + B + 'background:#dcfce7;color:#14532d">😊 بہت اچھی</button><button type="button" data-t="🙂 ٹھیک ہے" style="' + B + 'background:#fef9c3;color:#713f12">🙂 ٹھیک ہے</button><button type="button" data-t="😟 مشکل لگی" style="' + B + 'background:#fee2e2;color:#7f1d1d">😟 مشکل لگی</button>')
+      + '<button type="button" data-t="" style="' + B + 'background:none;color:#64748b;font-size:16px">بند کریں</button></div>';
+    try { localStorage.setItem(K, String(Date.now())); } catch (e) {}
+    o.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-t]'); if (e.target !== o && !b) return;
+      var t = b ? b.getAttribute('data-t') : ''; o.remove(); if (!t) return;
+      if (t === 'pk') { if (typeof x.pk === 'function') x.pk(); return; }
+      window.PBTHelp.open({ phone: x.p || '', name: x.n || '', lang: 'ur', text: (end ? '💬 ٹرائل کے بعد — ' : '💬 ایپ کیسی لگی: ') + t + '\n' });
+    });
+    document.body.appendChild(o);
+  }
+  if (TR[CFG.app]) { setTimeout(trChk, 12000); setInterval(trChk, 30000); }
+
   window.PBTHelp = {
     open: open, close: close, button: button,
     config: function (o) { Object.assign(CFG, o || {}); },

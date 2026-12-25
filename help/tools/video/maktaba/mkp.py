@@ -1,0 +1,11 @@
+exec(open('mk.py',encoding='utf8').read().split("def head")[0])
+def f(e,t,s): return f'<div class="row ok" style="padding:7px 14px;gap:12px;border-radius:18px;background:#ffffff17;border-color:#ffffff40"><div class="e" style="font-size:38px">{e}</div><div><b style="font-size:25px;line-height:1.6;color:#fde68a">{t}</b><span style="font-size:19px;line-height:1.7;display:block">{s}</span></div></div>'
+ph=lambda img,x,w=172:f'<div class="ph" style="{x};width:{w}px;height:{int(w*2.09)}px;border-radius:26px;padding:6px"><div class="s" style="border-radius:20px"><img class="f" src="{img}.png"></div></div>'
+b='<div class="c" style="top:32px;display:flex;align-items:center;justify-content:center;gap:18px"><img src="icon-512.png" style="width:104px;border-radius:26px;box-shadow:0 0 0 3px #d4af37"><h1 style="font-size:62px;line-height:1.6"><i>میرا مکتبہ</i></h1></div>'
+b+='<div class="c" style="top:142px"><h1 style="font-size:34px;line-height:1.75">آپ کا پورا کتب خانہ، موبائل پر</h1></div>'
+b+=ph('notes','left:26px;top:232px',160)+ph('prog','right:26px;top:232px',160)+ph('lib','left:179px;top:216px',182)
+for x,t in (('right:26px;width:160px','پروگرام'),('left:26px;width:160px','حوالے')): b+=f'<div class="nm" style="{x};top:566px;font-size:21px">{t}</div>'
+b+='<div class="nm" style="left:179px;width:182px;top:598px;font-size:21px">سب کتابیں</div>'
+b+='<div style="position:absolute;left:28px;right:28px;top:642px;display:grid;grid-template-columns:1fr 1fr;gap:8px">'+f('📚','ہر کتاب','فن، مصنف، جلدیں، قیمت')+f('📝','حوالے','جلد اور صفحہ نمبر کے ساتھ')+f('🤝','دی ہوئی کتابیں','کس کے پاس، کتنے دن')+f('📅','پروگرام','تاریخ، جگہ، الٹی گنتی')+'</div>'
+b+='<div class="c" style="top:830px;left:28px;right:28px;display:flex;align-items:center;justify-content:space-between"><span class="dy" style="font-size:50px"><span>7</span><u style="font-size:31px">دن بالکل مفت</u></span><div style="background:#fff;border-radius:14px;padding:6px;line-height:0"><img src="qr.png" style="width:88px"></div><div style="font:400 23px/1.7 K;text-align:right">کیمرے سے اسکین کریں،<br>ایپ ڈاؤن لوڈ ہو جائے</div></div>'
+open('p.html','w',encoding='utf8').write(css+'</style><body><div id="st">\n'+bg+b+'</div></body></html>')
