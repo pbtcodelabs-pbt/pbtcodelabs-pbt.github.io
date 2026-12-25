@@ -1,0 +1,5 @@
+const {chromium}=require('playwright'),fs=require('fs');const F=process.argv[2]==='full',fps=25,O=__dirname+(F?'/full':'/pv');fs.mkdirSync(O,{recursive:true});
+(async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files']});let L=null;const n=4,G=F?[+process.argv[3],+process.argv[4]]:0;
+await Promise.all([...Array(n).keys()].map(async w=>{const p=await b.newPage({viewport:{width:540,height:960},deviceScaleFactor:F?2:1});p.on('pageerror',e=>console.log(e.message));await p.goto('file://'+__dirname+'/v.html');await p.evaluate(()=>Promise.all([document.fonts.load('30px N'),document.fonts.load('30px K'),...[...document.images].map(i=>i.decode())]));
+const E=await p.evaluate(()=>END);if(!L){L=F?[...Array(Math.round(E*fps)).keys()].slice(G[0],G[1]):process.argv.slice(2).map(x=>Math.round(+x*fps));console.log('مدت',E)}
+for(let i=w;i<L.length;i+=n){await p.evaluate(t=>{seek(t);return new Promise(r=>requestAnimationFrame(()=>r()))},L[i]/fps);await p.screenshot({path:`${O}/${F?String(L[i]).padStart(5,'0'):'p'+String(i).padStart(2,'0')}.jpg`,quality:93,type:'jpeg'})}}));await b.close()})()
