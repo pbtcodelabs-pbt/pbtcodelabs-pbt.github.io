@@ -2,10 +2,11 @@
    🔒 تصویر کبھی سرور / فائربیس / ریپو / Promo کے بیک اپ میں نہیں جاتی — اپنا الگ بیک اپ بٹن ہے۔
    چار کونوں سے سیدھا کرنا ← اصل سائز 85.6 × 53.98 ملی میٹر ← A4: ورق کے دونوں طرف (8 / 4؛ پیچھے کالم الٹے تاکہ فرنٹ کے عین پیچھے بیک) یا ایک ہی طرف فرنٹ + بیک۔
    ⚫ HD#542 (مالک کا حکم، 25 دسمبر 2026): صاف بلیک اینڈ وائٹ (`mono`، خود چنا ہوا) / رنگین؛ «ایک کاپی» = فرنٹ + بیک ایک صفحے پر (`one`)؛ پرنٹ کی سیٹنگ PDF کے اندر (`pref`)۔
+   🖋️ HD#543 (مالک کا حکم، 25 دسمبر 2026): لکھائی / رنگ 5 درجے (`LV`، خود بخود = 3)؛ 1 / 8 کاپی کا بٹن سامنے؛ کراپ کارڈ جیسا گول کونوں والا (`ring`)، کونے کناروں کی لکیروں سے (`detect`)۔
    PBTId.open(host, {toast, mm}) ، PBTId.up() = ایک قدم واپس */
 (function () {
   'use strict';
-  var CW = 85.6, CH = 53.98, GAP = 6, PW = 210, PH = 297, IW = 1712, IH = 1080, OFK = 'pbthd_idc_off', BWK = 'pbthd_idc_bw';
+  var CW = 85.6, CH = 53.98, GAP = 6, PW = 210, PH = 297, IW = 1712, IH = 1080, OFK = 'pbthd_idc_off', BWK = 'pbthd_idc_bw', RAD = 3.18;
   var el = null, opt = {}, V = 'list', C = [], E = null, X = null, P = null, urls = [], busy = false;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function $(s) { return el ? el.querySelector(s) : null; }
@@ -44,13 +45,16 @@
       var T = new Uint8ClampedArray(256); for (var q = 0; q < 256; q++) T[q] = (q - lo) * 250 / (hi - lo);
       for (o = 0; o < D.length; o += 4) { D[o] = T[D[o]]; D[o + 1] = T[D[o + 1]]; D[o + 2] = T[D[o + 2]]; }
     }
-    cx.putImageData(I, 0, 0); return out;
+    cx.putImageData(I, 0, 0); cx.fillStyle = '#fff'; cx.beginPath(); cx.rect(0, 0, IW, IH); cx.roundRect(0, 0, IW, IH, RAD * .96 * IW / CW); cx.fill('evenodd'); return out;
   }
   /* ⚫ صاف بلیک اینڈ وائٹ: رنگین نقش و نگار اور سایہ سفید کی طرف، تحریر گہری، چہرے کے درمیانی رنگ باقی */
   var monoC = new WeakMap();
   function isBw() { try { return localStorage.getItem(BWK) !== '0'; } catch (e) { return true; } }
-  function mono(bl) { if (!monoC.has(bl)) { var p = pic(bl).then(monoDo); monoC.set(bl, p); p.catch(function () { monoC.delete(bl); }); } return monoC.get(bl); }
-  function monoDo(im) {
+  /* درجے: [سیاہ حد، گہرائی، لکیر موٹی] — پرنٹر مدھم کرے تو بھی لکھائی باقی رہے */
+  var LV = [[0, .85, 0], [.05, 1, 0], [.12, 1.2, .35], [.2, 1.5, .7], [.28, 1.9, 1]];
+  function lv(bw) { try { var n = +localStorage.getItem(BWK + '_lv' + (bw ? 1 : 0)); return n >= 1 && n <= 5 ? n : 3; } catch (e) { return 3; } }
+  function mono(bl, bw, n) { var k = (bw ? 'b' : 'c') + n, o = monoC.get(bl); if (!o || o.k !== k) { o = { k: k, p: pic(bl).then(function (im) { return monoDo(im, bw, LV[n - 1]); }) }; monoC.set(bl, o); o.p.catch(function () { monoC.delete(bl); }); } return o.p; }
+  function monoDo(im, bw, L) {
     var c = canvas(IW, IH), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, IW, IH);
     var I = x.getImageData(0, 0, IW, IH), D = I.data, n = IW * IH, g = new Float32Array(n), i, j, k, u, v;
     for (i = 0, j = 0; i < n; i++, j += 4) g[i] = Math.max(D[j], D[j + 1], D[j + 2]) * .5 + (D[j] * .299 + D[j + 1] * .587 + D[j + 2] * .114) * .5;
@@ -68,13 +72,22 @@
     [Math.max, Math.min].forEach(function (f) { N = spread(spread(N, gw, gh, 1, gw, f), gh, gw, gw, 1, f); });
     for (i = 0; i < N.length; i++) { G.data[i * 4] = G.data[i * 4 + 1] = G.data[i * 4 + 2] = N[i]; G.data[i * 4 + 3] = 255; }
     bx.putImageData(G, 0, 0); x.drawImage(bg, 0, 0, gw, gh, 0, 0, IW, IH);
-    var B = x.getImageData(0, 0, IW, IH).data; for (i = 0; i < n; i++) g[i] = Math.min(1, g[i] / B[i * 4]);
+    var B = x.getImageData(0, 0, IW, IH).data, C0 = new Float32Array(n); for (i = 0; i < n; i++) { C0[i] = 1 + (245 / B[i * 4] - 1) * .7; g[i] = bw ? Math.min(1, g[i] / B[i * 4]) : Math.min(1, g[i] * C0[i] / 255); }
+    /* لکیر موٹی: آس پاس کے سب سے گہرے نقطے کی طرف (باریک لکھائی فوٹو کاپی میں نہ ٹوٹے) */
+    if (L[2]) {
+      var M = new Float32Array(n), M2 = new Float32Array(n);
+      for (v = 0; v < IH; v++) for (u = 0; u < IW; u++) { i = v * IW + u; M[i] = Math.min(g[i], u ? g[i - 1] : 1, u < IW - 1 ? g[i + 1] : 1); }
+      for (i = 0; i < n; i++) M2[i] = Math.min(M[i], i >= IW ? M[i - IW] : 1, i < n - IW ? M[i + IW] : 1);
+      for (i = 0; i < n; i++) M2[i] = g[i] + (M2[i] - g[i]) * L[2];
+    } else M2 = g;
     /* حروف کے کنارے تیز: 5×5 اوسط سے فرق */
-    var T = new Float32Array(n), y0, z;
-    for (v = 0; v < IH; v++) for (u = 0; u < IW; u++) { y0 = v * IW; z = 0; for (k = -2; k <= 2; k++) z += g[y0 + Math.max(0, Math.min(IW - 1, u + k))]; T[y0 + u] = z / 5; }
+    var T = new Float32Array(n), y0, z, bp = bw ? L[0] : L[0] * .6, wp = bw ? .88 : .97, ga = bw ? L[1] : 1 + (L[1] - 1) * .7, sh = bw ? .8 : .5;
+    for (v = 0; v < IH; v++) for (u = 0; u < IW; u++) { y0 = v * IW; z = 0; for (k = -2; k <= 2; k++) z += M2[y0 + Math.max(0, Math.min(IW - 1, u + k))]; T[y0 + u] = z / 5; }
     for (v = 0; v < IH; v++) for (u = 0; u < IW; u++) {
       z = 0; for (k = -2; k <= 2; k++) z += T[Math.max(0, Math.min(IH - 1, v + k)) * IW + u];
-      i = v * IW + u; z = g[i] + (g[i] - z / 5) * .8; z = Math.pow(Math.max(0, Math.min(1, (z - .08) / .8)), 1.1); D[i * 4] = D[i * 4 + 1] = D[i * 4 + 2] = Math.round(255 * z);
+      i = v * IW + u; z = M2[i] + (M2[i] - z / 5) * sh; z = Math.pow(Math.max(0, Math.min(1, (z - bp) / (wp - bp))), ga); j = i * 4;
+      if (bw) D[j] = D[j + 1] = D[j + 2] = Math.round(255 * z);
+      else { var q0 = C0[i] * z / Math.max(.02, g[i]), l0 = 255 * z; for (k = 0; k < 3; k++) D[j + k] = Math.max(0, Math.min(255, l0 + (D[j + k] * q0 - l0) * 1.1)); }
     }
     x.putImageData(I, 0, 0); return c;
   }
@@ -88,11 +101,11 @@
     el.innerHTML = '<div style="flex:0 0 auto;display:flex;align-items:center;gap:8px;background:#1e3a8a;color:#fff;padding:6px 10px"><button class="pmB sm gry" data-id="up">→ واپس</button><b style="font-size:18px">' + t + '</b></div><div id="idB" style="flex:1 1 auto;min-height:0;overflow:auto;padding:8px;background:#f3f5fb">' + h + '</div>';
     if (V === 'crop') cropInit();
   }
-  function thumb(bl, t) { return '<div style="flex:1 1 0;min-width:0;text-align:center">' + (bl ? '<img src="' + url(bl) + '" alt="" style="display:block;width:100%;border-radius:4%;border:1px solid #cbd5e1">' : '<div style="aspect-ratio:1.586;border:2px dashed #94a3b8;border-radius:8px;display:flex;align-items:center;justify-content:center">' + t + '</div>') + '<small>' + t + '</small></div>'; }
+  function thumb(bl, t) { return '<div style="flex:1 1 0;min-width:0;text-align:center">' + (bl ? '<img src="' + url(bl) + '" alt="" style="display:block;width:100%;border-radius:3.7%/5.9%;border:1px solid #cbd5e1">' : '<div style="aspect-ratio:1.586;border:2px dashed #94a3b8;border-radius:8px;display:flex;align-items:center;justify-content:center">' + t + '</div>') + '<small>' + t + '</small></div>'; }
   /* مالک کا حکم: «حلوہ ملائی کی طرح آسان» — سامنے صرف ایک ایک بڑا بٹن، باقی سب «⋯ مزید» میں */
   function list() {
     return row(b('new', '➕ نیا کارڈ ڈالیں', 'blue')) +
-      (C.map(function (c) { return '<div class="pmCard"><b style="font-size:18px">' + esc(c.n) + '</b><div data-id="one" data-v="' + esc(c.id) + '" style="display:flex;gap:8px;cursor:pointer">' + thumb(c.f, 'فرنٹ') + thumb(c.b, 'بیک') + '</div>' + row(b('one', '📤 ایک کاپی بھیجیں', 'grn', c.id), b('p1', '🖨️ 8 کارڈ پرنٹ', 'blue', c.id)) + '<details><summary>⋯ مزید</summary>' + row(b('ed', '✏️ بدلیں', 'gry', c.id), b('rm', '🗑️ ہٹائیں', 'gry', c.id)) + '</details></div>'; }).join('') || '<div class="pmCard pmEmpty">ابھی کوئی کارڈ نہیں — اوپر نیلا بٹن دبائیں۔</div>') +
+      (C.map(function (c) { return '<div class="pmCard"><b style="font-size:18px">' + esc(c.n) + '</b><div data-id="one" data-v="' + esc(c.id) + '" style="display:flex;gap:8px;cursor:pointer">' + thumb(c.f, 'فرنٹ') + thumb(c.b, 'بیک') + '</div>' + row(b('one', '📤 ایک کاپی بھیجیں', 'grn', c.id), b('p1', '🖨️ 8 کاپیاں پرنٹ', 'blue', c.id)) + '<details><summary>⋯ مزید</summary>' + row(b('ed', '✏️ بدلیں', 'gry', c.id), b('rm', '🗑️ ہٹائیں', 'gry', c.id)) + '</details></div>'; }).join('') || '<div class="pmCard pmEmpty">ابھی کوئی کارڈ نہیں — اوپر نیلا بٹن دبائیں۔</div>') +
       (C.length > 1 ? row(b('pall', '🖨️ سب کے کارڈ ایک ہی ورق پر', 'blue')) : '') +
       '<div class="pmM">🔒 کارڈ صرف اسی فون میں ہیں، انٹرنیٹ پر نہیں جاتے۔</div>' +
       '<details><summary>💾 بیک اپ (نیا فون لیں تو)</summary><div class="pmM">فون بدلنے یا ایپ کا ڈیٹا صاف ہونے پر کارڈ چلے جاتے ہیں، اس لیے فائل رکھ لیں۔ اس میں کارڈوں کی تصویریں ہیں — کسی اور کو نہ بھیجیں۔</div>' + row(C.length ? b('bk', '⬇️ بیک اپ فائل', 'gry') : '', '<label class="pmB gry" style="text-align:center;line-height:40px">⬆️ بیک اپ واپس<input type="file" data-f="rs" accept=".json,application/json" hidden></label>') + '</details>';
@@ -104,18 +117,18 @@
   function edit() {
     if (E.wiz) {   // نیا کارڈ: ایک وقت میں ایک ہی کام
       if (!E.n) return '<div class="pmCard"><b style="font-size:19px">1️⃣ کس کا کارڈ ہے؟</b><div class="pmRow">' + ['میرا کارڈ', 'بیگم', 'بیٹا', 'بیٹی', 'والد', 'والدہ'].map(function (n) { return b('wn', n, 'blue', n); }).join('') + '</div><input class="pmIn" id="idN" maxlength="50" placeholder="یا نام لکھیں">' + row(b('wn', 'آگے ←', 'grn', '')) + '</div>';
-      return '<div class="pmNote ok"><b>' + esc(E.n) + '</b></div>' + (!E.f ? src('f', '2️⃣ سامنے والی طرف (فرنٹ)') : src('b', '3️⃣ پچھلی طرف (بیک)')) + '<div class="pmM">کارڈ گہرے رنگ کی میز یا کپڑے پر رکھ کر اوپر سے تصویر لیں۔</div>';
+      return '<div class="pmNote ok"><b>' + esc(E.n) + '</b></div>' + (!E.f ? src('f', '2️⃣ سامنے والی طرف (فرنٹ)') : src('b', '3️⃣ پچھلی طرف (بیک)')) + '<div class="pmM"><b>اصل کارڈ</b> کی تصویر لیں، فوٹو کاپی کی نہیں۔ کارڈ گہرے رنگ کی میز یا کپڑے پر رکھیں، روشنی ہو، فلیش بند، اوپر سے سیدھی تصویر۔</div>';
     }
     return '<div class="pmCard"><b>کس کا کارڈ ہے؟</b><input class="pmIn" id="idN" maxlength="50" placeholder="نام" value="' + esc(E.n) + '"><div class="pmChips">' + ['میرا کارڈ', 'بیگم', 'بیٹا', 'بیٹی', 'والد', 'والدہ'].map(function (n) { return '<button class="pmChip" data-id="nm" data-v="' + n + '">' + n + '</button>'; }).join('') + '</div></div>' +
-      src('f', 'فرنٹ') + src('b', 'بیک') + row(b('save', '✅ محفوظ کریں', 'grn')) + '<div class="pmM">کارڈ گہرے رنگ کی سطح پر رکھ کر، روشنی میں، اوپر سے سیدھی تصویر لیں۔</div>';
+      src('f', 'فرنٹ') + src('b', 'بیک') + row(b('save', '✅ محفوظ کریں', 'grn')) + '<div class="pmM"><b>اصل کارڈ</b> کی تصویر لیں، فوٹو کاپی کی نہیں۔ کارڈ گہرے رنگ کی میز یا کپڑے پر رکھیں، روشنی ہو، فلیش بند، اوپر سے سیدھی تصویر۔</div>';
   }
   /* ───── کونے ───── */
-  function cropH() { return '<div class="pmNote ' + (X.auto ? 'ok">✅ کارڈ مل گیا — سبز لکیر کارڈ پر ٹھیک ہے تو «ٹھیک ہے» دبائیں۔' : 'warn">چاروں گول نشان انگلی سے کارڈ کے کونوں پر لے جائیں۔') + '</div><canvas id="idC" style="display:block;margin:0 auto;touch-action:none;max-width:100%"></canvas>' + row(b('cok', '✅ ٹھیک ہے', 'grn')) + row(b('rot', '↻ کارڈ گھمائیں', 'gry')); }
+  function cropH() { return '<div class="pmNote ' + (X.auto ? 'ok">✅ کارڈ مل گیا — سبز گول لکیر کارڈ پر ٹھیک بیٹھی ہے تو «ٹھیک ہے» دبائیں۔' : 'warn">چاروں گول کونے انگلی سے پکڑ کر کارڈ کے گول کونوں پر بٹھائیں۔') + '</div><canvas id="idC" style="display:block;margin:0 auto;touch-action:none;max-width:100%"></canvas>' + row(b('cok', '✅ ٹھیک ہے', 'grn')) + row(b('rot', '↻ کارڈ گھمائیں', 'gry')); }
   /* کارڈ خود ڈھونڈنا: کنارے کے رنگ سے مختلف سب سے بڑا ٹکڑا ← اس کے چار کونے؛ شک ہو تو null (مالک خود رکھیں) */
   function detect(c) {
-    var s = 320 / Math.max(c.width, c.height), w = Math.round(c.width * s), h = Math.round(c.height * s), k = canvas(w, h), x = k.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, w, h);
+    var s = 640 / Math.max(c.width, c.height), w = Math.round(c.width * s), h = Math.round(c.height * s), k = canvas(w, h), x = k.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, w, h);
     var d = x.getImageData(0, 0, w, h).data, R = [[], [], []], i, j, y, z, n = w * h, M = new Uint8Array(n);
-    for (y = 0; y < h; y++) for (j = 0; j < w; j++) if (y < 4 || j < 4 || y >= h - 4 || j >= w - 4) for (z = 0; z < 3; z++) R[z].push(d[(y * w + j) * 4 + z]);
+    for (y = 0; y < h; y++) for (j = 0; j < w; j++) if (y < 8 || j < 8 || y >= h - 8 || j >= w - 8) for (z = 0; z < 3; z++) R[z].push(d[(y * w + j) * 4 + z]);
     var bg = R.map(function (a) { a.sort(function (p, q) { return p - q; }); return a[a.length >> 1]; }), sp = Math.max.apply(null, R.map(function (a) { return a[a.length * .9 | 0] - a[a.length * .1 | 0]; })), th = Math.max(36, sp * .9);
     for (i = 0; i < n; i++) M[i] = Math.abs(d[i * 4] - bg[0]) + Math.abs(d[i * 4 + 1] - bg[1]) + Math.abs(d[i * 4 + 2] - bg[2]) > th * 1.5 ? 1 : 0;
     var best = null, st = new Int32Array(n);
@@ -129,27 +142,48 @@
     var P4 = [1, 3, 5, 7].map(function (o) { var q = best.e[o]; return { x: q % w + (o === 3 || o === 5 ? 1 : 0), y: (q / w | 0) + (o >= 5 ? 1 : 0) }; }), L = function (u, v) { return Math.hypot(P4[u].x - P4[v].x, P4[u].y - P4[v].y); }, W4 = (L(0, 1) + L(3, 2)) / 2, H4 = (L(0, 3) + L(1, 2)) / 2, ra = W4 / H4, ar = 0;
     P4.forEach(function (p, u) { var v = P4[(u + 1) % 4]; ar += p.x * v.y - v.x * p.y; }); ar /= 2;
     if (Math.max(ra, 1 / ra) < 1.25 || Math.max(ra, 1 / ra) > 2.05 || ar < n * .12 || ar > n * .97 || best.a < ar * .6 || best.a > ar * 1.15) return null;
-    /* گول کونے: کونا ذرا باہر */
+    /* گول کونے: ہر کنارے کے بیچ والے حصے سے سیدھی لکیر، اور لکیریں جہاں ملیں وہ اصل کونا */
+    var ln = P4.map(function (p, u) {
+      var t = P4[(u + 1) % 4], l = Math.hypot(t.x - p.x, t.y - p.y), ex = (t.x - p.x) / l, ey = (t.y - p.y) / l, nx = ey, ny = -ex, pts = [], f, e;   // n = باہر کی طرف
+      for (f = .14; f <= .86; f += .012) for (e = l * .05 + 4; e > -l * .05 - 4; e -= .25) { var qx = Math.floor(p.x + ex * l * f + nx * e), qy = Math.floor(p.y + ey * l * f + ny * e); if (qx >= 0 && qy >= 0 && qx < w && qy < h && M[qy * w + qx] === 2) { pts.push([l * f, e]); break; } }
+      if (pts.length < 20) return null;
+      var a = 0, b = 0, keep = pts;
+      for (var it = 0; it < 4; it++) { var sn = keep.length, sx = 0, sy = 0, sxx = 0, sxy = 0; keep.forEach(function (o) { sx += o[0]; sy += o[1]; sxx += o[0] * o[0]; sxy += o[0] * o[1]; }); a = (sn * sxy - sx * sy) / (sn * sxx - sx * sx); b = (sy - a * sx) / sn; var res = pts.map(function (o) { return Math.abs(o[1] - a * o[0] - b); }), md = Math.max(.6, res.slice().sort(function (m, k) { return m - k; })[pts.length >> 1] * 2.5); keep = pts.filter(function (o, i) { return res[i] <= md; }); if (keep.length < 12) return null; }
+      return { x: p.x + nx * b, y: p.y + ny * b, dx: ex + nx * a, dy: ey + ny * a };
+    });
     var cx = 0, cy = 0; P4.forEach(function (p) { cx += p.x / 4; cy += p.y / 4; });
-    return { tall: ra < 1, p: P4.map(function (p) { return { x: Math.max(0, Math.min(c.width, (p.x + (p.x - cx) * .002) / s)), y: Math.max(0, Math.min(c.height, (p.y + (p.y - cy) * .002) / s)) }; }) };
+    return { tall: ra < 1, p: P4.map(function (p, u) {
+      var A1 = ln[(u + 3) % 4], B1 = ln[u], X1 = p.x + (p.x - cx) * .02, Y1 = p.y + (p.y - cy) * .034;   // لکیر نہ ملے تو قوس جتنا باہر
+      if (A1 && B1) { var de = A1.dx * B1.dy - A1.dy * B1.dx, tt = ((B1.x - A1.x) * B1.dy - (B1.y - A1.y) * B1.dx) / de, x2 = A1.x + A1.dx * tt, y2 = A1.y + A1.dy * tt; if (Math.hypot(x2 - p.x, y2 - p.y) < W4 * .06 + H4 * .06) { X1 = x2; Y1 = y2; } }
+      return { x: Math.max(0, Math.min(c.width, X1 / s)), y: Math.max(0, Math.min(c.height, Y1 / s)) };
+    }) };
   }
   function turn(c0) { var c = canvas(c0.height, c0.width), x = c.getContext('2d', { willReadFrequently: true }); x.translate(c.width, 0); x.rotate(Math.PI / 2); x.drawImage(c0, 0, 0); return c; }
   function setX(k, c) { var a = detect(c); if (a && a.tall) { c = turn(c); a = detect(c); } X = { k: k, c: c, p: a ? a.p : corners(c), auto: !!a, tidy: true }; }
   function corners(c) { var w = c.width, h = c.height, cw = Math.min(w * .84, h * .84 * CW / CH), ch = cw * CH / CW, x = (w - cw) / 2, y = (h - ch) / 2; return [{ x: x, y: y }, { x: x + cw, y: y }, { x: x + cw, y: y + ch }, { x: x, y: y + ch }]; }
+  /* کارڈ کے گول کونے تصویر کے زاویے کے ساتھ: ہر کونے کی قوس؛ درمیانی نقطہ = پکڑنے کی جگہ */
+  function ring(p) {
+    var m = homo(p), ru = RAD / CW, rv = RAD / CH, out = [];
+    [[0, 0], [1, 0], [1, 1], [0, 1]].forEach(function (c, i) { for (var k = 0; k <= 12; k++) { var a = Math.PI * (1 + i / 2 + k / 24), u = (c[0] ? 1 - ru : ru) + ru * Math.cos(a), v = (c[1] ? 1 - rv : rv) + rv * Math.sin(a), w = m[6] * u + m[7] * v + 1; out.push({ x: (m[0] * u + m[1] * v + m[2]) / w, y: (m[3] * u + m[4] * v + m[5]) / w }); } });
+    return out;
+  }
   function cropInit() {
-    var cv = $('#idC'), B = $('#idB'), dpr = Math.min(3, window.devicePixelRatio || 1), s = Math.min((B.clientWidth - 16) / X.c.width, Math.max(240, B.clientHeight - 215) / X.c.height), w = X.c.width * s, h = X.c.height * s, x = cv.getContext('2d'), at = -1, dx = 0, dy = 0;
+    var cv = $('#idC'), B = $('#idB'), dpr = Math.min(3, window.devicePixelRatio || 1), s = Math.min((B.clientWidth - 16) / X.c.width, Math.max(240, B.clientHeight - 215) / X.c.height), w = X.c.width * s, h = X.c.height * s, x = cv.getContext('2d'), at = -1, dx = 0, dy = 0, grip = X.p;
     cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px'; cv.style.height = h + 'px';
     function paint() {
       x.setTransform(dpr, 0, 0, dpr, 0, 0); x.drawImage(X.c, 0, 0, w, h);
-      x.beginPath(); X.p.forEach(function (p, i) { x[i ? 'lineTo' : 'moveTo'](p.x * s, p.y * s); }); x.closePath(); x.lineWidth = 2; x.strokeStyle = '#22c55e'; x.stroke();
-      X.p.forEach(function (p, i) { x.beginPath(); x.arc(p.x * s, p.y * s, 13, 0, 7); x.fillStyle = i === at ? 'rgba(220,38,38,.35)' : 'rgba(34,197,94,.35)'; x.fill(); x.strokeStyle = '#fff'; x.stroke(); });
-      if (at >= 0) {   // انگلی کے نیچے والا کونا بڑا کر کے دوسری طرف
-        var p = X.p[at], R = 52, lx = p.x * s < w / 2 ? w - R - 6 : R + 6, ly = R + 6, z = s * 3, q = R / z; if (h < 2 * R) return;
-        x.save(); x.beginPath(); x.arc(lx, ly, R, 0, 7); x.fillStyle = '#000'; x.fill(); x.clip(); x.drawImage(X.c, p.x - q, p.y - q, 2 * q, 2 * q, lx - R, ly - R, 2 * R, 2 * R); x.strokeStyle = '#dc2626'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(lx - R, ly); x.lineTo(lx + R, ly); x.moveTo(lx, ly - R); x.lineTo(lx, ly + R); x.stroke(); x.restore(); x.beginPath(); x.arc(lx, ly, R, 0, 7); x.strokeStyle = '#fff'; x.stroke();
+      var ok = convex(X.p), g = ok ? ring(X.p) : X.p; grip = ok ? [6, 19, 32, 45].map(function (i) { return g[i]; }) : X.p;
+      function path(f) { x.beginPath(); if (f) x.rect(0, 0, w, h); g.forEach(function (p, i) { x[i ? 'lineTo' : 'moveTo'](p.x * s, p.y * s); }); x.closePath(); }
+      path(true); x.fillStyle = 'rgba(0,0,0,.5)'; x.fill('evenodd'); path(); x.lineWidth = 2.5; x.strokeStyle = ok ? '#22c55e' : '#dc2626'; x.stroke();
+      if (ok) [0, 1, 2, 3].forEach(function (i) { x.beginPath(); for (var k = 0; k <= 12; k++) x.lineTo(g[i * 13 + k].x * s, g[i * 13 + k].y * s); x.lineWidth = 7; x.lineCap = 'round'; x.strokeStyle = i === at ? '#dc2626' : '#fff'; x.stroke(); x.lineWidth = 4; x.strokeStyle = i === at ? '#fca5a5' : '#16a34a'; x.stroke(); });
+      grip.forEach(function (p, i) { x.beginPath(); x.arc(p.x * s, p.y * s, 14, 0, 7); x.fillStyle = i === at ? 'rgba(220,38,38,.2)' : 'rgba(34,197,94,.25)'; x.fill(); });
+      if (at >= 0) {   // انگلی کے نیچے والا کونا بڑا کر کے دوسری طرف، گول لکیر سمیت
+        var p = grip[at], R = 56, lx = p.x * s < w / 2 ? w - R - 6 : R + 6, ly = R + 6, z = s * 3, q = R / z; if (h < 2 * R) return;
+        x.save(); x.beginPath(); x.arc(lx, ly, R, 0, 7); x.fillStyle = '#000'; x.fill(); x.clip(); x.drawImage(X.c, p.x - q, p.y - q, 2 * q, 2 * q, lx - R, ly - R, 2 * R, 2 * R); x.beginPath(); g.forEach(function (t, i) { x[i ? 'lineTo' : 'moveTo'](lx + (t.x - p.x) * z, ly + (t.y - p.y) * z); }); x.closePath(); x.strokeStyle = '#dc2626'; x.lineWidth = 2; x.stroke(); x.restore(); x.beginPath(); x.arc(lx, ly, R, 0, 7); x.lineWidth = 2; x.strokeStyle = '#fff'; x.stroke();
       }
     }
     function pos(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / s, y: (e.clientY - r.top) / s }; }
-    cv.onpointerdown = function (e) { var q = pos(e), best = 1e9; X.p.forEach(function (p, i) { var d = Math.hypot(p.x - q.x, p.y - q.y); if (d < best) { best = d; at = i; } }); if (best * s > 70) { at = -1; return; } dx = X.p[at].x - q.x; dy = X.p[at].y - q.y; try { cv.setPointerCapture(e.pointerId); } catch (z) {} paint(); };
+    cv.onpointerdown = function (e) { var q = pos(e), best = 1e9; grip.forEach(function (p, i) { var d = Math.hypot(p.x - q.x, p.y - q.y); if (d < best) { best = d; at = i; } }); if (best * s > 70) { at = -1; return; } dx = X.p[at].x - q.x; dy = X.p[at].y - q.y; try { cv.setPointerCapture(e.pointerId); } catch (z) {} paint(); };
     cv.onpointermove = function (e) { if (at < 0) return; var q = pos(e); X.p[at] = { x: Math.max(0, Math.min(X.c.width, q.x + dx)), y: Math.max(0, Math.min(X.c.height, q.y + dy)) }; paint(); };
     cv.onpointerup = cv.onpointercancel = function () { at = -1; paint(); };
     paint();
@@ -170,6 +204,9 @@
       '<b>کارڈ پر ہلکی تحریر (مرضی ہو تو)</b><input class="pmIn" id="idT" maxlength="60" placeholder="مثلاً: صرف سم کے لیے" value="' + esc(P.note) + '">' + row(b('note', 'لگائیں', 'gry')) +
       (dup ? '<b>بیک ذرا سرکی ہوئی چھپے تو</b><div class="pmM">دائیں ' + o.x + ' · نیچے ' + o.y + ' ملی میٹر</div>' + row(b('of', '→ دائیں', 'gry', 'x+'), b('of', '← بائیں', 'gry', 'x-'), b('of', '↑ اوپر', 'gry', 'y-'), b('of', '↓ نیچے', 'gry', 'y+')) : '') + '</details>';
     var tone = row(b('bw', (bw ? '✅ ' : '') + '⚫ بلیک اینڈ وائٹ', bw ? 'blue' : 'gry', '1'), b('bw', (bw ? '' : '✅ ') + '🎨 رنگین', bw ? 'gry' : 'blue', '0'));
+    var n5 = lv(bw), dots = ''; for (var d = 1; d <= 5; d++) dots += d <= n5 ? '●' : '○';
+    tone += row(b('lv', '➖ ہلکی', 'gry', '-'), '<div style="flex:1 1 90px;text-align:center;line-height:1.7"><b>' + (bw ? 'لکھائی' : 'رنگ اور لکھائی') + '</b><br><span dir="ltr" style="letter-spacing:2px;color:#1e3a8a">' + dots + '</span></div>', b('lv', '➕ گہری', 'gry', '+')) + (n5 !== 3 ? row(b('lv', '↺ خود بخود والی سیٹنگ', 'gry', '0')) : '');
+    if (L.length < 2) tone = row(b('pm', (one ? '✅ ' : '') + '1 کاپی', one ? 'blue' : 'gry', 'one'), b('pm', (P.m === '8' ? '✅ ' : '') + '8 کاپیاں', P.m === '8' ? 'blue' : 'gry', '8')) + tone;
     return tone + (!L.length ? '<div class="pmNote warn">نیچے «مزید» سے نام چنیں</div>' : busy || !P.r ? '<div class="pmNote">⏳ صفحہ بن رہا ہے…</div>' :
       one ? '<div class="pmCard"><b>✅ ' + esc(L[0].n) + '</b><img src="' + url(P.r.img) + '" alt="" style="display:block;width:100%;max-width:420px;margin:0 auto;border:1px solid #cbd5e1">' +
         row(b('send', '📤 پرنٹ کے لیے بھیجیں (PDF)', 'grn'), b('simg', '🖼️ تصویر بھیجیں', 'blue')) + row(b('sv', '⬇️ فون میں محفوظ', 'gry')) + '<div class="pmM">پرنٹ نکلوانا ہو تو PDF بھیجیں، کارڈ اصل سائز میں چھپے گا۔</div></div>' :
@@ -182,7 +219,7 @@
   function page(items, K, dx, dy, ticks, note, bw) {
     var cv = canvas(PW * K, PH * K), x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.imageSmoothingQuality = 'high';
     items.forEach(function (it) {
-      var X0 = (it.x + dx) * K, Y0 = (it.y + dy) * K, w = CW * K, h = CH * K, r = 3.18 * K;
+      var X0 = (it.x + dx) * K, Y0 = (it.y + dy) * K, w = CW * K, h = CH * K, r = RAD * K;
       x.save(); x.beginPath(); x.roundRect(X0, Y0, w, h, r); x.clip(); x.drawImage(it.i, X0, Y0, w, h);
       if (note) { x.translate(X0 + w / 2, Y0 + h / 2); x.rotate(-.42); x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = /[\u0600-\u06ff]/.test(note) ? 'rtl' : 'ltr'; var f = 6 * K; x.font = '700 ' + f + 'px Arial, sans-serif'; f = Math.min(f, f * w * .85 / x.measureText(note).width); x.font = '700 ' + f + 'px Arial, sans-serif'; x.fillStyle = bw ? 'rgba(0,0,0,.4)' : 'rgba(190,20,20,.42)'; x.fillText(note, 0, 0); }
       x.restore(); x.strokeStyle = '#9ca3af'; x.lineWidth = .12 * K; x.beginPath(); x.roundRect(X0, Y0, w, h, r); x.stroke();
@@ -193,7 +230,7 @@
   function pocket() { return new Promise(function (ok, no) { if (window.PBTPocket && window.PBTPocket.pack) return ok(); var s = document.createElement('script'); s.src = 'pocket.js'; s.onload = ok; s.onerror = function () { s.remove(); no(new Error('انٹرنیٹ دیکھیں')); }; document.head.appendChild(s); }); }
   var job = 0;
   function build() {
-    var L = chosen(), me = ++job, pm = P, bw = isBw(), get = bw ? mono : pic, one = P.m === 'one', n = slots(P.m); P.r = null; if (!L.length) { busy = false; draw(); return; }
+    var L = chosen(), me = ++job, pm = P, bw = isBw(), ln = lv(bw), get = function (f) { return mono(f, bw, ln); }, one = P.m === 'one', n = slots(P.m); P.r = null; if (!L.length) { busy = false; draw(); return; }
     busy = true; draw(); L = L.slice(0, n);
     pocket().then(function () { return Promise.all(L.map(function (c) { return Promise.all([get(c.f), get(c.b)]); })); }).then(async function (im) {
       var x0 = (PW - 2 * CW - GAP) / 2, y0 = (PH - 4 * CH - 3 * GAP) / 2, at = function (r, c) { return { x: x0 + c * (CW + GAP), y: y0 + r * (CH + GAP) }; }, A = [], B = [], K = 400 / 25.4, o = off(), i, f, k;
@@ -235,6 +272,7 @@
     cok: function (v, t) { if (!convex(X.p)) return toast('⚠️ کونے ترتیب سے کارڈ کے کونوں پر رکھیں'); t.disabled = true; t.textContent = '⏳'; var x = X; setTimeout(function () { var c; Promise.resolve().then(function () { c = warp(x.c, x.p, x.tidy); return toBlob(c, .93); }).then(function (bl) { if (X !== x || !E) return; E[x.k] = bl; X = null; V = 'edit'; if (E.wiz && E.f && E.b) { delete E.wiz; A.save(); } else draw(); }).catch(function (e) { toast('⚠️ ' + (e && e.message || e)); draw(); }); }, 40); },
     mr: function () { P.more = !P.more; },
     one: function (v) { goPrint([v], 'one'); }, bw: function (v) { if (isBw() === (v === '1')) return; try { localStorage.setItem(BWK, v); } catch (e) {} build(); },
+    lv: function (v) { var w = isBw(), o = lv(w), n = v === '0' ? 3 : Math.max(1, Math.min(5, o + (v === '+' ? 1 : -1))); if (n === o) return toast(v === '+' ? 'اس سے زیادہ گہری نہیں ہوتی' : 'اس سے زیادہ ہلکی نہیں ہوتی'); try { localStorage.setItem(BWK + '_lv' + (w ? 1 : 0), n); } catch (e) {} build(); },
     p1: function (v) { goPrint([v]); }, pall: function () { goPrint(C.map(function (c) { return c.id; })); },
     who: function (v) { if (P.ids[v]) delete P.ids[v]; else P.ids[v] = 1; build(); }, pm: function (v) { P.m = v; build(); },
     note: function () { P.note = $('#idT').value.trim(); build(); }, real: function (v) { P.real = !!v; draw(); },
