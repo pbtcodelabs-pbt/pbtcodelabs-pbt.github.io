@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO&v=AIO318&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#539';
+const APP_VERSION = 'HD#540';
 /* HD#535 (مالک کا پکا حکم، 25 دسمبر 2026): بند ایپس — نظام میں کہیں نظر نہیں آتیں؛ بند ایپ کے اندر سے کھلا ہیلپ ڈیسک AIO POS بن کر چلتا ہے (offClean) */
 const OFF_APPS = ['AIO-POS-DIRECT', 'urdu-fonts-studio', 'DG'];
 const offClean = l => Store.isOwner() ? l.filter(x => !x || !OFF_APPS.includes(x.app)) : l.map(x => x && OFF_APPS.includes(x.app) ?Object.assign({}, x, { app: 'AIO' }) : x);
@@ -18,7 +18,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🛒 AIO POS کی نئی تعارفی ویڈیو (56 سیکنڈ، آج کی اسکرینیں) Promo میں، اور پیکجز کے صفحے پر ہر دکان کے 📎 میں بھی۔';
+const UPDATE_NOTE = '📝 Play ریویو کا جواب: خانے پر ٹچ کریں تو 20 تیار جوابات (انگلش / اردو) سامنے، ہر ایک پر لکھا ہے کتنے دن پہلے اور کس کو بھیجا تھا۔';
+const UPDATE_NOTE_539 = '🛒 AIO POS کی نئی تعارفی ویڈیو (56 سیکنڈ، آج کی اسکرینیں) Promo میں، اور پیکجز کے صفحے پر ہر دکان کے 📎 میں بھی۔';   /* HD#539 */
 const UPDATE_NOTE_538 = '🕌 مدرسہ مینجمنٹ کی نئی تعارفی ویڈیو (57 سیکنڈ، آج کی اسکرینیں) Promo میں، اور پیکجز کے صفحے پر ہر مدرسے کے 📎 میں بھی۔';   /* HD#538 */
 const UPDATE_NOTE_537 = '🧹 فہرستوں کی صفائی: ایک اور بند ایپ ہر جگہ سے نکال دی (پیکجز، الماری، تازہ زپ، Play، یاد دہانی)۔';   /* HD#537 */
 const UPDATE_NOTE_536 = '🥬 سبزی منڈی کی تعارفی ویڈیو (دعوت دیں، 30 دن مفت پائیں) اور پوسٹر Promo میں، اور پیکجز کے صفحے پر ہر دکان کے 📎 میں بھی۔';   /* HD#536 */
@@ -2211,6 +2212,7 @@ async function playRepReply(rid) {
   let j; try { j = await playCall({ pkg: PRP.pkg, act: 'review_reply', reviewId: rid, text: txt }); } catch (e) { j = { ok: false, msg: e.message }; }
   if (!j.ok) { const mm = document.getElementById('prM_' + rid); if (mm) mm.textContent = '❌ ' + (j.reason === 'no_permission' ? PR_WHY.reviews : playWhy(j)); return; }
   r.reply = j.reply || txt; r.repAt = j.at || Date.now(); PRP.ed = '';
+  try { window.PBTRevTpl && window.PBTRevTpl.sent(txt, r.name); } catch (e) {}   /* HD#540: تیار جواب کا آخری استعمال */
   prSet(prRevK(PRP.pkg), PRP.revs); playRepDraw(); try { window.__tkDraw && window.__tkDraw(); } catch (e) {} toast('✅ جواب بھیج دیا — Play Console اور اسٹور پیج پر دکھے گا');
 }
 /* HD0212WE259 (مالک کا حکم، PBT-PLAN کام 12): نئی AAB سیدھا Google Play پر — GitHub Release کی تازہ AAB → AIO worker `/playrel` (صرف مالک کا لاگ اِن)؛
@@ -5337,7 +5339,7 @@ document.addEventListener('click', async e => {
   if (v && F) { const k = +v.dataset.view, src = F.shots[k];   /* HD0212WE263 (#522): تصویر پر ٹچ = ایڈیٹر (قلم، ہائی لائٹر، گول، ڈبہ، تیر، رنگ) */
     if (window.PBTShotEdit) PBTShotEdit.edit(src, out => { F.shots[k] = out; const el = $('#shots'); if (el) el.innerHTML = shotsHTML(); }); else showImg(src); return; }
   const vs = e.target.closest('[data-viewsrc]'); if (vs) { showImg(vs.src); return; }
-  const t = e.target.closest('[data-act]'); if (!t) { if (e.target.id === 'ov') closeSheet(); return; }
+  const t = e.target.closest('[data-act]'); if (!t) { if (e.target.id === 'ov' && !(window.__ovDn && window.__ovDn !== 'ov')) closeSheet(); return; }   /* HD#540: ٹچ شیٹ کے اندر شروع ہوا (خانے پر) اور صفحہ سرکنے سے باہر ختم — شیٹ بند نہیں */
   const act = t.dataset.act, id = t.dataset.id;
   switch (act) {
     case 'pkgs': if (window.licOpen) { let a0 = 'SM'; try { a0 = localStorage.getItem('lic_app') || 'SM'; } catch (e) {} try { if (window.PBT_TAB_ARC && PBT_TAB_ARC(a0)) { const t = (window.PBT_ACT_TABS || []).find(([k]) => !PBT_TAB_ARC(k)); if (t) a0 = t[0]; } } catch (e) {} licOpen(a0); } break;   /* HD0412FR307: الماری والی ایپ پر نہ کھلے */   // 💳 HD0212WE279: ایک ہی پیکج / سبسکرپشن (اندر ہر ایپ کا ٹیب)
