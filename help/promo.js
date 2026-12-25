@@ -176,9 +176,7 @@
 
   /* HD#494 (#847، مالک کا پکا اصول): جو چیز سب سے آخر میں بنی وہ سب سے اوپر — ہر جگہ (اشتہار، بھیجنا، گروپس، ویڈیوز)۔
      نئی ویڈیو / پوسٹر کے اندراج (VIDEOS / PROMO_POSTERS) میں at: '2026-12-22' لکھیں؛ پرانوں کی تاریخ یہاں */
-  var ATS = { '2026-11-04': 'pbt-help-desk.mp4', '2026-11-11': 'aio-staff-join-ur.mp4 aio-staff-join-en.mp4 maktaba-ur.mp4 maktaba-status-ur.mp4', '2026-11-17': 'mcs-signup-ur.mp4',
-    '2026-11-19': 'mcs-intro-ur.mp4 MCS-Status-ur.mp4 MCS-Tafseeli-ur.mp4', '2026-11-26': 'madrasa-status-ur.mp4', '2026-12-01': 'aio-pos-ur.mp4 aio-pos-en.mp4 aio-tour-ur.mp4 aio-tour-en.mp4',
-    '2026-12-02': 'madrasa-guide-ur.mp4 madrasa-promo-ur.mp4', '2026-12-22': 'poster-aio-ur-1.jpg poster-mcs-ur-1.jpg poster-hfz-ur-1.jpg' }, ATF = null;
+  var ATS = { '2026-11-11': 'maktaba-ur.mp4 maktaba-status-ur.mp4', '2026-11-19': 'MCS-Status-ur.mp4', '2026-12-22': 'poster-aio-ur-1.jpg poster-mcs-ur-1.jpg poster-hfz-ur-1.jpg' }, ATF = null;
   function base(l) { return String(l || '').split('?')[0].split('/').pop(); }
   function fileT(l) {
     if (!ATF) {
@@ -203,7 +201,7 @@
 
   /* ───── 🎬 ہیلپ ڈیسک کی اپنی ویڈیوز (VIDEOS، app.js) — مشہوری میں ایپ وار ───── */
   function hdVids() {
-    var V = [], VA = {}, MAP = { MCS: 'MCS', AIO: 'AIO', DR: 'AIO-POS-DIRECT', MA: 'MA', MD: 'Hifz-progress', HP: 'hafiz-musab-app' }, out = [], ok = {};
+    var V = [], VA = {}, MAP = { MCS: 'MCS', AIO: 'AIO', MA: 'MA', MD: 'Hifz-progress', HP: 'hafiz-musab-app' }, out = [], ok = {};
     ok.HD = 1; appList().forEach(function (a) { ok[a.id] = 1; });   /* HD#450: سبزی منڈی، کھاتہ بک، دودھ ڈائری… سب — ایپ کا اپنا id بھی چلے؛ FM / ARCHIVE نہیں */
     try { [].concat((typeof PROMO_POSTERS !== 'undefined' && PROMO_POSTERS) || []).forEach(function (p) { if (p && p.file) V.push({ id: p.id, file: p.file, poster: p.file, ur: p.ur, en: p.en, share: p.share, app: p.app, link: p.link || '', _k: 'poster' }); }); } catch (e) {}
     try { V = ((typeof VIDEOS !== 'undefined' && VIDEOS) || []).concat(V); } catch (e) {}
@@ -217,8 +215,11 @@
   function hvNew() { var have = {}; D.a.forEach(function (a) { have[a.id] = 1; }); return hdVids().filter(function (x) { return !have[x.id]; }); }
   /* HD#450 (مالک کا حکم): ہر بار کھلتے ہی خود — ہیلپ ڈیسک میں جو نئی ویڈیو / پوسٹر آئے وہ اپنی ایپ کے نام کے نیچے خود کھڑا؛
      مالک نے 🗑️ سے ہٹایا ہو تو دوبارہ نہیں (D.g.del)، «📥 ہیلپ ڈیسک کی ویڈیوز» دبانے سے ہٹائے ہوئے بھی واپس */
+  /* HD#534 (مالک کا حکم): پرانی اسکرینوں والی ہٹائی گئی ویڈیوز فون میں محفوظ Promo سے بھی نکل جائیں */
+  var HVOLD = /^hv_(mcs-intro|mcs-full|mcs-signup|helpdesk|madrasa-guide|madrasa-promo|madrasa-st|aio-staff|aio-staff-en|aio-tour-ur|aio-tour-en|aio-ur|aio-en)_/;
   function hvSync(force) {
-    var del = D.g.del || {}, n = 0;
+    var del = D.g.del || {}, n = 0, had = D.a.length;
+    D.a = D.a.filter(function (a) { return !HVOLD.test(a.id) && !(typeof OFF_APPS !== 'undefined' && OFF_APPS.indexOf(a.app) >= 0); }); if (D.a.length !== had) saveA();
     hvNew().forEach(function (x) {
       if (del[x.id] && !force) return;
       var v = x.v, pst = v._k === 'poster';
@@ -1074,7 +1075,7 @@
   /* 📎 HD#531 (#937): پیکجز کے صفحے (attach.js) کو ایک ایپ کی چیزیں — سب سے نئی اوپر؛ فروٹ منڈی / ARCHIVE پر null (بٹن بھی نہیں) */
   window.PBTPromoAds = function (cd, name, only) {
     try { if (!(typeof Store !== 'undefined' && Store.isOwner && Store.isOwner())) return null; } catch (e) { return null; }
-    var app = { MD: 'Hifz-progress', DR: 'AIO-POS-DIRECT', FF: 'FFPOS' }[cd] || cd;
+    var app = { MD: 'Hifz-progress', FF: 'FFPOS' }[cd] || cd;
     if (!appList().some(function (a) { return a.id === app; })) return null;
     if (only) return [];
     if (!root) { load(); reindex(); try { hvSync(false); } catch (e) {} }

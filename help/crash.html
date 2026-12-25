@@ -50,7 +50,7 @@ async function add(p) {
 }
 /* HD#387 (مالک کا حکم — «ہیلپ ڈیسک کھولے بغیر فون پر خبر»): AWC والی ایپ کی خبر بنتے ہی سرور کو اشارہ — سرور مالک کے فون پر اطلاع بھیجتا ہے
    (صرف ایپ، قسم، نمبر اور اردو جملہ — گاہک کا نام / فون نہیں؛ سرور پر حد: ایک ایپ کی 2 منٹ میں ایک، دن کی 40) */
-const AW_API = 'https://aio-pos-verify.pbtcodelabs.workers.dev/hdaw', AW_APPS = { FM: 1, SM: 1, AIO: 1, 'AIO-POS-DIRECT': 1, MCS: 1, DG: 1, DDL: 1, 'Hifz-progress': 1, 'hafiz-musab-app': 1, MA: 1, MS: 1, 'Stylish-listing-': 1, MT: 1, 'PBT-Portal': 1, PalmEarn: 1, 'urdu-fonts-studio': 1 };
+const AW_API = 'https://aio-pos-verify.pbtcodelabs.workers.dev/hdaw', AW_APPS = { FM: 1, SM: 1, AIO: 1, MCS: 1, DG: 1, DDL: 1, 'Hifz-progress': 1, 'hafiz-musab-app': 1, MA: 1, MS: 1, 'Stylish-listing-': 1, MT: 1, 'PBT-Portal': 1, PalmEarn: 1 };
 function awPing(p, no) {
   try {
     if (!AW_APPS[p.app]) return;
