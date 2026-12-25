@@ -10,12 +10,12 @@
   if (typeof OLD !== 'function') return;
   const API = 'https://aio-pos-verify.pbtcodelabs.workers.dev/entadmin';
   const TD = () => 7;   /* ⚠️ مفت ٹرائل کے دن — ID بننے کی تاریخ سے؛ سب ایپس 7 دن (MD#262 مدرسہ، MA#190 مکتبہ — مالک کا حکم) */
-  const TABS = [['MCS', 'My City Shines'], ['SM', 'سبزی منڈی'], ['MD', 'مدرسہ'], ['FM', 'فروٹ منڈی'], ['MA', 'مکتبہ'], ['AIO', 'AIO POS'], ['FF', 'FFPOS'], ['DG', 'کھاتہ بک']];   /* MD2311MO028 (مالک کا حکم): مدرسہ سافٹ ویئر بھی MD ID پر — سبزی منڈی جیسا */   /* HD2211SU163 (مالک کا حکم): سبزی منڈی بھی SM ID پر */
+  const TABS = [['MCS', 'My City Shines'], ['SM', 'سبزی منڈی'], ['MD', 'مدرسہ'], ['FM', 'فروٹ منڈی'], ['MA', 'مکتبہ'], ['AIO', 'AIO POS'], ['FF', 'FFPOS']];   /* MD2311MO028 (مالک کا حکم): مدرسہ سافٹ ویئر بھی MD ID پر — سبزی منڈی جیسا */   /* HD2211SU163 (مالک کا حکم): سبزی منڈی بھی SM ID پر */
   window.PBT_ACT_TABS = TABS;
   /* HD0412FR298: ARCHIVE والی ایپ یہاں کی قطار میں نہیں (app.js hdArchived) */
   window.PBT_TAB_ARC = k => { try { const m = { MD: 'Hifz-progress', FF: 'FFPOS' }; return !!(window.hdArchived && window.hdArchived().includes(m[k] || k)); } catch (e) { return false; } };   /* HD0412FR297: My City Shines والی سکرین بھی یہی آئیکن قطار دکھائے */
-  const IDN = () => APP === 'SM' ? 'SM ID' : APP === 'MD' ? 'MD ID' : APP === 'FM' ? 'FM ID' : APP === 'MA' ? 'MA ID' : APP === 'FF' ? 'FF ID' : APP === 'DG' ? 'GG ID' : 'AIO ID';
-  const PNM = () => APP === 'FF' ? 'FFPOS' : APP === 'DG' ? 'GG Khatabook' : 'AIO POS';   /* HD0212WE279: پلے اسٹور ایپس کا نام پیغاموں میں */
+  const IDN = () => APP === 'SM' ? 'SM ID' : APP === 'MD' ? 'MD ID' : APP === 'FM' ? 'FM ID' : APP === 'MA' ? 'MA ID' : APP === 'FF' ? 'FF ID' : 'AIO ID';
+  const PNM = () => APP === 'FF' ? 'FFPOS' : 'AIO POS';   /* HD0212WE279: پلے اسٹور ایپس کا نام پیغاموں میں */
   let SFIND = null, RC = null, REFL = null, REFALL = false;   /* 🤝 HD#481: مدرسہ ریفرل کی فہرست (سرور mdreflist) */   /* HD2411TU173: دکان کی بحالی (SM) */
   let APP = 'AIO', AIDS = [], ENTS = [], PK = [], PRICE = {}, AQ = '', SHOW = 40, SEL = null, APK = '', SHOWPK = false, BUSY = false, MSG = '', OK = true, RES = null, SHARE = '', GRP = {}, FIL = 'act', FILAUTO = true, ST = {}, DROPON = false, ORD = 'new';   /* HD2611TH193 (مالک کا حکم): کھلتے ہی ڈیفالٹ «✅ پیکج» — جو چل رہے ہیں، کم دن والے سب سے اوپر */
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -196,7 +196,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     if (/^\d{1,3}$/.test(u) && +u <= 365) d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (+u));
     else if ((m = /^(\d{1,2})[\/\-. ](\d{1,2})(?:[\/\-. ](\d{4}))?$/.exec(u))) { d = new Date(m[3] ? +m[3] : now.getFullYear(), m[2] - 1, +m[1]); if (d.getDate() !== +m[1] || d.getMonth() !== m[2] - 1) d = null; else if (!m[3] && isoD(d) < isoD(now)) d.setFullYear(d.getFullYear() + 1); }
     if (!d || isoD(d) < isoD(now)) { window.alert('⚠️ دن یا تاریخ سمجھ نہیں آئی — مثلاً 3 یا 27/12'); return askBy(nm, amt); } return isoD(d); }
-  const dueTx = x => { const d = x.ent.due; return 'السلام علیکم ' + (x.name || '') + '!\n«' + ({ SM: 'سبزی منڈی', FM: 'فروٹ منڈی', MD: 'مدرسہ مینجمنٹ', MA: 'مکتبہ', FF: 'FFPOS', DG: 'کھاتہ بک' }[APP] || 'AIO POS') + '» کا پیکج چالو ہے۔\n\n⏳ باقی رقم: ' + Number(d.amt).toLocaleString('en-US') + ' روپے' + (d.by ? '\n📅 وعدہ: ' + byT(d.by) : '') + (PAYACC ? '\n\n💳 ' + PAYACC.co + ':\n' + PAYACC.no + '\nنام: ' + PAYACC.nm : '') + '\n\nبھیج کر ایپ میں «میں نے پیسے بھیج دیے» دبا دیں۔ شکریہ!'; };
+  const dueTx = x => { const d = x.ent.due; return 'السلام علیکم ' + (x.name || '') + '!\n«' + ({ SM: 'سبزی منڈی', FM: 'فروٹ منڈی', MD: 'مدرسہ مینجمنٹ', MA: 'مکتبہ', FF: 'FFPOS' }[APP] || 'AIO POS') + '» کا پیکج چالو ہے۔\n\n⏳ باقی رقم: ' + Number(d.amt).toLocaleString('en-US') + ' روپے' + (d.by ? '\n📅 وعدہ: ' + byT(d.by) : '') + (PAYACC ? '\n\n💳 ' + PAYACC.co + ':\n' + PAYACC.no + '\nنام: ' + PAYACC.nm : '') + '\n\nبھیج کر ایپ میں «میں نے پیسے بھیج دیے» دبا دیں۔ شکریہ!'; };
   function dueHTML() { const D = dueL().sort((p, q) => { const a = p.ent.due, b = q.ent.due; return (b.paid ? 1 : 0) - (a.paid ? 1 : 0) || String(a.by || '9').localeCompare(String(b.by || '9')); });
     if (!D.length) return '<div class="aSub" style="margin-top:8px">✅ کوئی ادھار نہیں — سب کے پیسے مل چکے</div>';
     return '<div class="aBox" style="border:3px solid #dc2626;background:#fef2f2"><b style="font-size:17px;color:#991b1b">⏳ ادھار پیکج (' + D.length + ') — کل Rs ' + D.reduce((t, x) => t + (x.ent.due.amt || 0), 0).toLocaleString('en-US') + '</b>'
@@ -211,7 +211,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   function qList(){ return '<datalist id="aiQL">' + (AIDS || []).slice(0, 400).map(x => '<option value="' + esc(x.aio + ' — ' + (x.name || '—') + (x.mobile ? ' — ' + aPh(x.mobile) : '')) + '"></option>').join('') + '</datalist>'; }
   /* MD#227 (مالک کا حکم — «نیا موبائل لیا تو سائن اپ نہیں، پرانا اکاؤنٹ واپس»): نئے فون نے پرانے موبائل نمبر سے درخواست دی — منظور کریں تو یہی ID، پیکج اور (دو موبائل والا) سارا ڈیٹا نئے فون پر */
   /* HD#514 (مالک کا حکم — «نمبر لکھا ہے مگر کال کا بٹن نہیں، پوچھوں کیسے کہ درخواست واقعی اسی نے بھیجی؟»): ہر درخواست پر 📞 کال + 💬 تصدیق کا تیار سوال؛ نمبر فون میں محفوظ ہونا ضروری نہیں */
-  const askTx = (x, mv) => { const p = x.want && PK.find(y => y.id === x.want.pkg), nm = { SM: 'سبزی منڈی', FM: 'فروٹ منڈی', MD: 'مدرسہ مینجمنٹ', MA: 'مکتبہ', FF: 'FFPOS', DG: 'کھاتہ بک' }[APP] || 'AIO POS';
+  const askTx = (x, mv) => { const p = x.want && PK.find(y => y.id === x.want.pkg), nm = { SM: 'سبزی منڈی', FM: 'فروٹ منڈی', MD: 'مدرسہ مینجمنٹ', MA: 'مکتبہ', FF: 'FFPOS' }[APP] || 'AIO POS';
     return 'السلام علیکم!\n' + (mv ? 'کیا آپ نے نئے موبائل پر اپنا «' + nm + '» والا پرانا اکاؤنٹ واپس مانگا ہے؟' + (x.mv && x.mv.c ? '\nاگر ہاں، تو نئے موبائل پر لکھا 4 ہندسوں کا تصدیقی نمبر بھیج دیں۔' : '') : 'کیا آپ نے «' + nm + '» ایپ سے پیکج کی درخواست بھیجی ہے؟') + '\n\n🆔 ' + x.aio + '\n👤 ' + (x.name || '') + (!mv && p ? '\n📦 ' + p.name : '') + '\n\nبرائے مہربانی «ہاں» یا «نہیں» لکھ دیں۔'; };
   const askRow = (x, mv) => { const n = waNum(x.mobile); if (n.length < 11) return ''; const bs = 'flex:1;text-align:center;text-decoration:none;';
     return '<div class="aRow" style="margin-top:6px;flex-wrap:nowrap"><a class="aBtn" data-a="tel" href="tel:+' + esc(n) + '" style="' + bs + 'background:#dbeafe;color:#1d4ed8">📞 کال کریں</a><button class="aBtn" data-a="' + (mv ? 'askmv' : 'askrq') + '" data-v="' + esc(x.aio) + '" style="' + bs + 'background:#dcfce7;color:#166534">💬 واٹس ایپ پر پوچھیں</button></div>'; };
@@ -766,8 +766,8 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     if ((st.k === 'tend' || st.k === 'exp') && st.exp && dayLeft(st.exp) >= -7) return 'gone';
     return '';
   }
-  const FU_APP = { SM: 'سبزی منڈی', FM: 'فروٹ منڈی', MD: 'مدرسہ مینجمنٹ', MA: 'مکتبہ', AIO: 'AIO POS', FF: 'FFPOS', DG: 'GG کھاتہ بک' };
-  const FU_PLAY = { AIO: 1, FF: 1, DG: 1 };   // پلے اسٹور ایپس: پیکج صرف Google Play سے
+  const FU_APP = { SM: 'سبزی منڈی', FM: 'فروٹ منڈی', MD: 'مدرسہ مینجمنٹ', MA: 'مکتبہ', AIO: 'AIO POS', FF: 'FFPOS' };
+  const FU_PLAY = { AIO: 1, FF: 1 };   // پلے اسٹور ایپس: پیکج صرف Google Play سے
   function fuText(a, st, kind) {
     const nm = (a.name || '').trim(), hi = 'السلام علیکم' + (nm ? ' ' + nm + ' صاحب' : '') + '!', app = FU_APP[APP] || APP, id = IDN() + ': ' + a.aio;
     const how = FU_PLAY[APP] ? 'ایپ کے اندر «Google Play» سے سبسکرپشن لے لیں' : 'ایپ میں «📦 پیکج» دبائیں یا اسی نمبر پر جواب دیں';
@@ -880,7 +880,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       (MSG ? '<div class="aMsg ' + (OK ? 'ok' : 'bad') + '">' + esc(MSG) + '</div>' : '') + (!SEL ? rqHTML() + refHTML() : '') + (APP === 'SM' && !SEL ? '<div class="aBox" style="border:2px solid #b45309"><button class="aBtn" data-a="rpaste" style="width:100%;border-color:#b45309;color:#92400e">🛟 دکان بحال کریں — دکان کا پیغام (موبائل + کوڈ) پیسٹ کریں</button>' + rcHTML() + '</div>' : '') + detailHTML() +
       '<div class="aBox">' + filHTML() +
       '<div id="aiList">' + listHTML() + '</div></div>' +
-      (APP === 'MD' || APP === 'FM' || APP === 'MA' || APP === 'FF' || APP === 'DG' ? '' : '<div class="aBox"><button class="aBtn" data-a="oldscr" style="width:100%">🛠️ پیکج بنانا / بدلنا (پرانی سکرین)</button></div>');
+      (APP === 'MD' || APP === 'FM' || APP === 'MA' || APP === 'FF' ? '' : '<div class="aBox"><button class="aBtn" data-a="oldscr" style="width:100%">🛠️ پیکج بنانا / بدلنا (پرانی سکرین)</button></div>');
     if (fq) { const n = document.getElementById('aiQ'); if (n) { try { n.focus({ preventScroll: true }); n.setSelectionRange(fs, fs); } catch (e) {} } }   /* HD0512SA314: پس منظر کی تازگی سے کی بورڈ بند نہ ہو */   /* MD: پرانی سکرین مدرسہ نہیں جانتی — قیمت یہیں پیکج کے ساتھ */
   }
 
@@ -1144,7 +1144,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     if (!window.Store || !Store.isOwner || !Store.isOwner()) { try { toast('🔒'); } catch (e) {} return; }
     window.__licBypass = false;
     const old = document.getElementById('licOv'); if (old) old.remove();
-    APP = app === 'SM' ? 'SM' : app === 'MD' ? 'MD' : app === 'FM' ? 'FM' : app === 'MA' ? 'MA' : app === 'FF' ? 'FF' : app === 'DG' ? 'DG' : 'AIO'; try { localStorage.setItem('lic_app', APP); } catch (e) {}
+    APP = app === 'SM' ? 'SM' : app === 'MD' ? 'MD' : app === 'FM' ? 'FM' : app === 'MA' ? 'MA' : app === 'FF' ? 'FF' : 'AIO'; try { localStorage.setItem('lic_app', APP); } catch (e) {}
     SEL = null; APK = ''; SHOWPK = false; RES = null; SHARE = ''; MSG = ''; AQ = ''; SHOW = 40; FIL = 'act'; FILAUTO = true; loadLocal();
     css();
     let o = document.getElementById('aiOv'); if (o) o.remove();
@@ -1161,7 +1161,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   };
   /* 📺 HD0212WE277 (مالک کا حکم — «ٹی وی کی پٹی کی طرح»): ہیلپ ڈیسک کے اوپر ہر وقت چلتی پٹی — سب ایپس (AIO، سبزی منڈی، فروٹ منڈی، مدرسہ، مکتبہ)
      کے وہ گاہک جن کا پیکج یا مفت ٹرائل 7 دن یا کم رہ گیا؛ نام دبائیں تو اسی ایپ کی «Activate package» میں اسی ID کی پوری تفصیل کھلے۔ صرف مالک؛ ہر 10 منٹ تازہ۔ */
-  const TK_APPS = [['MCS', 'My City Shines'], ['AIO', 'AIO'], ['SM', 'سبزی منڈی'], ['FM', 'فروٹ منڈی'], ['MD', 'مدرسہ'], ['MA', 'مکتبہ'], ['FF', 'FFPOS'], ['DG', 'کھاتہ بک']];
+  const TK_APPS = [['MCS', 'My City Shines'], ['AIO', 'AIO'], ['SM', 'سبزی منڈی'], ['FM', 'فروٹ منڈی'], ['MD', 'مدرسہ'], ['MA', 'مکتبہ'], ['FF', 'FFPOS']];
   /* HD0212WE280 (مالک کا حکم — «تین الگ پٹیاں، ہر ایک کا پورا رنگ الگ، پتلی»): HD#529 (مالک کا حکم، 24 دسمبر 2026) سے صرف دو — 🔴 پیکج 3 دن یا کم · 🔵 نئے سائن اپ (7 دن) جنہیں ابھی کوئی پیغام نہیں گیا؛ پیغام جاتے ہی نام پٹی سے غائب؛ 🟢 ٹرائل والی پٹی ختم؛
      ہر پٹی میں نام · موبائل · پیکج / ٹرائل کے دن — سب سے کم دن والا سب سے آگے؛ خالی پٹی چھپی؛ ٹچ = اسی گاہک کی پوری تفصیل؛ «👁️» سے تینوں چھپائیں / دکھائیں */
   let TK = { pk: [], su: [] }, TKAT = 0, TKBUSY = false;
@@ -1196,7 +1196,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   /* HD0212WE281 (مالک کا حکم): ہر پٹی کی اپنی سمت (⬅️ / ➡️ — اردو والی پہلے سے بائیں سے دائیں) اور رفتار (🐢 / 🐇)؛ پٹی کا نام دبائیں تو چھوٹا مینو */
   function tkCfg() { let c = {}; try { c = JSON.parse(localStorage.getItem('pbthd_tkcfg') || '{}') || {}; } catch (e) {} TK_ROWS.concat([['aw'], ['rv']]).forEach(r => { c[r[0]] = Object.assign({ dir: 'lr', sp: 1 }, c[r[0]] || {}); }); return c; }   /* HD#386: AWC پٹی کی بھی اپنی سمت / رفتار */
   function tkCfgSet(k, f) { const c = tkCfg(); f(c[k]); c[k].sp = Math.max(0.25, Math.min(4, Math.round(c[k].sp * 100) / 100)); try { localStorage.setItem('pbthd_tkcfg', JSON.stringify(c)); } catch (e) {} const b = document.getElementById('tkBar'); if (b) b.dataset.h = ''; tkDraw(); }
-  const TK_HSMAP = { MCS: 'MCS', AIO: 'AIO', SM: 'SM', FM: 'FM', 'Hifz-progress': 'MD', MA: 'MA', FFPOS: 'FF', DG: 'DG' };
+  const TK_HSMAP = { MCS: 'MCS', AIO: 'AIO', SM: 'SM', FM: 'FM', 'Hifz-progress': 'MD', MA: 'MA', FFPOS: 'FF' };
   function tkPick() { try { const v = localStorage.getItem('pbthd_tkapp') || ''; return v === 'ALL' || TK_APPS.some(([a]) => a === v) ? v : ''; } catch (e) { return ''; } }   /* HD#535: ہٹی ہوئی ایپ چنی رہ گئی ہو تو «خود» */
   /* HD#529: پٹی میں دکھنے والے نام — «نئے» میں سے وہ نکل جائیں جنہیں سائن اپ کے بعد پیغام جا چکا (وہی نشان جو فہرست کے «نئے سائن اپ» میں: SLOG)؛ دوسرے فون سے بھیجا ہو تو بھی */
   const tkList = k => (TK[k] || []).filter(x => k !== 'su' || !(SLOG[x.ap + '|' + x.aio] || []).some(t => t >= (x.made || 0)));

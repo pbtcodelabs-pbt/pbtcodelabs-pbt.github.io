@@ -202,7 +202,6 @@
     { id: 'SM', n: 'Sabzi Mandi', d: 'Billing & khata for vegetable-market traders', i: 'sm.webp', u: 'https://pbt-sabzi-mandi.pages.dev/' },
     { id: 'MA', n: 'Maktaba', d: 'Library — books, issue & return', i: 'ma.webp', u: 'https://pbt-maktaba.pages.dev/' },
     { id: 'Hifz-progress', n: 'Madrasa', d: 'Students, hifz progress & attendance', i: 'hifz.webp', u: GH + 'Hifz-progress/' },
-    /* HD#513 (مالک کا پکا حکم، 24 دسمبر 2026): DG رکی ہوئی ایپ ہے — یہاں دوبارہ نہ لگائیں (تفصیل PBT-PLAN.md) */
     { id: 'DDL', n: 'Doodh Diary', d: 'Daily milk record & monthly bill', i: 'ddl.webp', u: GH + 'DDL/' },
     { id: 'MS', n: 'Medicine Record', d: 'Medicines & reminders for the family', i: 'ms.svg', u: GH + 'MR/' },
     { id: 'Stylish-listing-', n: 'Shopping List', d: 'Make & share your shopping list', i: 'list.webp', u: GH + 'Stylish-listing-/' },
@@ -378,7 +377,7 @@
     return ((m ? m[1].trim() : (/iPhone|iPad/.test(u) ? 'iPhone/iPad' : /Windows/.test(u) ? 'Windows PC' : /CrOS/.test(u) ? 'Chromebook' : /Mac/.test(u) ? 'Mac' : 'Device')) + ' · ' + (b ? b[1] + ' ' + b[2] : 'Browser') + w).slice(0, 120);
   }
   function hsh(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
-  var WATCH = { FM: 1, SM: 1, AIO: 1, MCS: 1, DG: 1, DDL: 1, 'Hifz-progress': 1, 'hafiz-musab-app': 1, MA: 1, MS: 1, 'Stylish-listing-': 1, MT: 1, 'PBT-Portal': 1, PalmEarn: 1 };   /* HD#400 (مالک کا حکم، 15 دسمبر 2026): باقی سب ایپس بھی AWC میں (الماری والی AB / FFPOS نہیں) */   /* 🛰️ HD#380 / HD#381 AWC: نگرانی والی ایپس — نیچے دیکھیں (نئی ایپ یہاں + app.js کے AW_APPS میں) */
+  var WATCH = { FM: 1, SM: 1, AIO: 1, MCS: 1, DDL: 1, 'Hifz-progress': 1, 'hafiz-musab-app': 1, MA: 1, MS: 1, 'Stylish-listing-': 1, MT: 1, 'PBT-Portal': 1, PalmEarn: 1 };   /* HD#400 (مالک کا حکم، 15 دسمبر 2026): باقی سب ایپس بھی AWC میں (الماری والی AB / FFPOS نہیں) */   /* 🛰️ HD#380 / HD#381 AWC: نگرانی والی ایپس — نیچے دیکھیں (نئی ایپ یہاں + app.js کے AW_APPS میں) */
   var CR_K = 'pbthd_crash', crSess = 0, crQ = [], crFrame = null, crReady = false;
   var NOISE = /^Script error\.?$|ResizeObserver loop|Non-Error promise rejection|chrome-extension:|moz-extension:|safari-extension:|AbortError|The user aborted|NotAllowedError|Load failed|Failed to fetch|NetworkError|cancelled|Network request failed|play\.google\.com\/billing|PaymentRequest|webkit-masked-url/i;
   function crSend(p) {
@@ -393,7 +392,7 @@
   window.addEventListener('message', function (e) { if (e.data && e.data.pbthdCrashReady && crFrame && e.source === crFrame.contentWindow) { crReady = true; crFlush(); } });
   /* 🛰️ HD#384 (مالک کا حکم، 13 دسمبر 2026): AWC کی ہر خبر کے اوپر صاف اردو جملہ (📝) + اسکرین کی خبروں (کریش، خرابی کا پیغام، رکا بل) کے ساتھ
      اسی لمحے کی اسکرین کی تصویر — help/h2c.min.js (html2canvas 1.4.1، MIT)، صرف دکھتا حصہ، چھوٹا JPEG، ایک فون سے دن میں زیادہ سے زیادہ 4؛ تصویر صرف مالک دیکھتا ہے (blobs اصول)۔ */
-  var AWN = { FM: 'فروٹ منڈی', SM: 'سبزی منڈی', AIO: 'AIO POS', MCS: 'My City Shines', DG: 'DG', DDL: 'دودھ ڈائری', 'Hifz-progress': 'مدرسہ', 'hafiz-musab-app': 'حفظ پرو', MA: 'مکتبہ', MS: 'میڈیسن ریکارڈ', 'Stylish-listing-': 'سامان لسٹ', MT: 'میٹر ٹریکر', 'PBT-Portal': 'MCS Agent پورٹل', PalmEarn: 'پام ارن' };
+  var AWN = { FM: 'فروٹ منڈی', SM: 'سبزی منڈی', AIO: 'AIO POS', MCS: 'My City Shines', DDL: 'دودھ ڈائری', 'Hifz-progress': 'مدرسہ', 'hafiz-musab-app': 'حفظ پرو', MA: 'مکتبہ', MS: 'میڈیسن ریکارڈ', 'Stylish-listing-': 'سامان لسٹ', MT: 'میٹر ٹریکر', 'PBT-Portal': 'MCS Agent پورٹل', PalmEarn: 'پام ارن' };
   var SHOT_K = 'pbthd_awshot', h2cP = null;
   function shotOk() { try { var d = JSON.parse(localStorage.getItem(SHOT_K) || '{}') || {}, day = new Date().toDateString(); if (d.day !== day) d = { day: day, n: 0 }; if (d.n >= 4) return false; d.n++; localStorage.setItem(SHOT_K, JSON.stringify(d)); return true; } catch (e) { return false; } }
   function h2c() { if (window.html2canvas) return Promise.resolve(window.html2canvas); if (!h2cP) h2cP = new Promise(function (res, rej) { var s = document.createElement('script'); s.src = BASE + 'h2c.min.js'; s.onload = function () { window.html2canvas ? res(window.html2canvas) : rej(); }; s.onerror = rej; document.head.appendChild(s); }); return h2cP; }
