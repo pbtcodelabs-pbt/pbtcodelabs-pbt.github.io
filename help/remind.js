@@ -7,20 +7,23 @@
   'use strict';
   const BASE = 'https://pbtcodelabs-pbt.github.io/';
   const A = {
-    SM: { ur: 1, n: 'سبزی منڈی', ic: BASE + 'SM/icons/icon-512.png', c1: '#1e40af', c2: '#0b1f5c', rq: '📦 پیکج منگوائیں' },
+    SM: { v: 'sabzi-mandi', ur: 1, n: 'سبزی منڈی', ic: BASE + 'SM/icons/icon-512.png', c1: '#1e40af', c2: '#0b1f5c', rq: '📦 پیکج منگوائیں' },
     FM: { ur: 1, n: 'فروٹ منڈی', ic: BASE + 'FM/icons/icon-512.png', c1: '#15803d', c2: '#064e2b', rq: '📦 پیکج منگوائیں' },
-    MD: { ur: 1, n: 'مدرسہ مینجمنٹ', ic: BASE + 'Hifz-progress/icon-192.png', c1: '#047857', c2: '#053b2c', rq: '📦 پیکج و سبسکرپشن' },
-    MA: { ur: 1, n: 'میرا مکتبہ', ic: BASE + 'MA/icons/icon-512.png', c1: '#7c2d12', c2: '#3b1206', rq: '📩 پیکج منگوائیں' },
+    MD: { v: 'madrasa', ur: 1, n: 'مدرسہ مینجمنٹ', ic: BASE + 'Hifz-progress/icon-192.png', c1: '#047857', c2: '#053b2c', rq: '📦 پیکج و سبسکرپشن' },
+    MA: { v: 'maktaba', ur: 1, n: 'میرا مکتبہ', ic: BASE + 'MA/icons/icon-512.png', c1: '#7c2d12', c2: '#3b1206', rq: '📩 پیکج منگوائیں' },
     /* پلے اسٹور ایپس: قیمت / باہر کی ادائیگی کا ذکر نہیں — صرف Google Play */
-    MCS: { ur: 1, n: 'مائی سٹی شائنز', ic: BASE + 'MCS/icons/icon-192.png', c1: '#7e22ce', c2: '#2e0a4f', play: 1,
+    MCS: { v: 'mcs-taaruf', ur: 1, n: 'مائی سٹی شائنز', ic: BASE + 'MCS/icons/icon-192.png', c1: '#7e22ce', c2: '#2e0a4f', play: 1,
       pst: 'ایپ میں My Portal پر سبز بٹن دبا کر Google Play سے سبسکرپشن لیں',
       ptl: 'Google Play سے سبسکرپشن لیتے ہی آپ کا کاروبار خود Approved ہو کر پورے پاکستان میں لوگوں کو نظر آئے گا۔' },
-    AIO: { ur: 0, n: 'AIO POS', ic: BASE + 'AIO/icon-512.png', c1: '#1e3a8a', c2: '#0b1640', play: 1 },
+    AIO: { v: 'aio', ur: 0, n: 'AIO POS', ic: BASE + 'AIO/icon-512.png', c1: '#1e3a8a', c2: '#0b1640', play: 1 },
     FF: { ur: 0, n: 'FFPOS', ic: 'https://ffpos-pbt.github.io/icon-512.png', c1: '#b91c1c', c2: '#4c0808', play: 1 }
   };
   const p2 = n => String(n).padStart(2, '0');
   const dmy = ts => { const d = new Date(ts); return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear(); };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* 🎬 HD#545 (مالک کا حکم): خوش آمدید کے میسج میں اسی ایپ کی تعارفی ویڈیو کا صفحہ (help/v/) — ایپ کی ویڈیو نہ ہو (فروٹ منڈی) تو خالی */
+  const vline = (app, ur) => { const v = (A[app] || {}).v; return v ? (ur ? '🎬 ایپ کا تعارف 1 منٹ میں دیکھیں:' : '🎬 See the app in 1 minute (Urdu video):') + '\n' + BASE + 'help/v/' + v + '.html' : ''; };
 
   /* حالت → کیا کہنا ہے */
   function kind(st, o) {
@@ -46,7 +49,7 @@
       const steps = ['ایپ کے سارے فیچرز بے فکر ہو کر استعمال کریں', 'کوئی مشکل یا مشورہ ہو تو ایپ کے «Help Desk» میں ہمیں لکھیں'];
       const tail = 'ہماری ٹیم ہر قدم پر آپ کے ساتھ ہے۔ آپ کا سارا ریکارڈ محفوظ رہے گا۔';
       return { ur, a, k, hi: honor(o.name, 1), status, date, lead, steps, tail, idl: '🆔 ' + o.idn + ': ' + o.aio, thanks: 'شکریہ 🌹',
-        text: ['السلام علیکم 🌹', honor(o.name, 1) + '،', '', '📱 ' + a.n, '🎉 ' + status + '۔' + (date ? '\n📅 ' + date : ''), '', lead, '✅ ' + steps[0], '💬 ' + steps[1], '', tail, '🆔 ' + o.idn + ': ' + o.aio, '', 'شکریہ 🌹 — PBT CodeLabs'].join('\n') };
+        text: ['السلام علیکم 🌹', honor(o.name, 1) + '،', '', '📱 ' + a.n, '🎉 ' + status + '۔' + (date ? '\n📅 ' + date : ''), '', lead, '✅ ' + steps[0], '💬 ' + steps[1], ''].concat(vline(o.app, 1) ? [vline(o.app, 1), ''] : [], [tail, '🆔 ' + o.idn + ': ' + o.aio, '', 'شکریہ 🌹 — PBT CodeLabs']).join('\n') };
     }
     if (!ur && k.t === 'hi') {
       const status = 'Welcome to ' + a.n + '!', date = k.tr && k.exp ? 'Free trial ends: ' + dmy(k.exp) : '';
@@ -54,7 +57,7 @@
       const steps = ['Use all the features with confidence', 'Need help or have a suggestion? Tap «Help Desk» in the app'];
       const tail = 'Our team is with you every step of the way. Your data stays safe.';
       return { ur, a, k, hi: honor(o.name, 0), status, date, lead, steps, tail, idl: '🆔 ' + o.idn + ': ' + o.aio, thanks: 'Thank you 🙏',
-        text: ['Hello 👋', honor(o.name, 0) + ',', '', '📱 ' + a.n, '🎉 ' + status + (date ? '\n📅 ' + date : ''), '', lead, '✅ ' + steps[0], '💬 ' + steps[1], '', tail, '🆔 ' + o.idn + ': ' + o.aio, '', 'Thank you 🙏 — PBT CodeLabs'].join('\n') };
+        text: ['Hello 👋', honor(o.name, 0) + ',', '', '📱 ' + a.n, '🎉 ' + status + (date ? '\n📅 ' + date : ''), '', lead, '✅ ' + steps[0], '💬 ' + steps[1], ''].concat(vline(o.app, 0) ? [vline(o.app, 0), ''] : [], [tail, '🆔 ' + o.idn + ': ' + o.aio, '', 'Thank you 🙏 — PBT CodeLabs']).join('\n') };
     }
     if (ur) {
       const status = k.t === 'trial' ? 'آپ کے مفت ٹرائل کے ' + k.left + ' دن باقی ہیں'
@@ -189,5 +192,5 @@
     depth = to;
     for (let i = LAY.length - 1; i >= 0 && layN() > to; i--) { const el = layEl(i); if (!el) continue; const c = el.querySelector('[data-a="cancel"]'); if (i === 2 && c) c.click(); if (el.isConnected) el.remove(); if (i === 0) document.body.style.overflow = ''; }
   });
-  window.PBTRemind = { open, poster, content, icon: k => (A[k] || {}).ic || '' };
+  window.PBTRemind = { vline, open, poster, content, icon: k => (A[k] || {}).ic || '' };
 })();
