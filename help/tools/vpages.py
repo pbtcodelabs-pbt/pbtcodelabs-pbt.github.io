@@ -10,24 +10,14 @@ MA = ('میرا مکتبہ', 'https://pbt-maktaba.pages.dev/get.html', '#7c2d12'
 MD = ('مدرسہ مینجمنٹ', B + 'Hifz-progress/', '#047857')
 HD = ('Help Desk', B + 'help/', '#b45309')
 V = [  # id, فائل, تصویر, عنوان, ایپ
-    ('mcs-intro', 'mcs-intro-ur.mp4', 'mcs-intro-ur.jpg', 'My City Shines کا مکمل تعارف', MCS),
-    ('mcs-full', 'promo/MCS-Tafseeli-ur.mp4', 'mcs-intro-ur.jpg', 'My City Shines کی تفصیلی ویڈیو', MCS),
     ('mcs-status', 'promo/MCS-Status-ur.mp4', 'mcs-status-ur.jpg', 'My City Shines: گاہک آپ کو ڈھونڈ رہے ہیں', MCS),
-    ('mcs-signup', 'mcs-signup-ur.mp4', 'mcs-signup-ur.jpg', 'My City Shines پر کاروبار رجسٹر کرنے کا طریقہ', MCS),
-    ('helpdesk', 'pbt-help-desk.mp4', 'helpdesk.jpg', 'Help Desk: مسئلہ بتانے کا طریقہ', HD),
     ('maktaba', 'maktaba-ur.mp4', 'maktaba-ur.jpg', 'میرا مکتبہ: پورا مکتبہ ایک ایپ میں', MA),
     ('maktaba-st', 'maktaba-status-ur.mp4', 'maktaba-ur.jpg', 'میرا مکتبہ: پورا مکتبہ ایک ایپ میں', MA),
     ('madrasa-dawat', 'promo/madrasa-dawat-ur.mp4', 'madrasa-dawat-ur.jpg', 'مدرسہ مینجمنٹ: دعوت دیں، 30 دن مفت پائیں', MD),
-    ('madrasa-guide', 'madrasa-guide-ur.mp4', 'madrasa-guide-ur.jpg', 'مدرسہ مینجمنٹ: استعمال کا مکمل طریقہ', MD),
-    ('madrasa-promo', 'promo/madrasa-promo-ur.mp4', 'madrasa-promo-ur.jpg', 'مدرسہ مینجمنٹ: حفظ کے مدارس کا سافٹ ویئر', MD),
-    ('madrasa-st', 'madrasa-status-ur.mp4', 'madrasa-status-ur.jpg', 'مدرسہ مینجمنٹ: حفظ کے مدارس کا سافٹ ویئر', MD),
-    ('aio-staff', 'aio-staff-join-ur.mp4', 'aio-staff-join.jpg', 'ملازم کا فون دکان سے جوڑنے کا طریقہ', None),
-    ('aio-staff-en', 'aio-staff-join-en.mp4', 'aio-staff-join-en.jpg', 'Connect a staff phone to your shop', None),
-    ('aio-tour-ur', 'aio-tour-ur.mp4', 'aio-tour-ur.jpg', 'AIO POS: استعمال کا مکمل طریقہ', AIO),
-    ('aio-tour-en', 'aio-tour-en.mp4', 'aio-tour-en.jpg', 'AIO POS: full how-to', AIO),
-    ('aio-ur', 'aio-pos-ur.mp4', 'aio-ur.jpg', 'AIO POS: دکان کا مکمل سافٹ ویئر', AIO),
-    ('aio-en', 'aio-pos-en.mp4', 'aio-en.jpg', 'AIO POS: software for your shop', AIO),
 ]
+# HD#534: ہٹائی گئی پرانی ویڈیوز — پہلے بھیجے ہوئے لنک سیدھے ایپ پر کھلیں
+OLD = {'mcs-intro': MCS, 'mcs-full': MCS, 'mcs-signup': MCS, 'helpdesk': HD, 'madrasa-guide': MD, 'madrasa-promo': MD, 'madrasa-st': MD,
+       'aio-staff': AIO, 'aio-staff-en': AIO, 'aio-tour-ur': AIO, 'aio-tour-en': AIO, 'aio-ur': AIO, 'aio-en': AIO}
 T = '''<!DOCTYPE html>
 <html lang="{lang}" dir="{dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>{t}</title>
@@ -48,4 +38,8 @@ for i, f, img, t, app in V:
     b = '<a href="%s">%s</a>' % (html.escape(app[1]), html.escape('📲 «%s» کھولیں' % app[0] if ur else '📲 Open ' + app[0])) if app else ''
     with open('v/%s.html' % i, 'w', encoding='utf-8') as o:
         o.write(T.format(id=i, f=f, img=img, t=html.escape(t), d='ویڈیو دیکھنے کے لیے دبائیں' if ur else 'Tap to watch the video', B=B, c=c, btn=b, lang='ur' if ur else 'en', dir='rtl' if ur else 'ltr'))
-print(len(V), 'صفحے')
+for i, app in OLD.items():
+    u, n = html.escape(app[1]), html.escape(app[0])
+    with open('v/%s.html' % i, 'w', encoding='utf-8') as o:
+        o.write('<!DOCTYPE html>\n<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>' + n + '</title><meta http-equiv="refresh" content="0;url=' + u + '"></head><body><a href="' + u + '">' + n + '</a></body></html>\n')
+print(len(V), 'صفحے', len(OLD), 'پرانے لنک')
