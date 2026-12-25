@@ -2,12 +2,12 @@
    🔒 تصویر کبھی سرور / فائربیس / ریپو / Promo کے بیک اپ میں نہیں جاتی — اپنا الگ بیک اپ بٹن ہے۔
    چار کونوں سے سیدھا کرنا ← اصل سائز 85.6 × 53.98 ملی میٹر ← A4: ورق کے دونوں طرف (8 / 4؛ پیچھے کالم الٹے تاکہ فرنٹ کے عین پیچھے بیک) یا ایک ہی طرف فرنٹ + بیک۔
    ⚫ HD#542 (مالک کا حکم، 25 دسمبر 2026): صاف بلیک اینڈ وائٹ (`mono`، خود چنا ہوا) / رنگین؛ «ایک کاپی» = فرنٹ + بیک ایک صفحے پر (`one`)؛ پرنٹ کی سیٹنگ PDF کے اندر (`pref`)۔
-   🖋️ HD#543 (مالک کا حکم، 25 دسمبر 2026): لکھائی / رنگ 5 درجے (`LV`، خود بخود = 3)؛ 1 / 8 کاپی کا بٹن سامنے؛ کراپ کارڈ جیسا گول کونوں والا (`ring`)، کونے کناروں کی لکیروں سے (`detect`)۔
+   🎚️ HD#544 (مالک کا حکم، 25 دسمبر 2026): لکھائی / روشنی / صفائی / رنگ کی سلائیڈر بار؛ تصویر اپنی جگہ کھڑی رہتی ہے اور وہیں بدلتی ہے (`paint`، چھوٹی نقل پر)، چھپنے والی اصل فائل پیچھے الگ دھاگے میں (`WK`، `full`) — ہر ٹچ پر صفحہ دوبارہ نہ بنائیں۔ 1 / 8 کاپی کا بٹن سامنے؛ کراپ گول کونوں والا (`ring`)۔
    PBTId.open(host, {toast, mm}) ، PBTId.up() = ایک قدم واپس */
 (function () {
   'use strict';
-  var CW = 85.6, CH = 53.98, GAP = 6, PW = 210, PH = 297, IW = 1712, IH = 1080, OFK = 'pbthd_idc_off', BWK = 'pbthd_idc_bw', RAD = 3.18;
-  var el = null, opt = {}, V = 'list', C = [], E = null, X = null, P = null, urls = [], busy = false;
+  var CW = 85.6, CH = 53.98, GAP = 6, PW = 210, PH = 297, IW = 1712, IH = 1080, OFK = 'pbthd_idc_off', BWK = 'pbthd_idc_bw', RAD = 3.18, OM = 4;
+  var el = null, opt = {}, V = 'list', C = [], E = null, X = null, P = null, urls = [];
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function $(s) { return el ? el.querySelector(s) : null; }
   function toast(m) { if (opt.toast) opt.toast(m); }
@@ -47,20 +47,14 @@
     }
     cx.putImageData(I, 0, 0); cx.fillStyle = '#fff'; cx.beginPath(); cx.rect(0, 0, IW, IH); cx.roundRect(0, 0, IW, IH, RAD * .96 * IW / CW); cx.fill('evenodd'); return out;
   }
-  /* ⚫ صاف بلیک اینڈ وائٹ: رنگین نقش و نگار اور سایہ سفید کی طرف، تحریر گہری، چہرے کے درمیانی رنگ باقی */
-  var monoC = new WeakMap();
+  /* ⚫ صاف بلیک اینڈ وائٹ / رنگین: پس منظر سفید کی طرف، تحریر گہری، چہرے کے درمیانی رنگ باقی۔ prep = بھاری کام ایک ہی بار؛ tone = سلائیڈر کا ہلکا کام۔
+     دونوں فنکشن الگ دھاگے میں بھی چلتے ہیں، اس لیے باہر کا کوئی متغیر استعمال نہ کریں */
   function isBw() { try { return localStorage.getItem(BWK) !== '0'; } catch (e) { return true; } }
-  /* درجے: [سیاہ حد، گہرائی، لکیر موٹی] — پرنٹر مدھم کرے تو بھی لکھائی باقی رہے */
-  var LV = [[0, .85, 0], [.05, 1, 0], [.12, 1.2, .35], [.2, 1.5, .7], [.28, 1.9, 1]];
-  function lv(bw) { try { var n = +localStorage.getItem(BWK + '_lv' + (bw ? 1 : 0)); return n >= 1 && n <= 5 ? n : 3; } catch (e) { return 3; } }
-  function mono(bl, bw, n) { var k = (bw ? 'b' : 'c') + n, o = monoC.get(bl); if (!o || o.k !== k) { o = { k: k, p: pic(bl).then(function (im) { return monoDo(im, bw, LV[n - 1]); }) }; monoC.set(bl, o); o.p.catch(function () { monoC.delete(bl); }); } return o.p; }
-  function monoDo(im, bw, L) {
-    var c = canvas(IW, IH), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, IW, IH);
-    var I = x.getImageData(0, 0, IW, IH), D = I.data, n = IW * IH, g = new Float32Array(n), i, j, k, u, v;
+  function prep(D, IW, IH, bw, mk) {
+    var n = IW * IH, g = new Float32Array(n), i, j, k, u, v;
     for (i = 0, j = 0; i < n; i++, j += 4) g[i] = Math.max(D[j], D[j + 1], D[j + 2]) * .5 + (D[j] * .299 + D[j + 1] * .587 + D[j + 2] * .114) * .5;
     /* ہر حصے کا اپنا کاغذ کتنا روشن ہے: آس پاس کا 85واں فیصد، پھر چہرے والا خانہ (24 ملی میٹر سے چھوٹا) اپنے گرد کے کاغذ جتنا مانا جاتا ہے تاکہ چہرہ سفید نہ پڑے */
-    var S = 20, gw = Math.ceil(IW / S), gh = Math.ceil(IH / S), R = 2, N = new Float32Array(gw * gh), bg = canvas(gw, gh), bx = bg.getContext('2d'), G = bx.createImageData(gw, gh);
-    var H = []; for (i = 0; i < gw * gh; i++) H.push(new Uint16Array(64));
+    var S = 20, gw = Math.ceil(IW / S), gh = Math.ceil(IH / S), R = 2, N = new Float32Array(gw * gh), H = []; for (i = 0; i < gw * gh; i++) H.push(new Uint16Array(64));
     for (v = 0; v < IH; v += 2) for (u = 0; u < IW; u += 2) H[(v / S | 0) * gw + (u / S | 0)][g[v * IW + u] >> 2]++;
     for (v = 0; v < gh; v++) for (u = 0; u < gw; u++) {
       var h = new Uint32Array(64), t = 0, a, b2, s = 0;
@@ -70,49 +64,85 @@
     }
     function spread(A, w, h, st, ln, f) { var o = new Float32Array(A.length); for (var a = 0; a < h; a++) for (var b = 0; b < w; b++) { var m = A[a * ln + b * st]; for (var q = Math.max(0, b - 12); q <= Math.min(w - 1, b + 12); q++) m = f(m, A[a * ln + q * st]); o[a * ln + b * st] = m; } return o; }
     [Math.max, Math.min].forEach(function (f) { N = spread(spread(N, gw, gh, 1, gw, f), gh, gw, gw, 1, f); });
+    var bg = mk(gw, gh), bx = bg.getContext('2d'), G = bx.createImageData(gw, gh), big = mk(IW, IH), x = big.getContext('2d', { willReadFrequently: true });
     for (i = 0; i < N.length; i++) { G.data[i * 4] = G.data[i * 4 + 1] = G.data[i * 4 + 2] = N[i]; G.data[i * 4 + 3] = 255; }
-    bx.putImageData(G, 0, 0); x.drawImage(bg, 0, 0, gw, gh, 0, 0, IW, IH);
-    var B = x.getImageData(0, 0, IW, IH).data, C0 = new Float32Array(n); for (i = 0; i < n; i++) { C0[i] = 1 + (245 / B[i * 4] - 1) * .7; g[i] = bw ? Math.min(1, g[i] / B[i * 4]) : Math.min(1, g[i] * C0[i] / 255); }
-    /* لکیر موٹی: آس پاس کے سب سے گہرے نقطے کی طرف (باریک لکھائی فوٹو کاپی میں نہ ٹوٹے) */
-    if (L[2]) {
-      var M = new Float32Array(n), M2 = new Float32Array(n);
-      for (v = 0; v < IH; v++) for (u = 0; u < IW; u++) { i = v * IW + u; M[i] = Math.min(g[i], u ? g[i - 1] : 1, u < IW - 1 ? g[i + 1] : 1); }
-      for (i = 0; i < n; i++) M2[i] = Math.min(M[i], i >= IW ? M[i - IW] : 1, i < n - IW ? M[i + IW] : 1);
-      for (i = 0; i < n; i++) M2[i] = g[i] + (M2[i] - g[i]) * L[2];
-    } else M2 = g;
-    /* حروف کے کنارے تیز: 5×5 اوسط سے فرق */
-    var T = new Float32Array(n), y0, z, bp = bw ? L[0] : L[0] * .6, wp = bw ? .88 : .97, ga = bw ? L[1] : 1 + (L[1] - 1) * .7, sh = bw ? .8 : .5;
-    for (v = 0; v < IH; v++) for (u = 0; u < IW; u++) { y0 = v * IW; z = 0; for (k = -2; k <= 2; k++) z += M2[y0 + Math.max(0, Math.min(IW - 1, u + k))]; T[y0 + u] = z / 5; }
-    for (v = 0; v < IH; v++) for (u = 0; u < IW; u++) {
-      z = 0; for (k = -2; k <= 2; k++) z += T[Math.max(0, Math.min(IH - 1, v + k)) * IW + u];
-      i = v * IW + u; z = M2[i] + (M2[i] - z / 5) * sh; z = Math.pow(Math.max(0, Math.min(1, (z - bp) / (wp - bp))), ga); j = i * 4;
-      if (bw) D[j] = D[j + 1] = D[j + 2] = Math.round(255 * z);
-      else { var q0 = C0[i] * z / Math.max(.02, g[i]), l0 = 255 * z; for (k = 0; k < 3; k++) D[j + k] = Math.max(0, Math.min(255, l0 + (D[j + k] * q0 - l0) * 1.1)); }
+    bx.putImageData(G, 0, 0); x.imageSmoothingQuality = 'high'; x.drawImage(bg, 0, 0, gw, gh, 0, 0, IW, IH);
+    var B = x.getImageData(0, 0, IW, IH).data, C = bw ? null : new Uint8ClampedArray(n * 3);
+    for (i = 0, j = 0; i < n; i++, j += 4) { var c0 = 1 + (245 / B[j] - 1) * .7; if (bw) g[i] = Math.min(1, g[i] / B[j]); else { g[i] = Math.min(1, g[i] * c0 / 255); C[i * 3] = D[j] * c0; C[i * 3 + 1] = D[j + 1] * c0; C[i * 3 + 2] = D[j + 2] * c0; } }
+    /* e = موٹی لکیر (آس پاس کا سب سے گہرا نقطہ)؛ dg، de = 5×5 اوسط سے فرق (تیز کنارے) */
+    var M = new Float32Array(n), e = new Float32Array(n);
+    for (v = 0; v < IH; v++) for (u = 0; u < IW; u++) { i = v * IW + u; M[i] = Math.min(g[i], u ? g[i - 1] : 1, u < IW - 1 ? g[i + 1] : 1); }
+    for (i = 0; i < n; i++) e[i] = Math.min(M[i], i >= IW ? M[i - IW] : 1, i < n - IW ? M[i + IW] : 1);
+    function diff(A) {
+      var T = M, o = new Int8Array(n), z, y0;
+      for (v = 0; v < IH; v++) for (u = 0; u < IW; u++) { y0 = v * IW; z = 0; for (k = -2; k <= 2; k++) z += A[y0 + Math.max(0, Math.min(IW - 1, u + k))]; T[y0 + u] = z / 5; }
+      for (v = 0; v < IH; v++) for (u = 0; u < IW; u++) { z = 0; for (k = -2; k <= 2; k++) z += T[Math.max(0, Math.min(IH - 1, v + k)) * IW + u]; o[v * IW + u] = Math.max(-127, Math.min(127, Math.round((A[v * IW + u] - z / 5) * 127))); }
+      return o;
     }
-    x.putImageData(I, 0, 0); return c;
+    var dg = diff(g), de = diff(e), g8 = new Uint8ClampedArray(n), e8 = new Uint8ClampedArray(n); for (i = 0; i < n; i++) { g8[i] = g[i] * 255; e8[i] = e[i] * 255; }
+    return { w: IW, h: IH, bw: bw, g: g8, e: e8, dg: dg, de: de, C: C };
   }
+  /* اسکرین کے لیے چھوٹی نقل */
+  function pool(q, z) {
+    var w = q.w / z | 0, h = q.h / z | 0, o = { w: w, h: h, bw: q.bw }, zz = z * z;
+    function one(A, st, T) { var r = new T(w * h * st); for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) for (var c = 0; c < st; c++) { var m = 0; for (var a = 0; a < z; a++) for (var b = 0; b < z; b++) m += A[((y * z + a) * q.w + x * z + b) * st + c]; r[(y * w + x) * st + c] = Math.round(m / zz); } return r; }
+    o.g = one(q.g, 1, Uint8ClampedArray); o.e = one(q.e, 1, Uint8ClampedArray); o.dg = one(q.dg, 1, Int8Array); o.de = one(q.de, 1, Int8Array); o.C = q.C ? one(q.C, 3, Uint8ClampedArray) : null; return o;
+  }
+  /* p = {t لکھائی, l روشنی, s صفائی, c رنگ} ہر ایک -50 سے 50، 0 = خود بخود */
+  function tone(q, p, D) {
+    var LV = [[0, .85, 0], [.05, 1, 0], [.12, 1.2, .35], [.2, 1.5, .7], [.28, 1.9, 1]], f = 2 + p.t / 25, a = Math.min(3, Math.floor(f)), L = LV[a].map(function (m, i) { return m + (LV[a + 1][i] - m) * (f - a); });
+    var bw = q.bw, bp = bw ? L[0] : L[0] * .6, wp = (bw ? .88 : .97) - p.s / 50 * .14, ga = (bw ? L[1] : 1 + (L[1] - 1) * .7) * Math.pow(2, -p.l / 50), sh = (bw ? .8 : .5) * (1 + p.s / 50) * 255 / 127, th = L[2], sat = 1.1 * (1 + p.c / 50), T = new Uint8ClampedArray(256), n = q.g.length, i, j, k, z;
+    for (i = 0; i < 256; i++) T[i] = 255 * Math.pow(Math.max(0, Math.min(1, (i / 255 - bp) / (wp - bp))), ga);
+    for (i = 0, j = 0; i < n; i++, j += 4) {
+      z = q.g[i] + (q.e[i] - q.g[i]) * th + (q.dg[i] + (q.de[i] - q.dg[i]) * th) * sh; z = T[z < 0 ? 0 : z > 255 ? 255 : z + .5 | 0];
+      if (bw) D[j] = D[j + 1] = D[j + 2] = z; else { var r = z / Math.max(5, q.g[i]); for (k = 0; k < 3; k++) D[j + k] = z + (q.C[i * 3 + k] * r - z) * sat; }
+      D[j + 3] = 255;
+    }
+  }
+  /* الگ دھاگا: سلائیڈر چلتے وقت اسکرین نہ رکے۔ مکمل سائز کی 4 تیاریاں یاد رکھتا ہے */
+  var WK = null, wn = 0, wait = {};
+  function work(m) {
+    if (!WK) {
+      var code = prep + ';' + pool + ';' + tone + ';var K=[];function mk(w,h){return new OffscreenCanvas(w,h)}' +
+        'onmessage=async function(ev){var m=ev.data;try{var k=m.key+m.bw,o=K.filter(function(z){return z.k===k})[0];if(!o){var im=await createImageBitmap(m.blob),c=mk(m.w,m.h),x=c.getContext("2d",{willReadFrequently:true});x.imageSmoothingQuality="high";x.drawImage(im,0,0,m.w,m.h);im.close();o={k:k,q:prep(x.getImageData(0,0,m.w,m.h).data,m.w,m.h,m.bw,mk)};K.push(o);if(K.length>4)K.shift()}' +
+        'if(m.z)postMessage({n:m.n,r:pool(o.q,m.z)});else{var d=new Uint8ClampedArray(m.w*m.h*4);tone(o.q,m.p,d);postMessage({n:m.n,r:d},[d.buffer])}}catch(e){postMessage({n:m.n,e:String(e&&e.message||e)})}}';
+      var u = URL.createObjectURL(new Blob([code], { type: 'text/javascript' })); WK = new Worker(u); URL.revokeObjectURL(u);
+      WK.onmessage = function (e) { var w = wait[e.data.n]; delete wait[e.data.n]; if (w) { if (e.data.e) w[1](new Error(e.data.e)); else w[0](e.data.r); } };
+      WK.onerror = function (e) { var a = wait; wait = {}; Object.keys(a).forEach(function (k) { a[k][1](new Error(e.message || 'دھاگا رک گیا')); }); stopWk(); };
+    }
+    return new Promise(function (ok, no) { m.n = ++wn; m.w = IW; m.h = IH; wait[m.n] = [ok, no]; WK.postMessage(m); });
+  }
+  function stopWk() { if (WK) WK.terminate(); WK = null; wait = {}; keys = new WeakMap(); }
+  var keys = new WeakMap(), kn = 0;
+  function key(bl) { if (!keys.has(bl)) keys.set(bl, 'k' + (++kn) + '-'); return keys.get(bl); }
+  /* سلائیڈر کی سیٹنگ — بلیک اینڈ وائٹ اور رنگین کی الگ الگ یاد */
+  var AJ = [['t', '🖋️ لکھائی'], ['l', '☀️ روشنی'], ['s', '✨ صفائی'], ['c', '🎨 رنگ']], ajM = null;
+  function adj(bw) { if (!ajM) { var o = {}; try { o = JSON.parse(localStorage.getItem(BWK + '_adj')) || {}; } catch (e) {} ajM = {}; ['b', 'c'].forEach(function (m) { ajM[m] = {}; AJ.forEach(function (a) { ajM[m][a[0]] = Math.max(-50, Math.min(50, Math.round(+(o[m] || {})[a[0]]) || 0)); }); }); } return ajM[bw ? 'b' : 'c']; }
+  function adjSave() { try { localStorage.setItem(BWK + '_adj', JSON.stringify(ajM)); } catch (e) {} }
   /* ───── اسکرینیں ───── */
   function b(k, t, cls, v) { return '<button class="pmB ' + (cls || 'blue') + '" data-id="' + k + '"' + (v != null ? ' data-v="' + esc(v) + '"' : '') + '>' + t + '</button>'; }
   function row() { return '<div class="pmRow">' + Array.prototype.join.call(arguments, '') + '</div>'; }
   function draw() {
-    if (!el) return; urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = [];
+    if (!el) return; var sc = V === 'print' && el.querySelector('#idTl') ? $('#idB').scrollTop : 0; urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = [];
     var t = { list: '🪪 شناختی کارڈ', edit: '🪪 کارڈ', crop: '✂️ کونے ملائیں', print: P && P.m === 'one' ? '📤 ایک کاپی' : '🖨️ کارڈ پرنٹ' }[V], h = '';
     if (V === 'list') h = list(); else if (V === 'edit') h = edit(); else if (V === 'crop') h = cropH(); else h = printH();
     el.innerHTML = '<div style="flex:0 0 auto;display:flex;align-items:center;gap:8px;background:#1e3a8a;color:#fff;padding:6px 10px"><button class="pmB sm gry" data-id="up">→ واپس</button><b style="font-size:18px">' + t + '</b></div><div id="idB" style="flex:1 1 auto;min-height:0;overflow:auto;padding:8px;background:#f3f5fb">' + h + '</div>';
     if (V === 'crop') cropInit();
+    if (V === 'print') { if (sc) $('#idB').scrollTop = sc; paint(); }
   }
   function thumb(bl, t) { return '<div style="flex:1 1 0;min-width:0;text-align:center">' + (bl ? '<img src="' + url(bl) + '" alt="" style="display:block;width:100%;border-radius:3.7%/5.9%;border:1px solid #cbd5e1">' : '<div style="aspect-ratio:1.586;border:2px dashed #94a3b8;border-radius:8px;display:flex;align-items:center;justify-content:center">' + t + '</div>') + '<small>' + t + '</small></div>'; }
   /* مالک کا حکم: «حلوہ ملائی کی طرح آسان» — سامنے صرف ایک ایک بڑا بٹن، باقی سب «⋯ مزید» میں */
   function list() {
     return row(b('new', '➕ نیا کارڈ ڈالیں', 'blue')) +
-      (C.map(function (c) { return '<div class="pmCard"><b style="font-size:18px">' + esc(c.n) + '</b><div data-id="one" data-v="' + esc(c.id) + '" style="display:flex;gap:8px;cursor:pointer">' + thumb(c.f, 'فرنٹ') + thumb(c.b, 'بیک') + '</div>' + row(b('one', '📤 ایک کاپی بھیجیں', 'grn', c.id), b('p1', '🖨️ 8 کاپیاں پرنٹ', 'blue', c.id)) + '<details><summary>⋯ مزید</summary>' + row(b('ed', '✏️ بدلیں', 'gry', c.id), b('rm', '🗑️ ہٹائیں', 'gry', c.id)) + '</details></div>'; }).join('') || '<div class="pmCard pmEmpty">ابھی کوئی کارڈ نہیں — اوپر نیلا بٹن دبائیں۔</div>') +
+      (C.map(function (c) { return '<div class="pmCard"><b style="font-size:18px">' + esc(c.n) + '</b><div data-id="one" data-v="' + esc(c.id) + '" style="display:flex;gap:8px;cursor:pointer">' + thumb(c.f, 'فرنٹ') + thumb(c.b, 'بیک') + '</div>' + row(b('one', '📤 ایک کاپی بھیجیں', 'grn', c.id), b('p1', '🖨️ 8 کاپیاں پرنٹ', 'blue', c.id)) + '<details><summary>⋯ مزید</summary>' + row(b('ed', '✏️ بدلیں / گھمائیں', 'gry', c.id), b('rm', '🗑️ ہٹائیں', 'gry', c.id)) + '</details></div>'; }).join('') || '<div class="pmCard pmEmpty">ابھی کوئی کارڈ نہیں — اوپر نیلا بٹن دبائیں۔</div>') +
       (C.length > 1 ? row(b('pall', '🖨️ سب کے کارڈ ایک ہی ورق پر', 'blue')) : '') +
       '<div class="pmM">🔒 کارڈ صرف اسی فون میں ہیں، انٹرنیٹ پر نہیں جاتے۔</div>' +
       '<details><summary>💾 بیک اپ (نیا فون لیں تو)</summary><div class="pmM">فون بدلنے یا ایپ کا ڈیٹا صاف ہونے پر کارڈ چلے جاتے ہیں، اس لیے فائل رکھ لیں۔ اس میں کارڈوں کی تصویریں ہیں — کسی اور کو نہ بھیجیں۔</div>' + row(C.length ? b('bk', '⬇️ بیک اپ فائل', 'gry') : '', '<label class="pmB gry" style="text-align:center;line-height:40px">⬆️ بیک اپ واپس<input type="file" data-f="rs" accept=".json,application/json" hidden></label>') + '</details>';
   }
   function src(k, t) {
     var i = '<label class="pmB blue" style="text-align:center;line-height:40px">';
-    return '<div class="pmCard"><b>' + t + '</b><div style="display:flex;max-width:340px;margin:auto">' + thumb(E[k], E[k] ? '✅' : '🪪') + '</div>' + row(i + '📷 کیمرہ<input type="file" data-f="' + k + '" accept="image/*" capture="environment" hidden></label>', i + '🖼️ گیلری<input type="file" data-f="' + k + '" accept="image/*" hidden></label>') + '</div>';
+    return '<div class="pmCard"><b>' + t + '</b><div data-th="' + k + '" style="display:flex;max-width:340px;margin:auto">' + thumb(E[k], E[k] ? '✅' : '🪪') + '</div>' +
+      (E[k] && !E.wiz ? row(b('tw', '⤹ بائیں جھکائیں', 'gry', k + '-'), b('tw', '⤸ دائیں جھکائیں', 'gry', k + '+'), b('tw', '🔄 الٹا سیدھا', 'gry', k + 'u')) : '') + row(i + '📷 کیمرہ<input type="file" data-f="' + k + '" accept="image/*" capture="environment" hidden></label>', i + '🖼️ گیلری<input type="file" data-f="' + k + '" accept="image/*" hidden></label>') + '</div>';
   }
   function edit() {
     if (E.wiz) {   // نیا کارڈ: ایک وقت میں ایک ہی کام
@@ -123,7 +153,7 @@
       src('f', 'فرنٹ') + src('b', 'بیک') + row(b('save', '✅ محفوظ کریں', 'grn')) + '<div class="pmM"><b>اصل کارڈ</b> کی تصویر لیں، فوٹو کاپی کی نہیں۔ کارڈ گہرے رنگ کی میز یا کپڑے پر رکھیں، روشنی ہو، فلیش بند، اوپر سے سیدھی تصویر۔</div>';
   }
   /* ───── کونے ───── */
-  function cropH() { return '<div class="pmNote ' + (X.auto ? 'ok">✅ کارڈ مل گیا — سبز گول لکیر کارڈ پر ٹھیک بیٹھی ہے تو «ٹھیک ہے» دبائیں۔' : 'warn">چاروں گول کونے انگلی سے پکڑ کر کارڈ کے گول کونوں پر بٹھائیں۔') + '</div><canvas id="idC" style="display:block;margin:0 auto;touch-action:none;max-width:100%"></canvas>' + row(b('cok', '✅ ٹھیک ہے', 'grn')) + row(b('rot', '↻ کارڈ گھمائیں', 'gry')); }
+  function cropH() { return '<div class="pmNote ' + (X.auto ? 'ok">✅ کارڈ مل گیا — سبز گول لکیر کارڈ پر ٹھیک بیٹھی ہے تو «ٹھیک ہے» دبائیں۔' : 'warn">چاروں گول کونے انگلی سے پکڑ کر کارڈ کے گول کونوں پر بٹھائیں۔') + '</div><canvas id="idC" style="display:block;margin:0 auto;touch-action:none;max-width:100%"></canvas>' + row(b('cok', '✅ ٹھیک ہے', 'grn')) + row(b('rot', '↶ بائیں گھمائیں', 'gry', 'l'), b('rot', '↷ دائیں گھمائیں', 'gry', 'r')) + row(b('tl', '⤹ لکیر بائیں جھکائیں', 'gry', '-'), b('tl', '⤸ لکیر دائیں جھکائیں', 'gry', '+')); }
   /* کارڈ خود ڈھونڈنا: کنارے کے رنگ سے مختلف سب سے بڑا ٹکڑا ← اس کے چار کونے؛ شک ہو تو null (مالک خود رکھیں) */
   function detect(c) {
     var s = 640 / Math.max(c.width, c.height), w = Math.round(c.width * s), h = Math.round(c.height * s), k = canvas(w, h), x = k.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, w, h);
@@ -186,7 +216,7 @@
     cv.onpointerdown = function (e) { var q = pos(e), best = 1e9; grip.forEach(function (p, i) { var d = Math.hypot(p.x - q.x, p.y - q.y); if (d < best) { best = d; at = i; } }); if (best * s > 70) { at = -1; return; } dx = X.p[at].x - q.x; dy = X.p[at].y - q.y; try { cv.setPointerCapture(e.pointerId); } catch (z) {} paint(); };
     cv.onpointermove = function (e) { if (at < 0) return; var q = pos(e); X.p[at] = { x: Math.max(0, Math.min(X.c.width, q.x + dx)), y: Math.max(0, Math.min(X.c.height, q.y + dy)) }; paint(); };
     cv.onpointerup = cv.onpointercancel = function () { at = -1; paint(); };
-    paint();
+    X.paint = paint; paint();
   }
   function convex(p) { var s = 0; for (var i = 0; i < 4; i++) { var a = p[i], c = p[(i + 1) % 4], d = p[(i + 2) % 4], z = (c.x - a.x) * (d.y - c.y) - (c.y - a.y) * (d.x - c.x); if (z <= 0) return false; s += z; } return s > 4000; }
   function picked(k, f) {
@@ -203,21 +233,23 @@
       '<b>کتنے کارڈ؟</b>' + row(b('pm', '8 — دونوں طرف', P.m === '8' ? 'blue' : 'gry', '8'), b('pm', '4 — دونوں طرف', P.m === '4' ? 'blue' : 'gry', '4'), b('pm', '4 — ایک ہی طرف، فرنٹ کے ساتھ بیک', P.m === 'side' ? 'blue' : 'gry', 'side'))) +
       '<b>کارڈ پر ہلکی تحریر (مرضی ہو تو)</b><input class="pmIn" id="idT" maxlength="60" placeholder="مثلاً: صرف سم کے لیے" value="' + esc(P.note) + '">' + row(b('note', 'لگائیں', 'gry')) +
       (dup ? '<b>بیک ذرا سرکی ہوئی چھپے تو</b><div class="pmM">دائیں ' + o.x + ' · نیچے ' + o.y + ' ملی میٹر</div>' + row(b('of', '→ دائیں', 'gry', 'x+'), b('of', '← بائیں', 'gry', 'x-'), b('of', '↑ اوپر', 'gry', 'y-'), b('of', '↓ نیچے', 'gry', 'y+')) : '') + '</details>';
-    var tone = row(b('bw', (bw ? '✅ ' : '') + '⚫ بلیک اینڈ وائٹ', bw ? 'blue' : 'gry', '1'), b('bw', (bw ? '' : '✅ ') + '🎨 رنگین', bw ? 'gry' : 'blue', '0'));
-    var n5 = lv(bw), dots = ''; for (var d = 1; d <= 5; d++) dots += d <= n5 ? '●' : '○';
-    tone += row(b('lv', '➖ ہلکی', 'gry', '-'), '<div style="flex:1 1 90px;text-align:center;line-height:1.7"><b>' + (bw ? 'لکھائی' : 'رنگ اور لکھائی') + '</b><br><span dir="ltr" style="letter-spacing:2px;color:#1e3a8a">' + dots + '</span></div>', b('lv', '➕ گہری', 'gry', '+')) + (n5 !== 3 ? row(b('lv', '↺ خود بخود والی سیٹنگ', 'gry', '0')) : '');
-    if (L.length < 2) tone = row(b('pm', (one ? '✅ ' : '') + '1 کاپی', one ? 'blue' : 'gry', 'one'), b('pm', (P.m === '8' ? '✅ ' : '') + '8 کاپیاں', P.m === '8' ? 'blue' : 'gry', '8')) + tone;
-    return tone + (!L.length ? '<div class="pmNote warn">نیچے «مزید» سے نام چنیں</div>' : busy || !P.r ? '<div class="pmNote">⏳ صفحہ بن رہا ہے…</div>' :
-      one ? '<div class="pmCard"><b>✅ ' + esc(L[0].n) + '</b><img src="' + url(P.r.img) + '" alt="" style="display:block;width:100%;max-width:420px;margin:0 auto;border:1px solid #cbd5e1">' +
-        row(b('send', '📤 پرنٹ کے لیے بھیجیں (PDF)', 'grn'), b('simg', '🖼️ تصویر بھیجیں', 'blue')) + row(b('sv', '⬇️ فون میں محفوظ', 'gry')) + '<div class="pmM">پرنٹ نکلوانا ہو تو PDF بھیجیں، کارڈ اصل سائز میں چھپے گا۔</div></div>' :
-      '<div class="pmCard"><b>✅ ' + n + ' کارڈ تیار</b>' + row(b('send', '📤 واٹس ایپ پر بھیجیں', 'grn'), b('sv', '⬇️ فون میں محفوظ', 'gry')) +
-      '<div class="pmNote warn">سیٹنگ فائل کے اندر لگی ہے، پھر بھی پرنٹ والے کو کہیں: «' + (dup ? 'ورق کے <b>دونوں طرف</b>، ' : '') + '<b>A4</b>، <b>اصل سائز</b>»<br><small dir="ltr">Actual size 100%' + (dup ? ' · Flip on long edge' : '') + '</small></div>' +
-      P.r.pg.map(function (x, i) { return '<b>' + (dup ? (i ? 'پچھلی طرف' : 'اگلی طرف') : 'صفحہ') + '</b><div dir="ltr" style="overflow:auto;border:1px solid #cbd5e1;background:#fff"><img src="' + url(x) + '" alt="" style="display:block;' + (P.real ? 'max-width:none;width:' + Math.round(PW * (opt.mm ? opt.mm() : 6.3)) + 'px' : 'width:100%') + '"></div>'; }).join('') + row(b('real', P.real ? '📄 پورا صفحہ دیکھیں' : '📏 اصل سائز میں دیکھیں', 'gry', P.real ? '' : '1')) + '</div>') + more;
+    var chip = function (k, v, t, on) { return '<button class="pmB sm ' + (on ? 'blue' : 'gry') + '" style="flex:1 1 auto;padding:0 4px;white-space:nowrap" data-id="' + k + '" data-v="' + v + '" aria-pressed="' + !!on + '">' + t + '</button>'; }, a = adj(bw), sq = 'flex:0 0 40px;padding:0;min-height:34px;font-size:22px;line-height:1;font-family:Arial,sans-serif;font-weight:700';
+    var tools = '<div id="idTl" style="position:sticky;top:-8px;z-index:2;background:#f3f5fb;margin:-8px -8px 6px;padding:6px 8px;box-shadow:0 2px 5px rgba(0,0,0,.1)"><div style="display:flex;gap:5px">' + (L.length < 2 ? chip('pm', 'one', '1 کاپی', one) + chip('pm', '8', '8 کاپیاں', P.m === '8') : '') + chip('bw', '1', '⚫ بلیک اینڈ وائٹ', bw) + chip('bw', '0', '🎨 رنگین', !bw) + '</div>' +
+      AJ.filter(function (x) { return !bw || x[0] !== 'c'; }).map(function (x) { return '<div style="display:flex;align-items:center;gap:6px;margin-top:4px"><b style="flex:0 0 78px;font-size:14px;line-height:1.6;white-space:nowrap">' + x[1] + '</b><div dir="ltr" style="flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px"><button class="pmB sm gry" style="' + sq + '" data-id="aj" data-v="' + x[0] + '-" aria-label="' + x[1] + ' کم">−</button><input type="range" min="-50" max="50" step="1" data-a="' + x[0] + '" value="' + a[x[0]] + '" aria-label="' + x[1] + '" style="flex:1 1 0;min-width:0;height:34px;margin:0;accent-color:#1e3a8a"><button class="pmB sm gry" style="' + sq + '" data-id="aj" data-v="' + x[0] + '+" aria-label="' + x[1] + ' زیادہ">+</button><span data-n="' + x[0] + '" style="flex:0 0 30px;text-align:center;font:700 13px Arial,sans-serif;color:#1e3a8a">' + sg(a[x[0]]) + '</span></div></div>'; }).join('') + '</div>';
+    if (!L.length) return tools + '<div class="pmNote warn">نیچے «مزید» سے نام چنیں</div>' + more;
+    var cv = function (i, w, h, css) { return '<canvas data-pv="' + i + '" width="' + Math.round(w) + '" height="' + Math.round(h) + '" style="display:block;background:#fff;' + css + '"></canvas>'; }, K = P.real ? 10 : 6, full = P.real ? 'max-width:none;width:' + Math.round(PW * (opt.mm ? opt.mm() : 6.3)) + 'px' : 'width:100%';
+    var rst = row(b('a0', '↺ سلائیڈر واپس خود بخود پر', 'gry'));
+    return tools + (one ? '<div class="pmCard"><b id="idH"></b>' + cv(0, (CW + 2 * OM) * 10, (2 * CH + GAP + 2 * OM) * 10, 'width:100%;max-width:420px;margin:0 auto;border:1px solid #cbd5e1') +
+        row(b('send', '📤 پرنٹ کے لیے بھیجیں (PDF)', 'grn'), b('simg', '🖼️ تصویر بھیجیں', 'blue')) + row(b('sv', '⬇️ فون میں محفوظ', 'gry')) + '<div class="pmM">پرنٹ نکلوانا ہو تو PDF بھیجیں، کارڈ اصل سائز میں چھپے گا۔</div>' + rst + '</div>' :
+      '<div class="pmCard"><b id="idH"></b>' + row(b('send', '📤 واٹس ایپ پر بھیجیں', 'grn'), b('sv', '⬇️ فون میں محفوظ', 'gry')) +
+      (dup ? [0, 1] : [0]).map(function (i) { return '<b>' + (dup ? (i ? 'پچھلی طرف' : 'اگلی طرف') : 'صفحہ') + '</b><div dir="ltr" style="overflow:auto;border:1px solid #cbd5e1;background:#fff">' + cv(i, PW * K, PH * K, full) + '</div>'; }).join('') + row(b('real', P.real ? '📄 پورا صفحہ دیکھیں' : '📏 اصل سائز میں دیکھیں', 'gry', P.real ? '' : '1')) +
+      '<div class="pmNote warn">سیٹنگ فائل کے اندر لگی ہے، پھر بھی پرنٹ والے کو کہیں: «' + (dup ? 'ورق کے <b>دونوں طرف</b>، ' : '') + '<b>A4</b>، <b>اصل سائز</b>»<br><small dir="ltr">Actual size 100%' + (dup ? ' · Flip on long edge' : '') + '</small></div>' + rst + '</div>') + more;
   }
+  function sg(n) { return n > 0 ? '+' + n : n < 0 ? '−' + -n : '0'; }
   /* پرنٹ کی سیٹنگ فائل ہی میں: سائز نہ بدلے، کاغذ A4، ایک کاپی، دونوں طرف لمبے کنارے سے */
   function pref(dup) { return '/ViewerPreferences << /PrintScaling /None /PickTrayByPDFSize true /NumCopies 1 /Duplex /' + (dup ? 'DuplexFlipLongEdge' : 'Simplex') + ' >> '; }
-  function page(items, K, dx, dy, ticks, note, bw) {
-    var cv = canvas(PW * K, PH * K), x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.imageSmoothingQuality = 'high';
+  function page(items, K, dx, dy, ticks, note, bw, on) {
+    var x = on || canvas(PW * K, PH * K).getContext('2d'), cv = x.canvas; x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.imageSmoothingQuality = 'high';
     items.forEach(function (it) {
       var X0 = (it.x + dx) * K, Y0 = (it.y + dy) * K, w = CW * K, h = CH * K, r = RAD * K;
       x.save(); x.beginPath(); x.roundRect(X0, Y0, w, h, r); x.clip(); x.drawImage(it.i, X0, Y0, w, h);
@@ -228,24 +260,52 @@
     return cv;
   }
   function pocket() { return new Promise(function (ok, no) { if (window.PBTPocket && window.PBTPocket.pack) return ok(); var s = document.createElement('script'); s.src = 'pocket.js'; s.onload = ok; s.onerror = function () { s.remove(); no(new Error('انٹرنیٹ دیکھیں')); }; document.head.appendChild(s); }); }
-  var job = 0;
+  var job = 0, tmr = 0, raf = 0;
+  function lay(im, m) {   // ہر کارڈ کی جگہ (ملی میٹر)؛ im = [[فرنٹ، بیک]…]
+    var n = slots(m), x0 = (PW - 2 * CW - GAP) / 2, y0 = (PH - 4 * CH - 3 * GAP) / 2, at = function (r, c, i) { return { x: x0 + c * (CW + GAP), y: y0 + r * (CH + GAP), i: i }; }, A = [], B = [];
+    if (m === 'one') { x0 = (PW - CW) / 2; return [[{ x: x0, y: 30, i: im[0][0] }, { x: x0, y: 30 + CH + GAP, i: im[0][1] }]]; }
+    for (var i = 0; i < n; i++) {
+      var k = im[Math.floor(i * im.length / n)];
+      if (m === 'side') A.push(at(i, 0, k[0]), at(i, 1, k[1])); else { A.push(at(i >> 1, i & 1, k[0])); B.push(at(i >> 1, 1 - (i & 1), k[1])); }   // لمبے کنارے سے پلٹنے پر کالم الٹ جاتے ہیں
+    }
+    return B.length ? [A, B] : [A];
+  }
+  /* اسی وقت، اسی جگہ: صرف کینوس کے نقطے بدلتے ہیں، صفحہ نہیں */
+  function paint() {
+    raf = 0; if (V !== 'print' || !P || !el) return; state(); if (!P.q && !P.raw) return;
+    var q = P.q || { bw: false }, a = adj(q.bw), o = off(), one = P.m === 'one';
+    var im = !P.q ? P.raw : q.l.map(function (pr) { return pr.map(function (k) { if (!k.cv) { k.cv = canvas(k.w, k.h); k.id = k.cv.getContext('2d').createImageData(k.w, k.h); } var s = JSON.stringify(a); if (k.s !== s) { tone(k, a, k.id.data); k.cv.getContext('2d').putImageData(k.id, 0, 0); k.s = s; } return k.cv; }); });
+    lay(im, P.m).forEach(function (A, i) {
+      var c = el.querySelector('[data-pv="' + i + '"]'); if (!c) return; var K = c.width / (one ? CW + 2 * OM : PW), x = c.getContext('2d');
+      if (one) A = A.map(function (t) { return { x: t.x - (PW - CW) / 2 + OM, y: t.y - 30 + OM, i: t.i }; });
+      page(A, K, i ? o.x : 0, i ? o.y : 0, !i && !one, P.note, q.bw, x);
+    });
+  }
+  function state() { var h = $('#idH'); if (h) h.textContent = !P.q ? '⏳ تصویر کھل رہی ہے' : (P.r ? '✅ ' : '⏳ ') + (P.m === 'one' ? (chosen()[0] || {}).n : slots(P.m) + ' کارڈ'); ['send', 'simg', 'sv'].forEach(function (k) { var t = $('[data-id="' + k + '"]'); if (t) t.disabled = !P.r; }); }
+  function touch() { job++; P.r = null; if (!raf) raf = requestAnimationFrame(paint); clearTimeout(tmr); tmr = setTimeout(full, 450); }   // سلائیڈر ہلا
+  function fail(e) { toast('⚠️ صفحہ نہیں بنا — ' + (e && e.message || e)); }
+  /* نام / تعداد / رنگ بدلا: پرانی تصویر تب تک کھڑی رہتی ہے جب تک نئی تیار نہ ہو */
   function build() {
-    var L = chosen(), me = ++job, pm = P, bw = isBw(), ln = lv(bw), get = function (f) { return mono(f, bw, ln); }, one = P.m === 'one', n = slots(P.m); P.r = null; if (!L.length) { busy = false; draw(); return; }
-    busy = true; draw(); L = L.slice(0, n);
-    pocket().then(function () { return Promise.all(L.map(function (c) { return Promise.all([get(c.f), get(c.b)]); })); }).then(async function (im) {
-      var x0 = (PW - 2 * CW - GAP) / 2, y0 = (PH - 4 * CH - 3 * GAP) / 2, at = function (r, c) { return { x: x0 + c * (CW + GAP), y: y0 + r * (CH + GAP) }; }, A = [], B = [], K = 400 / 25.4, o = off(), i, f, k;
-      for (i = 0; i < n; i++) {
-        k = im[Math.floor(i * im.length / n)];
-        if (one) { x0 = (PW - CW) / 2; A.push({ x: x0, y: 30, i: k[0] }, { x: x0, y: 30 + CH + GAP, i: k[1] }); }
-        else if (pm.m === 'side') { f = at(i, 0); f.i = k[0]; A.push(f); f = at(i, 1); f.i = k[1]; A.push(f); }
-        else { f = at(i >> 1, i & 1); f.i = k[0]; A.push(f); f = at(i >> 1, 1 - (i & 1)); f.i = k[1]; B.push(f); }   // لمبے کنارے سے پلٹنے پر کالم الٹ جاتے ہیں
+    var L = chosen().slice(0, slots(P.m)), pm = P, bw = isBw(), z = L.length > 1 ? 4 : 2, me = ++job, sig = (bw ? 'b' : 'c') + z + L.map(function (c) { return c.id; }).join();
+    clearTimeout(tmr); P.r = null; if (!L.length) P.q = null; draw(); if (!L.length) return;
+    if (P.q && P.q.sig === sig) { tmr = setTimeout(full, 60); return; }
+    if (!P.q) Promise.all(L.map(function (c) { return Promise.all([pic(c.f), pic(c.b)]); })).then(function (l) { if (P === pm && !pm.q) { pm.raw = l; paint(); } }).catch(function () {});   // تیاری تک محفوظ تصویر ہی، خالی ڈبہ نہیں
+    var get = function (w) { pm.pre = pm.pre || {}; var k = (w ? 'b' : 'c') + sig.slice(1); return pm.pre[k] || (pm.pre[k] = Promise.all(L.map(function (c) { return Promise.all([c.f, c.b].map(function (f) { return work({ key: key(f), blob: f, bw: w, z: z }); })); })).then(function (l) { return { bw: w, sig: k, l: l }; }, function (e) { delete pm.pre[k]; throw e; })); };
+    get(bw).then(function (q) { if (me !== job && !(P === pm && isBw() === bw && (!pm.q || pm.q.sig !== sig) && chosen().slice(0, slots(P.m)).map(function (c) { return c.id; }).join() === L.map(function (c) { return c.id; }).join())) return; pm.q = q; paint(); clearTimeout(tmr); tmr = setTimeout(full, 60); if (L.length < 2) get(!bw).catch(function () {}); }).catch(function (e) { if (P === pm) fail(e); });
+  }
+  /* چھپنے والی اصل فائل — 400 نقطے فی انچ */
+  function full() {
+    if (!P || V !== 'print' || !P.q) return; var me = ++job, pm = P, bw = isBw(), a = Object.assign({}, adj(bw)), m = P.m, one = m === 'one', o = off(), note = P.note, K = 400 / 25.4, L = chosen().slice(0, slots(m)), live = function () { return me === job && P === pm; }; if (!L.length) return;
+    pocket().then(async function () {
+      var im = [], i, k; for (i = 0; i < L.length; i++) { var pr = []; for (k = 0; k < 2; k++) { var f = k ? L[i].b : L[i].f, d = await work({ key: key(f), blob: f, bw: bw, p: a }); if (!live()) return; var c = canvas(IW, IH); c.getContext('2d').putImageData(new ImageData(d, IW, IH), 0, 0); pr.push(c); } im.push(pr); }
+      var sets = lay(im, m), out = [], img = null;
+      for (i = 0; i < sets.length; i++) {
+        var cv = page(sets[i], K, i ? o.x : 0, i ? o.y : 0, !i && !one, note, bw);
+        if (one) { var ic = canvas((CW + 2 * OM) * K, (2 * CH + GAP + 2 * OM) * K); ic.getContext('2d').drawImage(cv, -Math.round(((PW - CW) / 2 - OM) * K), -Math.round((30 - OM) * K)); img = await toBlob(ic, .93); ic.width = ic.height = 1; }
+        out.push(bw ? await window.PBTPocket.pack(cv) : window.PBTPocket.jpg(cv)); cv.width = cv.height = 1; if (!live()) return; await new Promise(function (r) { setTimeout(r); });
       }
-      var out = [], pg = [], sets = B.length ? [[A, 0, 0, true], [B, o.x, o.y, false]] : [[A, 0, 0, !one]], img = null;
-      for (i = 0; i < sets.length; i++) { var s = sets[i], cv = page(s[0], K, s[1], s[2], s[3], pm.note, bw);
-        if (one) { var m = 4, ic = canvas((CW + 2 * m) * K, (2 * CH + GAP + 2 * m) * K); ic.getContext('2d').drawImage(cv, -Math.round((x0 - m) * K), -Math.round((30 - m) * K)); img = await toBlob(ic, .93); ic.width = ic.height = 1; }
-        out.push(bw ? await window.PBTPocket.pack(cv) : window.PBTPocket.jpg(cv)); pg.push(await toBlob(cv, .9)); cv.width = cv.height = 1; await new Promise(function (r) { setTimeout(r); }); }
-      if (me !== job || P !== pm) return; pm.r = { blob: window.PBTPocket.pdf(out, pref(B.length)), pg: pg, img: img };
-    }).catch(function (e) { if (me === job) toast('⚠️ صفحہ نہیں بنا — ' + (e && e.message || e)); }).then(function () { if (me !== job) return; busy = false; if (V === 'print') { var t = $('#idB').scrollTop; draw(); $('#idB').scrollTop = t; } });
+      if (!live()) return; pm.r = { blob: window.PBTPocket.pdf(out, pref(sets.length > 1)), img: img }; state();
+    }).catch(function (e) { if (live()) fail(e); });
   }
   function save(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000); toast('✅ محفوظ — Downloads میں'); }
   function share(files) { if (navigator.canShare && navigator.canShare({ files: files })) navigator.share({ files: files }).catch(function (e) { if (!e || e.name !== 'AbortError') files.forEach(function (f) { save(f, f.name); }); }); else files.forEach(function (f) { save(f, f.name); }); }
@@ -267,29 +327,40 @@
     wn: function (v) { E.n = v || $('#idN').value.trim(); if (!E.n) return toast('نام لکھیں یا اوپر سے چنیں'); draw(); },
     nm: function (v) { $('#idN').value = v; },
     rm: function (v) { var c = by(v); if (c && confirm('«' + c.n + '» کا کارڈ اس فون سے ہٹا دیں؟ واپس نہیں آئے گا۔')) tx('readwrite', function (s) { return s.delete(v); }).then(load).then(draw).catch(function () { toast('⚠️ نہیں ہٹا'); }); },
-    save: function () { if ($('#idN')) nameIn(); if (!E.n) return toast('پہلے نام لکھیں'); if (!E.f || !E.b) return toast('فرنٹ اور بیک دونوں تصویریں ڈالیں'); put(E).then(load).then(function () { E = null; V = 'list'; draw(); toast('✅ کارڈ محفوظ'); try { navigator.storage.persist(); } catch (e) {} }).catch(function () { toast('⚠️ محفوظ نہیں ہوا — فون میں جگہ دیکھیں'); }); },
-    rot: function () { var c = X.c, H = c.height; X.p = X.p.map(function (p) { return { x: H - p.y, y: p.x }; }); X.p.unshift(X.p.pop()); X.c = turn(c); draw(); },
+    save: function () { if ($('#idN')) nameIn(); if (!E.n) return toast('پہلے نام لکھیں'); if (!E.f || !E.b) return toast('فرنٹ اور بیک دونوں تصویریں ڈالیں'); if (E._t && Object.keys(E._t).some(function (k) { return E._t[k].go; })) return toast('⏳ ایک لمحہ، تصویر گھوم رہی ہے'); delete E._t; put(E).then(load).then(function () { E = null; V = 'list'; draw(); toast('✅ کارڈ محفوظ'); try { navigator.storage.persist(); } catch (e) {} }).catch(function () { toast('⚠️ محفوظ نہیں ہوا — فون میں جگہ دیکھیں'); }); },
+    rot: function (v) { for (var i = v === 'l' ? 3 : 1; i--;) { var H = X.c.height; X.p = X.p.map(function (p) { return { x: H - p.y, y: p.x }; }); X.p.unshift(X.p.pop()); X.c = turn(X.c); } draw(); },
+    tl: function (v) { var a = (v === '+' ? .5 : -.5) * Math.PI / 180, cx = 0, cy = 0, w = X.c.width, h = X.c.height; X.p.forEach(function (p) { cx += p.x / 4; cy += p.y / 4; }); X.p = X.p.map(function (p) { var x = p.x - cx, y = p.y - cy; return { x: Math.max(0, Math.min(w, cx + x * Math.cos(a) - y * Math.sin(a))), y: Math.max(0, Math.min(h, cy + x * Math.sin(a) + y * Math.cos(a))) }; }); X.paint(); },
+    /* محفوظ کارڈ: ہمیشہ شروع والی تصویر سے گھمایا جاتا ہے، بار بار دبانے سے صفائی کم نہیں ہوتی */
+    tw: function (v) {
+      var k = v.charAt(0), m = v.charAt(1), e = E, T = e._t = e._t || {}, o = T[k]; if (!o || o.out !== e[k] && !o.go) o = T[k] = { src: e[k], d: 0, out: e[k] };
+      o.d = m === 'u' ? (o.d + 180) % 360 : o.d + (m === '+' ? .5 : -.5); o.go = true; var n = o.n = (o.n || 0) + 1;
+      pic(o.src).then(function (im) { var c = canvas(IW, IH), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, IW, IH); x.beginPath(); x.roundRect(0, 0, IW, IH, RAD * .96 * IW / CW); x.clip(); x.translate(IW / 2, IH / 2); x.rotate(o.d * Math.PI / 180); x.imageSmoothingQuality = 'high'; x.drawImage(im, -IW / 2, -IH / 2, IW, IH); return toBlob(c, .95); })
+        .then(function (bl) { if (n !== o.n || T[k] !== o) return; o.go = false; o.out = e[k] = bl; var t = E === e && $('[data-th="' + k + '"] img'); if (t) t.src = url(bl); }).catch(function (z) { toast('⚠️ ' + z.message); });
+    },
     cok: function (v, t) { if (!convex(X.p)) return toast('⚠️ کونے ترتیب سے کارڈ کے کونوں پر رکھیں'); t.disabled = true; t.textContent = '⏳'; var x = X; setTimeout(function () { var c; Promise.resolve().then(function () { c = warp(x.c, x.p, x.tidy); return toBlob(c, .93); }).then(function (bl) { if (X !== x || !E) return; E[x.k] = bl; X = null; V = 'edit'; if (E.wiz && E.f && E.b) { delete E.wiz; A.save(); } else draw(); }).catch(function (e) { toast('⚠️ ' + (e && e.message || e)); draw(); }); }, 40); },
     mr: function () { P.more = !P.more; },
     one: function (v) { goPrint([v], 'one'); }, bw: function (v) { if (isBw() === (v === '1')) return; try { localStorage.setItem(BWK, v); } catch (e) {} build(); },
-    lv: function (v) { var w = isBw(), o = lv(w), n = v === '0' ? 3 : Math.max(1, Math.min(5, o + (v === '+' ? 1 : -1))); if (n === o) return toast(v === '+' ? 'اس سے زیادہ گہری نہیں ہوتی' : 'اس سے زیادہ ہلکی نہیں ہوتی'); try { localStorage.setItem(BWK + '_lv' + (w ? 1 : 0), n); } catch (e) {} build(); },
+    aj: function (v) { var k = v.charAt(0), i = $('[data-a="' + k + '"]'); i.value = +i.value + (v.charAt(1) === '+' ? 4 : -4); slide(i); },
+    a0: function () { var a = adj(isBw()); Object.keys(a).forEach(function (k) { a[k] = 0; var i = $('[data-a="' + k + '"]'); if (i) { i.value = 0; $('[data-n="' + k + '"]').textContent = '0'; } }); adjSave(); touch(); },
     p1: function (v) { goPrint([v]); }, pall: function () { goPrint(C.map(function (c) { return c.id; })); },
-    who: function (v) { if (P.ids[v]) delete P.ids[v]; else P.ids[v] = 1; build(); }, pm: function (v) { P.m = v; build(); },
+    who: function (v) { if (P.ids[v]) delete P.ids[v]; else P.ids[v] = 1; build(); }, pm: function (v) { if (P.m === v) return; P.m = v; $('#idB').scrollTop = 0; build(); },
     note: function () { P.note = $('#idT').value.trim(); build(); }, real: function (v) { P.real = !!v; draw(); },
     of: function (v) { var o = off(), k = v.charAt(0); o[k] = Math.max(-5, Math.min(5, o[k] + (v.charAt(1) === '+' ? .5 : -.5))); localStorage.setItem(OFK, JSON.stringify(o)); build(); },
     send: function () { if (P.r) share([new File([P.r.blob], fname() + '.pdf', { type: 'application/pdf' })]); }, sv: function () { if (P.r) save(P.r.blob, fname() + '.pdf'); },
     simg: function () { if (P.r && P.r.img) share([new File([P.r.img], fname() + '.jpg', { type: 'image/jpeg' })]); },
     bk: function () { Promise.all(C.map(function (c) { return Promise.all([b64(c.f), b64(c.b)]).then(function (z) { return { id: c.id, n: c.n, t: c.t, f: z[0], b: z[1] }; }); })).then(function (l) { save(new Blob([JSON.stringify({ app: 'pbthd-idcards', v: 1, cards: l })], { type: 'application/json' }), 'ID-Cards-Backup-' + day() + '.json'); }).catch(function () { toast('⚠️ بیک اپ نہیں بنا'); }); }
   };
+  function slide(i) { var k = i.getAttribute('data-a'), v = +i.value; if (!P || adj(isBw())[k] === v) return; adj(isBw())[k] = v; $('[data-n="' + k + '"]').textContent = sg(v); adjSave(); touch(); }
   function up() {
     if (!el) return false;
-    if (V === 'crop') { X = null; V = 'edit'; } else if (V === 'edit' && E.wiz && (E.n || E.f)) { if (E.f) delete E.f; else E.n = ''; } else if (V === 'edit') { E = null; V = 'list'; } else if (V === 'print') { job++; busy = false; P = null; V = 'list'; } else { close(); return true; }
+    if (V === 'crop') { X = null; V = 'edit'; } else if (V === 'edit' && E.wiz && (E.n || E.f)) { if (E.f) delete E.f; else E.n = ''; } else if (V === 'edit') { E = null; V = 'list'; } else if (V === 'print') { job++; clearTimeout(tmr); P = null; V = 'list'; } else { close(); return true; }
     draw(); return true;
   }
-  function close() { job++; busy = false; urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; if (el) el.remove(); el = null; E = X = P = null; C = []; }
+  function close() { job++; clearTimeout(tmr); stopWk(); urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; if (el) el.remove(); el = null; E = X = P = null; C = []; }
   function open(host, o) {
     close(); opt = o || {}; V = 'list'; el = document.createElement('div'); el.id = 'pmIdc'; el.style.cssText = 'position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;background:#f3f5fb'; host.appendChild(el);
     el.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-id]'); if (t && A[t.getAttribute('data-id')]) A[t.getAttribute('data-id')](t.getAttribute('data-v'), t); });
+    el.addEventListener('input', function (e) { if (e.target.getAttribute('data-a')) slide(e.target); });
     el.addEventListener('change', function (e) { var k = e.target.getAttribute('data-f'), f = e.target.files && e.target.files[0]; if (!k || !f) return; nameIn(); if (k === 'rs') restore(f); else picked(k, f); });
     load().then(draw).catch(function () { draw(); toast('⚠️ فون کا ذخیرہ نہیں کھلا'); });
   }
