@@ -2,11 +2,11 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO&v=AIO318&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#536';
+const APP_VERSION = 'HD#537';
 /* HD#535 (مالک کا پکا حکم، 25 دسمبر 2026): بند ایپس — نظام میں کہیں نظر نہیں آتیں؛ بند ایپ کے اندر سے کھلا ہیلپ ڈیسک AIO POS بن کر چلتا ہے (offClean) */
-const OFF_APPS = ['AIO-POS-DIRECT', 'urdu-fonts-studio'];
-const offClean = l => Store.isOwner() ? l.filter(x => !x || !OFF_APPS.includes(x.app)) : l.map(x => x && x.app === OFF_APPS[0] ? Object.assign({}, x, { app: 'AIO' }) : x);
-try { const u = new URL(location.href); if ((u.searchParams.get('app') || '').toUpperCase() === OFF_APPS[0]) { u.searchParams.set('app', 'AIO'); history.replaceState(history.state, '', u.href); } } catch (e) {}
+const OFF_APPS = ['AIO-POS-DIRECT', 'urdu-fonts-studio', 'DG'];
+const offClean = l => Store.isOwner() ? l.filter(x => !x || !OFF_APPS.includes(x.app)) : l.map(x => x && OFF_APPS.includes(x.app) ?Object.assign({}, x, { app: 'AIO' }) : x);
+try { const u = new URL(location.href); if (['AIO-POS-DIRECT', 'DG'].includes((u.searchParams.get('app') || '').toUpperCase())) { u.searchParams.set('app', 'AIO'); history.replaceState(history.state, '', u.href); } } catch (e) {}
 /* HD#339 (#622): پکا حکم — گٹھڑی (GTR) ملنے پر فری Claude بار بار نہ پوچھے، سیدھا مسئلہ حل کر کے زپ دے */
 const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time):\n" +
   "P1. URDU ONLY: every message to the owner in this chat — first reply, progress notes, questions and the final summary — must be in Urdu (اردو). No English sentences in the chat.\n" +
@@ -18,7 +18,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🥬 سبزی منڈی کی تعارفی ویڈیو (دعوت دیں، 30 دن مفت پائیں) اور پوسٹر Promo میں، اور پیکجز کے صفحے پر ہر دکان کے 📎 میں بھی۔';   /* HD#536 */
+const UPDATE_NOTE = '🧹 فہرستوں کی صفائی: ایک اور بند ایپ ہر جگہ سے نکال دی (پیکجز، الماری، تازہ زپ، Play، یاد دہانی)۔';
+const UPDATE_NOTE_536 = '🥬 سبزی منڈی کی تعارفی ویڈیو (دعوت دیں، 30 دن مفت پائیں) اور پوسٹر Promo میں، اور پیکجز کے صفحے پر ہر دکان کے 📎 میں بھی۔';   /* HD#536 */
 const UPDATE_NOTE_535 = '🧹 فہرستوں کی صفائی: دو پرانی، بند ایپس ہر جگہ سے نکال دیں (ہوم، پیکجز، الماری، تازہ زپ، ڈویلپر پینل، Promo، Other Apps)۔';   /* HD#535 */
 const UPDATE_NOTE_534 = '🧹 پرانی اسکرینوں والی 13 ویڈیوز (AIO، My City Shines، مدرسہ، ہیلپ ڈیسک) «ویڈیوز» اور Promo دونوں سے ہٹا دی گئیں۔';   /* HD#534 */
 const UPDATE_NOTE_533 = '📲 مکتبہ اور سبزی منڈی میں بھی نیا موبائل: گاہک کا تصدیقی نمبر ملائیں، ایک بٹن سے وہی ID اور سارے باقی دن واپس۔ تحفے والا بٹن ختم؛ ادھار پر دعوت کے 30 دن پوری رقم آنے پر۔';   /* HD#533 */
@@ -109,7 +110,6 @@ const APPS = [
   { id: 'SM', ur: 'سبزی منڈی', en: 'Sabzi Mandi', img: '../img/sm.webp', repo: 'pbtcodelabs-pbt/SM' },
   { id: 'FM', ur: 'فروٹ منڈی', en: 'Fruit Mandi', img: '../img/fm.webp', repo: 'pbtcodelabs-pbt/FM' },
   { id: 'AB', ur: 'آڑھت بک', en: 'Arhat Book', img: 'img/ab.png', repo: 'pbtcodelabs-pbt/AB' },
-  { id: 'DG', lang: 'en', ur: 'جی جی کھاتہ بک', en: 'GG Khatabook', img: '../img/dg.webp', repo: 'pbtcodelabs-pbt/DG', hide: 1 },   /* HD#513 (مالک کا پکا حکم، 24 دسمبر 2026): گاہک کو کہیں نہیں؛ مالک کو صرف ARCHIVE میں */
   { id: 'DDL', ur: 'دودھ ڈائری', en: 'Doodh Diary', img: '../img/ddl.webp', repo: 'pbtcodelabs-pbt/DDL' },
   { id: 'Hifz-progress', ur: 'مدرسہ', en: 'Madrasa', img: '../img/hifz.webp', repo: 'pbtcodelabs-pbt/Hifz-progress' },
   { id: 'hafiz-musab-app', ur: 'حفظ پرو', en: 'Hifz Pro', img: '../img/hifzpro.webp', repo: 'pbtcodelabs-pbt/hafiz-musab-app' },
@@ -1616,12 +1616,10 @@ function zSecPanel() {
 function zSecMove(k, d) { const o = zSecOrder(), i = o.indexOf(k), j = i + d; if (i < 0 || j < 0 || j >= o.length) return; o.splice(i, 1); o.splice(j, 0, k); zSecSet(o); zipSheet(); }
 const ARC_KEY = 'pbthd_arch';
 const ARC_ICO = (s) => `<img class="arcI" src="img/archive.svg" width="${s}" height="${s}" alt="">`;   /* HD0412FR299 (مالک کا چنا): لکڑی کی دو دروازوں والی الماری */
-const ARC_DEF = ['AB', 'FFPOS', 'DG'];   /* HD0412FR299 (مالک کا حکم): آڑھت بک + FFPOS (کوئی گاہک نہیں) — پہلی بار خود ARCHIVE میں */
+const ARC_DEF = ['AB', 'FFPOS'];   /* HD0412FR299 (مالک کا حکم): آڑھت بک + FFPOS (کوئی گاہک نہیں) — پہلی بار خود ARCHIVE میں */
 function arcList() {
   let o = { ids: ARC_DEF.slice(), at: 0 }; try { const v = JSON.parse(localStorage.getItem(ARC_KEY) || 'null'); if (v && Array.isArray(v.ids)) o = v; } catch (e) {}
   try { const c = CFG && CFG.archApps; if (c && Array.isArray(c.ids) && (+c.at || 0) > (+o.at || 0)) { o = c; localStorage.setItem(ARC_KEY, JSON.stringify(o)); } } catch (e) {}
-  /* HD#513 (مالک کا حکم): DG بھی ایک بار خود ARCHIVE میں — مالک واپس نکالیں تو دوبارہ نہیں ڈالتا */
-  try { if (CFG && CFG.archApps && Store.isOwner() && !localStorage.getItem('pbthd_arcadd513') && !CFG.arcAdd513) { localStorage.setItem('pbthd_arcadd513', '1'); if (!o.ids.includes('DG')) o = { ids: o.ids.concat('DG'), at: Date.now() }; localStorage.setItem(ARC_KEY, JSON.stringify(o)); if (Store.setCfg) { CFG.archApps = o; CFG.arcAdd513 = 1; Store.setCfg({ archApps: o, arcAdd513: 1 }).catch(() => {}); } } } catch (e) {}
   return o.ids.filter(id => id !== 'HD' && !OFF_APPS.includes(id));
 }
 window.hdArchived = () => arcList();   /* aioid.js بھی — الماری والی ایپ Activate کی قطار میں نہیں */
@@ -1760,7 +1758,7 @@ const APKS = {
   MCS: { play: APK_P('com.pbtcodelabs.mycityshines') },
   'PBT-Portal': { apk: APK_GH('apk-mcsagent', 'MCSAgent'), web: APK_W('agent') },   /* HD2711FR201: MCS Agent کی بھی باقی ایپس جیسی APK / Share / Copy / Web قطار */
   PalmEarn: { apk: APK_GH('apk-palmearn', 'PalmEarn'), web: APK_W('palmearn') },   /* HD2711FR201: PalmEarn کی بھی باقی ایپس جیسی APK / Share / Copy / Web قطار */
-  DG: { play: APK_P('com.pbtcodelabs.ggkhatabook'), web: 'https://pbt-ggkhata.pages.dev/' },   /* HD#488 (مالک: «GG Khatabook میں Play بٹن ہی نہیں») — Play بٹن (playHub: AAB ٹیسٹنگ / Production، اسٹور پیج)، ویب لنک نیا گھر (GG#059) */'hafiz-musab-app': { play: APK_P('io.github.pbtcodelabs_pbt.twa'), web: APK_W('hafiz-musab-app') },   /* HD#408 (مالک کا حکم): حفظ پرو پلے اسٹور پر — Play بٹن (playHub) */ 'Stylish-listing-': { web: APK_W('Stylish-listing-') },
+  'hafiz-musab-app': { play: APK_P('io.github.pbtcodelabs_pbt.twa'), web: APK_W('hafiz-musab-app') },   /* HD#408 (مالک کا حکم): حفظ پرو پلے اسٹور پر — Play بٹن (playHub) */ 'Stylish-listing-': { web: APK_W('Stylish-listing-') },
   MT: { web: APK_W('MT') }, HD: { web: 'https://pbtcodelabs-pbt.github.io/help/' }
 };
 /* HD0412FR303 (مالک کا حکم): ڈاؤن لوڈ / اپلوڈ کے بٹن بھی جدید SVG آئیکن — ایموجی نہیں */
@@ -2214,7 +2212,7 @@ async function playRepReply(rid) {
 /* HD0212WE259 (مالک کا حکم، PBT-PLAN کام 12): نئی AAB سیدھا Google Play پر — GitHub Release کی تازہ AAB → AIO worker `/playrel` (صرف مالک کا لاگ اِن)؛
    «🔍 اجازت جانچیں» کچھ نہیں بدلتا؛ «🚀 Production پر بھیجیں» دو تصدیقوں کے بعد۔ Play Console میں سروس اکاؤنٹ کو ریلیز کی اجازت ایک بار مالک دیں۔ */
 /* HD0212WE266: نئی پلے اسٹور ایپ آئے تو یہاں ایک لائن (ایپ کا id: پیکج) — «🚀 Play پر بھیجیں» اور «🖼️ اسٹور پیج» دونوں خود */
-const PLAY_PKG = { MCS: 'com.pbtcodelabs.mycityshines', AIO: 'com.pbtcodelabs.aiopos', FFPOS: 'com.pbtcodelabs.ffpos', DG: 'com.pbtcodelabs.ggkhatabook', 'hafiz-musab-app': 'io.github.pbtcodelabs_pbt.twa' };
+const PLAY_PKG = { MCS: 'com.pbtcodelabs.mycityshines', AIO: 'com.pbtcodelabs.aiopos', FFPOS: 'com.pbtcodelabs.ffpos', 'hafiz-musab-app': 'io.github.pbtcodelabs_pbt.twa' };
 const PLAY_API = 'https://aio-pos-verify.pbtcodelabs.workers.dev/playrel';
 let PLAYR = null;
 async function playCall(body) {
@@ -2254,7 +2252,7 @@ async function playRelOpen(id) {
     <button class="bigBtn" style="background:#16a34a" data-act="playGo">🚀 Production پر بھیجیں</button>
     <button class="bigBtn" style="background:#7c3aed" data-act="playTr">🧪 ٹیسٹنگ پر بھیجیں (Internal / Closed)</button>` : ''}`;
 }
-/* HD#487 (مالک کا حکم، 21 دسمبر 2026 — «AAB ہیلپ ڈیسک سے ہی ڈالیں»): ابھی لائیو نہ ہوئی ایپ (جیسے GG Khatabook) کی نئی AAB ٹیسٹنگ ٹریک پر —
+/* HD#487 (مالک کا حکم، 21 دسمبر 2026 — «AAB ہیلپ ڈیسک سے ہی ڈالیں»): ابھی لائیو نہ ہوئی ایپ کی نئی AAB ٹیسٹنگ ٹریک پر —
    پہلے گوگل سے سب ٹریک (اور ان پر لگے ورژن) پوچھیں، پھر جس ٹریک پر بھیجنا ہو اسی کا بٹن (Production یہاں نہیں) */
 async function playTracks() {
   const out = document.getElementById('plyR'); if (!PLAYR || !out) return;
@@ -3825,7 +3823,7 @@ const boxHead = i => { const b = boxInfo(i); return `⚠️ ${b.who} کے ${b.ap
 const boxLine = i => { const b = boxInfo(i); return `📦 ڈبہ «${b.label}» ${b.pct}% بھر گیا (${b.kb}KB / 1024KB)`; };
 /* 🛰️ HD#381 (مالک کا حکم، 13 دسمبر 2026 — AWC = AUTOMATIC WARNING AND COUNTERMEASURES SYSTEM (مالک کا منظور شدہ پورا نام، HD#383 — حروف A-W-A-C-S پورے)، «پہلے سے خبر»): نگرانی والی ایپس (widget.js کا WATCH +
    ایپ کے اپنے BILL-BLOCK / DATA-CHECK / BOX) کی ہر خودکار خبر الگ ٹیب «🛰️ AWC» میں — عام مسائل میں نہیں؛ اوپر چلتی پٹی؛ گٹھڑی پہلے کی طرح خود۔ */
-const AW_APPS = ['FM', 'SM', 'AIO','MCS', 'DG', 'DDL', 'Hifz-progress', 'hafiz-musab-app', 'MA', 'MS', 'Stylish-listing-', 'MT', 'PBT-Portal', 'PalmEarn'];   /* HD#400: باقی سب ایپس (widget.js WATCH + AIO ورکر HDAW_APPS بھی) */
+const AW_APPS = ['FM', 'SM', 'AIO', 'MCS', 'DDL', 'Hifz-progress', 'hafiz-musab-app', 'MA', 'MS', 'Stylish-listing-', 'MT', 'PBT-Portal', 'PalmEarn'];   /* HD#400: باقی سب ایپس (widget.js WATCH + AIO ورکر HDAW_APPS بھی) */
 function awKind(i) {
   const t = String(i.text || '');
   if (isBox(i)) return ['📦', E_() ? 'Box filling' : 'ڈبہ بھر رہا'];
@@ -5046,7 +5044,7 @@ const fcSafe = s => String(s || '').replace(/[\\/:*?"<>|#%{}^~\[\]`]+/g, ' ').re
    مثال: MCS2711FR0506AM(3) — سال نہیں لکھتے؛ مسئلہ نمبر نام میں نہیں (مالک کا حکم)؛ بریکٹ میں اس زپ کے کل مسئلے */
 const fcCode = a => { const id = String(a && a.id || ''); return id === 'AIO' ? 'AIOPOS' : (id.replace(/[^A-Za-z0-9]+/g, '').toUpperCase() || 'APP'); };   /* ریپو کا مختصر نام: AIOPOS / SM / FM / MCS … */
 /* HD2711FR210 (مالک کا حکم): زپ کے نام کے شروع میں ہر ایپ کا اپنا رنگ دار نشان — فائل مینجر میں زپ کا آئیکن بدلنا ممکن نہیں، اس لیے نام میں ایموجی؛ کئی ایپس ہوں تو سب کے نشان ساتھ */
-const GTR_ICON = { AIOPOS: '🔵', FFPOS: '🟠', SM: '🟢', FM: '🔴', AB: '🟤', DG: '🟡', DDL: '⚪', HIFZPROGRESS: '🟣', HAFIZMUSABAPP: '🟪', MA: '🟫', MS: '🟥', STYLISHLISTING: '🟨', MT: '🟧', MCS: '🟩', PBTPORTAL: '🔷', PALMEARN: '🔶', HD: '🔺', OTHER: '⬜' };
+const GTR_ICON = { AIOPOS: '🔵', FFPOS: '🟠', SM: '🟢', FM: '🔴', AB: '🟤', DDL: '⚪', HIFZPROGRESS: '🟣', HAFIZMUSABAPP: '🟪', MA: '🟫', MS: '🟥', STYLISHLISTING: '🟨', MT: '🟧', MCS: '🟩', PBTPORTAL: '🔷', PALMEARN: '🔶', HD: '🔺', OTHER: '⬜' };
 const gtrIcons = code => String(code || '').split('-').filter(Boolean).map(c => GTR_ICON[c] || '🔻').join('');
 function gtrTag(n, code) {   /* HD0212WE264 (#523، مالک کا حکم، پکا): گٹھڑی کا عنوان = GTR + ریپو کا نام (کئی ہوں تو - سے جڑے) + (مسائل کی تعداد) + وقت 12 گھنٹے HHMM + AM/PM — مثال GTRMCS(3)0705AM۔ یہ عنوان صرف نام ہے، ورژن نمبر نہیں؛ ورژن ہمیشہ ایپ کی زپ کے اندر (sw.js / app.js / index.html) سے پڑھا جاتا ہے */
   const d = new Date(), p2 = x => String(x).padStart(2, '0'), h = d.getHours() % 12 || 12, ap = d.getHours() < 12 ? 'AM' : 'PM';

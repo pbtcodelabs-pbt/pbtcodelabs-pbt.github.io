@@ -194,15 +194,14 @@
   function vNewest(L) { return newest(L.map(function (v) { return { id: v.id, link: v.file, v: v }; })).map(function (x) { return x.v; }); }
   function day(t) { var d = new Date(t); return t ? d.getDate() + ' ' + MOU[d.getMonth()] + ' ' + d.getFullYear() : ''; }
   var MOU = ['جنوری', 'فروری', 'مارچ', 'اپریل', 'مئی', 'جون', 'جولائی', 'اگست', 'ستمبر', 'اکتوبر', 'نومبر', 'دسمبر'];
-  /* پلے اسٹور والی ایپس پہلے، پھر باقی — GG Khatabook (DG) ابھی ٹیسٹنگ میں ہے، لائیو ہو تو یہاں سے ہٹائیں */
-  var NOTLIVE = ['DG'];
-  function onPlay(id) { try { return !!(APKS[id] && APKS[id].play) && NOTLIVE.indexOf(id) < 0; } catch (e) { return false; } }
+  /* پلے اسٹور والی ایپس پہلے، پھر باقی */
+  function onPlay(id) { try { return !!(APKS[id] && APKS[id].play); } catch (e) { return false; } }
   function appGrp(ids) { return { p: ids.filter(onPlay), o: ids.filter(function (x) { return !onPlay(x); }) }; }
 
   /* ───── 🎬 ہیلپ ڈیسک کی اپنی ویڈیوز (VIDEOS، app.js) — مشہوری میں ایپ وار ───── */
   function hdVids() {
     var V = [], VA = {}, MAP = { MCS: 'MCS', AIO: 'AIO', MA: 'MA', MD: 'Hifz-progress', HP: 'hafiz-musab-app' }, out = [], ok = {};
-    ok.HD = 1; appList().forEach(function (a) { ok[a.id] = 1; });   /* HD#450: سبزی منڈی، کھاتہ بک، دودھ ڈائری… سب — ایپ کا اپنا id بھی چلے؛ FM / ARCHIVE نہیں */
+    ok.HD = 1; appList().forEach(function (a) { ok[a.id] = 1; });   /* HD#450: سبزی منڈی، دودھ ڈائری… سب — ایپ کا اپنا id بھی چلے؛ FM / ARCHIVE نہیں */
     try { [].concat((typeof PROMO_POSTERS !== 'undefined' && PROMO_POSTERS) || []).forEach(function (p) { if (p && p.file) V.push({ id: p.id, file: p.file, poster: p.file, ur: p.ur, en: p.en, share: p.share, app: p.app, link: p.link || '', _k: 'poster' }); }); } catch (e) {}
     try { V = ((typeof VIDEOS !== 'undefined' && VIDEOS) || []).concat(V); } catch (e) {}
     try { VA =(typeof VAPP !== 'undefined' && VAPP) || {}; } catch (e) {}
