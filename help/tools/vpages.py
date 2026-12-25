@@ -13,8 +13,8 @@ HD = ('Help Desk', B + 'help/', '#b45309')
 V = [  # id, فائل, تصویر, عنوان, ایپ
     ('sabzi-mandi', 'sabzi-mandi-ur.mp4', 'sabzi-mandi-ur.jpg', 'سبزی منڈی: پوری دکان کا حساب موبائل پر', SM),
     ('mcs-status', 'promo/MCS-Status-ur.mp4', 'mcs-status-ur.jpg', 'My City Shines: گاہک آپ کو ڈھونڈ رہے ہیں', MCS),
-    ('maktaba', 'maktaba-ur.mp4', 'maktaba-ur.jpg', 'میرا مکتبہ: پورا مکتبہ ایک ایپ میں', MA),
-    ('maktaba-st', 'maktaba-status-ur.mp4', 'maktaba-ur.jpg', 'میرا مکتبہ: پورا مکتبہ ایک ایپ میں', MA),
+    ('maktaba', 'maktaba-ur.mp4', 'maktaba-ur.jpg', 'میرا مکتبہ: آپ کا پورا کتب خانہ موبائل پر', MA),
+    ('maktaba-st', 'maktaba-status-ur.mp4', 'maktaba-status-ur.jpg', 'میرا مکتبہ: پورا مکتبہ ایک ایپ میں', MA),
     ('mcs-taaruf', 'mcs-taaruf-ur.mp4', 'mcs-taaruf-ur.jpg', 'My City Shines: آپ کا پورا شہر ایک ایپ میں', MCS),
     ('aio', 'aio-taaruf-ur.mp4', 'aio-taaruf-ur.jpg', 'AIO POS: دکان کا پورا حساب موبائل پر', AIO),
     ('madrasa', 'madrasa-ur.mp4', 'madrasa-ur.jpg', 'مدرسہ مینجمنٹ: پورے مدرسے کا ریکارڈ موبائل پر', MD),
