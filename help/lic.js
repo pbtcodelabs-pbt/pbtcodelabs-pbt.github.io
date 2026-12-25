@@ -255,7 +255,8 @@ ${list.map(x => { const s = status(x); return `<div class="lcItem"><div class="l
       try { msg = reg ? (left <= 3 && window.PBTRemind ? PBTRemind.content({ app: 'MCS', name: m.name, aio: sid, idn: 'MCS ID', st: st, mobile: wa }).text : '') : inviteMsg(m, left); } catch (e) {}
       const n = slSince('MCS|' + m.sid, since(m)).length;
       const tools = m.test ? '' : (mob ? `<a class="lcIc" href="tel:${esc(mob)}" title="${L('Call', 'کال')}">📞</a><a class="lcIc g" data-lg="MCS|${esc(m.sid)}" href="https://wa.me/${esc(wa)}${msg ? '?text=' + encodeURIComponent(msg) : ''}" target="_blank" rel="noopener" title="WhatsApp">💬${n ? '<small>' + n + '</small>' : ''}</a>` : '')
-        + (!reg || left <= 3 ? `<button class="lcIc g" data-mpost="${esc(sid)}" data-key="${esc(m.sid)}" data-nm="${esc(m.name || '')}" data-mob="${esc(wa)}" data-left="${reg ? 0 : left}"${reg ? ` data-reg="${left}" data-exp="${m.until}"` : ''} title="${L('Poster', 'پوسٹر')}">🖼️</button>` : '');
+        + (!reg || left <= 3 ? `<button class="lcIc g" data-mpost="${esc(sid)}" data-key="${esc(m.sid)}" data-nm="${esc(m.name || '')}" data-mob="${esc(wa)}" data-left="${reg ? 0 : left}"${reg ? ` data-reg="${left}" data-exp="${m.until}"` : ''} title="${L('Poster', 'پوسٹر')}">🖼️</button>` : '')
+        + (mob && window.PBTAtt && PBTAtt.can('MCS') ? `<button class="lcIc g" data-matt="${esc(m.sid)}" title="${L('Send video / poster', 'ویڈیو / پوسٹر / میسج بھیجیں')}">📎</button>` : '');
       const tag = reg ? (left <= 3 ? ['r', '⚠️ ' + left + L(' days', ' دن')] : ['u', '✅ ' + L('Registered', 'رجسٹرڈ')]) : m.test ? ['d', '🆕'] : left > 0 ? ['d', '🎁 ' + L('Trial ', 'ٹرائل ') + left + L(' days', ' دن')] : ['r', '⛔ ' + L('Trial over', 'ٹرائل ختم')];
       return `<div class="lcItem lcC${reg ? ' lcOn' : ''}" data-l="${m.test ? 'mtpick' : 'mpick'}" data-v="${esc(m.test ? m.k : m.sid)}" style="${m.test ? 'border-style:dashed;border-color:#f59e0b;background:#fffbeb;' : ''}${sel ? 'background:#ecfeff;' : ''}">`
         + (reg ? `<div class="lcRib">✅ ACTIVE · ${L('1 year registration', '1 سال رجسٹریشن')} · ${left} ${L('days left', 'دن باقی')}</div>` : '')
@@ -372,6 +373,11 @@ ${list.length > ASHOW ? `<button class="lcBtn" data-l="amore" style="width:100%;
       const D = pb.dataset, lf = +D.left || 0, exp = +D.exp || undefined, k = 'MCS|' + (D.key || D.mpost), a0 = SLOG[k] || [];
       if (a0.length && day0(a0[a0.length - 1]) === day0(Date.now()) && !confirm(L('A message was already sent to this person today. Send again?', 'اس بندے کو آج ہی پیغام بھیجا جا چکا ہے۔ کیا دوبارہ بھیجنا ہے؟'))) return;
       window.PBTRemind.open({ app: 'MCS', name: D.nm, aio: D.mpost, idn: 'MCS ID', st: D.reg ? { k: 'act', left: +D.reg, exp } : lf > 0 ? { k: 'trial', left: lf, exp } : { k: 'tend', exp }, welcome: !!D.wel, mobile: D.mob, onSend: t => armSent(k, D.mob, t) }); return; } }
+    /* 📎 HD#531 (#937): ویڈیو / پوسٹر / میسج — باقی ایپس جیسا */
+    { const mb = ev.target.closest('[data-matt]'); if (mb && window.PBTAtt) { const m = MLIST.find(z => z.sid === mb.dataset.matt && !z.test); if (!m) return;
+      const end = (m.at || 0) + 7 * 864e5, lf = Math.ceil((end - Date.now()) / 864e5), reg = m.until > Date.now(); let msg = '';
+      try { msg = PBTRemind.content({ app: 'MCS', name: m.name, aio: String(m.sid).replace(/-/g, ''), idn: 'MCS ID', st: reg ? { k: 'act', left: 0, exp: m.until } : lf > 0 ? { k: 'trial', left: lf, exp: end } : { k: 'tend', exp: end }, welcome: reg || lf > 0 }).text; } catch (e) {}
+      window.PBTAtt.open({ app: 'MCS', name: m.name, mobile: m.mob, msg, onSend: t => armSent('MCS|' + m.sid, String(m.mob || '').replace(/\D/g, ''), t) }); return; } }
     if (ev.target.closest('.lcCw')) return;   /* HD2111SA148: کال / پیغام کے بٹن — فہرست کی تفصیل نہ کھلے، بس لنک چلے */
     const t = ev.target.closest('[data-l]'); if (!t) return;
     const a = t.dataset.l, v = t.dataset.v, id = t.dataset.id;
