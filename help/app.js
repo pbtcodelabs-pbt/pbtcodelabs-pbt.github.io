@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO&v=AIO318&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#542';
+const APP_VERSION = 'HD#543';
 /* HD#535 (مالک کا پکا حکم، 25 دسمبر 2026): بند ایپس — نظام میں کہیں نظر نہیں آتیں؛ بند ایپ کے اندر سے کھلا ہیلپ ڈیسک AIO POS بن کر چلتا ہے (offClean) */
 const OFF_APPS = ['AIO-POS-DIRECT', 'urdu-fonts-studio', 'DG'];
 const offClean = l => Store.isOwner() ? l.filter(x => !x || !OFF_APPS.includes(x.app)) : l.map(x => x && OFF_APPS.includes(x.app) ?Object.assign({}, x, { app: 'AIO' }) : x);
@@ -18,7 +18,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🪪 شناختی کارڈ: صاف بلیک اینڈ وائٹ کا بٹن، فرنٹ اور بیک کی ایک کاپی واٹس ایپ پر (PDF یا تصویر)، اور پرنٹ کی سیٹنگ فائل کے اندر ہی۔';
+const UPDATE_NOTE = '🪪 شناختی کارڈ: 1 یا 8 کاپیوں کا بٹن سامنے، لکھائی اور رنگ گہرا کرنے کا بٹن تاکہ پرنٹ مدھم نہ ہو، اور کراپ کے کونے کارڈ جیسے گول، خود بخود۔';
+const UPDATE_NOTE_542 = '🪪 شناختی کارڈ: صاف بلیک اینڈ وائٹ کا بٹن، فرنٹ اور بیک کی ایک کاپی واٹس ایپ پر (PDF یا تصویر)، اور پرنٹ کی سیٹنگ فائل کے اندر ہی۔';   /* HD#542 */
 const UPDATE_NOTE_541 = '🌆 My City Shines کی نئی تعارفی ویڈیو (55 سیکنڈ، آج کی اسکرینیں) ویڈیوز میں، Promo میں، اور پیکجز کے صفحے پر ہر بندے کے 📎 میں بھی۔';   /* HD#541 */
 const UPDATE_NOTE_540 = '📝 Play ریویو کا جواب: خانے پر ٹچ کریں تو 20 تیار جوابات (انگلش / اردو) سامنے، ہر ایک پر لکھا ہے کتنے دن پہلے اور کس کو بھیجا تھا۔';   /* HD#540 */
 const UPDATE_NOTE_539 = '🛒 AIO POS کی نئی تعارفی ویڈیو (56 سیکنڈ، آج کی اسکرینیں) Promo میں، اور پیکجز کے صفحے پر ہر دکان کے 📎 میں بھی۔';   /* HD#539 */
