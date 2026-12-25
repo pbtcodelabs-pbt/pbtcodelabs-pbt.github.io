@@ -16,7 +16,7 @@
   window.PBT_TAB_ARC = k => { try { const m = { MD: 'Hifz-progress', FF: 'FFPOS' }; return !!(window.hdArchived && window.hdArchived().includes(m[k] || k)); } catch (e) { return false; } };   /* HD0412FR297: My City Shines والی سکرین بھی یہی آئیکن قطار دکھائے */
   const IDN = () => APP === 'SM' ? 'SM ID' : APP === 'MD' ? 'MD ID' : APP === 'FM' ? 'FM ID' : APP === 'MA' ? 'MA ID' : APP === 'FF' ? 'FF ID' : 'AIO ID';
   const PNM = () => APP === 'FF' ? 'FFPOS' : 'AIO POS';   /* HD0212WE279: پلے اسٹور ایپس کا نام پیغاموں میں */
-  let SFIND = null, RC = null, REFL = null, REFALL = false;   /* 🤝 HD#481: مدرسہ ریفرل کی فہرست (سرور mdreflist) */   /* HD2411TU173: دکان کی بحالی (SM) */
+  let SFIND = null, RC = null, REFL = null;   /* 🤝 HD#481: مدرسہ ریفرل کی فہرست (سرور mdreflist) */   /* HD2411TU173: دکان کی بحالی (SM) */
   let APP = 'AIO', AIDS = [], ENTS = [], PK = [], PRICE = {}, AQ = '', SHOW = 40, SEL = null, APK = '', SHOWPK = false, BUSY = false, MSG = '', OK = true, RES = null, SHARE = '', GRP = {}, FIL = 'act', FILAUTO = true, ST = {}, DROPON = false, ORD = 'new';   /* HD2611TH193 (مالک کا حکم): کھلتے ہی ڈیفالٹ «✅ پیکج» — جو چل رہے ہیں، کم دن والے سب سے اوپر */
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const p2 = n => String(n).padStart(2, '0');
@@ -238,39 +238,22 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
      دن خود جڑتے ہیں (پہلا پیکج لگتے ہی سرور: بلانے والے کو ہر پیکج پر ایک مہینہ، نئے کو کچھ نہیں؛ کوئی حد نہیں — MD#262) — یہاں مالک کا کوئی بٹن ضروری نہیں */
   /* HD#517 (مالک کا حکم، 24 دسمبر 2026): یہی دعوت / ریفرل میرا مکتبہ (MA) پر بھی — الفاظ ایپ کے حساب سے */
   const REFAPP = () => APP === 'MD' || APP === 'MA' || APP === 'SM';   /* HD#526: سبزی منڈی بھی */
-  const RFT = () => APP === 'MA' ? { one: 'بندے', app: 'میرا مکتبہ', pos: 'میرا مکتبہ', use: '«میرا مکتبہ»', who: 'گاہک ہوم پر «ایپ شیئر کریں» یا «دعوتی میسج بنائیں» سے اپنا کوڈ بھیجیں گے', more: 'مزید دوستوں کو دعوت دیں — ہر دوست پر ایک مہینہ مفت' }
-    : APP === 'SM' ? { one: 'دکاندار', app: 'سبزی منڈی', pos: 'سبزی منڈی سافٹ ویئر', use: '«سبزی منڈی»', who: 'گاہک ہوم پر «دوستوں کو دعوت دیں» سے اپنا کوڈ بھیجیں گے', more: 'مزید دوستوں کو دعوت دیں — ہر دوست پر ایک مہینہ مفت' }
-    : { one: 'مدرسے', app: 'مدرسہ', pos: 'مدرسہ مینجمنٹ ایپ', use: 'مدرسہ ایپ', who: 'قاری صاحبان ایپ کے «🤝 دعوت دیں» سے اپنا کوڈ بھیجیں گے', more: 'مزید مدرسوں کو دعوت دیں — ہر مدرسے پر ایک مہینہ مفت' };
+  const RFT = () => APP === 'MA' ? { app: 'میرا مکتبہ', pos: 'میرا مکتبہ', use: '«میرا مکتبہ»', more: 'مزید دوستوں کو دعوت دیں — ہر دوست پر ایک مہینہ مفت' }
+    : APP === 'SM' ? { app: 'سبزی منڈی', pos: 'سبزی منڈی سافٹ ویئر', use: '«سبزی منڈی»', more: 'مزید دوستوں کو دعوت دیں — ہر دوست پر ایک مہینہ مفت' }
+    : { app: 'مدرسہ', pos: 'مدرسہ مینجمنٹ ایپ', use: 'مدرسہ ایپ', more: 'مزید مدرسوں کو دعوت دیں — ہر مدرسے پر ایک مہینہ مفت' };
   const REF_WHY = { self: 'اپنی ID / اپنا فون / اپنا نمبر', old_mobile: 'اسی موبائل نمبر پر پہلے بھی ID رہی', no_ref: 'بلانے والی ID نہیں ملی', no_sub: 'بلانے والے نے ابھی تک کوئی پیکج نہیں لیا' };
-  const refSeenAt = () => { try { return +localStorage.getItem('pbthd_refseen') || 0; } catch (e) { return 0; } };
   function refTag(x) {
     if (x.st === 'ok') return '<span class="aTag g">✅ +' + (x.days || 0) + ' دن' + (x.nd ? ' · نئے کو +' + x.nd : '') + '</span>';
     if (x.st === 'block') return '<span class="aTag d" title="' + esc(REF_WHY[x.why] || x.why || '') + '">⛔ روکا: ' + esc(REF_WHY[x.why] || x.why || '') + '</span>';
     if (x.st === 'undo') return '<span class="aTag d">↩️ واپس لیا</span>';
     return '<span class="aTag" style="background:#fef3c7;color:#92400e">⏳ پیکج کا انتظار</span>';
   }
-  function refHTML() {
-    if (!REFAPP() || !REFL) return '';
-    const ok = REFL.filter(x => x.st === 'ok'), seen = refSeenAt(), L = REFALL ? REFL : REFL.slice(0, 5);
-    const days = ok.reduce((t, x) => t + (x.days || 0), 0);
-    return '<div class="aBox" style="border:3px solid #d4af37;background:#fffbeb"><div class="aRow" style="justify-content:space-between"><b style="font-size:17px;color:#78350f">🤝 دعوت / ریفرل (' + REFL.length + ')</b>'
-      + '<span class="aSub">✅ ' + ok.length + ' · ' + days + ' دن دیے</span></div>'
-      + '<div class="aSub">نئے ' + RFT().one + ' کا پہلا پیکج لگتے ہی دن خود جڑ جاتے ہیں (بلانے والے ممبر کو ہر دوست کے پہلے پیکج پر ایک مہینہ؛ کوئی حد نہیں؛ صرف سائن اپ پر کسی کو کچھ نہیں)۔ دھوکہ لگے تو «↩️ واپس»۔</div>'
-      + (REFL.length ? L.map(x => { const nw = x.st === 'ok' && (x.okAt || 0) > seen;
-        return '<div style="margin-top:8px;padding:8px;border:1px solid ' + (nw ? '#16a34a' : '#fcd34d') + ';border-radius:12px;background:#fff">'
-          + '<div class="aRow" style="flex-wrap:nowrap;gap:6px"><b dir="ltr" style="color:#0369a1;font:900 15px Arial,sans-serif">' + esc(x.id) + '</b><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (nw ? '🆕 ' : '') + esc(x.newName || '—') + '</b>' + refTag(x) + '</div>'
-          + '<div class="aSub" style="color:#0f172a">🤝 دعوت: <b dir="ltr">' + esc(x.ref) + '</b> ' + esc(x.refName || '') + (x.refMob ? ' · 📱 <span dir="ltr">' + esc(aPh(x.refMob)) + '</span>' : '') + '</div>'
-          + '<div class="aSub">📝 کوڈ لکھا: ' + dmy(x.at) + (x.okAt ? ' · ✅ پہلا پیکج: ' + (x.pkg ? esc(x.pkg) + ' · ' : '') + dmy(x.okAt) + ' ' + hm(x.okAt) : '') + (x.refExp ? ' · 📅 بلانے والے کی نئی تاریخ: ' + dmy(x.refExp) : '') + (x.undoAt ? ' · ↩️ ' + dmy(x.undoAt) : '') + '</div>'
-          + (x.st === 'ok' ? '<div class="aRow" style="margin-top:6px"><button class="aBtn grn" data-a="refpost" data-v="' + esc(x.id) + '" style="flex:2">🖼️ پوسٹر + واٹس ایپ</button><button class="aBtn" data-a="refundo" data-v="' + esc(x.id) + '" style="flex:1;border-color:#dc2626;color:#b91c1c">↩️ واپس</button></div>' : '')
-          + '</div>'; }).join('')
-        + (REFL.length > 5 ? '<button class="aBtn" data-a="refall" style="width:100%;margin-top:8px">' + (REFALL ? '▲ کم دکھائیں' : '▼ سب ' + REFL.length + ' دیکھیں') + '</button>' : '')
-        : '<div class="aSub" style="margin-top:6px">ابھی کوئی ریفرل نہیں — ' + RFT().who + '۔</div>')
-      + '</div>';
-  }
+  /* HD#546 (مالک کا پکا حکم، 25 دسمبر 2026): اوپر والا «🤝 دعوت / ریفرل» کا ڈبہ مکمل ختم، سب ایپس سے — دوبارہ نہ لگائیں۔ دعوت صرف بندے کے اپنے کارڈ کی ایک لائن میں (refBy)؛ پوسٹر اور واپسی ID کھولنے پر */
   /* 🤝 HD#502 (مالک کا حکم): ہر مدرسے کے کارڈ / درخواست / تفصیل پر — کس قاری صاحب کی دعوت سے آیا */
-  function refBy(id) {
+  function refBy(id, act) {
     const x = REFAPP() && (REFL || []).find(y => y.id === id); if (!x) return '';
-    return '<div class="aSub" style="color:#78350f;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:2px 8px;margin-top:4px">🤝 دعوت دی: <b>' + esc(x.refName || '—') + '</b> <b dir="ltr">' + esc(x.ref) + '</b> ' + refTag(x) + '</div>';
+    return '<div class="aSub" style="color:#78350f;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:2px 8px;margin-top:4px">🤝 دعوت دی: <b>' + esc(x.refName || '—') + '</b> <b dir="ltr">' + esc(x.ref) + '</b> ' + refTag(x)
+      + (act && x.st === 'ok' ? '<div class="aRow" style="margin:4px 0"><button class="aBtn" data-a="refpost" data-v="' + esc(x.id) + '">🖼️ دعوت دینے والے کو مبارکباد</button><button class="aBtn" data-a="refundo" data-v="' + esc(x.id) + '" style="color:#b91c1c">↩️ دن واپس لیں</button></div>' : '') + '</div>';
   }
   function refLine(ref) {
     if (!ref) return '';
@@ -735,7 +718,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     return '<div class="aBox" style="border:2px solid #0e7490">' + resHTML() +
       '<div style="font:900 15px/1.4 inherit">👤 ' + esc(w.name || '—') + ' <span class="aCode" style="font-size:14px;color:#0e7490">' + esc(w.aio) + '</span></div>' +
       '<div class="aSub" style="font-size:12px;color:#0f172a;direction:ltr;text-align:right">📱 ' + esc(aPh(w.mobile)) + (w.district ? ' · 📍 ' + esc(w.district) : '') + (w.gmail ? ' · ✉️ ' + esc(w.gmail) : '') + '</div>' +
-      refBy(w.aio) + capsHTML(w, own) + wantTag(w.want) + paidTag(w.want) +
+      refBy(w.aio, 1) + capsHTML(w, own) + wantTag(w.want) + paidTag(w.want) +
       '<div class="aSub">🗓️ بنی ' + dmy(w.made) + ' ' + hm(w.made) + (w.replacedBy ? ' · 🔁 ' + esc(w.replacedBy) : '') + '</div>' + hist + othHTML +
       (APP === 'SM' ? shopHTML(w) : '') + discHTML(w) +
       (APP === 'SM' && w.mobile ? '<div class="aBox" style="border:1px solid #fca5a5;background:#fef2f2"><b>🎁 مفت ٹرائل (موبائل <span dir="ltr">' + esc(w.mobile) + '</span>)</b><div class="aSub">ٹرائل اسی نمبر پر یاد ہے — دوبارہ انسٹال / نیا براؤزر کر کے نیا 7 دن نہیں ملتا۔ پیکج والے گاہک پر کوئی اثر نہیں۔</div>'
@@ -877,7 +860,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     const fq = document.activeElement && document.activeElement.id === 'aiQ' ? document.activeElement : null, fs = fq ? fq.selectionStart : 0;
     o.innerHTML = '<div class="aStk"><div class="aTop"><b>✅ ' + IDN() + ' — پیکج ایکٹیو کریں</b><button class="aX" data-a="aref" ' + (BUSY ? 'disabled' : '') + ' aria-label="تازہ کریں">🔄</button><button class="aX" data-a="close">✕</button></div>' + searchRow() + '</div>' +
       '<div class="aBox" style="padding:8px"><div class="aTabs">' + TABS.filter(([k]) => k === APP || !window.PBT_TAB_ARC(k)).map(([k, t]) => { const ic = window.PBTRemind && PBTRemind.icon && PBTRemind.icon(k); return '<button class="' + (APP === k ? 'on' : '') + '" data-a="tab" data-v="' + k + '" title="' + esc(t) + '">' + (ic ? '<img src="' + esc(ic) + '" alt="" loading="lazy">' : '') + '<span>' + t + '</span></button>'; }).join('') + '</div></div>' +
-      (MSG ? '<div class="aMsg ' + (OK ? 'ok' : 'bad') + '">' + esc(MSG) + '</div>' : '') + (!SEL ? rqHTML() + refHTML() : '') + (APP === 'SM' && !SEL ? '<div class="aBox" style="border:2px solid #b45309"><button class="aBtn" data-a="rpaste" style="width:100%;border-color:#b45309;color:#92400e">🛟 دکان بحال کریں — دکان کا پیغام (موبائل + کوڈ) پیسٹ کریں</button>' + rcHTML() + '</div>' : '') + detailHTML() +
+      (MSG ? '<div class="aMsg ' + (OK ? 'ok' : 'bad') + '">' + esc(MSG) + '</div>' : '') + (!SEL ? rqHTML() : '') + (APP === 'SM' && !SEL ? '<div class="aBox" style="border:2px solid #b45309"><button class="aBtn" data-a="rpaste" style="width:100%;border-color:#b45309;color:#92400e">🛟 دکان بحال کریں — دکان کا پیغام (موبائل + کوڈ) پیسٹ کریں</button>' + rcHTML() + '</div>' : '') + detailHTML() +
       '<div class="aBox">' + filHTML() +
       '<div id="aiList">' + listHTML() + '</div></div>' +
       (APP === 'MD' || APP === 'FM' || APP === 'MA' || APP === 'FF' ? '' : '<div class="aBox"><button class="aBtn" data-a="oldscr" style="width:100%">🛠️ پیکج بنانا / بدلنا (پرانی سکرین)</button></div>');
@@ -936,8 +919,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       if (!/^03\d{9}$/.test(mob) || code.length !== 8) { say('⚠️ پیغام میں موبائل (03…) اور 8 حروف کا کوڈ (مثلاً R4S7-RM97) نہیں ملا', false); return; }
       RC = { m: mob, c: code, shop: sh.trim(), owner: '', list: [] }; v = ''; a = 'rwait'; }
     if (a === 'wlr') { WL = null; draw(); return; }
-    if (a === 'refall') { REFALL = !REFALL; try { localStorage.setItem('pbthd_refseen', String(Date.now())); } catch (e) {} draw(); return; }   /* 🤝 HD#481 */
-    if (a === 'refpost') { const x = (REFL || []).find(y => y.id === v); if (x) { try { localStorage.setItem('pbthd_refseen', String(Math.max(refSeenAt(), x.okAt || 0))); } catch (e) {} refPostOpen(x); draw(); } return; }
+    if (a === 'refpost') { const x = (REFL || []).find(y => y.id === v); if (x) refPostOpen(x); return; }
     if (a === 'refundo') { const x = (REFL || []).find(y => y.id === v) || { id: v };
       guarded('↩️ ریفرل واپس لیں؟\n\n' + v + ' «' + (x.newName || '') + '» ← دعوت: ' + (x.ref || '') + ' «' + (x.refName || '') + '»\n\n• بلانے والے کی ID سے ' + (x.days || 0) + ' دن کم ہوں گے' + (x.nd ? '\n• نئے مدرسے کے ' + x.nd + ' تحفے والے دن بھی کم ہوں گے' : '') + '\n(اصل خریدا پیکج ویسا رہے گا)', async () => {
         const r = await call({ op: 'mdrefundo', nid: v }); if (!r || !r.ok) throw new Error((r && r.reason) || 'نہیں ہوا');
