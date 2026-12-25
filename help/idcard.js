@@ -1,10 +1,11 @@
 /* 🪪 HD#500 (مالک کا حکم، 22 دسمبر 2026): Promo ← کنٹیکٹس ← «شناختی کارڈ» — مالک اور گھر والوں کے کارڈ نام کے ساتھ صرف اسی فون میں (IndexedDB `pbthd_idcards`)۔
    🔒 تصویر کبھی سرور / فائربیس / ریپو / Promo کے بیک اپ میں نہیں جاتی — اپنا الگ بیک اپ بٹن ہے۔
    چار کونوں سے سیدھا کرنا ← اصل سائز 85.6 × 53.98 ملی میٹر ← A4: ورق کے دونوں طرف (8 / 4؛ پیچھے کالم الٹے تاکہ فرنٹ کے عین پیچھے بیک) یا ایک ہی طرف فرنٹ + بیک۔
+   ⚫ HD#542 (مالک کا حکم، 25 دسمبر 2026): صاف بلیک اینڈ وائٹ (`mono`، خود چنا ہوا) / رنگین؛ «ایک کاپی» = فرنٹ + بیک ایک صفحے پر (`one`)؛ پرنٹ کی سیٹنگ PDF کے اندر (`pref`)۔
    PBTId.open(host, {toast, mm}) ، PBTId.up() = ایک قدم واپس */
 (function () {
   'use strict';
-  var CW = 85.6, CH = 53.98, GAP = 6, PW = 210, PH = 297, IW = 1712, IH = 1080, OFK = 'pbthd_idc_off';
+  var CW = 85.6, CH = 53.98, GAP = 6, PW = 210, PH = 297, IW = 1712, IH = 1080, OFK = 'pbthd_idc_off', BWK = 'pbthd_idc_bw';
   var el = null, opt = {}, V = 'list', C = [], E = null, X = null, P = null, urls = [], busy = false;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function $(s) { return el ? el.querySelector(s) : null; }
@@ -45,12 +46,44 @@
     }
     cx.putImageData(I, 0, 0); return out;
   }
+  /* ⚫ صاف بلیک اینڈ وائٹ: رنگین نقش و نگار اور سایہ سفید کی طرف، تحریر گہری، چہرے کے درمیانی رنگ باقی */
+  var monoC = new WeakMap();
+  function isBw() { try { return localStorage.getItem(BWK) !== '0'; } catch (e) { return true; } }
+  function mono(bl) { if (!monoC.has(bl)) { var p = pic(bl).then(monoDo); monoC.set(bl, p); p.catch(function () { monoC.delete(bl); }); } return monoC.get(bl); }
+  function monoDo(im) {
+    var c = canvas(IW, IH), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, IW, IH);
+    var I = x.getImageData(0, 0, IW, IH), D = I.data, n = IW * IH, g = new Float32Array(n), i, j, k, u, v;
+    for (i = 0, j = 0; i < n; i++, j += 4) g[i] = Math.max(D[j], D[j + 1], D[j + 2]) * .5 + (D[j] * .299 + D[j + 1] * .587 + D[j + 2] * .114) * .5;
+    /* ہر حصے کا اپنا کاغذ کتنا روشن ہے: آس پاس کا 85واں فیصد، پھر چہرے والا خانہ (24 ملی میٹر سے چھوٹا) اپنے گرد کے کاغذ جتنا مانا جاتا ہے تاکہ چہرہ سفید نہ پڑے */
+    var S = 20, gw = Math.ceil(IW / S), gh = Math.ceil(IH / S), R = 2, N = new Float32Array(gw * gh), bg = canvas(gw, gh), bx = bg.getContext('2d'), G = bx.createImageData(gw, gh);
+    var H = []; for (i = 0; i < gw * gh; i++) H.push(new Uint16Array(64));
+    for (v = 0; v < IH; v += 2) for (u = 0; u < IW; u += 2) H[(v / S | 0) * gw + (u / S | 0)][g[v * IW + u] >> 2]++;
+    for (v = 0; v < gh; v++) for (u = 0; u < gw; u++) {
+      var h = new Uint32Array(64), t = 0, a, b2, s = 0;
+      for (a = Math.max(0, v - R); a <= Math.min(gh - 1, v + R); a++) for (b2 = Math.max(0, u - R); b2 <= Math.min(gw - 1, u + R); b2++) { var q = H[a * gw + b2]; for (k = 0; k < 64; k++) { h[k] += q[k]; t += q[k]; } }
+      k = 63; while (k > 0 && (s += h[k]) < t * .15) k--;
+      N[v * gw + u] = Math.max(120, k * 4 + 2);
+    }
+    function spread(A, w, h, st, ln, f) { var o = new Float32Array(A.length); for (var a = 0; a < h; a++) for (var b = 0; b < w; b++) { var m = A[a * ln + b * st]; for (var q = Math.max(0, b - 12); q <= Math.min(w - 1, b + 12); q++) m = f(m, A[a * ln + q * st]); o[a * ln + b * st] = m; } return o; }
+    [Math.max, Math.min].forEach(function (f) { N = spread(spread(N, gw, gh, 1, gw, f), gh, gw, gw, 1, f); });
+    for (i = 0; i < N.length; i++) { G.data[i * 4] = G.data[i * 4 + 1] = G.data[i * 4 + 2] = N[i]; G.data[i * 4 + 3] = 255; }
+    bx.putImageData(G, 0, 0); x.drawImage(bg, 0, 0, gw, gh, 0, 0, IW, IH);
+    var B = x.getImageData(0, 0, IW, IH).data; for (i = 0; i < n; i++) g[i] = Math.min(1, g[i] / B[i * 4]);
+    /* حروف کے کنارے تیز: 5×5 اوسط سے فرق */
+    var T = new Float32Array(n), y0, z;
+    for (v = 0; v < IH; v++) for (u = 0; u < IW; u++) { y0 = v * IW; z = 0; for (k = -2; k <= 2; k++) z += g[y0 + Math.max(0, Math.min(IW - 1, u + k))]; T[y0 + u] = z / 5; }
+    for (v = 0; v < IH; v++) for (u = 0; u < IW; u++) {
+      z = 0; for (k = -2; k <= 2; k++) z += T[Math.max(0, Math.min(IH - 1, v + k)) * IW + u];
+      i = v * IW + u; z = g[i] + (g[i] - z / 5) * .8; z = Math.pow(Math.max(0, Math.min(1, (z - .08) / .8)), 1.1); D[i * 4] = D[i * 4 + 1] = D[i * 4 + 2] = Math.round(255 * z);
+    }
+    x.putImageData(I, 0, 0); return c;
+  }
   /* ───── اسکرینیں ───── */
   function b(k, t, cls, v) { return '<button class="pmB ' + (cls || 'blue') + '" data-id="' + k + '"' + (v != null ? ' data-v="' + esc(v) + '"' : '') + '>' + t + '</button>'; }
   function row() { return '<div class="pmRow">' + Array.prototype.join.call(arguments, '') + '</div>'; }
   function draw() {
     if (!el) return; urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = [];
-    var t = { list: '🪪 شناختی کارڈ', edit: '🪪 کارڈ', crop: '✂️ کونے ملائیں', print: '🖨️ کارڈ پرنٹ' }[V], h = '';
+    var t = { list: '🪪 شناختی کارڈ', edit: '🪪 کارڈ', crop: '✂️ کونے ملائیں', print: P && P.m === 'one' ? '📤 ایک کاپی' : '🖨️ کارڈ پرنٹ' }[V], h = '';
     if (V === 'list') h = list(); else if (V === 'edit') h = edit(); else if (V === 'crop') h = cropH(); else h = printH();
     el.innerHTML = '<div style="flex:0 0 auto;display:flex;align-items:center;gap:8px;background:#1e3a8a;color:#fff;padding:6px 10px"><button class="pmB sm gry" data-id="up">→ واپس</button><b style="font-size:18px">' + t + '</b></div><div id="idB" style="flex:1 1 auto;min-height:0;overflow:auto;padding:8px;background:#f3f5fb">' + h + '</div>';
     if (V === 'crop') cropInit();
@@ -59,7 +92,7 @@
   /* مالک کا حکم: «حلوہ ملائی کی طرح آسان» — سامنے صرف ایک ایک بڑا بٹن، باقی سب «⋯ مزید» میں */
   function list() {
     return row(b('new', '➕ نیا کارڈ ڈالیں', 'blue')) +
-      (C.map(function (c) { return '<div class="pmCard"><b style="font-size:18px">' + esc(c.n) + '</b><div style="display:flex;gap:8px">' + thumb(c.f, 'فرنٹ') + thumb(c.b, 'بیک') + '</div>' + row(b('p1', '🖨️ پرنٹ نکالیں', 'grn', c.id)) + '<details><summary>⋯ مزید</summary>' + row(b('shr', '📤 تصویریں بھیجیں', 'gry', c.id), b('ed', '✏️ بدلیں', 'gry', c.id), b('rm', '🗑️ ہٹائیں', 'gry', c.id)) + '</details></div>'; }).join('') || '<div class="pmCard pmEmpty">ابھی کوئی کارڈ نہیں — اوپر نیلا بٹن دبائیں۔</div>') +
+      (C.map(function (c) { return '<div class="pmCard"><b style="font-size:18px">' + esc(c.n) + '</b><div data-id="one" data-v="' + esc(c.id) + '" style="display:flex;gap:8px;cursor:pointer">' + thumb(c.f, 'فرنٹ') + thumb(c.b, 'بیک') + '</div>' + row(b('one', '📤 ایک کاپی بھیجیں', 'grn', c.id), b('p1', '🖨️ 8 کارڈ پرنٹ', 'blue', c.id)) + '<details><summary>⋯ مزید</summary>' + row(b('ed', '✏️ بدلیں', 'gry', c.id), b('rm', '🗑️ ہٹائیں', 'gry', c.id)) + '</details></div>'; }).join('') || '<div class="pmCard pmEmpty">ابھی کوئی کارڈ نہیں — اوپر نیلا بٹن دبائیں۔</div>') +
       (C.length > 1 ? row(b('pall', '🖨️ سب کے کارڈ ایک ہی ورق پر', 'blue')) : '') +
       '<div class="pmM">🔒 کارڈ صرف اسی فون میں ہیں، انٹرنیٹ پر نہیں جاتے۔</div>' +
       '<details><summary>💾 بیک اپ (نیا فون لیں تو)</summary><div class="pmM">فون بدلنے یا ایپ کا ڈیٹا صاف ہونے پر کارڈ چلے جاتے ہیں، اس لیے فائل رکھ لیں۔ اس میں کارڈوں کی تصویریں ہیں — کسی اور کو نہ بھیجیں۔</div>' + row(C.length ? b('bk', '⬇️ بیک اپ فائل', 'gry') : '', '<label class="pmB gry" style="text-align:center;line-height:40px">⬆️ بیک اپ واپس<input type="file" data-f="rs" accept=".json,application/json" hidden></label>') + '</details>';
@@ -127,53 +160,62 @@
   }
   /* ───── پرنٹ ───── */
   function off() { try { var o = JSON.parse(localStorage.getItem(OFK)) || {}; return { x: +o.x || 0, y: +o.y || 0 }; } catch (e) { return { x: 0, y: 0 }; } }
-  function slots(m) { return m === 'side' || m === '4' ? 4 : 8; }
+  function slots(m) { return m === 'one' ? 1 : m === 'side' || m === '4' ? 4 : 8; }
   function chosen() { return C.filter(function (c) { return P.ids[c.id]; }); }
   function printH() {
-    var o = off(), dup = P.m !== 'side', L = chosen(), n = slots(P.m);
-    var more = '<details class="pmCard"' + (P.more ? ' open' : '') + '><summary data-id="mr">⚙️ مزید — تعداد، کس کس کا، ایک طرف پرنٹ</summary>' +
-      (C.length > 1 ? '<b>کس کس کا؟</b><div class="pmChips">' + C.map(function (c) { return '<button class="pmChip' + (P.ids[c.id] ? ' on' : '') + '" data-id="who" data-v="' + esc(c.id) + '">' + esc(c.n) + '</button>'; }).join('') + '</div>' : '') + (L.length > n ? '<div class="pmM">⚠️ ایک ورق پر صرف پہلے ' + n + ' لوگ آئیں گے</div>' : '') +
-      '<b>کتنے کارڈ؟</b>' + row(b('pm', '8 — دونوں طرف', P.m === '8' ? 'blue' : 'gry', '8'), b('pm', '4 — دونوں طرف', P.m === '4' ? 'blue' : 'gry', '4'), b('pm', '4 — ایک ہی طرف، فرنٹ کے ساتھ بیک', P.m === 'side' ? 'blue' : 'gry', 'side')) +
+    var o = off(), one = P.m === 'one', dup = P.m === '8' || P.m === '4', bw = isBw(), L = chosen(), n = slots(P.m);
+    var more = '<details class="pmCard"' + (P.more ? ' open' : '') + '><summary data-id="mr">' + (one ? '⚙️ مزید — کارڈ پر تحریر' : '⚙️ مزید — تعداد، کس کس کا، ایک طرف پرنٹ') + '</summary>' +
+      (one ? '' : (C.length > 1 ? '<b>کس کس کا؟</b><div class="pmChips">' + C.map(function (c) { return '<button class="pmChip' + (P.ids[c.id] ? ' on' : '') + '" data-id="who" data-v="' + esc(c.id) + '">' + esc(c.n) + '</button>'; }).join('') + '</div>' : '') + (L.length > n ? '<div class="pmM">⚠️ ایک ورق پر صرف پہلے ' + n + ' لوگ آئیں گے</div>' : '') +
+      '<b>کتنے کارڈ؟</b>' + row(b('pm', '8 — دونوں طرف', P.m === '8' ? 'blue' : 'gry', '8'), b('pm', '4 — دونوں طرف', P.m === '4' ? 'blue' : 'gry', '4'), b('pm', '4 — ایک ہی طرف، فرنٹ کے ساتھ بیک', P.m === 'side' ? 'blue' : 'gry', 'side'))) +
       '<b>کارڈ پر ہلکی تحریر (مرضی ہو تو)</b><input class="pmIn" id="idT" maxlength="60" placeholder="مثلاً: صرف سم کے لیے" value="' + esc(P.note) + '">' + row(b('note', 'لگائیں', 'gry')) +
       (dup ? '<b>بیک ذرا سرکی ہوئی چھپے تو</b><div class="pmM">دائیں ' + o.x + ' · نیچے ' + o.y + ' ملی میٹر</div>' + row(b('of', '→ دائیں', 'gry', 'x+'), b('of', '← بائیں', 'gry', 'x-'), b('of', '↑ اوپر', 'gry', 'y-'), b('of', '↓ نیچے', 'gry', 'y+')) : '') + '</details>';
-    return (!L.length ? '<div class="pmNote warn">نیچے «مزید» سے نام چنیں</div>' : busy || !P.r ? '<div class="pmNote">⏳ صفحہ بن رہا ہے…</div>' :
+    var tone = row(b('bw', (bw ? '✅ ' : '') + '⚫ بلیک اینڈ وائٹ', bw ? 'blue' : 'gry', '1'), b('bw', (bw ? '' : '✅ ') + '🎨 رنگین', bw ? 'gry' : 'blue', '0'));
+    return tone + (!L.length ? '<div class="pmNote warn">نیچے «مزید» سے نام چنیں</div>' : busy || !P.r ? '<div class="pmNote">⏳ صفحہ بن رہا ہے…</div>' :
+      one ? '<div class="pmCard"><b>✅ ' + esc(L[0].n) + '</b><img src="' + url(P.r.img) + '" alt="" style="display:block;width:100%;max-width:420px;margin:0 auto;border:1px solid #cbd5e1">' +
+        row(b('send', '📤 پرنٹ کے لیے بھیجیں (PDF)', 'grn'), b('simg', '🖼️ تصویر بھیجیں', 'blue')) + row(b('sv', '⬇️ فون میں محفوظ', 'gry')) + '<div class="pmM">پرنٹ نکلوانا ہو تو PDF بھیجیں، کارڈ اصل سائز میں چھپے گا۔</div></div>' :
       '<div class="pmCard"><b>✅ ' + n + ' کارڈ تیار</b>' + row(b('send', '📤 واٹس ایپ پر بھیجیں', 'grn'), b('sv', '⬇️ فون میں محفوظ', 'gry')) +
-      '<div class="pmNote warn">پرنٹ والے کو کہیں: «' + (dup ? 'ورق کے <b>دونوں طرف</b>، ' : '') + '<b>A4</b>، <b>اصل سائز</b>»<br><small dir="ltr">Actual size 100%' + (dup ? ' · Flip on long edge' : '') + '</small></div>' +
+      '<div class="pmNote warn">سیٹنگ فائل کے اندر لگی ہے، پھر بھی پرنٹ والے کو کہیں: «' + (dup ? 'ورق کے <b>دونوں طرف</b>، ' : '') + '<b>A4</b>، <b>اصل سائز</b>»<br><small dir="ltr">Actual size 100%' + (dup ? ' · Flip on long edge' : '') + '</small></div>' +
       P.r.pg.map(function (x, i) { return '<b>' + (dup ? (i ? 'پچھلی طرف' : 'اگلی طرف') : 'صفحہ') + '</b><div dir="ltr" style="overflow:auto;border:1px solid #cbd5e1;background:#fff"><img src="' + url(x) + '" alt="" style="display:block;' + (P.real ? 'max-width:none;width:' + Math.round(PW * (opt.mm ? opt.mm() : 6.3)) + 'px' : 'width:100%') + '"></div>'; }).join('') + row(b('real', P.real ? '📄 پورا صفحہ دیکھیں' : '📏 اصل سائز میں دیکھیں', 'gry', P.real ? '' : '1')) + '</div>') + more;
   }
-  function page(items, K, dx, dy, ticks, note) {
+  /* پرنٹ کی سیٹنگ فائل ہی میں: سائز نہ بدلے، کاغذ A4، ایک کاپی، دونوں طرف لمبے کنارے سے */
+  function pref(dup) { return '/ViewerPreferences << /PrintScaling /None /PickTrayByPDFSize true /NumCopies 1 /Duplex /' + (dup ? 'DuplexFlipLongEdge' : 'Simplex') + ' >> '; }
+  function page(items, K, dx, dy, ticks, note, bw) {
     var cv = canvas(PW * K, PH * K), x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.imageSmoothingQuality = 'high';
     items.forEach(function (it) {
       var X0 = (it.x + dx) * K, Y0 = (it.y + dy) * K, w = CW * K, h = CH * K, r = 3.18 * K;
       x.save(); x.beginPath(); x.roundRect(X0, Y0, w, h, r); x.clip(); x.drawImage(it.i, X0, Y0, w, h);
-      if (note) { x.translate(X0 + w / 2, Y0 + h / 2); x.rotate(-.42); x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = /[\u0600-\u06ff]/.test(note) ? 'rtl' : 'ltr'; var f = 6 * K; x.font = '700 ' + f + 'px Arial, sans-serif'; f = Math.min(f, f * w * .85 / x.measureText(note).width); x.font = '700 ' + f + 'px Arial, sans-serif'; x.fillStyle = 'rgba(190,20,20,.42)'; x.fillText(note, 0, 0); }
+      if (note) { x.translate(X0 + w / 2, Y0 + h / 2); x.rotate(-.42); x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = /[\u0600-\u06ff]/.test(note) ? 'rtl' : 'ltr'; var f = 6 * K; x.font = '700 ' + f + 'px Arial, sans-serif'; f = Math.min(f, f * w * .85 / x.measureText(note).width); x.font = '700 ' + f + 'px Arial, sans-serif'; x.fillStyle = bw ? 'rgba(0,0,0,.4)' : 'rgba(190,20,20,.42)'; x.fillText(note, 0, 0); }
       x.restore(); x.strokeStyle = '#9ca3af'; x.lineWidth = .12 * K; x.beginPath(); x.roundRect(X0, Y0, w, h, r); x.stroke();
       if (ticks) { x.strokeStyle = '#000'; x.beginPath(); [[X0, -1], [X0 + w, 1]].forEach(function (a) { [[Y0, -1], [Y0 + h, 1]].forEach(function (c) { x.moveTo(a[0] + a[1] * .7 * K, c[0]); x.lineTo(a[0] + a[1] * 2.4 * K, c[0]); x.moveTo(a[0], c[0] + c[1] * .7 * K); x.lineTo(a[0], c[0] + c[1] * 2.4 * K); }); }); x.stroke(); }
     });
     return cv;
   }
-  function pocket() { return new Promise(function (ok, no) { if (window.PBTPocket && window.PBTPocket.pdf) return ok(); var s = document.createElement('script'); s.src = 'pocket.js'; s.onload = ok; s.onerror = function () { s.remove(); no(new Error('انٹرنیٹ دیکھیں')); }; document.head.appendChild(s); }); }
+  function pocket() { return new Promise(function (ok, no) { if (window.PBTPocket && window.PBTPocket.pack) return ok(); var s = document.createElement('script'); s.src = 'pocket.js'; s.onload = ok; s.onerror = function () { s.remove(); no(new Error('انٹرنیٹ دیکھیں')); }; document.head.appendChild(s); }); }
   var job = 0;
   function build() {
-    var L = chosen(), me = ++job, pm = P, n = slots(P.m); P.r = null; if (!L.length) { busy = false; draw(); return; }
+    var L = chosen(), me = ++job, pm = P, bw = isBw(), get = bw ? mono : pic, one = P.m === 'one', n = slots(P.m); P.r = null; if (!L.length) { busy = false; draw(); return; }
     busy = true; draw(); L = L.slice(0, n);
-    pocket().then(function () { return Promise.all(L.map(function (c) { return Promise.all([pic(c.f), pic(c.b)]); })); }).then(async function (im) {
+    pocket().then(function () { return Promise.all(L.map(function (c) { return Promise.all([get(c.f), get(c.b)]); })); }).then(async function (im) {
       var x0 = (PW - 2 * CW - GAP) / 2, y0 = (PH - 4 * CH - 3 * GAP) / 2, at = function (r, c) { return { x: x0 + c * (CW + GAP), y: y0 + r * (CH + GAP) }; }, A = [], B = [], K = 400 / 25.4, o = off(), i, f, k;
       for (i = 0; i < n; i++) {
         k = im[Math.floor(i * im.length / n)];
-        if (pm.m === 'side') { f = at(i, 0); f.i = k[0]; A.push(f); f = at(i, 1); f.i = k[1]; A.push(f); }
+        if (one) { x0 = (PW - CW) / 2; A.push({ x: x0, y: 30, i: k[0] }, { x: x0, y: 30 + CH + GAP, i: k[1] }); }
+        else if (pm.m === 'side') { f = at(i, 0); f.i = k[0]; A.push(f); f = at(i, 1); f.i = k[1]; A.push(f); }
         else { f = at(i >> 1, i & 1); f.i = k[0]; A.push(f); f = at(i >> 1, 1 - (i & 1)); f.i = k[1]; B.push(f); }   // لمبے کنارے سے پلٹنے پر کالم الٹ جاتے ہیں
       }
-      var out = [], pg = [], sets = B.length ? [[A, 0, 0, true], [B, o.x, o.y, false]] : [[A, 0, 0, true]];
-      for (i = 0; i < sets.length; i++) { var s = sets[i], cv = page(s[0], K, s[1], s[2], s[3], pm.note); out.push(window.PBTPocket.jpg(cv)); pg.push(new Blob([out[i].d], { type: 'image/jpeg' })); cv.width = cv.height = 1; await new Promise(function (r) { setTimeout(r); }); }
-      if (me !== job || P !== pm) return; pm.r = { blob: window.PBTPocket.pdf(out), pg: pg };
+      var out = [], pg = [], sets = B.length ? [[A, 0, 0, true], [B, o.x, o.y, false]] : [[A, 0, 0, !one]], img = null;
+      for (i = 0; i < sets.length; i++) { var s = sets[i], cv = page(s[0], K, s[1], s[2], s[3], pm.note, bw);
+        if (one) { var m = 4, ic = canvas((CW + 2 * m) * K, (2 * CH + GAP + 2 * m) * K); ic.getContext('2d').drawImage(cv, -Math.round((x0 - m) * K), -Math.round((30 - m) * K)); img = await toBlob(ic, .93); ic.width = ic.height = 1; }
+        out.push(bw ? await window.PBTPocket.pack(cv) : window.PBTPocket.jpg(cv)); pg.push(await toBlob(cv, .9)); cv.width = cv.height = 1; await new Promise(function (r) { setTimeout(r); }); }
+      if (me !== job || P !== pm) return; pm.r = { blob: window.PBTPocket.pdf(out, pref(B.length)), pg: pg, img: img };
     }).catch(function (e) { if (me === job) toast('⚠️ صفحہ نہیں بنا — ' + (e && e.message || e)); }).then(function () { if (me !== job) return; busy = false; if (V === 'print') { var t = $('#idB').scrollTop; draw(); $('#idB').scrollTop = t; } });
   }
   function save(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000); toast('✅ محفوظ — Downloads میں'); }
   function share(files) { if (navigator.canShare && navigator.canShare({ files: files })) navigator.share({ files: files }).catch(function (e) { if (!e || e.name !== 'AbortError') files.forEach(function (f) { save(f, f.name); }); }); else files.forEach(function (f) { save(f, f.name); }); }
   function day() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function fname() { return (P.m === 'one' ? 'ID-Card-Copy-' : 'ID-Card-A4-') + day(); }
   function by(id) { return C.filter(function (c) { return c.id === id; })[0]; }
-  function goPrint(ids) { P = { ids: {}, m: '8', note: '', real: false, r: null }; ids.forEach(function (i) { P.ids[i] = 1; }); V = 'print'; build(); }
+  function goPrint(ids, m) { P = { ids: {}, m: m || '8', note: '', real: false, r: null }; ids.forEach(function (i) { P.ids[i] = 1; }); V = 'print'; build(); }
   function b64(bl) { return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; r.readAsDataURL(bl); }); }
   function unb64(s) { if (!/^data:image\/jpeg;base64,/.test(s)) throw new Error('فائل خراب ہے'); var t = atob(s.split(',')[1]), u = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return new Blob([u], { type: 'image/jpeg' }); }
   function restore(f) {
@@ -192,12 +234,13 @@
     rot: function () { var c = X.c, H = c.height; X.p = X.p.map(function (p) { return { x: H - p.y, y: p.x }; }); X.p.unshift(X.p.pop()); X.c = turn(c); draw(); },
     cok: function (v, t) { if (!convex(X.p)) return toast('⚠️ کونے ترتیب سے کارڈ کے کونوں پر رکھیں'); t.disabled = true; t.textContent = '⏳'; var x = X; setTimeout(function () { var c; Promise.resolve().then(function () { c = warp(x.c, x.p, x.tidy); return toBlob(c, .93); }).then(function (bl) { if (X !== x || !E) return; E[x.k] = bl; X = null; V = 'edit'; if (E.wiz && E.f && E.b) { delete E.wiz; A.save(); } else draw(); }).catch(function (e) { toast('⚠️ ' + (e && e.message || e)); draw(); }); }, 40); },
     mr: function () { P.more = !P.more; },
+    one: function (v) { goPrint([v], 'one'); }, bw: function (v) { if (isBw() === (v === '1')) return; try { localStorage.setItem(BWK, v); } catch (e) {} build(); },
     p1: function (v) { goPrint([v]); }, pall: function () { goPrint(C.map(function (c) { return c.id; })); },
     who: function (v) { if (P.ids[v]) delete P.ids[v]; else P.ids[v] = 1; build(); }, pm: function (v) { P.m = v; build(); },
     note: function () { P.note = $('#idT').value.trim(); build(); }, real: function (v) { P.real = !!v; draw(); },
     of: function (v) { var o = off(), k = v.charAt(0); o[k] = Math.max(-5, Math.min(5, o[k] + (v.charAt(1) === '+' ? .5 : -.5))); localStorage.setItem(OFK, JSON.stringify(o)); build(); },
-    send: function () { if (P.r) share([new File([P.r.blob], 'ID-Card-A4-' + day() + '.pdf', { type: 'application/pdf' })]); }, sv: function () { if (P.r) save(P.r.blob, 'ID-Card-A4-' + day() + '.pdf'); },
-    shr: function (v) { var c = by(v); share([new File([c.f], 'ID-front.jpg', { type: 'image/jpeg' }), new File([c.b], 'ID-back.jpg', { type: 'image/jpeg' })]); },
+    send: function () { if (P.r) share([new File([P.r.blob], fname() + '.pdf', { type: 'application/pdf' })]); }, sv: function () { if (P.r) save(P.r.blob, fname() + '.pdf'); },
+    simg: function () { if (P.r && P.r.img) share([new File([P.r.img], fname() + '.jpg', { type: 'image/jpeg' })]); },
     bk: function () { Promise.all(C.map(function (c) { return Promise.all([b64(c.f), b64(c.b)]).then(function (z) { return { id: c.id, n: c.n, t: c.t, f: z[0], b: z[1] }; }); })).then(function (l) { save(new Blob([JSON.stringify({ app: 'pbthd-idcards', v: 1, cards: l })], { type: 'application/json' }), 'ID-Cards-Backup-' + day() + '.json'); }).catch(function () { toast('⚠️ بیک اپ نہیں بنا'); }); }
   };
   function up() {
