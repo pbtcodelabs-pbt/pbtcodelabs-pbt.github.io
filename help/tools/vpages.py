@@ -17,6 +17,7 @@ V = [  # id, فائل, تصویر, عنوان, ایپ
     ('helpdesk', 'pbt-help-desk.mp4', 'helpdesk.jpg', 'Help Desk: مسئلہ بتانے کا طریقہ', HD),
     ('maktaba', 'maktaba-ur.mp4', 'maktaba-ur.jpg', 'میرا مکتبہ: پورا مکتبہ ایک ایپ میں', MA),
     ('maktaba-st', 'maktaba-status-ur.mp4', 'maktaba-ur.jpg', 'میرا مکتبہ: پورا مکتبہ ایک ایپ میں', MA),
+    ('madrasa-dawat', 'promo/madrasa-dawat-ur.mp4', 'madrasa-dawat-ur.jpg', 'مدرسہ مینجمنٹ: دعوت دیں، 30 دن مفت پائیں', MD),
     ('madrasa-guide', 'madrasa-guide-ur.mp4', 'madrasa-guide-ur.jpg', 'مدرسہ مینجمنٹ: استعمال کا مکمل طریقہ', MD),
     ('madrasa-promo', 'promo/madrasa-promo-ur.mp4', 'madrasa-promo-ur.jpg', 'مدرسہ مینجمنٹ: حفظ کے مدارس کا سافٹ ویئر', MD),
     ('madrasa-st', 'madrasa-status-ur.mp4', 'madrasa-status-ur.jpg', 'مدرسہ مینجمنٹ: حفظ کے مدارس کا سافٹ ویئر', MD),
