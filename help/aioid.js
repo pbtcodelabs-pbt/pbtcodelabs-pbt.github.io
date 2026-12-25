@@ -254,7 +254,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     const days = ok.reduce((t, x) => t + (x.days || 0), 0);
     return '<div class="aBox" style="border:3px solid #d4af37;background:#fffbeb"><div class="aRow" style="justify-content:space-between"><b style="font-size:17px;color:#78350f">🤝 دعوت / ریفرل (' + REFL.length + ')</b>'
       + '<span class="aSub">✅ ' + ok.length + ' · ' + days + ' دن دیے</span></div>'
-      + '<div class="aSub">نئے ' + RFT().one + ' کا پہلا پیکج لگتے ہی دن خود جڑ جاتے ہیں (بلانے والے کو ہر پیکج پر ایک مہینہ؛ کوئی حد نہیں)۔ دھوکہ لگے تو «↩️ واپس»۔</div>'
+      + '<div class="aSub">نئے ' + RFT().one + ' کا پہلا پیکج لگتے ہی دن خود جڑ جاتے ہیں (بلانے والے ممبر کو ہر دوست کے پہلے پیکج پر ایک مہینہ؛ کوئی حد نہیں؛ صرف سائن اپ پر کسی کو کچھ نہیں)۔ دھوکہ لگے تو «↩️ واپس»۔</div>'
       + (REFL.length ? L.map(x => { const nw = x.st === 'ok' && (x.okAt || 0) > seen;
         return '<div style="margin-top:8px;padding:8px;border:1px solid ' + (nw ? '#16a34a' : '#fcd34d') + ';border-radius:12px;background:#fff">'
           + '<div class="aRow" style="flex-wrap:nowrap;gap:6px"><b dir="ltr" style="color:#0369a1;font:900 15px Arial,sans-serif">' + esc(x.id) + '</b><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (nw ? '🆕 ' : '') + esc(x.newName || '—') + '</b>' + refTag(x) + '</div>'
