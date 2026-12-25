@@ -386,6 +386,7 @@
   function load() {
     var c = ld(K_C, []), a = ld(K_A, []), l = ld(K_L, []), g = ld(K_G, {});
     D.c = Array.isArray(c) ? c : []; D.a = Array.isArray(a) ? a : []; D.l = Array.isArray(l) ? l : [];
+    D.a.forEach(function (x) { if (/^hv_madrasa-/.test(x.id) && x.tx && x.tx[0]) x.tx[0] = String(x.tx[0]).replace(/(3|تین) دن بالکل مفت/, '7 دن بالکل مفت'); });   /* HD#531: مدرسہ کا ٹرائل اب 7 دن (MD#262) */
     D.g = defG();
     if (g && typeof g === 'object') for (var k in g) D.g[k] = g[k];
     D.g.lim = Math.max(1, Math.min(500, parseInt(D.g.lim, 10) || 25));
@@ -1070,6 +1071,21 @@
     });
     return true;
   }
+  /* 📎 HD#531 (#937): پیکجز کے صفحے (attach.js) کو ایک ایپ کی چیزیں — سب سے نئی اوپر؛ فروٹ منڈی / ARCHIVE پر null (بٹن بھی نہیں) */
+  window.PBTPromoAds = function (cd, name, only) {
+    try { if (!(typeof Store !== 'undefined' && Store.isOwner && Store.isOwner())) return null; } catch (e) { return null; }
+    var app = { MD: 'Hifz-progress', DR: 'AIO-POS-DIRECT', FF: 'FFPOS' }[cd] || cd;
+    if (!appList().some(function (a) { return a.id === app; })) return null;
+    if (only) return [];
+    if (!root) { load(); reindex(); try { hvSync(false); } catch (e) {} }
+    return newest(D.a.filter(function (a) { return a.app === app && (hasF(a) || a.kind === 'msg'); })).map(function (a) {
+      var f = rmeds(a).map(absLink), vid = /^hv_(.+)_[^_]+$/.exec(a.id), t = adTexts(a)[0] || '', o = { id: a.id, kind: a.kind, title: a.title, files: f, pu: a.m ? '' : absLink(a.pu), pg: a.kind === 'video' && vid && f.length ? vid[1] : '' };
+      o.text = fill(t || 'السلام علیکم {نام}!', { n: String(name || '').trim(), s: '' }, a.kind === 'video' ? [] : [a], false);
+      if (a.kind !== 'video' && /^https?:/i.test(a.link || '') && f.indexOf(a.link) < 0 && o.text.indexOf(a.link) < 0) o.text += '\n' + a.link;
+      if (a.m) o.blob = function () { return mGet(a.id).then(function (b) { if (!b) throw new Error('nofile'); return new File([b], a.m.n || 'file', { type: a.m.t || b.type }); }); };
+      return o;
+    });
+  };
   window.PBTPromoAddPoster = function (blob, title) { try { if (!(typeof Store !== 'undefined' && Store.isOwner && Store.isOwner())) return false; } catch (e) { return false; } return addPoster(blob, title); };
   function renderA0() {
     var b = $('#pmBody'), apps = appList(), shown = D.a; S.aq = '';

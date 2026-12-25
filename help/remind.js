@@ -174,7 +174,7 @@
   }
   /* HD#524 (مالک کا حکم — «بیک سے پوری ایپ بند ہو جاتی ہے»): پیکجز کا صفحہ، پوسٹر اور پوسٹر ایڈیٹر اب فون کے بیک سے ایک ایک کر کے بند ہوتے ہیں
      (ایڈیٹر → پوسٹر → پیکجز → ہیلپ ڈیسک)۔ ہر کھلی تہہ کا history میں ایک خانہ؛ ✕ سے بند ہو تو خانہ خود واپس۔ */
-  const LAY = [['aiOv', 'licOv'], ['pbtRem'], ['pbtPEd']];
+  const LAY = [['aiOv', 'licOv'], ['pbtRem', 'pbtAtt'], ['pbtPEd']];
   const layEl = i => LAY[i].map(id => document.getElementById(id)).find(Boolean);
   const layN = () => LAY.filter((x, i) => layEl(i)).length;
   let depth = 0, layT = 0;
