@@ -15,6 +15,7 @@ V = [  # id, فائل, تصویر, عنوان, ایپ
     ('mcs-status', 'promo/MCS-Status-ur.mp4', 'mcs-status-ur.jpg', 'My City Shines: گاہک آپ کو ڈھونڈ رہے ہیں', MCS),
     ('maktaba', 'maktaba-ur.mp4', 'maktaba-ur.jpg', 'میرا مکتبہ: پورا مکتبہ ایک ایپ میں', MA),
     ('maktaba-st', 'maktaba-status-ur.mp4', 'maktaba-ur.jpg', 'میرا مکتبہ: پورا مکتبہ ایک ایپ میں', MA),
+    ('madrasa', 'madrasa-ur.mp4', 'madrasa-ur.jpg', 'مدرسہ مینجمنٹ: پورے مدرسے کا ریکارڈ موبائل پر', MD),
     ('madrasa-dawat', 'promo/madrasa-dawat-ur.mp4', 'madrasa-dawat-ur.jpg', 'مدرسہ مینجمنٹ: دعوت دیں، 30 دن مفت پائیں', MD),
 ]
 # HD#534: ہٹائی گئی پرانی ویڈیوز — پہلے بھیجے ہوئے لنک سیدھے ایپ پر کھلیں
