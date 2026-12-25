@@ -8,8 +8,10 @@ MCS = ('My City Shines', P + 'com.pbtcodelabs.mycityshines', '#7e22ce')
 AIO = ('AIO POS', P + 'com.pbtcodelabs.aiopos', '#1e3a8a')
 MA = ('میرا مکتبہ', 'https://pbt-maktaba.pages.dev/get.html', '#7c2d12')
 MD = ('مدرسہ مینجمنٹ', B + 'Hifz-progress/', '#047857')
+SM = ('سبزی منڈی', 'https://github.com/pbtcodelabs-pbt/SM/releases/download/sm-webview-apk/SabziMandi.apk', '#0a3270')
 HD = ('Help Desk', B + 'help/', '#b45309')
 V = [  # id, فائل, تصویر, عنوان, ایپ
+    ('sabzi-mandi', 'sabzi-mandi-ur.mp4', 'sabzi-mandi-ur.jpg', 'سبزی منڈی: پوری دکان کا حساب موبائل پر', SM),
     ('mcs-status', 'promo/MCS-Status-ur.mp4', 'mcs-status-ur.jpg', 'My City Shines: گاہک آپ کو ڈھونڈ رہے ہیں', MCS),
     ('maktaba', 'maktaba-ur.mp4', 'maktaba-ur.jpg', 'میرا مکتبہ: پورا مکتبہ ایک ایپ میں', MA),
     ('maktaba-st', 'maktaba-status-ur.mp4', 'maktaba-ur.jpg', 'میرا مکتبہ: پورا مکتبہ ایک ایپ میں', MA),
