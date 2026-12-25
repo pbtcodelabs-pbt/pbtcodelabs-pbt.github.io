@@ -176,7 +176,7 @@
 
   /* HD#494 (#847، مالک کا پکا اصول): جو چیز سب سے آخر میں بنی وہ سب سے اوپر — ہر جگہ (اشتہار، بھیجنا، گروپس، ویڈیوز)۔
      نئی ویڈیو / پوسٹر کے اندراج (VIDEOS / PROMO_POSTERS) میں at: '2026-12-22' لکھیں؛ پرانوں کی تاریخ یہاں */
-  var ATS = { '2026-11-11': 'maktaba-ur.mp4 maktaba-status-ur.mp4', '2026-11-19': 'MCS-Status-ur.mp4', '2026-12-22': 'poster-aio-ur-1.jpg poster-mcs-ur-1.jpg poster-hfz-ur-1.jpg' }, ATF = null;
+  var ATS = { '2026-11-11': 'maktaba-status-ur.mp4', '2026-11-19': 'MCS-Status-ur.mp4', '2026-12-22': 'poster-aio-ur-1.jpg poster-mcs-ur-1.jpg poster-hfz-ur-1.jpg' }, ATF = null;
   function base(l) { return String(l || '').split('?')[0].split('/').pop(); }
   function fileT(l) {
     if (!ATF) {
@@ -219,6 +219,12 @@
   function hvSync(force) {
     var del = D.g.del || {}, n = 0, had = D.a.length;
     D.a = D.a.filter(function (a) { return !HVOLD.test(a.id) && !(typeof OFF_APPS !== 'undefined' && OFF_APPS.indexOf(a.app) >= 0); }); if (D.a.length !== had) saveA();
+    /* HD#547: مکتبہ کی ویڈیو اسی id پر نئی ہوئی — فون میں محفوظ پرانا عنوان / میسج نیا؛ مالک کا اپنا بدلا ہوا میسج ویسا ہی */
+    D.a.forEach(function (a) {
+      if (a.id !== 'hv_maktaba_MA' || !/^میرا مکتبہ — پورا مکتبہ ایک ایپ میں/.test(a.title)) return;
+      var x = hdVids().filter(function (y) { return y.id === a.id; })[0]; if (!x) return;
+      a.title = x.v.ur.slice(0, 80); if (/^السلام علیکم \{نام\}!\n📚 میرا مکتبہ — ہزاروں کتابیں ایک ایپ میں\n/.test(a.tx && a.tx[0] || '')) a.tx[0] = 'السلام علیکم {نام}!\n' + x.v.share; n++;
+    });
     hvNew().forEach(function (x) {
       if (del[x.id] && !force) return;
       var v = x.v, pst = v._k === 'poster';
