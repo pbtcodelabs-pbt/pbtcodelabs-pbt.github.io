@@ -57,11 +57,11 @@
     return { w: W, h: H, d: new Uint8Array(await z.arrayBuffer()), f: '/ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode' };
   }
   function jpg(cv) { var s = atob(cv.toDataURL('image/jpeg', .93).split(',')[1]), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return { w: cv.width, h: cv.height, d: u, f: '/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode' }; }
-  function pdf(ims) {
+  function pdf(ims, cat) {   // cat = کیٹلاگ میں اضافی سیٹنگ (HD#542: کارڈ کی PDF میں پرنٹ کی سیٹنگ)
     var enc = new TextEncoder(), parts = [], off = [], len = 0, A = 595.28, B = 841.89;
     function put(d) { var b = typeof d === 'string' ? enc.encode(d) : d; parts.push(b); len += b.length; }
     function obj(n, a) { off[n] = len; put(n + ' 0 obj\n'); a.forEach(put); put('\nendobj\n'); }
-    put('%PDF-1.4\n'); obj(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
+    put(cat ? '%PDF-1.7\n' : '%PDF-1.4\n'); obj(1, ['<< /Type /Catalog /Pages 2 0 R ' + (cat || '') + '>>']);
     obj(2, ['<< /Type /Pages /Kids [' + ims.map(function (_, k) { return (3 + k * 3) + ' 0 R'; }).join(' ') + '] /Count ' + ims.length + ' >>']);
     ims.forEach(function (m, k) {
       var n = 3 + k * 3, cs = 'q ' + A + ' 0 0 ' + B + ' 0 0 cm /I Do Q';
@@ -94,5 +94,5 @@
     }
     return { blob: pdf(ims), urls: urls, big: big, n: L.length, cols: pl.c, pages: tot, pt: pl.f * 72 / 25.4 };
   }
-  window.PBTPocket = { make: make, num: num, pdf: pdf, jpg: jpg };
+  window.PBTPocket = { make: make, num: num, pdf: pdf, jpg: jpg, pack: pack };
 })();
