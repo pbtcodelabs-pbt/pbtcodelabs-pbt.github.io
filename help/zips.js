@@ -6,14 +6,12 @@
   const RX = s => new RegExp(s);
   const ZA = {
     'AIO': { v: 'AIO(?!DR)(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', up: 'pbtcodelabs-pbt/AIO' },
-    'AIO-POS-DIRECT': { v: 'AIODR(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', only: ['index.html', 'sw.js'] },
     'FFPOS': { v: 'FF(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' },
     'SM': { v: 'SM(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' }, 'FM': { v: 'FM(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' }, 'AB': { v: 'AB(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' },
     'DG': { v: 'GG(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' }, 'DDL': { v: 'DDL(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' }, 'Hifz-progress': { v: 'MD(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' },
     'hafiz-musab-app': { v: 'HFZ(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', only: ['index.html', 'sw.js'] }, 'MA': { v: 'MA(?:#\\d{3}|\\d{3,4}[A-Z]{2}\\d{3})', extra: ['diary/index.html'] },
     'MS': { v: '(?:MR|MS)(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', pre: 'MR' },   /* HD#393: Medicine Record کا مخفف MR (ایپ id MS ویسی) */ 'Stylish-listing-': { v: 'SL(?:#\\d{3}|\\d{3}[a-zA-Z]{2}\\d{4})' }, 'MT': { v: '(?:MT#\\d{3}|mt\\d{4}[a-zA-Z]{2}\\d{3})', pre: 'MT' },
-    'MCS': { v: 'MCS(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' }, 'urdu-fonts-studio': { v: 'UF(?:#\\d{3}|\\d{3,4}[A-Za-z]{2}\\d{3,4}(?:AM|PM)?)' },
-    'PBT-Portal': { v: 'AGP(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', dir: 'agent', files: ['index.html', 'ui2.js', 'ui2.css', 'manifest.json'], vf: 'index.html' },
+    'MCS': { v: 'MCS(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' },    'PBT-Portal': { v: 'AGP(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', dir: 'agent', files: ['index.html', 'ui2.js', 'ui2.css', 'manifest.json'], vf: 'index.html' },
     'PalmEarn': { v: 'PE(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', dir: 'palmearn', files: ['index.html', 'pe-api.js', 'pe.js', 'manifest.json'], vf: 'index.html' },
     'HD': { v: 'HD(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', dir: 'help', repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io', files: ['index.html', 'sw.js', 'app.js', 'hdapp.js', 'cards.js', 'store.js', 'upd.js', 'widget.js', 'zips.js', 'lic.js', 'aioid.js', 'promo.js', 'shotedit.js', 'faq.js', 'rec.js', 'remind.js', 'remindfix.js', 'sug.js', 'posted.js', 'postmake.js', 'cloud-config.js', 'fonts.css', 'manifest.json', 'crash.html', 'devhub.html'], dyn: 1, skip: '^pf-', vf: 'app.js' }   /* HD#484: فہرست ریپو سے خود (نئی فائل خود شامل)؛ اوپر والی صرف تب جب گیٹ ہب فہرست نہ دے */
   };

@@ -5,8 +5,8 @@
   'use strict';
   const API = 'https://aio-pos-verify.pbtcodelabs.workers.dev/entadmin';
   /* HD1711TU116 (مالک کا حکم): دو ایپس — AIO POS اور My City Shines (ایک سال کا رجسٹریشن کوڈ، MCS-1Y-…)؛ چنی ایپ فون میں یاد */
-  const APPS = [['AIO', 'AIO POS'], ['DR', 'AIO Direct'], ['MCS', 'My City Shines']];   /* HD1811WE126: AIO Direct بھی AIO ID پر */
-  let APP = 'AIO'; try { APP = ['MCS', 'DR'].includes(localStorage.getItem('lic_app')) ? localStorage.getItem('lic_app') : 'AIO'; } catch (e) {}
+  const APPS = [['AIO', 'AIO POS'], ['MCS', 'My City Shines']];
+  let APP = 'AIO'; try { APP = localStorage.getItem('lic_app') === 'MCS' ? 'MCS' : 'AIO'; } catch (e) {}
   const pkKey = () => APP === 'AIO' ? 'lic_pk' : 'lic_pk_' + APP;
   const en = () => { try { return LANG === 'en'; } catch (e) { return false; } };
   const L = (e, u) => (en() ? e : u);
@@ -25,7 +25,7 @@
   /* HD1711TU111: قیمتیں پکی محفوظ — فون میں + کلاؤڈ (Store.setCfg)؛ پیکج کی فہرست بھی فون میں کاپی رہتی ہے */
   const pn = v => String(v == null ? '' : v).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
   /* HD2111SA148 (مالک کا حکم): پیغام کی گنتی — کس کو کتنی بار اور کب آخری بار پیغام بھیجا؛ تاکہ ایک ہی بندے کو بار بار تنگ نہ کیا جائے۔
-     کنجی = ایپ|ID (MCS|MCS013، AIO|AIO…، DR|…)؛ فون میں بھی محفوظ اور کلاؤڈ (Store.setCfg) میں بھی — ہر بھیجنے کی تاریخ/وقت */
+     کنجی = ایپ|ID (MCS|MCS013، AIO|AIO…)؛ فون میں بھی محفوظ اور کلاؤڈ (Store.setCfg) میں بھی — ہر بھیجنے کی تاریخ/وقت */
   let SLOG = {};
   function slMerge(o) { if (!o || typeof o !== 'object') return; for (const k in o) { const a = SLOG[k] || [], b = Array.isArray(o[k]) ? o[k] : []; SLOG[k] = [...new Set(a.concat(b))].sort((p, q) => p - q).slice(-60); } }
   function slLoad() {
@@ -106,7 +106,7 @@
 #licOv .lcTabs button.on{background:#1e293b;color:#fff}
 #licOv .lcIco{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}#licOv .lcIco::-webkit-scrollbar{display:none}#licOv .lcIco button{flex:0 0 auto;width:62px;border:2px solid transparent;border-radius:14px;padding:4px 2px 3px;background:#f1f5f9;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:800;line-height:1.25;color:#334155}#licOv .lcIco button.on{border-color:#1e293b;background:#e2e8f0}#licOv .lcIco img{width:40px;height:40px;border-radius:10px;object-fit:cover;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 #licOv .lcItem.lcC{padding:6px 8px;cursor:pointer;border:2px solid #7e22ce;border-radius:14px;margin-top:8px;position:relative;background:#fff}#licOv .lcItem.lcC.lcOn{background:#dcfce7;border-color:#15803d;padding-top:24px}#licOv .lcRib{position:absolute;top:-2px;left:-2px;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:linear-gradient(90deg,#15803d,#16a34a);color:#fff;font-size:11.5px;font-weight:900;padding:3px 10px 3px 8px;border-radius:14px 0 12px 0;box-shadow:0 2px 4px rgba(0,0,0,.25)}#licOv .lcL2{font-size:12px;color:#334155;line-height:1.6}#licOv .lcIc{border:1.5px solid #cbd5e1;background:#fff;border-radius:9px;min-width:32px;height:30px;padding:0 3px;font-size:15px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}#licOv .lcIc.g{border-color:#86efac;background:#f0fdf4}#licOv .lcIc small{font-size:10px;font-weight:800}
-/* HD2111SA148 (مالک کا حکم): MCS اسکرین — AIO POS / AIO Direct جیسے باریک بٹن اور چھوٹے خانے */
+/* HD2111SA148 (مالک کا حکم): MCS اسکرین — AIO POS جیسے باریک بٹن اور چھوٹے خانے */
 #licOv.lcCmp .lcTop{padding:7px 12px;font-size:14px}#licOv.lcCmp .lcBox{margin:5px;padding:7px;border-radius:10px}#licOv.lcCmp .lcMsg{margin:5px;padding:6px 9px;font-size:12px}
 #licOv.lcCmp .lcTabs{gap:4px;margin-bottom:4px}#licOv.lcCmp .lcTabs button{padding:5px 2px;font-size:12px;border-radius:8px;line-height:1.3;white-space:nowrap}
 #licOv.lcCmp .lcItem{padding:5px 8px;margin-top:4px;border-radius:9px}#licOv.lcCmp .lcSub{margin-top:1px;line-height:1.45}
@@ -199,7 +199,7 @@
     const act = PK.filter(p => p.active !== false);
     const list = CODES.filter(x => FILTER === 'all' || (FILTER === 'unused' && !x.redeemed && !x.revoked) || (FILTER === 'used' && x.redeemed));
     const cnt = f => CODES.filter(x => f === 'all' || (f === 'unused' && !x.redeemed && !x.revoked) || (f === 'used' && x.redeemed)).length;
-    o.innerHTML = `<div class="lcTop"><b>${APP === 'MCS' ? '✅ ' + L('Activate business', 'کاروبار ایکٹیو کریں') : '✅ ' + L('Activate package on AIO ID', 'AIO ID پر پیکج ایکٹیو کریں')} — ${APP === 'MCS' ? 'My City Shines' : APP === 'DR' ? 'AIO Direct' : 'AIO POS'}</b><button class="lcX" data-l="close">✕</button></div>
+    o.innerHTML = `<div class="lcTop"><b>${APP === 'MCS' ? '✅ ' + L('Activate business', 'کاروبار ایکٹیو کریں') : '✅ ' + L('Activate package on AIO ID', 'AIO ID پر پیکج ایکٹیو کریں')} — ${APP === 'MCS' ? 'My City Shines' : 'AIO POS'}</b><button class="lcX" data-l="close">✕</button></div>
 <div class="lcBox" style="padding:8px">${APP === 'MCS' && window.PBT_ACT_TABS ? `<div class="lcIco">${window.PBT_ACT_TABS.filter(([k]) => k === APP || !(window.PBT_TAB_ARC && PBT_TAB_ARC(k))).map(([k, t]) => { const ic = window.PBTRemind && PBTRemind.icon ? PBTRemind.icon(k) : ''; return `<button class="${APP === k ? 'on' : ''}" data-l="app" data-v="${k}" title="${esc(t)}">${ic ? `<img src="${esc(ic)}" alt="" loading="lazy">` : ''}<span>${esc(t)}</span></button>`; }).join('')}</div>` : `<div class="lcTabs" style="margin:0">${APPS.map(([k, t]) => `<button class="${APP === k ? 'on' : ''}" data-l="app" data-v="${k}">${t}</button>`).join('')}</div>`}${APP === 'MCS' ? `<div class="lcSub" style="margin-top:6px">${L('No codes: choose the MCS ID, check the details, tap «Activate 1 year» — the business goes live at once and the owner gets a congratulations message in the app.', 'کوئی کوڈ نہیں: MCS نمبر چنیں، تفصیل دیکھیں، «ایک سال ایکٹیو» دبائیں — کاروبار فوراً لائیو اور گاہک کو ایپ میں مبارکباد۔')}</div>` : ''}</div>
 ${MSG ? `<div class="lcMsg ${OK ? 'ok' : 'bad'}">${esc(MSG)}</div>` : ''}
 ${APP === 'MCS' ? mcsHTML() : aioHTML()}<div class="lcBox" style="display:none"><h3>🔑 ${L('Packages — price & code', 'پیکج — قیمت اور کوڈ')}</h3>
@@ -304,7 +304,7 @@ ${SHOWL.length > MSHOW ? `<button class="lcBtn" data-l="mmore" style="width:100%
   function aioMsg(who, ent) {
     if (!who || !ent) return '';
     const h = (ent.hist || [])[ (ent.hist || []).length - 1 ] || {};
-    const L1 = ['✅ ' + (APP === 'DR' ? 'AIO POS Direct' : 'AIO POS') + ' — package activated', '', '👤 Name: ' + (who.name || ent.name || ''), '🆔 AIO ID: ' + who.aio];
+    const L1 = ['✅ ' + 'AIO POS' + ' — package activated', '', '👤 Name: ' + (who.name || ent.name || ''), '🆔 AIO ID: ' + who.aio];
     if (who.mobile) L1.push('📱 Mobile: ' + aPh(who.mobile)); if (who.gmail) L1.push('✉️ Gmail: ' + who.gmail);
     L1.push('📦 Package: ' + (h.pkg || ent.pkgName || ''), '📅 Activated on: ' + dmy(h.at || Date.now()), ent.life ? '♾️ Valid: Lifetime' : '⏳ Valid till: ' + dmy(ent.exp), '📱 Total phones: ' + (ent.devices || 1));
     if (ent.revoked) L1.push('⛔ Status: Suspended');
@@ -400,8 +400,8 @@ ${list.length > ASHOW ? `<button class="lcBtn" data-l="amore" style="width:100%;
     if (a === 'aref') { AQ = val('lcAio'); BUSY = true; draw(); try { await loadAll(); } finally { BUSY = false; draw(); } return; }
     if (a === 'apk') { APK = v; ASHARE = ''; draw(); return; }
     if (a === 'alook' || a === 'apick') {
-      let id = (a === 'apick' ? v : val('lcAio')).toUpperCase().replace(/[^A-Z0-9]/g, ''); if (/^\d{5}$/.test(id)) id = (APP === 'DR' ? 'AIODR' : 'AIO') + id;
-      if (a === 'alook') AQ = id; if (!/^AIO(DR)?\d{5}$/.test(id)) { say(L('Write an AIO ID like AIO12345 / AIODR12345', 'AIO ID لکھیں، مثلاً AIO12345 / AIODR12345'), false); return; }
+      let id = (a === 'apick' ? v : val('lcAio')).toUpperCase().replace(/[^A-Z0-9]/g, ''); if (/^\d{5}$/.test(id)) id = 'AIO' + id;
+      if (a === 'alook') AQ = id; if (!/^AIO\d{5}$/.test(id)) { say(L('Write an AIO ID like AIO12345', 'AIO ID لکھیں، مثلاً AIO12345'), false); return; }
       BUSY = true; ASHARE = ''; APK = ''; draw();
       try { ALOOK = await call({ op: 'aiolook', aio: id }); MSG = ''; } catch (e) { ALOOK = null; say('⚠️ ' + e.message, false); }
       finally { BUSY = false; draw(); const o = document.getElementById('licOv'); if (o) o.scrollTo({ top: 0, behavior: 'smooth' }); }
@@ -409,7 +409,7 @@ ${list.length > ASHOW ? `<button class="lcBtn" data-l="amore" style="width:100%;
     }
     if (a === 'apay') {
       const p = PK.find(x => x.id === APK); if (!p || !ALOOK) return;
-      ASHARE = [(APP === 'DR' ? 'AIO POS Direct — ' : 'AIO POS — ') + p.name, '🆔 AIO ID: ' + ALOOK.who.aio, '👤 ' + (ALOOK.who.name || ''), (p.life ? '♾️ Lifetime' : '⏳ ' + p.days + ' days') + ' · 📱 ' + p.devices + ' phone(s)', PRICE[p.id] ? '💰 Amount: Rs ' + PRICE[p.id] : '', '', 'Please send the payment and a screenshot. Your package will be switched on right after — no code needed.'].filter((x, i) => x || i === 5).join('\n');
+      ASHARE = ['AIO POS — ' + p.name, '🆔 AIO ID: ' + ALOOK.who.aio, '👤 ' + (ALOOK.who.name || ''), (p.life ? '♾️ Lifetime' : '⏳ ' + p.days + ' days') + ' · 📱 ' + p.devices + ' phone(s)', PRICE[p.id] ? '💰 Amount: Rs ' + PRICE[p.id] : '', '', 'Please send the payment and a screenshot. Your package will be switched on right after — no code needed.'].filter((x, i) => x || i === 5).join('\n');
       draw(); return;
     }
     if (a === 'aact') {
@@ -535,12 +535,12 @@ ${list.length > ASHOW ? `<button class="lcBtn" data-l="amore" style="width:100%;
   }
 
   window.licOpen = function (app) {
-    if (app === 'MCS' || app === 'AIO' || app === 'DR') { APP = app; try { localStorage.setItem('lic_app', app); } catch (e) {} }
+    if (app === 'MCS' || app === 'AIO') { APP = app; try { localStorage.setItem('lic_app', app); } catch (e) {} }
     LOOK = null;
     if (!window.Store || !Store.isOwner || !Store.isOwner()) { try { toast('🔒'); } catch (e) {} return; }
     css();
     let o = document.getElementById('licOv'); if (o) o.remove();
-    o = document.createElement('div'); o.id = 'licOv'; o.addEventListener('click', onClick); o.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target && ev.target.id === 'lcSid') { const b = o.querySelector('[data-l=look]'); if (b) b.click(); } if (ev.key === 'Enter' && ev.target && ev.target.id === 'lcAio') { AQ = ev.target.value; const id = AQ.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (/^AIO(DR)?\d{5}$/.test(id)) { const it = document.createElement('i'); it.dataset.l = 'apick'; it.dataset.v = id; o.appendChild(it); it.click(); it.remove(); } else { draw(); const n = document.getElementById('lcAio'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } } } }); o.addEventListener('change', ev => { const t = ev.target; if (t && t.id === 'lcDist') { MQ = val('lcSid'); MDIST = t.value || ''; MSHOW = 30; LOOK = null; draw(); } });
+    o = document.createElement('div'); o.id = 'licOv'; o.addEventListener('click', onClick); o.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target && ev.target.id === 'lcSid') { const b = o.querySelector('[data-l=look]'); if (b) b.click(); } if (ev.key === 'Enter' && ev.target && ev.target.id === 'lcAio') { AQ = ev.target.value; const id = AQ.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (/^AIO\d{5}$/.test(id)) { const it = document.createElement('i'); it.dataset.l = 'apick'; it.dataset.v = id; o.appendChild(it); it.click(); it.remove(); } else { draw(); const n = document.getElementById('lcAio'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } } } }); o.addEventListener('change', ev => { const t = ev.target; if (t && t.id === 'lcDist') { MQ = val('lcSid'); MDIST = t.value || ''; MSHOW = 30; LOOK = null; draw(); } });
     o.addEventListener('input', ev => { const t = ev.target; if (t && t.dataset && t.dataset.pr) savePrice(t.dataset.pr, t.value); if (t && t.id === 'lcLb') LBL = t.value; if (t && t.id === 'lcSid') SID = t.value; });
     document.body.appendChild(o); document.body.style.overflow = 'hidden';
     NEW = []; MSG = ''; loadLocal(); draw(); loadAll();

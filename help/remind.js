@@ -1,6 +1,6 @@
 /* HD0412FR292 (مالک کا حکم — «فروٹ منڈی کے گاہک کو AIO POS کا انگلش پیغام کیوں»):
    پیکج / ٹرائل کی یاد دہانی — ہر ایپ کا اپنا نام، اپنا آئیکن، اپنا رنگ اور خوبصورت پوسٹر (تصویر)؛
-   اردو ایپس (سبزی منڈی، فروٹ منڈی، مدرسہ، مکتبہ، کھاتہ بک) پر پکا اردو، AIO / FFPOS / Direct پر انگلش۔
+   اردو ایپس (سبزی منڈی، فروٹ منڈی، مدرسہ، مکتبہ، کھاتہ بک) پر پکا اردو، AIO / FFPOS پر انگلش۔
    حالتیں: ٹرائل باقی / ٹرائل ختم / پیکج ختم ہونے والا / پیکج ختم۔ نیچے «PBT CodeLabs»۔
    window.PBTRemind.open({app, name, aio, idn, st, mobile}) — پوسٹر + متن کا پیش نظارہ، پھر بھیجیں۔ */
 (function () {
@@ -17,8 +17,7 @@
       pst: 'ایپ میں My Portal پر سبز بٹن دبا کر Google Play سے سبسکرپشن لیں',
       ptl: 'Google Play سے سبسکرپشن لیتے ہی آپ کا کاروبار خود Approved ہو کر پورے پاکستان میں لوگوں کو نظر آئے گا۔' },
     AIO: { ur: 0, n: 'AIO POS', ic: BASE + 'AIO/icon-512.png', c1: '#1e3a8a', c2: '#0b1640', play: 1 },
-    FF: { ur: 0, n: 'FFPOS', ic: 'https://ffpos-pbt.github.io/icon-512.png', c1: '#b91c1c', c2: '#4c0808', play: 1 },
-    DR: { ur: 0, n: 'AIO POS Direct', ic: BASE + 'AIO-POS-DIRECT/icon-512.png', c1: '#4338ca', c2: '#1e1b5c', play: 0 }
+    FF: { ur: 0, n: 'FFPOS', ic: 'https://ffpos-pbt.github.io/icon-512.png', c1: '#b91c1c', c2: '#4c0808', play: 1 }
   };
   const p2 = n => String(n).padStart(2, '0');
   const dmy = ts => { const d = new Date(ts); return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear(); };
