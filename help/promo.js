@@ -176,7 +176,7 @@
 
   /* HD#494 (#847، مالک کا پکا اصول): جو چیز سب سے آخر میں بنی وہ سب سے اوپر — ہر جگہ (اشتہار، بھیجنا، گروپس، ویڈیوز)۔
      نئی ویڈیو / پوسٹر کے اندراج (VIDEOS / PROMO_POSTERS) میں at: '2026-12-22' لکھیں؛ پرانوں کی تاریخ یہاں */
-  var ATS = { '2026-11-11': 'maktaba-status-ur.mp4', '2026-11-19': 'MCS-Status-ur.mp4', '2026-12-22': 'poster-aio-ur-1.jpg poster-mcs-ur-1.jpg poster-hfz-ur-1.jpg' }, ATF = null;
+  var ATS = { '2026-11-19': 'MCS-Status-ur.mp4', '2026-12-22': 'poster-aio-ur-1.jpg poster-mcs-ur-1.jpg poster-hfz-ur-1.jpg' }, ATF = null;
   function base(l) { return String(l || '').split('?')[0].split('/').pop(); }
   function fileT(l) {
     if (!ATF) {
@@ -215,7 +215,7 @@
   /* HD#450 (مالک کا حکم): ہر بار کھلتے ہی خود — ہیلپ ڈیسک میں جو نئی ویڈیو / پوسٹر آئے وہ اپنی ایپ کے نام کے نیچے خود کھڑا؛
      مالک نے 🗑️ سے ہٹایا ہو تو دوبارہ نہیں (D.g.del)، «📥 ہیلپ ڈیسک کی ویڈیوز» دبانے سے ہٹائے ہوئے بھی واپس */
   /* HD#534 (مالک کا حکم): پرانی اسکرینوں والی ہٹائی گئی ویڈیوز فون میں محفوظ Promo سے بھی نکل جائیں */
-  var HVOLD = /^hv_(mcs-intro|mcs-full|mcs-signup|helpdesk|madrasa-guide|madrasa-promo|madrasa-st|aio-staff|aio-staff-en|aio-tour-ur|aio-tour-en|aio-ur|aio-en)_/;
+  var HVOLD = /^hv_(mcs-intro|mcs-full|mcs-signup|helpdesk|madrasa-guide|madrasa-promo|madrasa-st|aio-staff|aio-staff-en|aio-tour-ur|aio-tour-en|aio-ur|aio-en|maktaba-st)_/;
   function hvSync(force) {
     var del = D.g.del || {}, n = 0, had = D.a.length;
     D.a = D.a.filter(function (a) { return !HVOLD.test(a.id) && !(typeof OFF_APPS !== 'undefined' && OFF_APPS.indexOf(a.app) >= 0); }); if (D.a.length !== had) saveA();

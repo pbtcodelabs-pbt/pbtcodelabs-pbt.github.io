@@ -33,7 +33,7 @@
           priv.set(id, {});
           F.getDoc(F.doc(db, 'issues', id, 'priv', 'c')).then(d => {
             if (d.exists()) { priv.set(id, { name: d.data().name || '', phone: d.data().phone || '' }); emit(); }
-          }).catch(err);
+          }).catch(e => { priv.delete(id); err(e); });   /* HD#548: ناکام ہو تو اگلی بار پھر — نام / نمبر خالی نہ رہے */
         });
       }, err));
     } else {
