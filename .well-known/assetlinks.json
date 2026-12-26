@@ -113,5 +113,17 @@
         "03:68:CA:0A:AD:82:41:9C:1F:3E:B2:3C:AD:27:43:E0:EA:B2:15:86:27:75:97:8F:F3:7C:D9:92:E2:83:93:D8"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.pbtcodelabs.helpdesk",
+      "sha256_cert_fingerprints": [
+        "E1:37:18:CC:F2:F8:2A:EA:A6:54:79:2C:D4:19:B8:EB:B1:EF:E9:22:36:BF:12:74:AA:1B:65:95:19:78:86:80"
+      ]
+    }
   }
 ]
