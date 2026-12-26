@@ -245,50 +245,54 @@
       (dup ? [0, 1] : [0]).map(function (i) { return '<b>' + (dup ? (i ? 'پچھلی طرف' : 'اگلی طرف') : 'صفحہ') + '</b><div dir="ltr" style="overflow:auto;border:1px solid #cbd5e1;background:#fff">' + cv(i, PW * K, PH * K, full) + '</div>'; }).join('') + row(b('real', P.real ? '📄 پورا صفحہ دیکھیں' : '📏 اصل سائز میں دیکھیں', 'gry', P.real ? '' : '1')) +
       '<div class="pmNote warn">سیٹنگ فائل کے اندر لگی ہے، پھر بھی پرنٹ والے کو کہیں: «' + (dup ? 'ورق کے <b>دونوں طرف</b>، ' : '') + '<b>A4</b>، <b>اصل سائز</b>»<br><small dir="ltr">Actual size 100%' + (dup ? ' · Flip on long edge' : '') + '</small></div>' + rst + '</div>') + more;
   }
-  /* ───── 🖊️ واٹر مارک ───── z = حرف کا سائز (ملی میٹر؛ 0 = خود، کارڈ میں پورا)، a = زاویہ، d = گہرائی ٪، p = فرنٹ / بیک پر درمیان کی جگہ (0 تا 1) */
-  var WMK = 'pbthd_idc_wm', wmS = null, WR = [['z', '🔠 سائز', 1.5, 16, .1, .5], ['a', '↗️ زاویہ', -180, 180, 1, 5], ['d', '💧 گہرائی', 10, 100, 1, 5]];
+  /* ───── 🖊️ واٹر مارک ───── z = حرف کا سائز (ملی میٹر؛ 0 = خود، کارڈ میں پورا)، a = زاویہ، d = گہرائی ٪، x / y = درمیان کی جگہ (0 تا 1)۔ HD#557 (مالک کا حکم): فرنٹ [0] اور بیک [1] بالکل الگ، ایک ہلے تو دوسرا نہیں؛ MS = ابھی چنی ہوئی طرف (سلائیڈر اسی پر) */
+  var WMK = 'pbthd_idc_wm', wmS = null, MS = 0, WR = [['z', '🔠 سائز', 1.5, 16, .1, .5], ['a', '↗️ زاویہ', -180, 180, 1, 5], ['d', '💧 گہرائی', 10, 100, 1, 5]];
   function lim(v, a, b) { return Math.max(a, Math.min(b, v)); }
-  function wmNew() { return { z: 0, a: -24, d: 40, p: [[.5, .5], [.5, .5]] }; }
+  function wmNew() { return [0, 1].map(function () { return { z: 0, a: -24, d: 40, x: .5, y: .5 }; }); }
   function wm() {
-    if (!wmS) { wmS = wmNew(); try { var o = JSON.parse(localStorage.getItem(WMK)) || {}; ['z', 'a', 'd'].forEach(function (k) { if (isFinite(o[k])) wmS[k] = +o[k]; }); [0, 1].forEach(function (i) { var q = (o.p || [])[i] || []; if (isFinite(q[0]) && isFinite(q[1])) wmS.p[i] = [lim(+q[0], 0, 1), lim(+q[1], 0, 1)]; }); } catch (e) {} }
+    if (!wmS) { wmS = wmNew(); try { var o = JSON.parse(localStorage.getItem(WMK)) || {};
+      wmS.forEach(function (w, i) { var q = Array.isArray(o) ? o[i] || {} : { z: o.z, a: o.a, d: o.d, x: ((o.p || [])[i] || [])[0], y: ((o.p || [])[i] || [])[1] };   /* پرانا انداز: سائز / زاویہ / گہرائی دونوں کی ایک */
+        ['z', 'a', 'd', 'x', 'y'].forEach(function (k) { if (typeof q[k] === 'number' && isFinite(q[k])) w[k] = k === 'x' || k === 'y' ? lim(q[k], 0, 1) : q[k]; }); }); } catch (e) {} }
     return wmS;
   }
   function wmSave() { try { localStorage.setItem(WMK, JSON.stringify(wm())); } catch (e) {} }
   var mx = null;
   /* تحریر کی لائنیں اور ناپ، ملی میٹر میں */
-  function wmBox() {
-    var t = (P && P.note || '').trim(), s = wm(); if (!t) return null; mx = mx || canvas(1, 1).getContext('2d');
+  function wmBox(i) {
+    var t = (P && P.note || '').trim(), s = wm()[i]; if (!t) return null; mx = mx || canvas(1, 1).getContext('2d');
     var L = t.split('\n').map(function (l) { return { t: l.trim(), k: 1 }; }).filter(function (l) { return l.t; }), fam = getComputedStyle(el).fontFamily, W = 0, H = 0, z = s.z;
     L.forEach(function (l) { l.u = /[\u0600-\u06ff]/.test(l.t); l.f = l.u ? '400 $px ' + fam : '700 $px Arial, sans-serif'; l.k *= l.u ? 1.35 : 1; mx.font = l.f.replace('$', 100 * l.k); mx.direction = l.u ? 'rtl' : 'ltr'; l.w = mx.measureText(l.t).width / 100; l.h = l.k * (l.u ? 1.55 : 1.2); W = Math.max(W, l.w); H += l.h; });
     if (!z) z = lim(Math.min(6, CW * .75 / W, CH * .7 / H), 1.5, 16);
     return { L: L, z: z, w: W * z, h: H * z };
   }
+  function wmAll() { var a = wmBox(0); return a && [a, wmBox(1)]; }
   /* `multiply` = کارڈ کی اپنی لکھائی اور تصویر نیچے سے پوری نظر آتی ہے */
   function mark(x, X0, Y0, K, i, bw, B) {
-    var s = wm(), y = -B.h / 2 * K; x.save(); x.globalCompositeOperation = 'multiply'; x.translate(X0 + s.p[i][0] * CW * K, Y0 + s.p[i][1] * CH * K); x.rotate(s.a * Math.PI / 180); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = (bw ? 'rgba(0,0,0,' : 'rgba(29,78,216,') + s.d / 100 + ')';
+    var s = wm()[i], y = -B.h / 2 * K; x.save(); x.globalCompositeOperation = 'multiply'; x.translate(X0 + s.x * CW * K, Y0 + s.y * CH * K); x.rotate(s.a * Math.PI / 180); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = (bw ? 'rgba(0,0,0,' : 'rgba(29,78,216,') + s.d / 100 + ')';
     B.L.forEach(function (l) { x.font = l.f.replace('$', B.z * l.k * K); x.direction = l.u ? 'rtl' : 'ltr'; x.fillText(l.t, 0, y + l.h * B.z * K / 2); y += l.h * B.z * K; }); x.restore();
   }
-  function wmV(k) { var s = wm(), B = k === 'z' && !s.z ? wmBox() : null; return k === 'z' ? Math.round((s.z || (B ? B.z : 6)) * 10) / 10 : s[k]; }
+  function wmV(k) { var s = wm()[MS], B = k === 'z' && !s.z ? wmBox(MS) : null; return k === 'z' ? Math.round((s.z || (B ? B.z : 6)) * 10) / 10 : s[k]; }
   function wmT(k) { var v = wmV(k); return k === 'a' ? (v ? Math.abs(v) + '°' : 'سیدھا') : k === 'd' ? v + '%' : v; }
   function wmRows() { return lim((P.note || '').split('\n').length, 1, 3); }
   function wmH(chip) {
-    var s = wm(), sq = 'flex:0 0 40px;padding:0;min-height:34px;font-size:22px;line-height:1;font-family:Arial,sans-serif;font-weight:700';
+    var sq = 'flex:0 0 40px;padding:0;min-height:34px;font-size:22px;line-height:1;font-family:Arial,sans-serif;font-weight:700';
     return '<textarea class="pmIn" id="idT" rows="' + wmRows() + '" maxlength="120" style="display:block;margin-top:5px;font-size:16px;line-height:1.7;padding:5px 10px;resize:none;min-height:40px" placeholder="یہاں لکھیں، مثلاً: صرف مدرسہ رجسٹریشن کے لیے">' + esc(P.note) + '</textarea>' +
       WR.map(function (x) { return '<div style="display:flex;align-items:center;gap:6px;margin-top:4px"><b style="flex:0 0 78px;font-size:14px;line-height:1.6;white-space:nowrap">' + x[1] + '</b><div dir="ltr" style="flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px"><button class="pmB sm gry" style="' + sq + '" data-id="wj" data-v="' + x[0] + '-" aria-label="' + x[1] + ' کم">−</button><input type="range" min="' + x[2] + '" max="' + x[3] + '" step="' + x[4] + '" data-w="' + x[0] + '" value="' + wmV(x[0]) + '" aria-label="' + x[1] + '" style="flex:1 1 0;min-width:0;height:34px;margin:0;accent-color:#1e3a8a"><button class="pmB sm gry" style="' + sq + '" data-id="wj" data-v="' + x[0] + '+" aria-label="' + x[1] + ' زیادہ">+</button><span data-wn="' + x[0] + '" style="flex:0 0 38px;text-align:center;font:700 13px Arial,sans-serif;color:#1e3a8a">' + wmT(x[0]) + '</span></div></div>'; }).join('') +
-      '<div style="display:flex;gap:5px;margin-top:4px">' + '<button class="pmB sm red" style="flex:1 1 auto;padding:0 4px;white-space:nowrap" data-id="wx">🗑️ ہٹائیں</button></div>' +
-      '<div class="pmM" style="line-height:1.7">👆 ایک انگلی سے جہاں چاہیں کھسکائیں۔ ✌️ دو انگلیوں سے بڑی چھوٹی کریں اور کسی بھی رخ گھمائیں</div>';
+      '<div style="display:flex;gap:5px;margin-top:4px">' + chip('ws', '0', 'فرنٹ', MS === 0) + chip('ws', '1', 'بیک', MS === 1) + '<button class="pmB sm red" style="flex:1 1 auto;padding:0 4px;white-space:nowrap" data-id="wx">🗑️ ہٹائیں</button></div>' +
+      '<div class="pmM" style="line-height:1.7">👆 ایک انگلی سے جہاں چاہیں کھسکائیں۔ ✌️ دو انگلیوں سے بڑی چھوٹی کریں اور گھمائیں۔ فرنٹ اور بیک الگ الگ۔</div>';
   }
   /* سلائیڈر، بٹن اور انگلی — سب یہیں سے؛ صفحہ دوبارہ نہیں بنتا */
   function wmSet(o) {
-    var s = wm(); Object.keys(o).forEach(function (k) { s[k] = o[k]; }); wmSave();
+    var s = wm()[MS]; Object.keys(o).forEach(function (k) { s[k] = o[k]; }); wmSave();
+    ['0', '1'].forEach(function (v) { var t = $('[data-id="ws"][data-v="' + v + '"]'), on = +v === MS; if (t) { t.classList.toggle('blue', on); t.classList.toggle('gry', !on); t.setAttribute('aria-pressed', on); } });
     WR.forEach(function (x) { var i = $('[data-w="' + x[0] + '"]'); if (i) { i.value = wmV(x[0]); $('[data-wn="' + x[0] + '"]').textContent = wmT(x[0]); } });
     touch();
   }
   /* انگلی: تحریر کے اندر سے پکڑیں تو کھسکتی ہے، باہر سے صفحہ ویسے ہی اوپر نیچے */
   var PT = {}, G = null;
   function where(cv, e) {
-    var r = cv.getBoundingClientRect(), k = r.width / (P.m === 'one' ? CW + 2 * OM : PW), X = (e.clientX - r.left) / k, Y = (e.clientY - r.top) / k, B = wmBox(), s = wm(), hit = null; if (!B) return null;
-    (P.at && P.at[cv.getAttribute('data-pv')] || []).forEach(function (t) { var dx = X - t.x - s.p[t.s][0] * CW, dy = Y - t.y - s.p[t.s][1] * CH, a = -s.a * Math.PI / 180, u = dx * Math.cos(a) - dy * Math.sin(a), v = dx * Math.sin(a) + dy * Math.cos(a); if (Math.abs(u) < B.w / 2 + 5 && Math.abs(v) < B.h / 2 + 5) hit = t; });
+    var r = cv.getBoundingClientRect(), k = r.width / (P.m === 'one' ? CW + 2 * OM : PW), X = (e.clientX - r.left) / k, Y = (e.clientY - r.top) / k, A = wmAll(), S = wm(), hit = null; if (!A) return null;
+    (P.at && P.at[cv.getAttribute('data-pv')] || []).forEach(function (t) { var s = S[t.s], B = A[t.s], dx = X - t.x - s.x * CW, dy = Y - t.y - s.y * CH, a = -s.a * Math.PI / 180, u = dx * Math.cos(a) - dy * Math.sin(a), v = dx * Math.sin(a) + dy * Math.cos(a); if (Math.abs(u) < B.w / 2 + 5 && Math.abs(v) < B.h / 2 + 5) hit = t; });
     return { k: k, t: hit };
   }
   function onCv(e) { var c = P && V === 'print' && P.wo && e.target.getAttribute && e.target.getAttribute('data-pv') != null; return c ? e.target : null; }
@@ -296,23 +300,23 @@
   function grab(e) {
     var c = onCv(e); if (!c) return; var w = where(c, e); if (!w || !w.t && !G) return;
     PT[e.pointerId] = { x: e.clientX, y: e.clientY }; try { c.setPointerCapture(e.pointerId); } catch (z) {}
-    if (!G) G = { k: w.k, s: w.t.s }; if (Object.keys(PT).length === 2) { var q = pair(); G.d = q.d; G.a = q.a; G.z0 = wmV('z'); G.a0 = wm().a; }
+    if (!G) { G = { k: w.k }; if (MS !== w.t.s) { MS = w.t.s; wmSet({}); } } if (Object.keys(PT).length === 2) { var q = pair(); G.d = q.d; G.a = q.a; G.z0 = wmV('z'); G.a0 = wm()[MS].a; }
   }
   function drag(e) {
-    var o = PT[e.pointerId], s = wm(); if (!o || !G || !P) return; var n = Object.keys(PT).length, dx = (e.clientX - o.x) / n, dy = (e.clientY - o.y) / n; o.x = e.clientX; o.y = e.clientY;
-    var q = s.p[G.s]; q[0] = lim(q[0] + dx / G.k / CW, 0, 1); q[1] = lim(q[1] + dy / G.k / CH, 0, 1); if (n !== 2) return wmSet({});
+    var o = PT[e.pointerId], q = wm()[MS]; if (!o || !G || !P) return; var n = Object.keys(PT).length, dx = (e.clientX - o.x) / n, dy = (e.clientY - o.y) / n; o.x = e.clientX; o.y = e.clientY;
+    q.x = lim(q.x + dx / G.k / CW, 0, 1); q.y = lim(q.y + dy / G.k / CH, 0, 1); if (n !== 2) return wmSet({});
     var w = pair(), a = G.a0 + w.a - G.a; a = ((a + 540) % 360) - 180; a = Math.abs(a) < 4 ? 0 : Math.round(a); wmSet({ z: Math.round(lim(G.z0 * w.d / G.d, 1.5, 16) * 10) / 10, a: a });
   }
   function drop(e) { if (!PT[e.pointerId]) return; delete PT[e.pointerId]; if (!Object.keys(PT).length) G = null; }
   function sg(n) { return n > 0 ? '+' + n : n < 0 ? '−' + -n : '0'; }
   /* پرنٹ کی سیٹنگ فائل ہی میں: سائز نہ بدلے، کاغذ A4، ایک کاپی، دونوں طرف لمبے کنارے سے */
   function pref(dup) { return '/ViewerPreferences << /PrintScaling /None /PickTrayByPDFSize true /NumCopies 1 /Duplex /' + (dup ? 'DuplexFlipLongEdge' : 'Simplex') + ' >> '; }
-  function page(items, K, dx, dy, ticks, note, bw, on) {   // note = wmBox()
+  function page(items, K, dx, dy, ticks, note, bw, on) {   // note = wmAll()
     var x = on || canvas(PW * K, PH * K).getContext('2d'), cv = x.canvas; x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.imageSmoothingQuality = 'high';
     items.forEach(function (it) {
       var X0 = (it.x + dx) * K, Y0 = (it.y + dy) * K, w = CW * K, h = CH * K, r = RAD * K;
       x.save(); x.beginPath(); x.roundRect(X0, Y0, w, h, r); x.clip(); x.drawImage(it.i, X0, Y0, w, h);
-      if (note) mark(x, X0, Y0, K, it.s, bw, note);
+      if (note) mark(x, X0, Y0, K, it.s, bw, note[it.s]);
       x.restore(); x.strokeStyle = '#9ca3af'; x.lineWidth = .12 * K; x.beginPath(); x.roundRect(X0, Y0, w, h, r); x.stroke();
       if (ticks) { x.strokeStyle = '#000'; x.beginPath(); [[X0, -1], [X0 + w, 1]].forEach(function (a) { [[Y0, -1], [Y0 + h, 1]].forEach(function (c) { x.moveTo(a[0] + a[1] * .7 * K, c[0]); x.lineTo(a[0] + a[1] * 2.4 * K, c[0]); x.moveTo(a[0], c[0] + c[1] * .7 * K); x.lineTo(a[0], c[0] + c[1] * 2.4 * K); }); }); x.stroke(); }
     });
@@ -334,7 +338,7 @@
     raf = 0; if (V !== 'print' || !P || !el) return; state(); if (!P.q && !P.raw) return;
     var q = P.q || { bw: false }, a = adj(q.bw), o = off(), one = P.m === 'one';
     var im = !P.q ? P.raw : q.l.map(function (pr) { return pr.map(function (k) { if (!k.cv) { k.cv = canvas(k.w, k.h); k.id = k.cv.getContext('2d').createImageData(k.w, k.h); } var s = JSON.stringify(a); if (k.s !== s) { tone(k, a, k.id.data); k.cv.getContext('2d').putImageData(k.id, 0, 0); k.s = s; } return k.cv; }); });
-    var B = wmBox(); P.at = {};
+    var B = wmAll(); P.at = {};
     lay(im, P.m).forEach(function (A, i) {
       var c = el.querySelector('[data-pv="' + i + '"]'); if (!c) return; var K = c.width / (one ? CW + 2 * OM : PW), x = c.getContext('2d');
       if (one) A = A.map(function (t) { return { x: t.x - (PW - CW) / 2 + OM, y: t.y - 30 + OM, i: t.i, s: t.s }; });
@@ -356,7 +360,7 @@
   }
   /* چھپنے والی اصل فائل — 400 نقطے فی انچ */
   function full() {
-    if (!P || V !== 'print' || !P.q) return; var me = ++job, pm = P, bw = isBw(), a = Object.assign({}, adj(bw)), m = P.m, one = m === 'one', o = off(), note = wmBox(), K = 400 / 25.4, L = chosen().slice(0, slots(m)), live = function () { return me === job && P === pm; }; if (!L.length) return;
+    if (!P || V !== 'print' || !P.q) return; var me = ++job, pm = P, bw = isBw(), a = Object.assign({}, adj(bw)), m = P.m, one = m === 'one', o = off(), note = wmAll(), K = 400 / 25.4, L = chosen().slice(0, slots(m)), live = function () { return me === job && P === pm; }; if (!L.length) return;
     pocket().then(async function () {
       var im = [], i, k; for (i = 0; i < L.length; i++) { var pr = []; for (k = 0; k < 2; k++) { var f = k ? L[i].b : L[i].f, d = await work({ key: key(f), blob: f, bw: bw, p: a }); if (!live()) return; var c = canvas(IW, IH); c.getContext('2d').putImageData(new ImageData(d, IW, IH), 0, 0); pr.push(c); } im.push(pr); }
       var sets = lay(im, m), out = [], img = null;
@@ -400,8 +404,9 @@
     },
     cok: function (v, t) { if (!convex(X.p)) return toast('⚠️ کونے ترتیب سے کارڈ کے کونوں پر رکھیں'); t.disabled = true; t.textContent = '⏳'; var x = X; setTimeout(function () { var c; Promise.resolve().then(function () { c = warp(x.c, x.p, x.tidy); return toBlob(c, .93); }).then(function (bl) { if (X !== x || !E) return; E[x.k] = bl; X = null; V = 'edit'; if (E.wiz && E.f && E.b) { delete E.wiz; A.save(); } else draw(); }).catch(function (e) { toast('⚠️ ' + (e && e.message || e)); draw(); }); }, 40); },
     wt: function (v) { if (!!v === !!P.wo) return; P.wo = !!v; $('#idB').scrollTop = 0; draw(); if (v && !P.note) $('#idT').focus(); },
+    ws: function (v) { MS = +v; wmSet({}); },
     wj: function (v) { var x = WR.filter(function (r) { return r[0] === v.charAt(0); })[0], o = {}; o[x[0]] = Math.round(lim(wmV(x[0]) + (v.charAt(1) === '+' ? x[5] : -x[5]), x[2], x[3]) * 10) / 10; wmSet(o); },
-    wx: function () { P.note = ''; $('#idT').value = ''; wmSet(wmNew()); toast('🗑️ واٹر مارک ہٹ گیا'); },
+    wx: function () { P.note = ''; $('#idT').value = ''; wmS = wmNew(); wmSet({}); toast('🗑️ واٹر مارک ہٹ گیا'); },
     mr: function () { P.more = !P.more; },
     one: function (v) { goPrint([v], 'one'); }, bw: function (v) { if (isBw() === (v === '1')) return; try { localStorage.setItem(BWK, v); } catch (e) {} build(); },
     aj: function (v) { var k = v.charAt(0), i = $('[data-a="' + k + '"]'); i.value = +i.value + (v.charAt(1) === '+' ? 4 : -4); slide(i); },
