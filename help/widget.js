@@ -542,6 +542,9 @@
   }
   if (TR[CFG.app]) { setTimeout(trChk, 12000); setInterval(trChk, 30000); }
 
+  /* ☁️ HD#553: گوگل ڈرائیو بیک اپ کی یاد دہانی — ایپ `window.PBT_BK` رکھے تو `bk.js` خود (سب ایپس کا ایک ہی انداز) */
+  (function bk(t) { if (window.PBT_BK) { var j = document.createElement('script'); j.src = BASE + 'bk.js?v=1'; document.head.appendChild(j); } else if (t < 15) setTimeout(function () { bk(t + 1); }, 1000); })(0);
+
   window.PBTHelp = {
     open: open, close: close, button: button,
     config: function (o) { Object.assign(CFG, o || {}); },
@@ -554,7 +557,7 @@
      چھوٹا اردو ڈبہ — بیک اپ کیا ہے، Gmail چاہیے، «📲 Google Drive انسٹال کریں» (پلے اسٹور) + «☁️ بیک اپ شروع کریں»۔
      «شروع کریں» کے بعد اس فون پر دوبارہ نہیں (pbthd_drvTip)؛ پھر نشان سیدھا بیک اپ۔ ایپس کا اپنا کوڈ نہیں بدلا — یہیں سے سب ایپس میں۔ */
   (function () {
-    var SEL = '#smDriveDot,#dgDriveDot,#maDriveDot,#md222h,button#fmBk588,#homeBackupChip,#driveChip', K = 'pbthd_drvTip', pass = false;
+    var SEL = '#smDriveDot,#dgDriveDot,#maDriveDot:not([data-home]),#md222h,button#fmBk588,#homeBackupChip,#driveChip', K = 'pbthd_drvTip', pass = false;
     var PLAY = 'https://play.google.com/store/apps/details?id=com.google.android.apps.docs';
     function seen() { try { return localStorage.getItem(K) === '1'; } catch (e) { return true; } }
     function ext(u) { try { if (window.PBTApp && PBTApp.openExternal) { PBTApp.openExternal(u); return; } } catch (e) {} try { window.open(u, '_blank') || (location.href = u); } catch (e) { location.href = u; } }
