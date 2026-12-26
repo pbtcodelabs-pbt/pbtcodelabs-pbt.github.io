@@ -22,6 +22,7 @@
   var CFG = { app: (S && S.getAttribute('data-app')) || '', ver: (S && S.getAttribute('data-ver')) || '', phone: '', name: '', lang: '' };
   var ov = null, pushed = false;
 
+  var SOS_IMG = 'data:image/webp;base64,UklGRjoPAABXRUJQVlA4WAoAAAAQAAAAdwAAdwAAQUxQSC0CAAABkCPZtmo3+90zBFHo/8SxGSbCGLNoGmY7Zmb/0IwjYPqhmPmfe882CKveiRURE4BligDId55+VhmdYyHOjVaend6ZAxDBKoYAtHW+Hmfhjr3ubANCWDEBdtypkkwxmRWFWYqJZPXOdkBWJgtovE5So7FwLSrJ6zlCtgIBODpKi8aCtmgcPQKEZQlq7pDKQlfydg1kGYLWL1RjwZvycytkSYKNvVQ6qOzdCFlCQNsAI11U9rchLBKyup+MdDLyZ10ICwnKVLqpLEMWEHRQ6aiyAwIgZPl0Mk8sTeVZAAT3Gemq8i4Ego1MdDZxI0Rwh+qN8g4EedXMG7NqDnRS6a6yA9lHRn8iP2ZNMzR/jDNNB5jocOLhS4weRV58zuRR4rMKzSPj72Gvhufo9CzX/L/2/Tmv5kZoHhmHK15VnjN5lPj8IqNHkRf2M3mUeLBphuaPcaqUfWD0J/Jdhg6qP8qTQD5v5o3ZfAmC21RvlLcggg2WzJlk6yEQ3KX6orwNAUKWTyXzxNJUKQsABB1UT5QdEPwvKFP9UD6FYMEQan9QvVD+qA1hIQS09jP6ENnXgoDFBRv7qB4o+zZCsFRB+3eqFZ0pv7VDsHRBw2NSi03JRw0QLDcAx0Zo0YrKonHkGBCw/CygdIWkJiseS0ry8jqEDCsqwNbbVZIppmRFYSnFRLJ6eysgWOkQgPae9xMs3In3Pe1ACFhFEQCN+0+VP/VOF8N076fyqX2NAESwTABWUDgg5gwAAHA1AJ0BKngAeAA+PRqKQ6IhoRdLVMwgA8SzAzgF9WHyi75n8nPxJ+Z+xP2j8N/lN2jU7eaJyp/uP7p+TnwD/wHsn8wD9Rv9v/Wus3+33qA/YT9c/eC/z3qn/wf9d/Sv4AP6f/c/SS9iL0Bv5Z/Y/S4/bf4Pf7P/tP2v9nz/zXZLlkfa/QN+nb4n8vuTH1KfkZ+M32Bfiv8o/vn5M/lNy1HLP6P/g/zU5h/mq9Vv9X/z/5hc3NQA/mf999AP/j/y35b+3r6H/7v+E+An+Uf1X/cf3n95e8P+6Xss/q9//wsZ30AC+v5dGsh/Svnq6E8c8lEmBOINkP966ax2yILbJVdvwz8Epc+o9kjMqAwhRQBGh/THgEHrANaV6sq5bi6ca1bHwdCWlt89EG/97PkHEjYV8ifJHO9Ta/VsnAOJvi5A2bHOB1SpF10K1QhupSW6AOxnS3PLHFm4l7QHelvXicI3JO73scwj7Pej+phcGiU/IV0NQTIG2oBbVMK0ul8rp9OVIILNd9F5/OZ1THDBGZFTVlEynkZSZQ9LQ9kHbL79ZhuidO34R/a4oD03WG7Mp/ho1AAA/vvaeyvTMjLjQ2hhzorx9AG6VhT74ZsWtElep4P15EMGh24G3tuVs195v+CH66Gj4/7G/fZ3m3OXphJgtXPtvF2e19PzKShQMw7qmlxWFzhFQNueorS2aO8F/8JwP2AXBio+IDToByUM6yuGSRwukzuWlpbZ/lkm5Pnz1xtN6OkRmKv/SpLWX8UygWvxQ+dbX1gPM3jcuZYX4gaUt+8R/db/cMo9cl+VUB5ehWX9XeVcQfp3m2g6XmhvnvTbzeKGna1Qc4W6SBL/N7tOkZXKlQfEIQ1vPwiHS+9FuMV5/RBHZcn5GJlo4n3LYzj9z45yqt6idYN+g+VCrc5xH9yXjqGw8GKgnoKGl7mVjrJpmfFTxLcQ5XIB3L/eKgDZUt6geDTYxjKRh7h5xoHEmzeqZcdSKdmPGnHBseK4JAAZJJntzYvjTGX8CiI1KDOddYYuzA5NxnByIEd9cEupnesOtpeYHc2l46ChRsT77qM8MuEhrW3nz+NrFhjh3ePgj+R1vJfB5NzpJxeEDSykbM7HpGP+0YO0nwt1kbEEi65yk+dch+18FsUt2s18QdRB3E9tpTCetP+MVYL2/Hh9LJy4VKtxYpZUdTdl9jdAh9+dIEbE1tHD8IlU8kp/D62t9IzK1ujr12vuh2ckvBE0lNgCJtWlHGxQgOvtseYIjxTkldAxMu2/pYjJgUjyKW/ejE7BBErU62TZcrrRnbxgTdOGpKBXfEOsFS7UvRNW/9XnqSHKT9P30DUohot1MB1NbJ7OqHidg8jl7156rVyGp3kbv8j4OueNjgxPy0OakTMeTKva7Slo4Q0srzmxJvOZ/AhuK7ujO2wfXpX70D5f5LDpbO632mu6dizZF71Z4pFv5+q8Z9BeKKQFo4bHxnXGnBxzL+YtRTmlsHAuQ4JV3/YkLxwblAL6ZHyw/wae8vke+35wENr2bkh+H4ms+Yfeyq0aPodVFNyIFUGTwqLFawM31t0wzZ9BuWaw2jRkkV2uZPvZunbVfh3R/jGZ7i4m6Xred2uPukn4p2Gf+GpvA/fPPeliTy4p8wg2wL0IeTv6fZrmsA0w97Pzd+7nlCjIaQTaojSuHj+0wnKAuw4SlrbU7ahA0+l3SvAHBWMKo5IOp8OG/0GSecRiebPvtG/XoBW0HUgKwU25/bjRKRpqAfToH+RfO+Ci3JrY1mSQCnhBfo8ARLIXjAJ04mo7Z9eOgUdrfAF83EPqG89E1dLkoCdF4d5VwpL+aA1lIe8UJhPiMyD80NJ+8Bvsnd1lc6BmsBM0LJgpiZDw+fPr3LF2bcLt62pMT8jeau/DGN9S4CiAzJDsANNa6dfrL5IuyzaKmbFZQSzLZDxpPCL6f6fERpIe5bYVlG+pZ53WQxBUW3GWtPRTlTIy9GK19OPj2VrP6KXtOLqQRanCsX0HY6jelPJyj+sY//78asya99FruYbOtwBT/TCUTIBL35ZKZAb7YLr90WUfjX8CIgTZUYwCRGnMIcwqSDdJDkRkL0VRGGn+nEbanuRsXm/G2SkbzjMjq3RoEl/au3rnmVqbpClkTsHP+qi/NU7/ys/g7ic11q/K8XxRRS5JCV7QWZb4Tv7ESarKbI8/luipZZvjKj8l4Kp0dgbSLToPxcLXIsCyltAohFx4xc9Ui3McVEcEKDWedgImCRBNakatmB2+IYcgtRRxF8t7pO7hahKOWw3yZCfBXkX6in/Wh3lE7+0V6zOAED8wcfm8oBDHuh3SFrZDt60rM94BiMr1F2PJH2DBu/DPvOrXLWAg6tEIdfPFMzBSgRsDVt4HM4kBhUjslk+Q/1sdCmXuFsLk0v/+spO+n6lDp8+Dg4Tz4xDu5CrcOfZp0afAg/kqyWnRp3bD1CKdnjq+MzhbO5yKpDnZRNBf1Bd5C5lvrN5MVk+0Dt5BoR0c1SFG25n/5STf9f31dHPMmbWze31OEg7o/UHUoBDOgQAy+31OiQfJSdrdL9C8CSpxQj1sQ3D2zsHvuJJA4fbnKDl2NEKw86WK+ty+wV7crJD9DIIJiImDO1G30qZoOdWNpqfIWEFnP22kHKUsHgcVoygUjmXsdUVYcbRwMLcHIa1EiJ17p1lDGjYeUz6JQFK9nCPs/+OtiCNhk3FN+lt+eAzNOv24wWkLtqL6E5PwQXOvtOKfnO6qyOicLrWzDcIh9J2pwlytlEH2r7U450ly6tesyIV4OLoLXZP6c35FyHqcAmt4scx27WclwXGV+gBCg7wHyeIJMkTmkLeZ3prTlnqkS9+aLEpDzsIIEhXrHFfdo72yR3XiHyRKNDsZajbu04TJexbdZbhSnmCGF1HtCgUTNZ/3G4WplIXvGs09uTrGifLvH+3/+LpJ686PUg4DsMr7bPBg2lHivEGlpWx/XmDb8TDPq78nfqEg9q+BZxByM87eyMGGKnq20BbdzRIVhOZA+fLu8mOA8gyvLZsMIzbtr+/66sIvK4ZXCKmqoIOfr7UxyM2+hQ3uN1ksEasccnxepT9M2y6/lLo/frX5J+WswgrUUo/Y9gsBsMNBQDUA/N8lXC3WzKEAzeQmy54H9w+CNJ/j6yPKH0Z/1dUILaJ5jUi9fv5+gUSST+Ml7/57Uu67xmPsREY9uYB1kqdB4zjDoDKWdJGxQ5FF3EOMjRg4vIVdDUDu9ndX9j/dA+MXWXUdJHvoGie7j0kWr6oqxvOaK7csQmMiOh8ncC95W1KaZ1OQk7o/9e/kX9WZXX2Xv+yyIS8lJeifZg7bXIZCQIe8LiSO5ciUb4q96aSkNWEyzYmnITUX2ajsCx36VUl3ZyFepifXxEIPjnV/8xnzz50LzP+0H2tviG3zXMr/7QVwzDdUr7rheinV8iPF/2YzsbKbd9W5PbrMlhurwe3IoVuRleya06OigbNf03bkNw2Cakb3gqUFg3GOYmZt8JX5CoxQfiZvwxK4qV9Z1nh4x/8nb8j4cBjACPD/Fa60fz33+1FHD2zvy7zb4MLSl2myV3K/Lo0Qmwo2oRK4tL5IUu0m5eggxf+AFoyc4iBzGXsXJkcYekT77J/ONI90avcWl9PtXJiFGj5aWcfZ/yvMkZC/CareXzN8v0xtakslzgw+JbiSZ56ToPbY/OOSwIsfgWbDphKrTJyqEjQNeHf7IUb2djE/JKfshJnbWKUPZme31WEiLWUIPAlOf9Tf2GuA40a01eX1dW7VUefCSd0ak1CsqU1dALQx1yI9Fp7naFrFD4g75jo8B2LbFIcRS9z6V6VzyQXJeKGebBR1BycLoJXgG0G7jB2n9eW+b4JqJlJXqJHoecdhqb2zuvWHbhuhBRoIizUvtoQ4qIpJcIuJaDswAzoo13nbXom9yoY4QvdG+PX/huWr9ibUQUh2X3dOv5FfGJCZQ90hYDh57fcUBDz/NZuxP7N2T0LbQh6Lcq11XuwCyWVf791Oh2QR+cC54Cofo+gWZS0c7761S8VtcjIvKkfrD4u7fMikb3j6reBPT2hEl8/iY8ApEpp4qyP4a6kPbp8fwMjL/oJ8fziRyD6jOKKcLE0YkF75XUeCDfRlm3cMrrc5satf/R8bO83mk6xTmH+DTNHF/Gf9tY4V/UMF0NLR8lWIlR6rn++QT0+o7QEXCnvsDvbwQR4heBNQJvlDNQ2tOqawV4c+kUQfIn0W3+KZFxH3rW/+GElNfkjYAt/do0JPOfnfYP70uqTTwc9Dx0dSFOg/7lU8QHn6fla6+vxlwn2q3flGs5xpwLx4cLYLqYU5GzNlawAXL9gAHGeiHEOdQpEJx8dsjs6sA0MQRSc7E8rWPqYbSe+nKzd+SqUexkuBZTGbTKoimrbKYAAA';
   var CSS = ''
     + '.pbthd-ov{position:fixed;inset:0;z-index:2147483646;background:rgba(10,18,40,.6);display:flex;align-items:flex-end;justify-content:center;animation:pbthdF .2s}'
     + '.pbthd-box{position:relative;width:100%;height:100%;background:#f3f5fb;overflow:hidden;animation:pbthdU .25s ease}'
@@ -35,29 +36,15 @@
     + '.pbthd-btn img{width:32px;height:32px;border-radius:9px;background:#fff}'
     + '.pbthd-btn small{display:block;font-weight:400;font-size:11.5px;opacity:.9}'
     + '@keyframes pbthdF{from{opacity:0}}@keyframes pbthdU{from{transform:translateY(40px);opacity:.5}}'
-    /* Help Desk بٹن (HD0311TU027 / HD0311TU028): پیلا، ابھرا 3D، لمبا — «Help Desk» + نیچے «مسائل و تجاویز» (مالک کا چنا نام نمبر 1) — ہر ایپ کے 🆘 کی جگہ خود */
-    + '.pbthd-sos{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 7px 0 4px;border-radius:15px;box-sizing:border-box;position:relative;'
-    + 'background:linear-gradient(180deg,#fff59d 0%,#facc15 45%,#f59e0b 100%);color:#3b2300 !important;border:1px solid #b45309;'
-    + 'box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 0 rgba(180,83,9,.35),0 3px 0 #b45309,0 4px 8px rgba(0,0,0,.28);'
-    + 'animation:pbthdSos 2.6s ease-in-out infinite;vertical-align:middle;direction:ltr;white-space:nowrap;text-shadow:0 1px 0 rgba(255,255,255,.55);line-height:1;cursor:pointer}'
-    + '.pbthd-sos:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 1px 0 #b45309,0 2px 4px rgba(0,0,0,.25)}'
-    + '.pbthd-ic{width:22px;height:22px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#4b3200,#1c1200);'
-    + 'color:#fde047 !important;font:900 14px/1 Arial,Helvetica,sans-serif;text-shadow:none;box-shadow:0 1px 2px rgba(0,0,0,.4)}'
-    + '.pbthd-tx{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px}'
-    + '.pbthd-tx b{font:900 12px/1 Arial,Helvetica,sans-serif;letter-spacing:.2px;color:#2a1800 !important}'
-    + '.pbthd-tx i{position:relative;display:block;height:11px;overflow:hidden;font-style:normal}'
-    + '.pbthd-tx em{display:block;font:700 8px/10px Arial,Helvetica,sans-serif;font-style:normal;color:#5b3a00 !important;white-space:nowrap}'
-    + '.pbthd-tx em.e{font-size:7.5px;letter-spacing:-.15px}'
-    + '.pbthd-tx em.u{font:700 9.5px/10px "Noori","Jameel Noori Nastaleeq",Tahoma,Arial,sans-serif;direction:rtl}'
-    /* تنگ پٹی (فون پر صفحہ چوڑا ہو جائے): پہلے نیچے کی لائن چھپے، پھر صرف گول نشان */
-    + '.pbthd-sos.pbthd-mini,.pbthd-sos.pbthd-help{height:28px;padding-right:7px;gap:3px}.pbthd-mini .pbthd-tx i,.pbthd-help .pbthd-tx i{display:none}.pbthd-mini .pbthd-tx b{font-size:11px}'
-    + '.pbthd-help .pbthd-tx b{font-size:0}.pbthd-help .pbthd-tx b:after{content:"Help";font-size:11.5px}'
-    + '.pbthd-sos.pbthd-tiny{padding:0 3px;gap:0}.pbthd-tiny .pbthd-tx{display:none}'
-    + '@keyframes pbthdSos{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 0 rgba(180,83,9,.35),0 3px 0 #b45309,0 0 0 4px rgba(250,204,21,.35),0 4px 10px rgba(0,0,0,.28)}}'
+    /* 🎧 HD#552 (مالک کا حکم، 26 دسمبر 2026): پیلا «? Help Desk» ختم — ہر ایپ میں یہی نیلا «PBT HELP» آئیکن (وہی جو ہیلپ ڈیسک ایپ کا ہے)۔ آئیکن بدلے تو SOS_IMG بھی بدلیں (help/icons/icon-512.png سے 120px webp) */
+    + '.pbthd-sos{display:inline-block;width:42px;height:42px;flex:none;border-radius:11px;box-sizing:border-box;position:relative;vertical-align:middle;cursor:pointer;font-size:0;line-height:0;'
+    + 'background:url(' + SOS_IMG + ') center/100% 100% no-repeat;box-shadow:0 0 0 1px rgba(255,255,255,.55),0 2px 6px rgba(10,22,80,.45);animation:pbthdSos 2.6s ease-in-out infinite}'
+    + '.pbthd-sos:active{filter:brightness(1.15)}'
+    + '@keyframes pbthdSos{50%{box-shadow:0 0 0 1px rgba(255,255,255,.55),0 0 0 4px rgba(250,204,21,.4),0 2px 6px rgba(10,22,80,.45)}}'
     + '.pbthd-host{background:transparent !important;background-image:none !important;box-shadow:none !important;border:0 !important;width:auto !important;min-width:0 !important;max-width:none !important;height:auto !important;min-height:0 !important;padding:0 2px !important;overflow:visible !important;display:inline-flex !important;align-items:center;justify-content:center;outline:0 !important}'
     + '.pbthd-wrap{background:transparent !important;background-image:none !important;box-shadow:none !important;border:0 !important;padding:0 !important;width:auto !important;height:auto !important;min-width:0 !important;min-height:0 !important;transform:none !important;overflow:visible !important;display:inline-flex !important;align-items:center;justify-content:center}'
     + '.pbthd-solo>:not(.pbthd-wrap):not(.pbthd-sos){display:none !important}.pbthd-solo{display:flex !important;width:100% !important;margin-left:auto !important;margin-right:auto !important}'
-    + '.pbthd-sos[data-ok]{transform:none !important;margin:0 !important;font-size:inherit}.pbthd-sos[data-ok]:active{transform:translateY(2px) !important}'
+    + '.pbthd-sos[data-ok]{transform:none !important;margin:0 !important}'
     /* کنارے والی پٹی (data-float): بائیں کنارے پر، درمیان میں، آدھی باہر */
     + '.pbthd-tab{position:fixed;left:0;top:46%;z-index:2147483000;border:0;cursor:pointer;padding:8px 6px 8px 4px;border-radius:0 16px 16px 0;'
     + 'background:linear-gradient(135deg,#1e3a8a,#0f766e);box-shadow:0 4px 14px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;gap:3px;'
@@ -114,7 +101,7 @@
     for (var k = 0; k < els.length; k++) if (!els[k].firstChild) els[k].appendChild(button());
     if (S && S.getAttribute('data-float') === '1' && !document.querySelector('.pbthd-tab')) {
       var t = document.createElement('button'); t.type = 'button'; t.className = 'pbthd-tab'; t.title = 'PBT Help Desk';
-      t.innerHTML = SOS_HTML;
+      t.innerHTML = '<span class="pbthd-sos" data-ok="1"></span>';
       // انگلی سے اوپر نیچے سرکائیں (ہر ایپ اپنی جگہ یاد رکھے)؛ ہلکا سا چھونا = کھولیں
       var key = 'pbthd_tabY_' + (CFG.app || location.pathname), moved = false, y0 = 0, t0 = 0;
       try { var sv = parseFloat(localStorage.getItem(key)); if (sv >= 5 && sv <= 90) t.style.top = sv + '%'; } catch (e) {}
@@ -132,19 +119,17 @@
     sos();
   }
   /* ایپ کے ہر 🆘 (ہیلپ ڈیسک والے بٹن میں) کو گول «SOS» نشان سے بدلیں — مینیو دوبارہ بنے تب بھی */
-  // انگریزی (بین الاقوامی) ایپس میں نیچے کی لائن انگریزی — HD0311TU029 (مالک کا حکم)
   var EN_APPS = { AIO: 1, 'AIO-POS-DIRECT': 1, FFPOS: 1, DG: 1, MT: 1 };
-  var SOS_CAP = EN_APPS[CFG.app] ? '<em class="e">Report problems &amp; issues</em>' : '<em class="u">مسائل و تجاویز</em>';
   var SOS_TITLE = EN_APPS[CFG.app] ? 'Help Desk — Report problems & issues' : 'Help Desk — مسائل و تجاویز';
-  var SOS_HTML = '<span class="pbthd-ic">?</span><span class="pbthd-tx"><b>Help Desk</b><i>' + SOS_CAP + '</i></span>';
+  function sosName(e) { e.title = SOS_TITLE; e.setAttribute('role', 'img'); e.setAttribute('aria-label', SOS_TITLE); }
   var SOS_SEL = '[onclick*="elpDesk"],[data-nav-id="22"],.pbthd-host';
   /* HD0412FR298 (مالک کا حکم — «ہر ایپ میں Help Desk کا بٹن ایک جیسا»): بٹن کے اندر Help Desk کے سوا کچھ نہ لکھا ہو تو باہر کا ڈبہ (کالا / لمبا پس منظر، چھوٹا بڑا) ہٹ کر صرف یہی ایک پیلا بٹن؛ ایپ کی اپنی کلاس / سائز (scale) بھی نہیں */
   function bare(t) { try { return String(t || '').replace(/[\s\u200d\uFE0F\u2022\u00b7|\-–—:]/g, '').replace(/\p{Extended_Pictographic}/gu, ''); } catch (e) { return String(t || '').trim(); } }
   function sos() {
-    var hosts = document.querySelectorAll(SOS_SEL), added = 0;
+    var hosts = document.querySelectorAll(SOS_SEL);
     // HD0511TH047: ایپ میں پہلے سے رکھا پیلا «Help Desk» (بغیر widget کے بھی پیلا، `pbthd-sos` + inline style) — یہاں اصل انداز میں
     var pre = document.querySelectorAll('.pbthd-sos:not([data-ok])');
-    for (var q0 = 0; q0 < pre.length; q0++) { var sp = pre[q0]; sp.removeAttribute('style'); sp.className = 'pbthd-sos'; sp.innerHTML = SOS_HTML; sp.title = SOS_TITLE; sp.setAttribute('data-ok', '1'); var hh = sp.closest('button,a,[onclick],[data-nav-id="22"],.pbthd-host') || sp.closest(SOS_SEL) || sp.parentElement; if (hh) { var only0 = hh.cloneNode(true), q1 = only0.querySelector('.pbthd-sos'); if (q1) q1.remove(); var bt = bare(only0.textContent), solo = bt && bt.length <= 60 && /^(PBTHelpDesk|HelpDesk|Help|ہیلپڈیسک|مدد|مسائلوتجاویز|مسائل|تجاویز|اپنامسئلہیامشورہیہاںبتائیں|اپنامسئلہیامشورہبتائیں|مسئلہبتائیں|مددکےلیے|Reportproblems(&|and)?issues|Reportaproblem|Support|مددومشورہ)+$/i.test(bt); if (hh !== document.body && (!bt || solo)) { hh.classList.add('pbthd-host'); if (solo) hh.classList.add('pbthd-solo'); for (var wp = sp.parentElement; wp && wp !== hh; wp = wp.parentElement) wp.classList.add('pbthd-wrap'); } watch(hh.parentElement); watch(hh.parentElement && hh.parentElement.parentElement); } added = 1; }
+    for (var q0 = 0; q0 < pre.length; q0++) { var sp = pre[q0]; sp.removeAttribute('style'); sp.className = 'pbthd-sos'; sp.innerHTML = ''; sosName(sp); sp.setAttribute('data-ok', '1'); var hh = sp.closest('button,a,[onclick],[data-nav-id="22"],.pbthd-host') || sp.closest(SOS_SEL) || sp.parentElement; if (hh) { var only0 = hh.cloneNode(true), q1 = only0.querySelector('.pbthd-sos'); if (q1) q1.remove(); var bt = bare(only0.textContent), solo = bt && bt.length <= 60 && /^(PBTHelpDesk|HelpDesk|Help|ہیلپڈیسک|مدد|مسائلوتجاویز|مسائل|تجاویز|اپنامسئلہیامشورہیہاںبتائیں|اپنامسئلہیامشورہبتائیں|مسئلہبتائیں|مددکےلیے|Reportproblems(&|and)?issues|Reportaproblem|Support|مددومشورہ)+$/i.test(bt); if (hh !== document.body && (!bt || solo)) { hh.classList.add('pbthd-host'); if (solo) hh.classList.add('pbthd-solo'); for (var wp = sp.parentElement; wp && wp !== hh; wp = wp.parentElement) wp.classList.add('pbthd-wrap'); } } }
     for (var k = 0; k < hosts.length; k++) {
       var h = hosts[k];
       if (h.querySelector('.pbthd-sos') || h.textContent.indexOf('\uD83C\uDD98') < 0) continue;
@@ -153,40 +138,18 @@
       list.forEach(function (tn) {
         var parts = tn.nodeValue.split('\uD83C\uDD98'), f = document.createDocumentFragment();
         parts.forEach(function (p, i) {
-          if (i) { var b = document.createElement('span'); b.className = 'pbthd-sos'; b.setAttribute('data-ok', '1'); b.title = SOS_TITLE; b.innerHTML = SOS_HTML; f.appendChild(b); }
+          if (i) { var b = document.createElement('span'); b.className = 'pbthd-sos'; b.setAttribute('data-ok', '1'); sosName(b); f.appendChild(b); }
           if (p) f.appendChild(document.createTextNode(p));
         });
         tn.parentNode.replaceChild(f, tn);
       });
       var only = h.cloneNode(true), q = only.querySelector('.pbthd-sos'); if (q) q.remove();
       if (h.tagName === 'BUTTON' && !only.textContent.trim()) h.classList.add('pbthd-host');
-      added = 1; watch(h.parentElement); watch(h.parentElement && h.parentElement.parentElement);
+      
     }
-    if (added) fit();
     try { xtra(); } catch (e) {}
   }
-  // صفحہ دائیں بائیں سرکنے لگے (پٹی میں جگہ کم) تو بٹن خود چھوٹا
-  function fit() {
-    var de = document.documentElement, all = document.querySelectorAll('.pbthd-sos');
-    if (!all.length) return;
-    var over = function () {                          // صفحے اور پٹی (5 درجے اوپر تک) کی زائد چوڑائی کا جوڑ
-      var t = Math.max(0, de.scrollWidth - de.clientWidth);
-      for (var i = 0; i < all.length; i++) {
-        var e = all[i].parentElement;
-        for (var d = 0; e && d < 5 && e !== document.body; d++, e = e.parentElement)
-          if (e.clientWidth) t += Math.max(0, e.scrollWidth - e.clientWidth);
-      }
-      return t;
-    };
-    var set = function (c) { for (var i = 0; i < all.length; i++) { all[i].classList.remove('pbthd-mini', 'pbthd-help', 'pbthd-tiny'); if (c) all[i].classList.add(c); } };
-    fitAt = Date.now();
-    set(''); // #86 (مالک کا حکم): بٹن کبھی چھوٹا / «?» نہیں — ہر ایپ میں ایک ہی پورا «? Help Desk» + نیچے کی لائن؛ جگہ ایپ بناتی ہے
-  }
-  var sosT = 0, fitAt = 0, fitT = 0, ro = null;
-  // چھپی پٹی بعد میں کھلے (ہوم، مینیو) تب بھی ناپ کر چھوٹا/بڑا
-  try { ro = new ResizeObserver(function () { if (Date.now() - fitAt < 400) return; clearTimeout(fitT); fitT = setTimeout(fit, 120); }); } catch (e) {}
-  function watch(el) { if (ro && el && !el.pbthdRo) { el.pbthdRo = 1; ro.observe(el); } }
-  try { window.addEventListener('resize', function () { clearTimeout(sosT); sosT = setTimeout(fit, 150); }); } catch (e) {}
+  var sosT = 0;
   try { new MutationObserver(function () { clearTimeout(sosT); sosT = setTimeout(sos, 120); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
   // ایپ کی اپنی پٹی میں رکھا بٹن: <button onclick="openHelpDesk()">🆘</button> — یہ خود گول SOS بن جاتا ہے اور ہیلپ ڈیسک کھولتا ہے
   if (typeof window.openHelpDesk !== 'function') window.openHelpDesk = function (o) { open(o); };
@@ -497,7 +460,7 @@
     var msg = kind === 'maint' && c.mmsg ? '<p style="font-size:17px;line-height:1.9;margin:6px 0 0;opacity:.95">' + String(c.mmsg).replace(/[<>&]/g, '') + '</p>' : '';
     var btn = kind === 'force' ? '<button type="button" id="pbthdCtlUp" style="margin-top:18px;background:#22c55e;color:#fff;border:0;border-radius:14px;padding:12px 26px;font:800 18px Arial,sans-serif;box-shadow:0 4px 0 #15803d">' + (en ? 'Update now' : 'ابھی اپڈیٹ کریں') + '</button>' : '';
     el.innerHTML = '<div style="max-width:420px"><div style="font-size:64px;line-height:1">' + t[0] + '</div><h2 style="font-size:26px;margin:14px 0 6px">' + t[1] + '</h2><p style="font-size:17px;line-height:1.9;margin:0;opacity:.9">' + t[2] + '</p>' + msg + btn
-      + '<div style="margin-top:20px"><button type="button" id="pbthdCtlHd" style="background:#facc15;color:#1f2937;border:0;border-radius:999px;padding:8px 18px;font:800 14px Arial,sans-serif">? Help Desk</button></div></div>';
+      + '<div style="margin-top:20px"><button type="button" id="pbthdCtlHd" title="Help Desk" style="background:none;border:0;padding:0"><span class="pbthd-sos" data-ok="1" style="width:56px;height:56px;border-radius:14px"></span></button></div></div>';
     (document.body || document.documentElement).appendChild(el);
     var hd = el.querySelector('#pbthdCtlHd'); if (hd) hd.onclick = function () { open(); };
     var up = el.querySelector('#pbthdCtlUp');
