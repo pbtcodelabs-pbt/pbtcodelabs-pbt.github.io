@@ -228,14 +228,15 @@
   function chosen() { return C.filter(function (c) { return P.ids[c.id]; }); }
   function printH() {
     var o = off(), one = P.m === 'one', dup = P.m === '8' || P.m === '4', bw = isBw(), L = chosen(), n = slots(P.m);
-    var more = '<details class="pmCard"' + (P.more ? ' open' : '') + '><summary data-id="mr">' + (one ? '⚙️ مزید — کارڈ پر تحریر' : '⚙️ مزید — تعداد، کس کس کا، ایک طرف پرنٹ') + '</summary>' +
+    var more = '<details class="pmCard"' + (P.more ? ' open' : '') + '><summary data-id="mr">' + '⚙️ مزید — تعداد، کس کس کا، ایک طرف پرنٹ' + '</summary>' +
       (one ? '' : (C.length > 1 ? '<b>کس کس کا؟</b><div class="pmChips">' + C.map(function (c) { return '<button class="pmChip' + (P.ids[c.id] ? ' on' : '') + '" data-id="who" data-v="' + esc(c.id) + '">' + esc(c.n) + '</button>'; }).join('') + '</div>' : '') + (L.length > n ? '<div class="pmM">⚠️ ایک ورق پر صرف پہلے ' + n + ' لوگ آئیں گے</div>' : '') +
       '<b>کتنے کارڈ؟</b>' + row(b('pm', '8 — دونوں طرف', P.m === '8' ? 'blue' : 'gry', '8'), b('pm', '4 — دونوں طرف', P.m === '4' ? 'blue' : 'gry', '4'), b('pm', '4 — ایک ہی طرف، فرنٹ کے ساتھ بیک', P.m === 'side' ? 'blue' : 'gry', 'side'))) +
-      '<b>کارڈ پر ہلکی تحریر (مرضی ہو تو)</b><input class="pmIn" id="idT" maxlength="60" placeholder="مثلاً: صرف سم کے لیے" value="' + esc(P.note) + '">' + row(b('note', 'لگائیں', 'gry')) +
       (dup ? '<b>بیک ذرا سرکی ہوئی چھپے تو</b><div class="pmM">دائیں ' + o.x + ' · نیچے ' + o.y + ' ملی میٹر</div>' + row(b('of', '→ دائیں', 'gry', 'x+'), b('of', '← بائیں', 'gry', 'x-'), b('of', '↑ اوپر', 'gry', 'y-'), b('of', '↓ نیچے', 'gry', 'y+')) : '') + '</details>';
     var chip = function (k, v, t, on) { return '<button class="pmB sm ' + (on ? 'blue' : 'gry') + '" style="flex:1 1 auto;padding:0 4px;white-space:nowrap" data-id="' + k + '" data-v="' + v + '" aria-pressed="' + !!on + '">' + t + '</button>'; }, a = adj(bw), sq = 'flex:0 0 40px;padding:0;min-height:34px;font-size:22px;line-height:1;font-family:Arial,sans-serif;font-weight:700';
     var tools = '<div id="idTl" style="position:sticky;top:-8px;z-index:2;background:#f3f5fb;margin:-8px -8px 6px;padding:6px 8px;box-shadow:0 2px 5px rgba(0,0,0,.1)"><div style="display:flex;gap:5px">' + (L.length < 2 ? chip('pm', 'one', '1 کاپی', one) + chip('pm', '8', '8 کاپیاں', P.m === '8') : '') + chip('bw', '1', '⚫ بلیک اینڈ وائٹ', bw) + chip('bw', '0', '🎨 رنگین', !bw) + '</div>' +
       AJ.filter(function (x) { return !bw || x[0] !== 'c'; }).map(function (x) { return '<div style="display:flex;align-items:center;gap:6px;margin-top:4px"><b style="flex:0 0 78px;font-size:14px;line-height:1.6;white-space:nowrap">' + x[1] + '</b><div dir="ltr" style="flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px"><button class="pmB sm gry" style="' + sq + '" data-id="aj" data-v="' + x[0] + '-" aria-label="' + x[1] + ' کم">−</button><input type="range" min="-50" max="50" step="1" data-a="' + x[0] + '" value="' + a[x[0]] + '" aria-label="' + x[1] + '" style="flex:1 1 0;min-width:0;height:34px;margin:0;accent-color:#1e3a8a"><button class="pmB sm gry" style="' + sq + '" data-id="aj" data-v="' + x[0] + '+" aria-label="' + x[1] + ' زیادہ">+</button><span data-n="' + x[0] + '" style="flex:0 0 30px;text-align:center;font:700 13px Arial,sans-serif;color:#1e3a8a">' + sg(a[x[0]]) + '</span></div></div>'; }).join('') + '</div>';
+    if (one) more = '';
+    tools += '<div class="pmCard"><b>🖊️ یہ کاپی کس کام کے لیے ہے؟</b><input class="pmIn" id="idT" maxlength="45" placeholder="مثلاً: صرف سم کے لیے (خالی چھوڑیں تو کارڈ بالکل صاف)" value="' + esc(P.note) + '"></div>';
     if (!L.length) return tools + '<div class="pmNote warn">نیچے «مزید» سے نام چنیں</div>' + more;
     var cv = function (i, w, h, css) { return '<canvas data-pv="' + i + '" width="' + Math.round(w) + '" height="' + Math.round(h) + '" style="display:block;background:#fff;' + css + '"></canvas>'; }, K = P.real ? 10 : 6, full = P.real ? 'max-width:none;width:' + Math.round(PW * (opt.mm ? opt.mm() : 6.3)) + 'px' : 'width:100%';
     var rst = row(b('a0', '↺ سلائیڈر واپس خود بخود پر', 'gry'));
@@ -248,12 +249,22 @@
   function sg(n) { return n > 0 ? '+' + n : n < 0 ? '−' + -n : '0'; }
   /* پرنٹ کی سیٹنگ فائل ہی میں: سائز نہ بدلے، کاغذ A4، ایک کاپی، دونوں طرف لمبے کنارے سے */
   function pref(dup) { return '/ViewerPreferences << /PrintScaling /None /PickTrayByPDFSize true /NumCopies 1 /Duplex /' + (dup ? 'DuplexFlipLongEdge' : 'Simplex') + ' >> '; }
+  /* 🖊️ HD#554 (مالک کا حکم، 26 دسمبر 2026): «کس کام کے لیے» — ترچھی باریک ہلکی تحریر + آج کی تاریخ، کارڈ کے درمیان کی خالی جگہ میں (نمبر اور چہرے سے ہٹ کر)۔
+     `multiply` = صرف سفید جگہ رنگتی ہے، کارڈ کی کالی لکھائی اور تصویر نیچے سے پوری نظر آتی ہے۔ خالی ہو تو کچھ بھی نہیں چھپتا — نہ ڈبہ، نہ لکیر۔ */
+  function mark(x, X0, Y0, w, h, K, note, bw) {
+    var d = new Date(), t = String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear(), L = w * .5;
+    x.save(); x.globalCompositeOperation = 'multiply'; x.translate(X0 + w * .47, Y0 + h * .5); x.rotate(-.38); x.textAlign = 'center'; x.textBaseline = 'middle';
+    var F = function (z) { x.font = '700 ' + z + 'px Arial, sans-serif'; }, f = 3.2 * K, g; x.direction = /[\u0600-\u06ff]/.test(note) ? 'rtl' : 'ltr'; F(f); f = Math.min(f, f * L / x.measureText(note).width); F(f); g = Math.max(x.measureText(note).width, 20 * K) / 2 + K;
+    x.fillStyle = x.strokeStyle = bw ? 'rgba(0,0,0,.36)' : 'rgba(29,78,216,.45)'; x.fillText(note, 0, -f * .55);
+    x.direction = 'ltr'; F(2.3 * K); x.fillText(t, 0, 1.9 * K);
+    x.lineWidth = .15 * K; [-f * 1.3, 3.5 * K].forEach(function (y) { x.beginPath(); x.moveTo(-g, y); x.lineTo(g, y); x.stroke(); }); x.restore();
+  }
   function page(items, K, dx, dy, ticks, note, bw, on) {
     var x = on || canvas(PW * K, PH * K).getContext('2d'), cv = x.canvas; x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.imageSmoothingQuality = 'high';
     items.forEach(function (it) {
       var X0 = (it.x + dx) * K, Y0 = (it.y + dy) * K, w = CW * K, h = CH * K, r = RAD * K;
       x.save(); x.beginPath(); x.roundRect(X0, Y0, w, h, r); x.clip(); x.drawImage(it.i, X0, Y0, w, h);
-      if (note) { x.translate(X0 + w / 2, Y0 + h / 2); x.rotate(-.42); x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = /[\u0600-\u06ff]/.test(note) ? 'rtl' : 'ltr'; var f = 6 * K; x.font = '700 ' + f + 'px Arial, sans-serif'; f = Math.min(f, f * w * .85 / x.measureText(note).width); x.font = '700 ' + f + 'px Arial, sans-serif'; x.fillStyle = bw ? 'rgba(0,0,0,.4)' : 'rgba(190,20,20,.42)'; x.fillText(note, 0, 0); }
+      if (note) mark(x, X0, Y0, w, h, K, note, bw);
       x.restore(); x.strokeStyle = '#9ca3af'; x.lineWidth = .12 * K; x.beginPath(); x.roundRect(X0, Y0, w, h, r); x.stroke();
       if (ticks) { x.strokeStyle = '#000'; x.beginPath(); [[X0, -1], [X0 + w, 1]].forEach(function (a) { [[Y0, -1], [Y0 + h, 1]].forEach(function (c) { x.moveTo(a[0] + a[1] * .7 * K, c[0]); x.lineTo(a[0] + a[1] * 2.4 * K, c[0]); x.moveTo(a[0], c[0] + c[1] * .7 * K); x.lineTo(a[0], c[0] + c[1] * 2.4 * K); }); }); x.stroke(); }
     });
@@ -344,7 +355,7 @@
     a0: function () { var a = adj(isBw()); Object.keys(a).forEach(function (k) { a[k] = 0; var i = $('[data-a="' + k + '"]'); if (i) { i.value = 0; $('[data-n="' + k + '"]').textContent = '0'; } }); adjSave(); touch(); },
     p1: function (v) { goPrint([v]); }, pall: function () { goPrint(C.map(function (c) { return c.id; })); },
     who: function (v) { if (P.ids[v]) delete P.ids[v]; else P.ids[v] = 1; build(); }, pm: function (v) { if (P.m === v) return; P.m = v; $('#idB').scrollTop = 0; build(); },
-    note: function () { P.note = $('#idT').value.trim(); build(); }, real: function (v) { P.real = !!v; draw(); },
+    real: function (v) { P.real = !!v; draw(); },
     of: function (v) { var o = off(), k = v.charAt(0); o[k] = Math.max(-5, Math.min(5, o[k] + (v.charAt(1) === '+' ? .5 : -.5))); localStorage.setItem(OFK, JSON.stringify(o)); build(); },
     send: function () { if (P.r) share([new File([P.r.blob], fname() + '.pdf', { type: 'application/pdf' })]); }, sv: function () { if (P.r) save(P.r.blob, fname() + '.pdf'); },
     simg: function () { if (P.r && P.r.img) share([new File([P.r.img], fname() + '.jpg', { type: 'image/jpeg' })]); },
@@ -360,7 +371,7 @@
   function open(host, o) {
     close(); opt = o || {}; V = 'list'; el = document.createElement('div'); el.id = 'pmIdc'; el.style.cssText = 'position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;background:#f3f5fb'; host.appendChild(el);
     el.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-id]'); if (t && A[t.getAttribute('data-id')]) A[t.getAttribute('data-id')](t.getAttribute('data-v'), t); });
-    el.addEventListener('input', function (e) { if (e.target.getAttribute('data-a')) slide(e.target); });
+    el.addEventListener('input', function (e) { if (e.target.getAttribute('data-a')) slide(e.target); else if (e.target.id === 'idT' && P) { P.note = e.target.value.trim(); touch(); } });
     el.addEventListener('change', function (e) { var k = e.target.getAttribute('data-f'), f = e.target.files && e.target.files[0]; if (!k || !f) return; nameIn(); if (k === 'rs') restore(f); else picked(k, f); });
     load().then(draw).catch(function () { draw(); toast('⚠️ فون کا ذخیرہ نہیں کھلا'); });
   }
