@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO&v=AIO318&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#547';
+const APP_VERSION = 'HD#548';
 /* HD#535 (مالک کا پکا حکم، 25 دسمبر 2026): بند ایپس — نظام میں کہیں نظر نہیں آتیں؛ بند ایپ کے اندر سے کھلا ہیلپ ڈیسک AIO POS بن کر چلتا ہے (offClean) */
 const OFF_APPS = ['AIO-POS-DIRECT', 'urdu-fonts-studio', 'DG'];
 const offClean = l => Store.isOwner() ? l.filter(x => !x || !OFF_APPS.includes(x.app)) : l.map(x => x && OFF_APPS.includes(x.app) ?Object.assign({}, x, { app: 'AIO' }) : x);
@@ -18,7 +18,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '📚 میرا مکتبہ کی نئی تعارفی ویڈیو (59 سیکنڈ) اور نیا پوسٹر: ویڈیوز میں، Promo میں، اور پیکجز کے صفحے پر ہر بندے کے 📎 میں بھی۔';
+const UPDATE_NOTE = '📇 ہر مسئلے کے اوپر ایپ کا بڑا آئیکن اور نام، بھیجنے والے کا نام اور موبائل، اور وہیں سے کال اور واٹس ایپ کے بٹن۔ مکتبہ کی پرانی اسٹیٹس والی ویڈیو ختم۔';
+const UPDATE_NOTE_547 = '📚 میرا مکتبہ کی نئی تعارفی ویڈیو (59 سیکنڈ) اور نیا پوسٹر: ویڈیوز میں، Promo میں، اور پیکجز کے صفحے پر ہر بندے کے 📎 میں بھی۔';
 const UPDATE_NOTE_546 = '🧹 پیکجز کے صفحے سے دعوت / ریفرل والا الگ ڈبہ ختم۔ کس کی دعوت پر آیا، یہ اسی بندے کے کارڈ پر ایک لائن میں لکھا ہے۔';
 const UPDATE_NOTE_545 = '✏️ Promo کے میسج اور ریویو کے جواب اب وہیں بدلیں، حذف کریں یا اپنا نیا جوڑ کر محفوظ رکھیں۔ خوش آمدید کے میسج میں ایپ کی ویڈیو کا لنک۔ مدرسہ، مکتبہ اور سبزی منڈی میں چوتھے دن «ایپ کیسی لگی؟»۔';
 const UPDATE_NOTE_544 = '🎚️ شناختی کارڈ: لکھائی، روشنی، صفائی اور رنگ کی سلائیڈر بار۔ تصویر اپنی جگہ کھڑی رہتی ہے اور وہیں ہلکی گہری ہوتی ہے۔';
@@ -589,7 +590,6 @@ const VIDEOS = [
   /* HD1911TH132 (مالک کا حکم): My City Shines کی نئی اردو ویڈیوز — قیمت = Google Play کا اپنا پیکج؛ ایجنٹ کمیشن والی (own) صرف مالک کو (پلے اسٹور ایپس میں ہیلپ ڈیسک کھلتا ہے) */
   { id: 'mcs-status', app: 'MCS', own: 1, file: 'media/promo/MCS-Status-ur.mp4', poster: 'media/mcs-status-ur.jpg', ur: 'My City Shines — واٹس ایپ اسٹیٹس (57 سیکنڈ)', en: 'My City Shines — WhatsApp Status (57s)', dur: '0:57', dl: 'My-City-Shines-Status', share: '🌟 My City Shines — گاہک آپ کو ڈھونڈ رہے ہیں!\n💳 صرف 1000 روپے سالانہ (Google Play)\nhttps://play.google.com/store/apps/details?id=com.pbtcodelabs.mycityshines' },
   { id: 'maktaba', app: 'MA', at: '2026-12-25', file: 'media/maktaba-ur.mp4', poster: 'media/maktaba-ur.jpg', ur: 'میرا مکتبہ — مکمل تعارف + دعوت پر 30 دن مفت (59 سیکنڈ)', en: 'Mera Maktaba — introduction (Urdu, 59s)', dur: '0:59', dl: 'Mera-Maktaba-Urdu', share: '📚 میرا مکتبہ: آپ کا پورا کتب خانہ آپ کے موبائل پر\n\n🗂️ ہر کتاب اپنے فن میں، پوری تفصیل کے ساتھ\n🔎 نام لکھیں، کتاب حاضر\n📝 حوالے جلد اور صفحہ نمبر کے ساتھ\n🤝 کون سی کتاب کس کے پاس ہے، سب یاد\n📅 پروگرام: تاریخ، جگہ اور کتنے دن باقی\n📴 انٹرنیٹ کے بغیر بھی کھلے\n\n🎁 7 دن بالکل مفت چلا کر دیکھیں\n🤝 پیکج لینے کے بعد دوست کو دعوت دیں: وہ پہلا پیکج لے تو آپ کو 30 دن مفت\n📲 https://pbt-maktaba.pages.dev/get.html' },
-  { id: 'maktaba-st', app: 'MA', file: 'media/maktaba-status-ur.mp4', poster: 'media/maktaba-status-ur.jpg', ur: 'میرا مکتبہ — واٹس ایپ اسٹیٹس والی (56 سیکنڈ)', en: 'Mera Maktaba — WhatsApp Status (56s)', dur: '0:56', dl: 'Mera-Maktaba-Status', share: '📚 میرا مکتبہ — پورا مکتبہ ایک ایپ میں\n🎁 علماء و طلباء کے لیے بہترین تحفہ\nhttps://pbt-maktaba.pages.dev/get.html' },
   { id: 'sabzi-mandi', app: 'SM', at: '2026-12-25', file: 'media/sabzi-mandi-ur.mp4', poster: 'media/sabzi-mandi-ur.jpg', ur: 'سبزی منڈی — مکمل تعارف + دعوت پر 30 دن مفت (59 سیکنڈ)', en: 'Sabzi Mandi — introduction (Urdu, 59s)', dur: '0:59', dl: 'Sabzi-Mandi-Urdu', share: '🥬 سبزی منڈی: پوری دکان کا حساب آپ کے موبائل پر\n\n🚚 بیوپاری کا چالان اور کھاتہ\n📦 ہر سبزی کا سٹاک، بل بنتے ہی خود کم\n🧾 اردو بل، پرنٹ یا واٹس ایپ\n📢 ادھار کی یاد دہانی ایک ٹچ پر\n💵 شام کو کیش اور منافع کا پورا حساب\n\n🎁 7 دن بالکل مفت چلا کر دیکھیں\n🤝 پیکج لینے کے بعد دوست کو دعوت دیں: وہ پہلا پیکج لے تو آپ کو 30 دن مفت\n📲 ایپ ڈاؤن لوڈ کریں:\nhttps://github.com/pbtcodelabs-pbt/SM/releases/download/sm-webview-apk/SabziMandi.apk' },
   { id: 'mcs-taaruf', app: 'MCS', at: '2026-12-25', file: 'media/mcs-taaruf-ur.mp4', poster: 'media/mcs-taaruf-ur.jpg', ur: 'My City Shines — مکمل تعارف (55 سیکنڈ)', en: 'My City Shines — introduction (Urdu, 55s)', dur: '0:55', dl: 'My-City-Shines-Taaruf', share: '🌆 My City Shines: آپ کا پورا شہر ایک ایپ میں\n\n🔎 دکان، کاریگر، ڈاکٹر، سب ڈھونڈیں\n📞 ایک ٹچ پر کال اور واٹس ایپ\n📒 شہر کی فون ڈائریکٹری\n🏪 اپنا کاروبار بھی لائیں، سادہ کارڈ ہمیشہ مفت\n🧰 بل، کھاتہ، کیش گنتی: مفت ٹولز\n🕌 نماز کے اوقات اور اسلامی کیلنڈر\n\n📲 پلے اسٹور میں MyCityShines لکھیں، یا یہاں دبائیں:\nhttps://play.google.com/store/apps/details?id=com.pbtcodelabs.mycityshines' },
   { id: 'aio', app: 'AIO', at: '2026-12-25', file: 'media/aio-taaruf-ur.mp4', poster: 'media/aio-taaruf-ur.jpg', ur: 'AIO POS — مکمل تعارف (56 سیکنڈ)', en: 'AIO POS — introduction (Urdu, 56s)', dur: '0:56', dl: 'AIO-POS-Urdu', share: '🛒 AIO POS: دکان کا پورا حساب آپ کے موبائل پر\n\n📷 موبائل کیمرے سے بارکوڈ\n🧾 سیکنڈوں میں بل، پرنٹ یا واٹس ایپ\n📦 ہر بل پر سٹاک خود کم\n📒 ادھار کھاتہ اور واٹس ایپ یاد دہانی\n💹 روز اور مہینے کا منافع\n📴 انٹرنیٹ کے بغیر بھی چلتی ہے\n\n🎁 7 دن پوری ایپ مفت\n📲 پلے اسٹور میں AIO POS لکھیں، یا یہاں دبائیں:\nhttps://play.google.com/store/apps/details?id=com.pbtcodelabs.aiopos' },
@@ -613,7 +613,7 @@ const PROMO_POSTERS = [   /* more = باقی صفحے، ایک ساتھ جاتے
   { id: 'taaruf-hfz', app: 'HP', file: 'media/promo/poster-hfz-ur-1.jpg', more: [2, 3, 4, 5, 6].map(n => `media/promo/poster-hfz-ur-${n}.jpg`), ur: 'Hifz Pro کا مکمل تعارف (6 صفحے)', en: 'Hifz Pro introduction (6 pages)',
     share: '📖 *Hifz Pro: قرآنِ پاک سنیں، سمجھیں، یاد کریں*\n\n🎙️ 14 مشہور قراء کرام کی تلاوت\n✍️ 6 اردو تراجم\n⬇️ پورا قرآن ڈاؤن لوڈ، پھر بغیر انٹرنیٹ سنیں\n🔁 حفظ کے لیے ریپیٹ (دہرائی)\n📖 16 لائن قرآنِ پاک اور منزل\n🌙 رمضان میں سحری و افطار کیلنڈر\n\n🎁 مکمل مفت، کوئی فیس نہیں۔\n\nپلے اسٹور میں *Hifz Pro* لکھیں، یا یہاں دبائیں:', link: 'https://play.google.com/store/apps/details?id=io.github.pbtcodelabs_pbt.twa' }
 ];
-const VAPP = { maktaba: 'MA', 'maktaba-st': 'MA' };
+const VAPP = { maktaba: 'MA' };
 const vApps = v => [].concat(v.app || VAPP[v.id] || 'HD');
 let HTAB = (() => { try { return sessionStorage.getItem('pbthd_htab') || 'home'; } catch (_) { return 'home'; } })();   /* HD#343: ہوم کے ٹیبز */
 let VTAB = (() => { try { return localStorage.getItem('pbthd_vtab') || 'MCS'; } catch (_) { return 'MCS'; } })();
@@ -1040,7 +1040,7 @@ function oCard(i, n) {
   const tag = pend ? ['blue', E ? 'Live — waiting for your ✓' : 'لائیو — آپ کے ✓ کا انتظار', '🚀'] : i.reopen && !done ? ['amb', E ? 'Reopened' : 'دوبارہ کھولا گیا', '🔁'] : dChip(i);
   const kd = i.fcKind ? `<span class="fcK ${i.fcKind}">${i.fcKind === 'paid' ? '🔴 ' + (E ? 'Paid' : 'پیڈ') : '🟢 ' + (E ? 'Free' : 'فری')}</span>` : '';
   return `<div class="dCard s-${i.status}" data-act="open" data-id="${i.id}"><div class="dTop"><span class="dNo">${n}</span><span class="dChip ${tag[0]}">${tag[2]} ${tag[1]}</span>${kd}<span class="num" style="margin-inline-start:auto;color:var(--mut);font-size:12px">#${i.no}</span></div>
-    <div class="whoTop" dir="auto" style="font-size:12.5px">👤 <b>${esc(i.name || (E ? 'unknown' : 'نامعلوم'))}</b>${i.phone ? ` · <b class="num">${esc(i.phone)}</b>` : ''}</div>
+    ${whoBox(i)}
     <div class="dTx clamp" dir="auto">${richOf(i) || esc(i.text || (i.audio ? '🎤' : ''))}</div>
     <div class="dSep"></div>${done ? `<button class="dB o wide" data-act="oReopen" data-id="${i.id}">🔁 ${E ? 'Reopen' : 'دوبارہ کھولیں'}</button>` : ''}
     <div class="dDate">📅 ${dmy(done ? (i.doneAt || i.upd) : i.created)}${i.reopen ? ` · 🔁 <span class="num">${i.reopen}</span>` : ''}</div></div>`;
@@ -1437,6 +1437,16 @@ function partyContact(g) {
   const E = LANG === 'en'; if (!g.phone) return '';
   return `<a class="pC call" href="tel:${esc(g.phone)}" onclick="event.stopPropagation()">📞 ${E ? 'Call' : 'کال'}</a><a class="pC wa" href="https://wa.me/${waNum(digits(g.phone).replace(/\D/g, ''))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">💬 WhatsApp</a>`;
 }
+/* 📇 HD#548 (#959، مالک کا حکم، 25 دسمبر 2026): ہر مسئلے کے اوپر، متن کے ڈبے سے باہر — بائیں طرف ایپ کا بڑا آئیکن + انگریزی میں موٹا نام، بھیجنے والے کا نام، موبائل، 📞 کال اور 💬 واٹس ایپ۔
+   صرف مالک کی اسکرینوں پر۔ نام / نمبر سرور سے ذرا بعد میں آتے ہیں (priv/c) — whoSync کھلے ہوئے صفحے میں خود بھر دیتا ہے */
+function whoIn(i) {
+  const a = appOf(i.app), ph = normPhone(i.phone || ''), en = i.lang === 'en', wa = waNum(ph).replace(/\D/g, '');
+  const msg = en ? `Assalam o Alaikum!\nAbout your message #${i.no} (${a.en}):\n` : `السلام علیکم!\nآپ کے بھیجے ہوئے پیغام #${i.no} (${a.ur}) کے بارے میں:\n`;
+  return `${appIcon(a, 'wbI')}<div class="wbT"><b class="wbA">${esc(a.en)}</b><span class="wbN">👤 <bdi>${esc((i.name || '').trim() || 'No name')}</bdi></span><span class="wbP">${ph ? esc(ph) : 'No number'}</span></div>
+    ${ph ? `<div class="wbB"><a class="wbC" href="tel:${esc(ph)}" onclick="event.stopPropagation()" aria-label="Call">📞<i>Call</i></a><a class="wbW" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" aria-label="WhatsApp">💬<i>WhatsApp</i></a></div>` : ''}`;
+}
+const whoBox = i => `<div class="wb" dir="ltr" data-who="${esc(i.id)}">${whoIn(i)}</div>`;
+function whoSync() { document.querySelectorAll('#sheet .wb[data-who]').forEach(b => { const i = ISSUES.find(x => x.id === b.dataset.who); if (!i) return; const h = whoIn(i); if (b._h !== h) { b._h = h; b.innerHTML = h; } }); }
 let PF = 'all';
 /* HD1111WE078 (مالک کا حکم): 📦 تازہ زپ — ہر ایپ کی ابھی لائیو فائلیں (zips.js) */
 const ZIPC = {}, ZPG = {};
@@ -3910,9 +3920,9 @@ function vOwner() {
     const rc = retryCorner(i);
     return `<div class="is s-${i.status} oi${own ? ' oiOwn' : ''}${co ? ' oiCo' : ''}${SKIP.has(i.id) ? ' oiSkip' : ''}${rc ? ' hasRs' : ''}${isBox(i) ? ' oiBox' : isCrash(i) ? ' oiCrash' : ''}" data-act="open" data-id="${i.id}">${rc}${isBox(i) ? `<div class="boxBar">${esc(boxHead(i))}</div><div class="boxLn">${esc(boxLine(i))}</div>` : isCrash(i) ? `<div class="crashBar">🛰️ AWC ·${awKind(i).join(' ')}</div>${/\n📝 /.test(String(i.text || '')) ? `<div class="awUr" dir="rtl">📝 ${esc(awShort(i))}</div>` : ''}` : ''}
       ${own ? `<div class="oiTag own">🟢 ${LANG === 'en' ? 'My request' : 'میرا اپنا'}</div>` : co ? `<div class="oiTag co">👨‍💻 ${LANG === 'en' ? 'Co-developer' : 'کو ڈویلپر'}</div>` : ''}
-      <div class="top">${appIcon(a, 'appMini')} <b style="font-size:14px">${esc(AN(a))}</b>${isBox(i) ? '<span class="chip box378">📦 ڈبہ</span>' : isCrash(i) ? '<span class="chip crash308">🐞 AUTO-CRASH</span>' : tyChip(i.type)}${stChip(i.status)}
+      ${whoBox(i)}
+      <div class="top">${isBox(i) ? '<span class="chip box378">📦 ڈبہ</span>' : isCrash(i) ? '<span class="chip crash308">🐞 AUTO-CRASH</span>' : tyChip(i.type)}${stChip(i.status)}
         <span class="chip ${i.pub ? 'globe' : 'lock'}">${i.pub ? '🌐' : '🔒'}</span>${isHeld(i) ? '<span class="chip work">⏳</span>' : ''}${i.urgent ? '<span class="chip work">⚡</span>' : ''}${triChip(i)}${needsSend(i) ? '<span class="chip mine">📨</span>' : ''}${fcMk(i)}<span class="no">HD-${String(i.no || 0).padStart(4, '0')}</span></div>
-      ${isCrash(i) && !isBox(i) ? `<div class="whoTop" dir="rtl" style="background:#fff3f3;border:1px solid #f3b4b4;border-radius:8px;padding:4px 8px">👤 ${E_() ? 'Customer' : 'گاہک'}: <b>${esc(i.name || (E_() ? 'unknown' : 'نامعلوم'))}</b> · 📞 <b class="num">${i.phone ? `<a href="tel:${esc(i.phone)}" onclick="event.stopPropagation()">${esc(i.phone)}</a>` : (E_() ? 'no number' : 'نمبر نہیں')}</b></div>` : `<div class="whoTop" dir="auto">👤 <b>${esc(i.name)}</b> · <b class="num">${esc(i.phone)}</b></div>`}
       <div class="tx clamp" dir="auto">${richOf(i) || esc(i.text || (i.audio ? '🎤' : ''))}</div>
       ${i.urgent || inWork(i) ? urgProgress(i, true) : ''}
       ${i.status === 'done' && i.type !== 'ask' && !isReq(i) ? swBig(i) : ''}
@@ -3970,10 +3980,11 @@ function detailHTML() {
   const a = appOf(i.app), n = (i.metoo || []).length;
   const shots = (DET.blobs || []).filter(b => b.kind === 'shot'), au = (DET.blobs || []).find(b => b.kind === 'audio');
   const E = LANG === 'en';
-  return `<div class="det dc"><h2>${appIcon(a, 'appMini')} <span class="dcT">${esc(AN(a))} <span class="num" style="color:var(--mut)">#${i.no}</span></span>
+  return `<div class="det dc"><h2><span class="dcT"><span class="num">#${i.no}</span></span>
       ${retryCorner(i).replace('rsCorner', 'rsCorner inH')}<button class="tb red dcDel" data-act="del" title="${E ? 'Delete' : 'حذف'}">🗑️ ${E ? 'Delete' : 'حذف'}</button><button class="x" data-act="close">✕</button></h2>
+    ${whoBox(i)}
     ${rbn(i, 'det')}<div class="dcRow">${tyChip(i.type)}${stChip(i.status)}${n ? `<span class="chip work">👋 ${n + 1}</span>` : ''}
-      <span class="dcMeta"><a href="https://wa.me/${waNum(i.phone)}" target="_blank" rel="noopener">💬</a> · <span class="num">${fullDate(i.created)}</span>${i.ver ? ' · <span class="num">' + esc(i.ver) + '</span>' : ''}</span></div>
+      <span class="dcMeta"><span class="num">${fullDate(i.created)}</span>${i.ver ? ' · <span class="num">' + esc(i.ver) + '</span>' : ''}</span></div>
     ${i.status === 'done' && i.type !== 'ask' && !isReq(i) ? nsBtn(i) : ''}
     ${i.status === 'done' && !isReq(i) ? swBig(i) : ''}
     ${holdBox(i)}
@@ -3982,7 +3993,6 @@ function detailHTML() {
     ${i.reopen && i.status !== 'done' ? `<div class="hold">🔁 <b>${E ? 'Reopened' : 'دوبارہ کھولا گیا'} (<span class="num">${i.reopen}</span>) — ${i.reopenBy === 'customer' ? (E ? 'by the customer' : 'گاہک نے') : (E ? 'by you' : 'آپ نے')}</b>${i.reopenNote ? `<div dir="auto" style="margin-top:4px">✍️ ${esc(i.reopenNote)}</div>` : ''}${i.oldReply ? `<div dir="auto" style="margin-top:4px;color:var(--mut)">${E ? 'Old reply' : 'پرانا جواب'}: ${esc(i.oldReply)}</div>` : ''}</div>` : ''}
     ${i.fcKind ? `<div class="fcK ${i.fcKind}" style="margin:4px 0">${i.fcKind === 'paid' ? '🔴 ' + (E ? 'Paid Claude bundle' : 'پیڈ Claude کی گٹھڑی') : '🟢 ' + (E ? 'Free Claude bundle' : 'فری Claude کی گٹھڑی')}</div>` : ''}
     ${isAcctReq(i.text) ? `<div class="acctReq">🔑 <b>${/Ad request/.test(i.text) ? (E ? '📢 Ad request' : '📢 اشتہار کی درخواست') : (E ? 'Account sign-in request' : 'اکاؤنٹ سائن اِن کی درخواست')}</b><br><pre class="acctPre" dir="ltr">${esc(i.text || '')}</pre><button class="tb pri" data-act="copyAcct">📋 ${E ? 'Copy & paste in Developer Panel' : 'کاپی کریں — ڈویلپر پینل میں پیسٹ کے لیے'}</button><button class="tb grn acctDone" data-act="acctDone">✅ ${E ? 'Done (given) — close this request' : 'دے دیا — یہ درخواست بند کریں'}</button><div class="acctHow">${/Ad request/.test(i.text) ? (E ? 'MCS → admin → 📢 Ads → «paste message» → fields fill → save' : 'سٹی شائنز ← ایڈمن ← 📢 اشتہار ← «پیغام پیسٹ» ← خانے خود ← محفوظ') : i.app === 'MCS' ? (E ? 'MCS → admin login → Control panel → 👤 Account Access → paste → duration → Give' : 'سٹی شائنز ← ایڈمن لاگ اِن ← کنٹرول پینل ← 👤 Account Access ← پیسٹ ← مدت ← Give') : (E ? 'App → Developer panel → 👤 Account Access → paste → package → Give' : 'ایپ ← ڈویلپر پینل ← 👤 Account Access ← پیسٹ ← پیکج اور مدت ← Give')}</div></div>` : ''}
-    <div class="whoTop" dir="auto">👤 <b>${esc(i.name)}</b> · <a class="num" href="tel:${esc(i.phone)}"><b>${esc(i.phone)}</b></a></div>
     ${isAcctReq(i.text) ? '' : `<div class="tx dcTx" dir="auto">${richOf(i) || phoneLinks(i.text) || '<i style="color:var(--mut)">—</i>'}</div>`}
     <div class="dcSub"${isAcctReq(i.text) ? ' style="display:none"' : ''}>${i.textEd ? `✏️ ${E ? 'Edited' : 'مکمل کیا'} · <span class="num">${fullDate(i.textEd)}</span>${i.origText != null ? ` · <a href="#" data-act="showOrig">${E ? 'original' : 'اصل پیغام'}</a>` : ''} · ` : ''}<a href="#" data-act="editText">✏️ ${E ? 'Complete / edit message' : 'پیغام مکمل / درست کریں'}</a></div>
     <div id="edTextBox" style="display:none">
@@ -4780,8 +4790,8 @@ function aiCard(i) {
   const cfBox = cf ? `<div class="aiOpts aiConf"><div style="width:100%;font-weight:800;font-size:15px">🗄️ ${E ? 'Archive issue' : 'مسئلہ نمبر'} <b class="num">#${i.no}</b> ${E ? '?' : 'آرکائیو کرنا چاہتے ہیں؟'}</div>
       <button class="tb grn" data-act="aiArchGo" data-id="${i.id}">✅ ${E ? 'OK' : 'اوکے'}</button><button class="tb" data-act="aiArchNo" data-id="${i.id}">✖️ ${E ? 'Cancel' : 'رہنے دیں'}</button></div>` : '';
   return `<div class="aiCard${o ? ' sel' : ''}" data-cid="${i.id}">
-    ${rb}<div class="aiTop">${ex ? `<input type="checkbox" class="aiChk" data-act="aiPick" data-id="${i.id}" ${o ? 'checked' : ''}>` : ''}${appIcon(a, 'appMini')}<b>${esc(AN(a))}</b>${tyChip(i.type)}${stChip(i.status)}${i.fcAt ? `<span class="chip" style="background:#ede9fe;color:#5b21b6">🎒 ${E ? 'with Claude' : 'فری Claude کے پاس'}</span>` : ''}${ar ? '' : fcMk(i)}<span class="no" style="margin-inline-start:auto">#${i.no}</span></div>
-    <div class="whoTop" dir="auto">👤 <b>${esc(i.name)}</b> · <b class="num">${esc(i.phone)}</b></div>
+    ${rb}<div class="aiTop">${ex ? `<input type="checkbox" class="aiChk" data-act="aiPick" data-id="${i.id}" ${o ? 'checked' : ''}>` : ''}${tyChip(i.type)}${stChip(i.status)}${i.fcAt ? `<span class="chip" style="background:#ede9fe;color:#5b21b6">🎒 ${E ? 'with Claude' : 'فری Claude کے پاس'}</span>` : ''}${ar ? '' : fcMk(i)}<span class="no" style="margin-inline-start:auto">#${i.no}</span></div>
+    ${whoBox(i)}
     ${txt}
     <div class="when" style="font-size:12.5px;color:var(--mut)">🕒 ${ago(i.created)}${i.shots ? ` · 🖼️ ${i.shots}` : ''}${i.audio ? ' · 🎤' : ''}${ar && i.archAt ? ` · 🗄️ ${ago(i.archAt)}` : ''}</div>
     ${ex && o && !zipOnly(i) ? (() => { const w = fcWhy(i); return `<div class="aiOpts"><button class="tb ${w.k === 'free' ? 'on' : ''}" data-act="fcWant" data-id="${i.id}|free">🟢 ${E ? 'Free' : 'فری'}</button><button class="tb ${w.k === 'paid' ? 'on' : ''}" data-act="fcWant" data-id="${i.id}|paid">🔴 ${E ? 'Paid' : 'پیڈ'}</button><span style="align-self:center;font-size:13px;color:var(--mut)">${E ? 'Why' : 'وجہ'}: ${esc(w.why)}</span></div>`; })() : ''}
@@ -5840,7 +5850,7 @@ $('#vclose').addEventListener('click', () => $('#viewer').classList.remove('on')
     list = offClean(list || []); SUGS = list.filter(x => x && x.type === 'sug'); ISSUES = (list || []).filter(x => !x || x.type !== 'sug'); CFG = cfg || {}; try { window.sugTick && sugTick(); } catch (e) {} try { shareSweep(); reopenSweep(); } catch (e) {} if (list && list.length && !LIVE_T) LIVE_T = setTimeout(() => { LIVE_OK = true; try { softRender(); } catch (e) {} }, 5000); ordAdopt(); try { archSync(); } catch (e) {}
     if (first) { first = false; render(); const u = unseenMine(); if (u && R.v !== 'mine') setTimeout(() => toast(T('updatedMine'), 4000), 600); try { if (Store.isOwner()) { fcAutoSoon(); setTimeout(triWatch, 1200); } } catch (e) {} return; }
     softRender();
-    try { if (Store.isOwner()) setTimeout(triWatch, 500); } catch (e) {}
+    try { if (Store.isOwner()) { whoSync(); setTimeout(triWatch, 500); } } catch (e) {}
     if (Store.isOwner()) { clearTimeout(recordStats.t); recordStats.t = setTimeout(recordStats, 3000); ownerBadge(); fcAutoSoon(); }
   });
 })();
@@ -5878,6 +5888,7 @@ function triWatch() {
     const typing = (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || ['new', 'chat', 'ochat'].includes(R.v);
     const nx = L.find(i => !TRI_SEEN.has(i.id));
     if (nx && !ov && !typing && !document.hidden) { triSheet(nx.id); return; }
+    if (TRI_CUR && ov && $('#sheet .tri') && L.length === 1 && L[0].id === TRI_CUR.id) return;   /* HD#548: یہی مسئلہ سامنے کھلا ہے — پٹی اس کے عنوان کو نہ ڈھانپے */
     if (nx || ov) triBar(L.length);
   } catch (e) { console.warn('triWatch', e); }
 }
@@ -5895,11 +5906,11 @@ function triMediaHTML() {
 }
 function triHTML() {
   const i = ISSUES.find(x => x.id === TRI_CUR.id); if (!i) return '<div class="empty">—</div>';
-  const a = appOf(i.app), L = triList(), pos = L.findIndex(x => x.id === i.id);
+  const L = triList(), pos =L.findIndex(x => x.id === i.id);
   const q = pos >= 0 ? ` <span class="num" style="color:var(--mut);font-size:15px">(${pos + 1} / ${L.length})</span>` : '';
   return `<div class="tri"><h2>🔔 نیا مسئلہ${q}<button class="x" data-act="close">✕</button></h2>
-    <div class="triHd">${appIcon(a, 'appMini')} <b>${esc(AN(a))}</b> <span class="num" style="color:var(--mut)">#${i.no}</span> ${tyChip(i.type)}${i.ver ? ` <span class="num" style="color:var(--mut)">${esc(i.ver)}</span>` : ''}</div>
-    <div class="whoTop" dir="auto">👤 <b>${esc(i.name)}</b> · <a class="num" href="tel:${esc(i.phone)}"><b>${esc(i.phone)}</b></a> · 🕒 ${ago(i.created)}</div>
+    ${whoBox(i)}
+    <div class="triHd"><span class="num" style="color:var(--mut)">#${i.no}</span> ${tyChip(i.type)}${i.ver ? ` <span class="num" style="color:var(--mut)">${esc(i.ver)}</span>` : ''} <span style="color:var(--mut)">🕒 ${ago(i.created)}</span></div>
     <div class="tx triTx" id="triTx" dir="auto">${richOf(i) || phoneLinks(i.text) || '<i style="color:var(--mut)">—</i>'}</div>
     <div id="triMedia">${triMediaHTML()}</div>
     <div class="triSec"><b>💬 گاہک کو فوری جواب</b>

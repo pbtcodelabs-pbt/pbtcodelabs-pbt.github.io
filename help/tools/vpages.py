@@ -14,7 +14,6 @@ V = [  # id, فائل, تصویر, عنوان, ایپ
     ('sabzi-mandi', 'sabzi-mandi-ur.mp4', 'sabzi-mandi-ur.jpg', 'سبزی منڈی: پوری دکان کا حساب موبائل پر', SM),
     ('mcs-status', 'promo/MCS-Status-ur.mp4', 'mcs-status-ur.jpg', 'My City Shines: گاہک آپ کو ڈھونڈ رہے ہیں', MCS),
     ('maktaba', 'maktaba-ur.mp4', 'maktaba-ur.jpg', 'میرا مکتبہ: آپ کا پورا کتب خانہ موبائل پر', MA),
-    ('maktaba-st', 'maktaba-status-ur.mp4', 'maktaba-status-ur.jpg', 'میرا مکتبہ: پورا مکتبہ ایک ایپ میں', MA),
     ('mcs-taaruf', 'mcs-taaruf-ur.mp4', 'mcs-taaruf-ur.jpg', 'My City Shines: آپ کا پورا شہر ایک ایپ میں', MCS),
     ('aio', 'aio-taaruf-ur.mp4', 'aio-taaruf-ur.jpg', 'AIO POS: دکان کا پورا حساب موبائل پر', AIO),
     ('madrasa', 'madrasa-ur.mp4', 'madrasa-ur.jpg', 'مدرسہ مینجمنٹ: پورے مدرسے کا ریکارڈ موبائل پر', MD),
@@ -22,7 +21,7 @@ V = [  # id, فائل, تصویر, عنوان, ایپ
 ]
 # HD#534: ہٹائی گئی پرانی ویڈیوز — پہلے بھیجے ہوئے لنک سیدھے ایپ پر کھلیں
 OLD = {'mcs-intro': MCS, 'mcs-full': MCS, 'mcs-signup': MCS, 'helpdesk': HD, 'madrasa-guide': MD, 'madrasa-promo': MD, 'madrasa-st': MD,
-       'aio-staff': AIO, 'aio-staff-en': AIO, 'aio-tour-ur': AIO, 'aio-tour-en': AIO, 'aio-ur': AIO, 'aio-en': AIO}
+       'aio-staff': AIO, 'aio-staff-en': AIO, 'aio-tour-ur': AIO, 'aio-tour-en': AIO, 'aio-ur': AIO, 'aio-en': AIO, 'maktaba-st': MA}
 T = '''<!DOCTYPE html>
 <html lang="{lang}" dir="{dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>{t}</title>
