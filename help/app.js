@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO&v=AIO318&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#553';
+const APP_VERSION = 'HD#554';
 /* HD#535 (مالک کا پکا حکم، 25 دسمبر 2026): بند ایپس — نظام میں کہیں نظر نہیں آتیں؛ بند ایپ کے اندر سے کھلا ہیلپ ڈیسک AIO POS بن کر چلتا ہے (offClean) */
 const OFF_APPS = ['AIO-POS-DIRECT', 'urdu-fonts-studio', 'DG'];
 const offClean = l => Store.isOwner() ? l.filter(x => !x || !OFF_APPS.includes(x.app)) : l.map(x => x && OFF_APPS.includes(x.app) ?Object.assign({}, x, { app: 'AIO' }) : x);
@@ -18,7 +18,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '☁️ گوگل ڈرائیو بیک اپ کی پکی یاد دہانی: رات 9 بجے کے بعد بیک اپ باقی ہو تو نشان سرخ، ہو جائے تو سبز۔ پہلے مدرسہ اور مکتبہ میں۔';
+const UPDATE_NOTE = '☁️ بیک اپ کی یاد دہانی اب سبزی منڈی اور AIO POS میں بھی۔ خودکار بیک اپ کا وقت دن 12 اور رات 9۔';
 const UPDATE_NOTE_552 = '🎧 ہر ایپ میں پیلے «Help Desk» بٹن کی جگہ اب یہی نیلا «PBT HELP» آئیکن۔';
 const UPDATE_NOTE_551 = '🎧 ہیلپ ڈیسک کا نیا آئیکن: گہرے نیلے رنگ پر «PBT HELP»۔ 🔐 My City Shines میں کوئی اپنا بند ریکارڈ کھلوانا چاہے تو یہاں لال پٹی آئے گی: کال کر کے 4 ہندسے ملائیں اور ایک بٹن سے منظور کریں۔';
 const UPDATE_NOTE_550 = '🎧 ہیلپ ڈیسک کا نیا آئیکن، اور ہیلپ ڈیسک اب الگ ایپ (APK) کی طرح بھی لگتی ہے — کروم کے نشان کے بغیر۔';
