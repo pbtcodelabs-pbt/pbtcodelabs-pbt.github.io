@@ -146,10 +146,11 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
 
   async function call(body) {
     if (!window.Store || !Store.idToken) throw new Error('مالک کا لاگ اِن (فائربیس) ضروری ہے');
+    body = Object.assign({ app: APP }, body);   /* HD#556: ایپ ابھی پکی — ٹوکن آنے تک ٹیب بدل جائے تو بھی درخواست اسی ایپ کی رہے */
     const tok = await Store.idToken();
     if (!tok) throw new Error('پہلے مالک کے طور پر لاگ اِن کریں');
     let r;
-    try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify(Object.assign({ app: APP }, body)) }); }
+    try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify(body) }); }
     catch (e) { throw new Error('انٹرنیٹ نہیں / سرور نہیں مل رہا'); }
     let j = {}; try { j = await r.json(); } catch (e) {}
     if (r.status === 403 || j.error === 'admin_only') throw new Error('سرور نے اس لاگ اِن کو ایڈمن نہیں مانا');
@@ -402,34 +403,65 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   function say(t, ok) { MSG = t; OK = ok !== false; draw(); }
 
   /* ———— ڈیٹا ———— */
-  async function loadAll() {
-    let err = '';
-    try {
-      const p = await call({ op: 'pkglist' });
-      const arr = p.list || p.packages || p.pkgs || p.items || [];
-      PK = arr; try { localStorage.setItem(pkKey(), JSON.stringify(arr)); } catch (e) {}
+  /* ⚡ HD#556 (#974، مالک کا پکا حکم — «ٹیب دباتے ہی اسی ایپ کا ریکارڈ فوراً»): ہر ایپ کا آخری ریکارڈ یادداشت + اسی فون میں (`pbthd_pkc_<ایپ>`)؛
+     ٹیب پر وہی فوراً، تازہ ریکارڈ پیچھے سے (سب درخواستیں ایک ساتھ، پہلے ایک ایک کر کے آتی تھیں)۔ جواب ہمیشہ اپنی ایپ کے خانے میں — دوسری ایپ کی سکرین پر کبھی نہیں */
+  function wait() { try { document.getElementById('toast').style.zIndex = 9100; toast('⏳ ایک لمحہ — پہلا کام مکمل ہو رہا ہے'); } catch (x) {} }
+  const KC = {}, KSEQ = {}; let ACT = false;   /* ACT: کوئی تبدیلی (حذف، پیکج) سرور پر جا رہی ہے — تب تک ٹیب نہ بدلے */
+  function kcGet(ap) { if (!KC[ap]) { try { const o = JSON.parse(localStorage.getItem('pbthd_pkc_' + ap) || 'null'); if (o && Array.isArray(o.ents) && Array.isArray(o.aids)) KC[ap] = o; } catch (e) {} } return KC[ap] || null; }
+  function kcPut(ap, o) { const n = Object.assign({}, kcGet(ap) || {}, o), t = JSON.stringify(n), was = KC[ap] ? JSON.stringify(KC[ap]) : ''; KC[ap] = n; if (t !== was && n.ents && n.aids) { try { localStorage.setItem('pbthd_pkc_' + ap, t); } catch (e) { try { localStorage.removeItem('pbthd_pkc_' + ap); } catch (x) {} } } return t !== was; }
+  async function fetchApp(ap) {
+    const ref = ap === 'MD' || ap === 'MA' || ap === 'SM';
+    const [p, l, n, r] = await Promise.allSettled([call({ op: 'pkglist', app: ap }), call({ op: 'list', app: ap }), call({ op: 'aionew', app: ap }), ref ? call({ op: 'mdreflist', app: ap }) : null]);
+    const o = {}, bad = [p, l, n].find(x => x.status === 'rejected');
+    if (p.status === 'fulfilled') o.pk = p.value.list || p.value.packages || p.value.pkgs || p.value.items || [];
+    if (l.status === 'fulfilled') o.ents = l.value.list || [];
+    if (n.status === 'fulfilled') { o.aids = n.value.list || []; o.pay = n.value.pay || null; }
+    if (r.status === 'fulfilled' && r.value) o.refl = r.value.list || [];
+    return { o, err: bad ? '⚠️ ' + bad.reason.message : '' };
+  }
+  function useApp(c) {   /* ایک ایپ کا ریکارڈ سکرین والے متغیروں میں */
+    if (c.pk) { const arr = PK = c.pk; try { localStorage.setItem(pkKey(), JSON.stringify(arr)); } catch (e) {}
       /* HD#517 (مالک کا حکم): مکتبہ کے نئے ریٹ (1,500 / 2,800 / 5,000) — فون میں پہلے سے لکھی پرانی قیمت پر ایک ہی بار؛ بعد میں جو آپ بدلیں وہی رہے */
       if (APP === 'MA' && !PRICE._ma191 && arr.some(p => p.id === 'ma-3m' && p.price)) { ['ma-3m', 'ma-6m', 'ma-1y'].forEach(id => { const q = arr.find(p => p.id === id); if (q && q.price) PRICE[id] = String(q.price); }); savePrice('_ma191', '1'); }
-      arr.forEach(p => { if (p.price && !PRICE[p.id]) PRICE[p.id] = String(p.price); });   /* HD2211SU163: سبزی منڈی کے پیکجوں کی پہلی قیمت سرور سے (پرانے ریٹ)؛ بدلیں تو آپ کی والی */
-    } catch (e) { err = '⚠️ ' + e.message + (PK.length ? ' (فون میں محفوظ پیکج فہرست دکھا رہا ہوں)' : ''); }
-    try { const l = await call({ op: 'list' }); ENTS = l.list || []; } catch (e) { if (!err) err = '⚠️ ' + e.message; }
-    try { const n = await call({ op: 'aionew' }); AIDS = n.list || []; PAYACC = n.pay || null; buildGroups(); } catch (e) { if (!err) err = '⚠️ ' + e.message; }
-    if (!err && FILAUTO) { try { calc(); FIL = AIDS.some(a => bucket(ST[a.aio]) === 'act') ? 'act' : 'su'; } catch (e) {} FILAUTO = false; }   /* HD2611TH193: چلتا پیکج نہ ہو تو خالی ڈبے کی جگہ سائن اپ */
-    if (REFAPP()) { try { const rl = await call({ op: 'mdreflist' }); REFL = rl.list || []; } catch (e) { REFL = REFL || []; } } else REFL = null;   /* 🤝 HD#481 */
-    if (err) { MSG = err; OK = false; } else if (!SEL) MSG = '';
+      arr.forEach(p => { if (p.price && !PRICE[p.id]) PRICE[p.id] = String(p.price); }); }   /* HD2211SU163: سبزی منڈی کے پیکجوں کی پہلی قیمت سرور سے (پرانے ریٹ)؛ بدلیں تو آپ کی والی */
+    if (c.ents) ENTS = c.ents.slice();
+    if (c.aids) { AIDS = c.aids.map(a => Object.assign({}, a)); PAYACC = c.pay || null; buildGroups(); }
+    REFL = REFAPP() ? (c.refl || REFL || []) : null;   /* 🤝 HD#481 */
+    if (c.ents && c.aids && FILAUTO) { try { calc(); FIL = AIDS.some(a => bucket(ST[a.aio]) === 'act') ? 'act' : 'su'; } catch (e) {} FILAUTO = false; }   /* HD2611TH193: چلتا پیکج نہ ہو تو خالی ڈبے کی جگہ سائن اپ */
+  }
+  async function loadAll() {   /* واپسی: کچھ بدلا یا نہیں */
+    const ap = APP, q = KSEQ[ap] = (KSEQ[ap] || 0) + 1, { o, err } = await fetchApp(ap);
+    if (KSEQ[ap] !== q) return false;   /* اس سے نئی درخواست چل پڑی — پرانا جواب نئے پر نہ چڑھے */
+    const ch = kcPut(ap, o); if (APP !== ap) return false;
+    useApp(o);
+    if (err) { MSG = err + (AIDS.length ? ' (فون میں محفوظ ریکارڈ دکھا رہا ہوں)' : ''); OK = false; } else if (!SEL && /^⚠️/.test(MSG)) MSG = '';
     if (!err) rqPop();
+    return ch || !!err;
+  }
+  /* ایپ کھولنا / ٹیب بدلنا: محفوظ ریکارڈ فوراً، پھر پیچھے سے تازہ؛ پہلی ایپ آ جائے تو باقی ایپس بھی پہلے سے منگوا لیں */
+  function showApp() {
+    const ap = APP, c = kcGet(ap), on = () => APP === ap && document.getElementById('aiOv');
+    ENTS = []; AIDS = []; REFL = null; PAYACC = null; if (c) useApp(c);
+    BUSY = !(c && c.ents && c.aids); const first = BUSY; draw();
+    loadAll().catch(() => false).then(ch => {
+      if (!on()) return; if (first) BUSY = false;
+      const ae = document.activeElement, typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.id !== 'aiQ' && ae.closest('#aiOv');
+      if (first || (ch && !BUSY && !typing)) draw();
+      if (!TKBUSY) (async () => { for (const [k] of TABS) { if (k === 'MCS' || k === ap || kcGet(k) || (window.PBT_TAB_ARC && window.PBT_TAB_ARC(k)) || !on()) continue; const q = KSEQ[k] || 0, r = await fetchApp(k); if (q === (KSEQ[k] || 0)) kcPut(k, r.o); } })().catch(() => {});
+    });
   }
 
   /* اس بندے (ID) سے جڑے سب پیکج: چابی AIO ID / جی میل / موبائل، نوٹ میں ID یا نمبر، یا اسی ID والے فون نے جوڑا ہو */
+  const TXC = new WeakMap();
   function related(a, devs) {
     const aio = a.aio, gm = String(a.gmail || '').toLowerCase().trim(), mb = m10(a.mobile), ds = (devs || []).filter(Boolean);
     return ENTS.filter(e => {
-      const ks = e.keys || [], tx = (e.note || '') + ' ' + (e.label || '');
+      const ks = e.keys || [], X = TXC.get(e) || (TXC.set(e, { u: ((e.note || '') + ' ' + (e.label || '')).toUpperCase() }), TXC.get(e)); if (X.d === undefined) X.d = X.u.replace(/\D/g, '');
       if (ks.includes('a:' + aio)) return true;
       if (gm && ks.includes('g:' + gm)) return true;
       if (mb && ks.some(k => k.startsWith('p:') && m10(k.slice(2)) === mb)) return true;
-      if (tx.toUpperCase().includes(aio)) return true;
-      if (mb && tx.replace(/\D/g, '').includes(mb)) return true;
+      if (X.u.includes(aio)) return true;
+      if (mb && X.d.includes(mb)) return true;
       if (ds.length && (e.claims || []).some(c => ds.includes(c.dev))) return true;
       return false;
     });
@@ -760,7 +792,9 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     return (vu ? vu + '\n\n' : '') + hi + '\n' + app + ' میں خوش آمدید! 🎉 آپ کی ' + id + '۔\n' + (st && st.k === 'trial' ? 'آپ کا مفت ٹرائل ' + st.left + ' دن باقی ہے۔ ' : '') + 'کوئی مشکل ہو تو ایپ کے اندر «Help Desk» دبائیں — ہم فوراً رہنمائی کریں گے۔\n' + 'شکریہ! 🌸';
   }
   const FU_LBL = { soon: '⏳ ٹرائل ختم ہونے والا', gone: '⌛ ختم ہو گیا', hi: '🎉 خوش آمدید' };
-  function calc() { slLoad(); ST = {}; AIDS.forEach(a => { ST[a.aio] = idState(a); }); }
+  let CK = [];
+  /* HD#556: ایک ہی ریکارڈ پر حالت بار بار نہ گنے (پہلے ہر ٹچ پر تین تین بار) — نیا ریکارڈ، نئی ایپ یا نیا منٹ ہو تب ہی */
+  function calc() { slLoad(); const k = [APP, AIDS, ENTS, Math.floor(Date.now() / 6e4)]; if (CK.length && k.every((x, i) => x === CK[i])) return; CK = k; ST = {}; AIDS.forEach(a => { ST[a.aio] = idState(a); }); }
   function filHTML() {
     calc(); const c = { su: 0, act: 0, trial: 0, dead: 0 };
     AIDS.forEach(a => { c[tabOf(a)]++; });
@@ -772,7 +806,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     return '<div class="aFil">' + B.map(x => '<button class="' + (FIL === x[0] ? 'on' : '') + '" data-a="fil" data-v="' + x[0] + '">' + x[1] + '<b>' + x[2] + '</b></button>').join('') + '</div>' + (['su', 'trial', 'dead'].includes(FIL) ? '<div class="aFil">' + [['new', '🆕 نئے پہلے'], ['old', '🕰️ پرانے پہلے']].map(x => '<button class="' + (ORD === x[0] ? 'on' : '') + '" data-a="ord" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' : '');
   }
   /* HD2111SA142: پیکج کا نام — اسی ID کا پیکج، ورنہ سرور کی فہرست والا نام */
-  const pkn = (a, st) => (st.ent && (st.ent.pkgName || st.ent.label)) || (a.ent && a.ent.pkg) || (st.ent && st.ent.life ? 'لائف ٹائم' : 'پیکج');
+  const pkn = (a, st) => (t => t === 'Added days' && APP !== 'AIO' ? 'جوڑے گئے دن' : t)(st.ent && (st.ent.pkgName || st.ent.label)) || (a.ent && a.ent.pkg) || (st.ent && st.ent.life ? 'لائف ٹائم' : 'پیکج');
   /* HD0512SA314: تلاش — ID، نام، موبائل (صفر / 92 کے ساتھ یا بغیر)، جی میل کا کوئی بھی حصہ */
   const idHit = (a, q) => { const dg = String(q).replace(/[^0-9]/g, ''), m = String(a.mobile || '').replace(/[^0-9]/g, '');
     return (a.aio + ' ' + (a.name || '') + ' ' + aPh(a.mobile) + ' ' + (a.mobile || '') + ' ' + (a.gmail || '')).toUpperCase().indexOf(q) >= 0 || (dg.length >= 3 && m.indexOf(dg) >= 0); };
@@ -785,11 +819,12 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   }
   /* 🪪 HD#555 (#973، مالک کا پکا حکم): ہر کارڈ پر پہلے بندے کا نام، پھر شہر، آخر میں مدرسہ / دکان — جگہ کم ہو تو صرف مدرسے / دکان کا نام کٹے۔
      مدرسہ ایپ «مدرسہ — مہتمم (ضلع)» اور فروٹ منڈی «دکان — مالک» ایک ہی خانے میں بھیجتی ہیں (60 حرف پر کٹا ہوا، اس لیے ادھوری بریکٹ بھی) */
+  const cityOf = (c, nm) => { const L = String(c || '').split(' · '), ur = /[\u0600-\u06FF]/; return (L.find(x => ur.test(x) === ur.test(nm || '')) || L[0]).trim(); };   /* مکتبہ «Muzaffargarh · مظفر گڑھ» بھیجتا ہے — نام والی زبان کا */
   function nmOf(a) {
     const t = String((a && a.name) || '').trim(), i = APP === 'MD' || APP === 'FM' ? t.lastIndexOf(' — ') : -1;
-    if (i < 1) return { p: t || '—', c: (a && a.district) || '', o: '' };
+    if (i < 1) return { p: t || '—', c: cityOf(a && a.district, t), o: '' };
     const m = /^(.*?)(?:\s*\(([^()]*)\)?)?$/.exec(t.slice(i + 3).trim()) || [], p = (m[1] || '').trim();
-    return { p: p || t.slice(0, i), c: (a && a.district) || (m[2] || '').trim(), o: p ? t.slice(0, i).trim() : '' };
+    return { p: p || t.slice(0, i), c: cityOf(a && a.district, p) || (m[2] || '').trim(), o: p ? t.slice(0, i).trim() : '' };
   }
   const nmT = a => { const n = nmOf(a); return [n.p, n.c, n.o].filter(Boolean).join(' · '); };
   const nmH = (a, x) => { const n = nmOf(a); return '<span class="aNm" title="' + esc(nmT(a)) + '"><b class="pN"' + ((k => k > 34 ? ' style="font-size:11.5px"' : k > 26 ? ' style="font-size:13px"' : '')((n.p + n.c).length)) + '>' + esc(n.p) + (n.c ? ' · ' + esc(n.c) : '') + (x || '') + '</b>' + (n.o ? '<span class="pO"> · ' + esc(n.o) + '</span>' : '') + '</span>'; };
@@ -827,7 +862,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       const fk = fuKind(st), fu = ph ? '<span class="aFu"><b>' + (FU_LBL[fk] || FU_LBL.hi) + '</b>' + ib('fuwa', '💬', 'تیار پیغام — واٹس ایپ', 'g') + ib('fusms', '✉️', 'تیار پیغام — SMS', '') + '</span>' : '';   /* HD0412FR308 */
       const tools = (ph ? '<a class="aIc" data-a="tel" href="tel:' + esc(ph) + '" title="کال">📞</a>' + (FIL === 'fu' ? '' : ib('wamsg', WAI, 'واٹس ایپ چیٹ', 'g')) : '') + ib('trialmsg', '🖼️', 'پوسٹر', 'g') + ib('welcomemsg', '🎉', 'خوش آمدید پوسٹر', 'g') + (ph && window.PBTAtt && PBTAtt.can(APP) ? ib('attach', '📎', 'ویڈیو / پوسٹر / میسج بھیجیں', 'g') : '')
         + (!live(st) ? ib('adel', '🗑️', 'ہٹائیں', 'r') : '')
-        + (live(st) ? (x => x && x.id ? '<button class="aIc r" data-a="xend" data-id="' + esc(x.id) + '" title="پیکج ختم کریں" ' + (BUSY ? 'disabled' : '') + '>🗑️</button>' : '')(ENTS.find(z => z.active && z.aio === a.aio) || st.ent) : '');
+        + (live(st) ? (x => x && x.id ? '<button class="aIc r" data-a="xend" data-id="' + esc(x.id) + '" title="پیکج ختم کریں">🗑️</button>' : '')(ENTS.find(z => z.active && z.aio === a.aio) || st.ent) : '');
       /* مالک کا حکم: چالو پیکج والا کارڈ دور سے پہچانا جائے — سبز پس منظر + بائیں کونے پر ربن (ACTIVE · پیکج · دن باقی) */
       const on = st.k === 'act' || st.k === 'life' || st.k === 'app', rib = on ? '<div class="aRib">✅ ACTIVE · ' + esc(st.k === 'app' ? 'ایپ کا پیکج' : pkn(a, st)) + ' · ' + (st.k === 'life' || (e && e.life) ? '♾️ لائف ٹائم' : Math.max(0, dayLeft(st.k === 'app' ? st.exp : (e ? e.exp : st.exp))) + ' دن باقی · ' + dmy(st.k === 'app' ? st.exp : (e ? e.exp : st.exp))) + '</div>' : '';
       const tg = '<span class="aTag ' + ch[0] + '">' + esc(ch[1]) + '</span>';   /* HD#555: دنوں کا نشان نام والی لائن سے ہٹا — چالو پیکج پر ربن کے برابر اوپر، باقی پر دوسری لائن میں */
@@ -842,13 +877,13 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
         + (a.staff || []).map(x => '<div class="aStfL">👷 ' + esc(x.name || '—') + ' · ' + esc(aPh(x.mobile)) + ' · ' + esc(x.aio) + '</div>').join('') + '</div>';
     }).join('') + more + (list.length > SHOW ? '<button class="aBtn" data-a="amore" style="width:100%;margin-top:8px">⬇️ مزید دکھائیں (' + (list.length - SHOW) + ')</button>' : '') || '<div class="aSub" style="margin-top:8px">' + (BUSY ? '⏳' : FIL === 'su' && !q ? 'سب نئے لوگوں کو پیغام جا چکا ہے ✅' : 'اس خانے میں کوئی ID نہیں') + '</div>';
   }
-  const endBtn = e => e && e.id ? '<button class="aBtn red" data-a="xend" data-id="' + esc(e.id) + '" ' + (BUSY ? 'disabled' : '') + ' style="padding:3px 10px;font-size:12px;margin-top:4px">🗑️ ختم کریں</button>' : '';
+  const endBtn = e => e && e.id ? '<button class="aBtn red" data-a="xend" data-id="' + esc(e.id) + '" style="padding:3px 10px;font-size:12px;margin-top:4px">🗑️ ختم کریں</button>' : '';
   /* HD2711FR204: حذف → سرور سے دوبارہ فہرست لے کر تصدیق → فوری پیغام */
   async function endPkg(eid) {
-    if (BUSY) return;
+    if (BUSY) return wait();
     const e = ENTS.find(x => x.id === eid) || {}, who = e.aio || e.code || (SEL && SEL.who.aio) || '';
     if (!window.confirm('ID ' + who + (e.name ? ' (' + e.name + ')' : '') + ' کا پیکج ہمیشہ کے لیے ختم کریں؟')) return;
-    BUSY = true; MSG = '⏳ ختم ہو رہا ہے…'; OK = true; draw();
+    BUSY = ACT = true; MSG = '⏳ ختم ہو رہا ہے…'; OK = true; draw();
     let note = '';
     try {
       await call({ op: 'delete', id: eid });
@@ -859,7 +894,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       const open = SEL && SEL.who.aio; await loadAll(); if (open) await loadDetail(open);
       RES = null; SHARE = ''; MSG = note.replace('\n', ' '); OK = true;
     } catch (x) { if (!note) { MSG = '⚠️ ختم ہونے کی تصدیق نہیں ہوئی: ' + x.message; OK = false; note = MSG; } }
-    BUSY = false; draw(); window.alert(note);
+    BUSY = ACT = false; draw(); window.alert(note);
   }
   function drawList() { const n = document.getElementById('aiList'); if (n) n.innerHTML = listHTML(); const d = document.getElementById('aiDrop'); if (d) d.innerHTML = dropHTML(); }
 
@@ -902,12 +937,12 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     });
   }
   async function guarded(text, fn, sure) {   /* sure: تصدیق پہلے ہو چکی */
-    if (BUSY) return;
+    if (BUSY) return wait();
     /* HD2011FR136 (مالک کا حکم): الگ پاس ورڈ ختم — ڈویلپر لاگ اِن ہی کافی؛ سرور پہلے ہی مالک کے ٹوکن سے پہچانتا ہے۔ صرف «ٹھیک ہے؟» کی تصدیق */
     if (!sure && !window.confirm(String(text).replace(/<[^>]+>/g, '').replace(/\s*پاس ورڈ لکھیں:?\s*$/, '') + '\n\nٹھیک ہے؟')) return;
-    BUSY = true; draw();
+    BUSY = ACT = true; draw();
     try { await fn(); } catch (e) { MSG = '⚠️ ' + e.message; OK = false; }
-    finally { BUSY = false; draw(); const o = document.getElementById('aiOv'); if (o) o.scrollTo({ top: 0, behavior: 'smooth' }); }
+    finally { BUSY = ACT = false; draw(); const o = document.getElementById('aiOv'); if (o) o.scrollTo({ top: 0, behavior: 'smooth' }); }
   }
   async function refresh(aio) { await loadAll(); await loadDetail(aio); }
   const val = id => { const n = document.getElementById(id); return n ? n.value : ''; };
@@ -918,8 +953,9 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     let a = t.dataset.a, v = t.dataset.v, credit = false; const id = t.dataset.id;
     if (a === 'close') { const o = document.getElementById('aiOv'); if (o) o.remove(); document.body.style.overflow = ''; return; }
     if (a === 'tab') {
+      if (ACT) return wait();
       if (v === 'MCS') { const o = document.getElementById('aiOv'); if (o) o.remove(); document.body.style.overflow = ''; OLD('MCS'); return; }
-      if (v === APP) return; APP = v; FIL = 'act'; FILAUTO = true; SEL = null; AIDS = []; ENTS = []; APK = ''; SHOWPK = false; RES = null; MSG = ''; loadLocal(); draw(); BUSY = true; draw(); loadAll().finally(() => { BUSY = false; draw(); }); return;
+      if (v === APP) return; APP = v; FIL = 'act'; FILAUTO = true; SEL = null; APK = ''; SHOWPK = false; RES = null; SHARE = ''; AQ = ''; SHOW = 40; MSG = ''; loadLocal(); showApp(); return;
     }
     if (a === 'oldscr') { const o = document.getElementById('aiOv'); if (o) o.remove(); document.body.style.overflow = ''; window.__licBypass = true; OLD(APP); return; }
     if (a === 'sfind') { const mob = String(v || '').replace(/\D/g, ''); if (mob.length < 10) { say('موبائل نمبر نہیں', false); return; } BUSY = true; draw(); try { const r = await call({ op: 'shopfind', mobile: mob }); SFIND = r.list || []; RC = null; } catch (e) { MSG = '⚠️ ' + e.message; OK = false; } BUSY = false; draw(); return; }
@@ -985,6 +1021,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       if (!confirm('📲 «' + (RC.shop || 'دکان') + '» (' + RC.m + ') اس فون پر چالو کریں؟\n\n📱 پہچان: ' + String(x.w || '').slice(-4) + '\n' + (x.ua || '') + (x.match ? '\n✅ فون کی پہچان اسی SM ID سے ملتی ہے' : '\n⚠️ پہچان نہیں ملی — گاہک سے پوچھ کر تسلی کریں کہ یہی فون ہے') + '\n\nاس فون پر دکان کا سارا ریکارڈ آ جائے گا۔')) return;
       BUSY = true; draw(); try { const r = await call({ op: 'shoppush', app: 'SM', w: v, aio: SEL && SEL.who ? SEL.who.aio : '', m: RC.m, c: RC.c, shop: RC.shop, owner: RC.owner }); if (r && r.ok) { RC.done = true; RC.at = Date.now(); x.sent = true; MSG = ''; rcWatch(); } else say(r && r.reason === 'no_phone' ? '⚠️ یہ فون اب انتظار میں نہیں — «🔄 تازہ کریں»' : '⚠️ ' + ((r && r.reason) || 'نہیں ہوا'), false); } catch (e) { say('⚠️ ' + e.message, false); } BUSY = false; draw(); return; }
     if (a === 'aclose') { SEL = null; SFIND = null; RC = null; APK = ''; SHOWPK = false; RES = null; SHARE = ''; draw(); return; }
+    if (a === 'xend') return endPkg(id);   /* HD#556 (#974): پہلے «if (!SEL) return» کے نیچے تھا — فہرست والا 🗑️ کچھ نہیں کرتا تھا */
     if (a === 'fil') { FIL = v; SHOW = 40; AQ = ''; DROPON = false; draw(); return; }
     if (a === 'ord') { ORD = v === 'old' ? 'old' : 'new'; SHOW = 40; draw(); return; }
     if (a === 'amore') { SHOW += 40; draw(); return; }
@@ -1123,7 +1160,6 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       }, got > 0 || dueN > 0);
       return;
     }
-    if (a === 'xend') return endPkg(id);
     if (a === 'aop' && t.dataset.op === 'delete') return endPkg(id);
     if (a === 'aop') {
       const op = t.dataset.op, txt = { revoke: 'معطل کرنا (فون 30 منٹ میں بند ہو جائے گا)', unrevoke: 'بحال کرنا', reset: 'فون صاف کرنا (گاہک کا فون خود دوبارہ جڑ جائے گا)', delete: 'ہمیشہ کے لیے حذف کرنا — فون بند ہو جائے گا' }[op] || op;
@@ -1151,8 +1187,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       if (t.id === 'aiQ') { const mm = /^([A-Z]{2,5}\d{5})\b/.exec(String(t.value || '').trim().toUpperCase()); if (mm && / — /.test(t.value) && (AIDS || []).some(x => x.aio === mm[1])) { t.value = AQ = mm[1]; SHOW = 40; DROPON = false; drawList(); pick(mm[1]); return; } AQ = t.value; SHOW = 40; DROPON = true; drawList(); }
     });
     document.body.appendChild(o); document.body.style.overflow = 'hidden';
-    BUSY = true; draw();
-    loadAll().finally(() => { BUSY = false; draw(); });
+    showApp();
   };
   /* 📺 HD0212WE277 (مالک کا حکم — «ٹی وی کی پٹی کی طرح»): ہیلپ ڈیسک کے اوپر ہر وقت چلتی پٹی — سب ایپس (AIO، سبزی منڈی، فروٹ منڈی، مدرسہ، مکتبہ)
      کے وہ گاہک جن کا پیکج یا مفت ٹرائل 7 دن یا کم رہ گیا؛ نام دبائیں تو اسی ایپ کی «Activate package» میں اسی ID کی پوری تفصیل کھلے۔ صرف مالک؛ ہر 10 منٹ تازہ۔ */
@@ -1163,28 +1198,33 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   const TKH = 22, TK_ROWS = [['pk', '🔴 پیکج', '#b91c1c', '#fee2e2'], ['su', '🔵 نئے', '#1d4ed8', '#dbeafe']];
   async function tkLoad() {
     if (TKBUSY || document.getElementById('aiOv')) return; TKBUSY = true;
-    const keep = { APP, AIDS, ENTS, GRP }, out = { pk: [], su: [] }, now = Date.now();
+    const out = { pk: [], su: [] }, now = Date.now();
     try {
       for (const [ap, nm] of TK_APPS.filter(([a]) => !(window.PBT_TAB_ARC && PBT_TAB_ARC(a)))) {   /* HD0412FR307: الماری والی ایپ نہیں */
         try {
           if (ap === 'MCS') {   /* HD#530 (مالک کا حکم — سب ایپس ایک ہی فارمولے سے): My City Shines کی فہرست الگ (mcsnew)؛ اصول وہی — پیکج 3 دن یا کم، 7 دن کے نئے سائن اپ بغیر پیغام */
-            ((await call({ op: 'mcsnew', app: 'MCS' })).list || []).forEach(m => { if (!m || !m.sid || m.test) return;
+            const ML = (await call({ op: 'mcsnew', app: 'MCS' })).list || []; if (window.PBTMcsKeep) PBTMcsKeep(ML);
+            ML.forEach(m => { if (!m || !m.sid || m.test) return;
               const base = { ap, nm, aio: m.sid, name: m.name || m.sid, mob: m.mob || '' }, left = dayLeft(m.until || 0);
               if ((m.until || 0) > now) { if (left <= 3) out.pk.push(Object.assign({ left, st: { k: 'act', left, exp: m.until }, idn: 'MCS ID', pname: m.name || '', pkg: 'پیکج' }, base)); }
               else if ((m.at || 0) > now - 7 * 864e5) out.su.push(Object.assign({ pkg: 'سائن اپ ' + dmy(m.at), made: m.at }, base));
             });
             continue;
           }
-          APP = ap; const l = await call({ op: 'list' }), n = await call({ op: 'aionew' });
-          ENTS = l.list || []; AIDS = n.list || []; PAYACC = n.pay || null; buildGroups();
+          const q0 = KSEQ[ap] || 0, [l, n] = await Promise.all([call({ op: 'list', app: ap }), call({ op: 'aionew', app: ap })]);
+          if (q0 === (KSEQ[ap] || 0)) kcPut(ap, { ents: l.list || [], aids: n.list || [], pay: n.pay || null });
+          /* HD#556: متغیر صرف گنتی کے لمحے بدلتے ہیں (بیچ میں کوئی await نہیں) — پہلے پٹی کی تازگی کے دوران کھلی فہرست میں دوسری ایپ کا ریکارڈ آ جاتا تھا */
+          const keep = { APP, AIDS, ENTS, GRP };
+          try { APP = ap; ENTS = l.list || []; AIDS = n.list || []; buildGroups();
           AIDS.forEach(a => { const s = idState(a); if (!s || s.extra) return;
             const base = { ap, nm, aio: a.aio, name: a.name || a.aio, mob: a.mobile || '' };
             if ((s.k === 'act' || s.k === 'app') && s.left <= 3) out.pk.push(Object.assign({ left: s.left, st: s, idn: IDN(), pname: a.name || '', pkg: (s.ent && s.ent.pkgName) || (s.k === 'app' ? 'ایپ کا پیکج' : 'پیکج') }, base));
             else if ((s.k === 'trial' || s.k === 'tend') && (a.made || 0) > now - 7 * 864e5) out.su.push(Object.assign({ left: -Math.floor((now - a.made) / 864e5), pkg: 'سائن اپ ' + dmy(a.made), made: a.made }, base));
           });
+          } finally { APP = keep.APP; AIDS = keep.AIDS; ENTS = keep.ENTS; GRP = keep.GRP; }
         } catch (e) {}
       }
-    } finally { APP = keep.APP; AIDS = keep.AIDS; ENTS = keep.ENTS; GRP = keep.GRP; TKBUSY = false; }
+    } finally { TKBUSY = false; }
     out.pk.sort((p, q) => p.left - q.left); out.su.sort((p, q) => (q.made || 0) - (p.made || 0));
     TK = out; TKAT = Date.now(); tkDraw();
   }

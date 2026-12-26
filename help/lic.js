@@ -137,10 +137,14 @@
   }
 
   function say(t, ok) { MSG = t; OK = ok !== false; draw(); }
+  /* ⚡ HD#556 (#974، مالک کا حکم): My City Shines کی فہرست بھی فون میں یاد — کھلتے ہی سامنے، تازہ پیچھے سے */
+  function mcsKeep(l) { MLIST = l; try { localStorage.setItem('pbthd_pkc_MCS', JSON.stringify(l)); } catch (e) {} }
+  window.PBTMcsKeep = mcsKeep;
   async function loadAll() {
     slLoad();
+    if (APP === 'MCS' && !MLIST.length) { try { MLIST = JSON.parse(localStorage.getItem('pbthd_pkc_MCS') || '[]') || []; if (MLIST.length) draw(); } catch (e) { MLIST = []; } }
     if (APP === 'MCS') {   /* HD1811WE124 (مالک کا حکم): MCS میں کوڈ نہیں — نئے MCS نمبروں کی فہرست */
-      try { const r = await call({ op: 'mcsnew' }); MLIST = r.list || []; if (!LOOK) MSG = ''; }
+      try { const r = await call({ op: 'mcsnew' }); mcsKeep(r.list || []); if (!LOOK) MSG = ''; }
       catch (e) { MSG = '⚠️ ' + e.message; OK = false; }
       draw(); return;
     }
