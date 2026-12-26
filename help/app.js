@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO&v=AIO318&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#548';
+const APP_VERSION = 'HD#549';
 /* HD#535 (مالک کا پکا حکم، 25 دسمبر 2026): بند ایپس — نظام میں کہیں نظر نہیں آتیں؛ بند ایپ کے اندر سے کھلا ہیلپ ڈیسک AIO POS بن کر چلتا ہے (offClean) */
 const OFF_APPS = ['AIO-POS-DIRECT', 'urdu-fonts-studio', 'DG'];
 const offClean = l => Store.isOwner() ? l.filter(x => !x || !OFF_APPS.includes(x.app)) : l.map(x => x && OFF_APPS.includes(x.app) ?Object.assign({}, x, { app: 'AIO' }) : x);
@@ -18,7 +18,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '📇 ہر مسئلے کے اوپر ایپ کا بڑا آئیکن اور نام، بھیجنے والے کا نام اور موبائل، اور وہیں سے کال اور واٹس ایپ کے بٹن۔ مکتبہ کی پرانی اسٹیٹس والی ویڈیو ختم۔';
+const UPDATE_NOTE = '🖨️ کنٹیکٹس کی پرنٹ لسٹ اب ایک ہی بٹن سے، ہمیشہ صاف 4 صفحوں پر — باریک 2 صفحے والی ختم۔';
+const UPDATE_NOTE_548 = '📇 ہر مسئلے کے اوپر ایپ کا بڑا آئیکن اور نام، بھیجنے والے کا نام اور موبائل، اور وہیں سے کال اور واٹس ایپ کے بٹن۔ مکتبہ کی پرانی اسٹیٹس والی ویڈیو ختم۔';
 const UPDATE_NOTE_547 = '📚 میرا مکتبہ کی نئی تعارفی ویڈیو (59 سیکنڈ) اور نیا پوسٹر: ویڈیوز میں، Promo میں، اور پیکجز کے صفحے پر ہر بندے کے 📎 میں بھی۔';
 const UPDATE_NOTE_546 = '🧹 پیکجز کے صفحے سے دعوت / ریفرل والا الگ ڈبہ ختم۔ کس کی دعوت پر آیا، یہ اسی بندے کے کارڈ پر ایک لائن میں لکھا ہے۔';
 const UPDATE_NOTE_545 = '✏️ Promo کے میسج اور ریویو کے جواب اب وہیں بدلیں، حذف کریں یا اپنا نیا جوڑ کر محفوظ رکھیں۔ خوش آمدید کے میسج میں ایپ کی ویڈیو کا لنک۔ مدرسہ، مکتبہ اور سبزی منڈی میں چوتھے دن «ایپ کیسی لگی؟»۔';

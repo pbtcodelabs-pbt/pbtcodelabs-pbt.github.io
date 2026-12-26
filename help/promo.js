@@ -561,7 +561,7 @@
   }
   /* 🖨️ جیبی لسٹ (help/pocket.js) — HD#498 (مالک کا حکم): «واٹس ایپ پر بھیجیں» ← پوچھے 2 یا 4 صفحے ← PDF بنے ← سبز بٹن سے شیئر۔
      PDF بننے کے بعد شیئر خود نہیں کھلتا (فون ٹچ مانگتا ہے)، اس لیے دوسرا بٹن۔ ویب لنک نہیں: لوگوں کے نمبر کبھی سرور پر نہیں جاتے */
-  var PKT = null, PKB = false, PKQ = false;
+  var PKT = null, PKB = false;
   function pktList() {
     var seen = {}, o = { L: [], land: 0, bad: D.g.bad.slice() };
     D.c.forEach(function (c) { if (c.z || seen[c.p]) return; seen[c.p] = 1; if (prOk(c.p)) o.L.push(c); else o.bad.push({ n: c.n, t: showNum(c.p) }); });
@@ -572,28 +572,29 @@
   function pks() { return D.g.pks === 'num' ? 'num' : 'az'; }
   function pksBtns(sm) { return [['az', '🔤 A to Z — نام سے'], ['num', '🔢 نمبر سے — 0300، 0301…']].map(function (k) { var on = pks() === k[0]; return '<button style="flex:1 1 0;padding:0 4px" class="pmB ' + (sm ? 'sm ' : '') + (on ? 'blue' : 'gry') + '" data-pm="pksort" data-v="' + k[0] + '" aria-pressed="' + on + '">' + (on ? '✅ ' : '') + k[1] + '</button>'; }).join(''); }
   function pktHtml() {
-    var o = pktList(), pick = '<div class="pmRow"><button class="pmB blue" data-pm="pkt" data-v="2">📄 2 صفحے<br>(ایک ورق، باریک)</button><button class="pmB blue" data-pm="pkt" data-v="4">📄 4 صفحے<br>(دو ورق، صاف بڑا)</button></div>';
+    var o = pktList();
     return '<div class="pmCard"><b>🖨️ کنٹیکٹس کی پرنٹ لسٹ — A4</b><div class="pmM">' + o.L.length + ' نمبر' + (o.land ? ' (☎️ PTCL ' + o.land + ')' : '') + ' · ہر نمبر ایک بار · غلط نمبر کے بغیر<br>' + (D.g.pbAt ? 'فون بک سے تازہ: ' + when(D.g.pbAt) : 'پہلے 🔄 سے فون بک تازہ کر لیں') + '</div>' +
       '<div class="pmRow"><button class="pmB blue" data-pm="pbsync">🔄 فون بک سے تازہ کریں</button></div>' +
       (SYQ ? '<div class="pmNote warn"><b>1️⃣ فون کی «Contacts» ایپ کھولیں</b><br>نیچے <b dir="ltr">Organize</b> ← <b dir="ltr">Export to file</b> ← <b dir="ltr">Save</b><br><b>2️⃣ واپس یہاں آ کر یہی فائل چنیں</b><div class="pmRow"><button class="pmB grn" data-pm="pbfile">📁 فائل چنیں (contacts.vcf)</button></div>سارے نمبر ایک ساتھ آ جائیں گے، ایک ایک چننا نہیں پڑے گا۔</div>' : '') +
       '<div class="pmRow"><button class="pmB gry" data-pm="pktland">' + (D.g.noLand ? '⬜' : '✅') + ' ☎️ PTCL نمبر بھی پرنٹ میں</button></div>' +
       '<div class="pmM"><b>پرنٹ کی ترتیب چنیں:</b></div><div class="pmRow" style="flex-wrap:nowrap">' + pksBtns() + '</div>' +
-      (PKB ? '<div class="pmNote">⏳ PDF بن رہی ہے…</div>' : '<div class="pmRow"><button class="pmB grn" data-pm="pktask">📤 پرنٹ لسٹ واٹس ایپ پر بھیجیں</button></div>' + (PKQ ? '<div class="pmNote warn"><b>کتنے صفحوں پر پرنٹ کروانا ہے؟</b> چنتے ہی پری ویو کھلے گا' + pick + '</div>' : '')) +
-      (PKT ? '<div class="pmNote ok">✅ لسٹ تیار — ' + PKT.n + ' نمبر · ' + PKT.pages + ' صفحے · حرف ' + PKT.pt.toFixed(1) + ' پوائنٹ' + (PKT.pt < 6 && PKT.pages < 4 ? '<br>حروف باریک ہیں — صاف پڑھنے کے لیے 4 صفحے بہتر' : '') + '</div><div class="pmRow"><button class="pmB blue" data-pm="pvopen">👁️ پری ویو — اصل سائز میں دیکھیں</button></div><div class="pmRow"><button class="pmB grn" data-pm="pktsh">📤 بھیجیں — WhatsApp چنیں</button><button class="pmB gry" data-pm="pktsv">⬇️ فون میں محفوظ</button></div>' +
+      (PKB ? '<div class="pmNote">⏳ PDF بن رہی ہے…</div>' : '<div class="pmRow"><button class="pmB grn" data-pm="pktask">📤 پرنٹ لسٹ واٹس ایپ پر بھیجیں</button></div>') +
+      (PKT ? '<div class="pmNote ok">✅ لسٹ تیار — ' + PKT.n + ' نمبر · ' + PKT.pages + ' صفحے · حرف ' + PKT.pt.toFixed(1) + ' پوائنٹ' + '</div><div class="pmRow"><button class="pmB blue" data-pm="pvopen">👁️ پری ویو — اصل سائز میں دیکھیں</button></div><div class="pmRow"><button class="pmB grn" data-pm="pktsh">📤 بھیجیں — WhatsApp چنیں</button><button class="pmB gry" data-pm="pktsv">⬇️ فون میں محفوظ</button></div>' +
         PKT.urls.map(function (u) { return '<img src="' + u + '" alt="" style="display:block;width:100%;border:1px solid #cbd5e1;margin-top:6px">'; }).join('') : '') +
       (o.bad.length ? '<details><summary>⚠️ غلط / ادھورے نمبر جو پرنٹ میں نہیں (' + o.bad.length + ')</summary>' + o.bad.map(function (c) { return '<div class="pmM">' + esc(c.n || '—') + ' · <span dir="ltr">' + esc(c.t) + '</span></div>'; }).join('') + '</details>' : '') + '</div>';
   }
-  function pktMake(pages) {
+  /* HD#549 (مالک کا حکم): لسٹ ہمیشہ 4 صفحے — 2 صفحے والی باریک تھی، پڑھی نہیں جاتی */
+  function pktMake() {
     if (PKB) return; var L = pktList().L; if (!L.length) { toast('پہلے کنٹیکٹس ڈالیں'); return; }
-    PKB = true; PKQ = false; PKT = null; PKU.forEach(function (u) { if (u) URL.revokeObjectURL(u); }); PKU = []; pktDraw(); if (PV) pvDraw();
+    PKB = true; PKT = null; PKU.forEach(function (u) { if (u) URL.revokeObjectURL(u); }); PKU = []; pktDraw(); if (PV) pvDraw();
     new Promise(function (res, rej) { if (window.PBTPocket) return res(); var s = document.createElement('script'); s.src = 'pocket.js'; s.onload = res; s.onerror = function () { s.remove(); rej(new Error('انٹرنیٹ دیکھیں')); }; document.head.appendChild(s); })
-      .then(function () { return new Promise(function (r) { setTimeout(r, 60); }); }).then(function () { return window.PBTPocket.make(L, pages, pks()); })
-      .then(function (r) { PKT = r; PKU = r.big; PKN = pages; if (root) { if (PV) PV.i = 0; else PV = { i: 0, m: 'real', cal: 0 }; } }).catch(function (e) { toast('⚠️ PDF نہیں بنی — ' + (e && e.message || e)); }).then(function () { PKB = false; pktDraw(); if (PV && !PKT) pvClose(); else if (PV) pvDraw(); });
+      .then(function () { return new Promise(function (r) { setTimeout(r, 60); }); }).then(function () { return window.PBTPocket.make(L, 4, pks()); })
+      .then(function (r) { PKT = r; PKU = r.big; if (root) { if (PV) PV.i = 0; else PV = { i: 0, m: 'real', cal: 0 }; } }).catch(function (e) { toast('⚠️ PDF نہیں بنی — ' + (e && e.message || e)); }).then(function () { PKB = false; pktDraw(); if (PV && !PKT) pvClose(); else if (PV) pvDraw(); });
   }
   function pktDraw() { var e = $('#pmPkt'); if (e) e.innerHTML = pktHtml(); }
   /* 👁️ HD#499 (مالک کا حکم): پری ویو — صفحہ اسی سائز میں جو کاغذ پر چھپے گا۔ براؤزر اسکرین کا اصل ناپ نہیں بتاتا، اس لیے اندازہ (فون ≈ 160 نقطے فی انچ) + ایک بار شناختی / اے ٹی ایم کارڈ
      (چھوٹی طرف 53.98 ملی میٹر) رکھ کر برابر کرنا؛ ناپ D.g.mm (css px فی ملی میٹر) میں اسی فون میں محفوظ */
-  var PV = null, PKU = [], PKN = 2;
+  var PV = null, PKU = [];
   function pvMM() { var v = +D.g.mm; if (v >= 2.5 && v <= 12) return v; try { return matchMedia('(pointer:coarse)').matches ? 160 / 25.4 : 96 / 25.4; } catch (e) { return 6.3; } }
   function pvClose() { PV = null; var e = $('#pmPv'); if (e) e.remove(); }
   function pvBtn(k, v, t, on) { return '<button class="pmB sm ' + (on ? 'blue' : 'gry') + '" data-pm="' + k + '" data-v="' + v + '">' + t + '</button>'; }
@@ -604,7 +605,7 @@
     var bar = 'flex:0 0 auto;background:#fff;padding:4px 8px', i, pg = '';
     if (PKB || !PKT) { e.innerHTML = '<div style="' + bar + '"><div class="pmNote">⏳ صفحے بن رہے ہیں…</div></div>'; return; }
     for (i = 0; i < PKT.pages; i++) pg += pvBtn('pvpg', i, 'صفحہ ' + (i + 1), i === PV.i);
-    var h = '<div style="' + bar + '"><div class="pmRow" style="flex-wrap:nowrap"><b style="flex:0 0 auto;white-space:nowrap;line-height:38px">👁️ پری ویو</b>' + pvBtn('pvn', 2, '2 صفحے', PKN === 2) + pvBtn('pvn', 4, '4 صفحے', PKN === 4) + '<button class="pmB sm red" style="flex:0 0 44px;padding:0" data-pm="pvx" aria-label="بند">✕</button></div>' +
+    var h = '<div style="' + bar + '"><div class="pmRow" style="flex-wrap:nowrap"><b style="flex:0 0 auto;white-space:nowrap;line-height:38px">👁️ پری ویو</b>' + '<span style="flex:1 1 0"></span><button class="pmB sm red" style="flex:0 0 44px;padding:0" data-pm="pvx" aria-label="بند">✕</button></div>' +
       '<div class="pmRow" style="flex-wrap:nowrap">' + pksBtns(1) + '</div><div class="pmRow">' + pvBtn('pvm', 'real', '📏 اصل سائز', PV.m === 'real') + pvBtn('pvm', 'fit', '📄 پورا صفحہ', PV.m === 'fit') + '</div><div class="pmRow" style="flex-wrap:nowrap">' + pg.replace(/class="pmB sm/g, 'style="flex:1 1 0;padding:0 2px" class="pmB sm') + '</div></div>';
     if (PV.cal) h += '<div style="flex:1 1 auto;overflow:auto;background:#fff;padding:8px"><div class="pmNote warn">شناختی کارڈ یا اے ٹی ایم کارڈ کی <b>چھوٹی طرف</b> نیلے ڈبے پر رکھیں، پھر پٹی سرکا کر ڈبہ کارڈ جتنا چوڑا کریں۔</div>' +
       '<input type="range" id="pmPvR" dir="ltr" min="2.5" max="9" step="0.02" value="' + pvMM() + '" style="width:100%;height:44px"><div id="pmPvC" style="margin:8px auto;background:#1e3a8a;color:#fff;border-radius:10px;text-align:center;height:150px;line-height:150px;width:' + 53.98 * pvMM() + 'px">کارڈ کی چوڑائی</div>' +
@@ -1518,8 +1519,8 @@
     tab: function (t) { S.back = ''; S.np = null; S.one = ''; S.tx1 = 0; if (t.getAttribute('data-v') === 'a') { S.av = ''; S.avk = ''; S.adEdit = null; } tab(t.getAttribute('data-v')); },
     vcf: function () { var i = $('#pmVcf'); if (i) { i.value = ''; i.click(); } },
     pick: pickPhone,
-    pbsync: function () { SYQ = !SYQ; pktDraw(); }, pbfile: function () { var i = $('#pmSyn'); if (i) { i.value = ''; i.click(); } }, pkt: function (t) { pktMake(+t.getAttribute('data-v')); }, idc: idcOpen, pvopen: function () { if (PKT) { PV = { i: 0, m: 'real', cal: 0 }; pvDraw(); } }, pvx: pvClose, pvpg: function (t) { PV.i = +t.getAttribute('data-v'); PV.cal = 0; pvDraw(); }, pvm: function (t) { PV.m = t.getAttribute('data-v'); PV.cal = 0; pvDraw(); }, pvn: function (t) { var n = +t.getAttribute('data-v'); if (n !== PKN) { PV.cal = 0; pktMake(n); } },
-    pvcal: function () { PV.cal = 1; PV.v = pvMM(); pvDraw(); }, pvok: function () { D.g.mm = PV.v; saveG(); PV.cal = 0; pvDraw(); toast('✅ ناپ محفوظ — اب پری ویو کاغذ جتنا ہے'); }, pksort: function (t) { var v = t.getAttribute('data-v'), pg = PKT || PV ? PKN : 0; if (PKB || v === pks()) return; D.g.pks = v; saveG(); if (pg) { if (PV) PV.cal = 0; pktMake(pg); } else pktDraw(); }, pktask: function () { PKQ = !PKQ; pktDraw(); }, pktland: function () { D.g.noLand = D.g.noLand ? 0 : 1; saveG(); PKT = null; pktDraw(); }, pktsv: pktSave, pktsh: pktShare,
+    pbsync: function () { SYQ = !SYQ; pktDraw(); }, pbfile: function () { var i = $('#pmSyn'); if (i) { i.value = ''; i.click(); } }, idc: idcOpen, pvopen: function () { if (PKT) { PV = { i: 0, m: 'real', cal: 0 }; pvDraw(); } }, pvx: pvClose, pvpg: function (t) { PV.i = +t.getAttribute('data-v'); PV.cal = 0; pvDraw(); }, pvm: function (t) { PV.m = t.getAttribute('data-v'); PV.cal = 0; pvDraw(); }, 
+    pvcal: function () { PV.cal = 1; PV.v = pvMM(); pvDraw(); }, pvok: function () { D.g.mm = PV.v; saveG(); PV.cal = 0; pvDraw(); toast('✅ ناپ محفوظ — اب پری ویو کاغذ جتنا ہے'); }, pksort: function (t) { var v = t.getAttribute('data-v'), pg = PKT || PV; if (PKB || v === pks()) return; D.g.pks = v; saveG(); if (pg) { if (PV) PV.cal = 0; pktMake(); } else pktDraw(); }, pktask: pktMake, pktland: function () { D.g.noLand = D.g.noLand ? 0 : 1; saveG(); PKT = null; pktDraw(); }, pktsv: pktSave, pktsh: pktShare,
     paste: function () {
       var el = $('#pmPaste'), l = el ? parseNums(el.value, 'نمبر') : []; if (!l.length) { toast('⚠️ کوئی نمبر نہیں ملا'); return; }
       S.imp = impMsg(addContacts(l)); renderC();
