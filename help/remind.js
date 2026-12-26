@@ -23,7 +23,8 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   /* 🎬 HD#545 (مالک کا حکم): خوش آمدید کے میسج میں اسی ایپ کی تعارفی ویڈیو کا صفحہ (help/v/) — ایپ کی ویڈیو نہ ہو (فروٹ منڈی) تو خالی */
-  const vline = (app, ur) => { const v = (A[app] || {}).v; return v ? (ur ? '🎬 ایپ کا تعارف 1 منٹ میں دیکھیں:' : '🎬 See the app in 1 minute (Urdu video):') + '\n' + BASE + 'help/v/' + v + '.html' : ''; };
+  const vurl = app => { const v = (A[app] || {}).v; return v ? BASE + 'help/v/' + v + '.html' : ''; };
+  const vline = (app, ur) => { const v = vurl(app); return v ? (ur ? '🎬 ایپ کا تعارف 1 منٹ میں دیکھیں:' : '🎬 See the app in 1 minute (Urdu video):') + '\n' + v : ''; };
 
   /* حالت → کیا کہنا ہے */
   function kind(st, o) {
@@ -192,5 +193,5 @@
     depth = to;
     for (let i = LAY.length - 1; i >= 0 && layN() > to; i--) { const el = layEl(i); if (!el) continue; const c = el.querySelector('[data-a="cancel"]'); if (i === 2 && c) c.click(); if (el.isConnected) el.remove(); if (i === 0) document.body.style.overflow = ''; }
   });
-  window.PBTRemind = { vline, open, poster, content, icon: k => (A[k] || {}).ic || '' };
+  window.PBTRemind = { vurl, open, poster, content, icon: k => (A[k] || {}).ic || '' };
 })();
