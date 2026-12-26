@@ -18,7 +18,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🖨️ کنٹیکٹس کی پرنٹ لسٹ اب ایک ہی بٹن سے، ہمیشہ صاف 4 صفحوں پر — باریک 2 صفحے والی ختم۔';
+const UPDATE_NOTE = '🖨️ کنٹیکٹس کی پرنٹ لسٹ اب ایک ہی بٹن سے، ہمیشہ صاف 4 صفحوں پر — باریک 2 صفحے والی ختم۔ خوش آمدید کے میسج میں ویڈیو کا لنک اب صرف ایک بار، سب سے اوپر۔';
 const UPDATE_NOTE_548 = '📇 ہر مسئلے کے اوپر ایپ کا بڑا آئیکن اور نام، بھیجنے والے کا نام اور موبائل، اور وہیں سے کال اور واٹس ایپ کے بٹن۔ مکتبہ کی پرانی اسٹیٹس والی ویڈیو ختم۔';
 const UPDATE_NOTE_547 = '📚 میرا مکتبہ کی نئی تعارفی ویڈیو (59 سیکنڈ) اور نیا پوسٹر: ویڈیوز میں، Promo میں، اور پیکجز کے صفحے پر ہر بندے کے 📎 میں بھی۔';
 const UPDATE_NOTE_546 = '🧹 پیکجز کے صفحے سے دعوت / ریفرل والا الگ ڈبہ ختم۔ کس کی دعوت پر آیا، یہ اسی بندے کے کارڈ پر ایک لائن میں لکھا ہے۔';
