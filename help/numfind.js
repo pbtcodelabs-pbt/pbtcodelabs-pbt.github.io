@@ -1,5 +1,5 @@
 /* 📞 HD#506 (مالک کا حکم، 23 دسمبر 2026): ہوم پر «نمبر لکھیں، نام دیکھیں» — صرف مالک؛ سب کچھ اسی فون میں، کوئی نام / نمبر / کال باہر نہیں جاتی۔
-   نام: Promo کے کنٹیکٹس (pbthd_promo_contacts + PTCL)؛ آخری کال: «SMS Backup & Restore» کی کال ریکارڈ فائل (XML) — ویب سائٹ فون کا کال ریکارڈ خود نہیں پڑھ سکتی؛ آخری میسج: Promo کا ریکارڈ۔ */
+   نام: My Documents کے کنٹیکٹس (pbthd_promo_contacts + PTCL)؛ آخری کال: «SMS Backup & Restore» کی کال ریکارڈ فائل (XML) — ویب سائٹ فون کا کال ریکارڈ خود نہیں پڑھ سکتی؛ آخری میسج: Promo کا ریکارڈ۔ */
 (function () {
   'use strict';
   var K = 'pbthd_promo_calls', q = '', msg = '', C = null, sig = '';
@@ -45,7 +45,7 @@
   function out() {
     var d = dig(q); if (!d) return ''; if (d.length < 3) return '<div class="nfE">کم از کم 3 ہندسے لکھیں</div>';
     var D = data(), l = find(d);
-    if (!D.L.length) return '<div class="nfE">ابھی فون بک نہیں ڈالی — Promo ← کنٹیکٹس میں فائل ڈالیں</div>';
+    if (!D.L.length) return '<div class="nfE">ابھی فون بک نہیں ڈالی — My Documents ← میرے کنٹیکٹس میں فائل ڈالیں</div>';
     if (!l.length) return '<div class="nfE">یہ نمبر آپ کی فون بک میں نہیں</div>';
     return l.slice(0, 6).map(function (o) { return row(o, D.at); }).join('') + (l.length > 6 ? '<div class="nfE">اور ' + (l.length - 6) + ' نمبر — آگے کے ہندسے لکھیں</div>' : '');
   }
