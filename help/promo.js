@@ -922,6 +922,8 @@
       '#pmRoot .pmAtt{display:flex;gap:8px;overflow-x:auto;margin:4px 0}',
       '#pmRoot .pmStick{position:sticky;bottom:0;background:#fff;padding:6px 0 2px;border-top:1px solid #e3e8f2;margin-top:6px}',
       '#pmRoot label input[type=checkbox]{width:20px;height:20px;vertical-align:middle;margin:0 0 0 6px}',
+      '#pmRoot .pmDoc{display:flex;align-items:center;gap:12px;width:100%;border:1px solid #dbe3f0;border-radius:16px;background:#fff;color:#13203f;font:inherit;text-align:right;padding:10px 14px;margin:8px 0;box-shadow:0 1px 4px rgba(15,23,42,.08);cursor:pointer}',
+      '#pmRoot .pmDoc i{font-style:normal;font-size:32px;line-height:1.2;flex:none}#pmRoot .pmDoc span{flex:1;min-width:0}#pmRoot .pmDoc b{display:block;font-size:19px}#pmRoot .pmDoc small{display:block;color:#475569;font-size:14px}#pmRoot .pmDoc em{font-style:normal;font-size:24px;color:#64748b}',
       '#pmRoot .pmTabs{overflow-x:auto;-webkit-overflow-scrolling:touch}',
       '#pmRoot .pmTabs button{flex:1 0 auto;min-width:50px;padding:2px 5px;font-size:12px}',
       '#pmRoot .pmAc .pmB{flex:1 1 auto}',
@@ -933,19 +935,20 @@
     document.head.appendChild(s);
   }
   function shell() {
-    return '<div class="pmHd"><button class="pmX" data-pm="close">→ واپس</button><b>📣 Promotional Ads</b></div>' +
-      '<div class="pmTabs">' +
+    return '<div class="pmHd"><button class="pmX" data-pm="close">→ واپس</button><b>' + (S.docs ? '🗂️ My Documents' : '📣 Promotional Ads') + '</b></div>' +
+      (S.docs ? '' : '<div class="pmTabs">' +
       '<button data-pm="tab" data-v="a"><i>📱</i>ایپس</button>' +
-      '<button data-pm="tab" data-v="c"><i>📇</i>کنٹیکٹس</button>' +
       '<button data-pm="tab" data-v="g"><i>👥</i>گروپس</button>' +
-      '<button data-pm="tab" data-v="r"><i>📜</i>ریکارڈ</button></div><div id="pmBkN"></div>' +
+      '<button data-pm="tab" data-v="r"><i>📜</i>ریکارڈ</button></div>') + '<div id="pmBkN"></div>' +
       '<div class="pmBody" id="pmBody"></div><div class="pmToast" id="pmToast"></div>' +
       '<input type="file" id="pmVcf" multiple hidden><input type="file" id="pmSyn" multiple hidden><input type="file" id="pmBkIn" hidden><input type="file" id="pmMed" accept="image/*,video/*" hidden>';
   }
   function open(v) {
     try { if (!(typeof Store !== 'undefined' && Store.isOwner && Store.isOwner())) return; } catch (e) { return; }
-    if (root) { if (typeof v === 'string' && /^[casmgvr]$/.test(v)) tab(v); return; }
-    css(); load(); reindex(); try { var _hn = hvSync(false); if (_hn) setTimeout(function () { toast('🆕 ' + _hn + ' نئی ویڈیو / پوسٹر خود شامل ہوئیں'); }, 400); } catch (e) { console.warn('[promo]', e); }
+    var docs = v === 'docs';
+    if (root) { if (docs !== !!S.docs) { S.docs = docs; root.innerHTML = shell(); pendDraw(); tab(docs ? 'd' : 'a'); } else if (typeof v === 'string' && /^[asmgvr]$/.test(v)) tab(v); return; }
+    S.docs = docs;
+    css(); load(); reindex(); try { var _hn = hvSync(false); if (_hn && !docs) setTimeout(function () { toast('🆕 ' + _hn + ' نئی ویڈیو / پوسٹر خود شامل ہوئیں'); }, 400); } catch (e) { console.warn('[promo]', e); }
     root = document.createElement('div'); root.id = 'pmRoot'; root.setAttribute('dir', 'rtl'); root.innerHTML = shell();
     document.body.appendChild(root);
     pendLoad(); pendDraw();
@@ -953,7 +956,7 @@
     S.skip = {}; S.edit = ''; S.adEdit = null; S.imp = ''; S.np = null; S.back = ''; mdClear(); CS = null; GS = null; S.ge = null; S.gh = ''; S.gpo = null; S.pko = null; S.nsel = ''; S.flash = '';
     S.sel = {}; (D.g.sel || []).forEach(function (id) { S.sel[id] = 1; });
     S.one = ''; S.txe = {}; S.av = ''; S.avk = ''; S.aw = '';
-    tab(typeof v === 'string' && /^[casmgr]$/.test(v) ? v : 'a');   /* HD#495: ہمیشہ پہلے ایپس کے آئیکن */
+    tab(docs ? 'd' : typeof v === 'string' && /^[asmgr]$/.test(v) ? v : 'a');   /* HD#495: ہمیشہ پہلے ایپس کے آئیکن */
   }
   function close(fromPop) {
     stopTick(); PV = null; if (window.PBTId) window.PBTId.close(); if (root) { root.remove(); root = null; }
@@ -966,6 +969,7 @@
     if (PV) { if (PV.cal) { PV.cal = 0; pvDraw(); } else pvClose(); return true; }   /* HD#499 */
     if ($('#pmTp')) { tpClose(); return true; }   /* HD#545 */
     if ($('#pmSheet')) { closeSheet(); return true; }
+    if (S.docs) { if (S.tab === 'd') return false; tab('d'); return true; }
     if (S.tab === 'a' && S.adEdit !== null) { H.acancel(); return true; }
     if (S.one) { oneBack(); return true; }
     if (/^[smv]$/.test(S.tab)) { tab('a'); return true; }
@@ -983,8 +987,16 @@
     S.tab = v; stopTick();
     Array.prototype.forEach.call(root.querySelectorAll('.pmTabs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-v') === (/^[smv]$/.test(v) || S.one ? 'a' : v)); });
     bkNote();
-    if (v === 'c') renderC(); else if (v === 'a') renderA(); else if (v === 's') renderS(); else if (v === 'm') renderM(); else if (v === 'g') renderG(); else if (v === 'v') renderV(); else renderR();
+    if (v === 'd') renderD(); else if (v === 'p') $('#pmBody').innerHTML = '<div id="pmPkt">' + pktHtml() + '</div>'; else if (v === 'c') renderC(); else if (v === 'a') renderA(); else if (v === 's') renderS(); else if (v === 'm') renderM(); else if (v === 'g') renderG(); else if (v === 'v') renderV(); else renderR();
     var b = $('#pmBody'); if (b) b.scrollTop = 0;
+  }
+
+  /* ───── 🗂️ My Documents — HD#555 (#973، مالک کا پکا حکم، 26 دسمبر 2026): مالک کی ہر ذاتی چیز یہیں (شناختی کارڈ، کنٹیکٹس، پرنٹ لسٹ)؛
+     Promo میں صرف ایپس کی چیزیں۔ آئندہ جو بھی ذاتی چیز محفوظ کرنی ہو، یہاں ایک اور خانہ بنے */
+  function renderD() {
+    var n = D.c.filter(function (c) { return !c.z; }).length;
+    $('#pmBody').innerHTML = [['idc', '', '🪪', 'شناختی کارڈ', 'اپنا، بیگم، بچے — اور ان کی کاپیاں'], ['tab', 'c', '📇', 'میرے کنٹیکٹس', n ? n + ' نمبر' : 'ابھی فون بک نہیں ڈالی'], ['tab', 'p', '🖨️', 'کنٹیکٹس کی پرنٹ لسٹ', 'A4 پر، جیب میں رکھنے والی']].map(function (x) {
+      return '<button class="pmDoc" data-pm="' + x[0] + '" data-v="' + x[1] + '"><i>' + x[2] + '</i><span><b>' + x[3] + '</b><small>' + x[4] + '</small></span><em>‹</em></button>'; }).join('');
   }
 
   /* ───── 📇 کنٹیکٹس ───── */
@@ -995,7 +1007,6 @@
       return '<button class="pmChip' + (S.f === x[0] ? ' on' : '') + '" data-pm="f" data-v="' + x[0] + '">' + x[1] + '</button>';
     }).join('');
     b.innerHTML =
-      '<div class="pmCard"><b>🪪 شناختی کارڈ</b><div class="pmRow"><button class="pmB blue" data-pm="idc">کارڈ کھولیں — اپنا، بیگم، بچے</button></div></div>' +
       '<div class="pmCard"><div class="pmStat">📇 کل <b>' + (tot - gone) + '</b> · 📤 بھیجے گئے <b>' + sent + '</b> · 🚫 نہ بھیجیں <b>' + no + '</b></div>' +
       '<div class="pmRow"><button class="pmB blue" data-pm="vcf">📁 VCF / کال لاگ فائل</button>' + (canPick() ? '<button class="pmB" data-pm="pick">📱 فون سے چنیں</button>' : '') + '</div>' +
       '<div class="pmRow"><button class="pmB gry" data-pm="bk">⬇️ بیک اپ فائل</button><button class="pmB gry" data-pm="rs">⬆️ بیک اپ واپس</button></div>' +
@@ -1008,7 +1019,6 @@
       '٤) نئے کنٹیکٹس بنیں تو دوبارہ ایکسپورٹ کر کے اپ لوڈ کریں — پرانے نام، نشان اور ریکارڈ ویسے ہی رہیں گے، صرف نئے نمبر شامل ہوں گے۔<br>' +
       'کال لاگ (مس کال سمیت): Play Store سے «SMS Backup &amp; Restore» لگا کر صرف Call Logs کا بیک اپ بنائیں (XML فائل)، پھر وہی فائل اوپر اپ لوڈ کریں؛ مس کال والے «مس کال» گروپ میں آئیں گے۔<br>' +
       'متبادل: contacts.google.com ← Export ← vCard۔<br>🔒 سارا ڈیٹا صرف اسی فون میں رہتا ہے، سرور / فائربیس پر نہیں جاتا۔</details></div>' +
-      '<div id="pmPkt">' + pktHtml() + '</div>' +
       (tot ? '<input class="pmIn" id="pmQ" data-pmc="q" placeholder="🔍 نام یا نمبر ڈھونڈیں" value="' + esc(S.q) + '">' +
         '<div class="pmChips">' + chips + '</div>' +
         (gl.length ? '<select class="pmIn" data-pmc="g"><option value="">🏷️ سب گروپ</option>' + gl.map(function (g) { return '<option value="' + esc(g) + '"' + (S.g === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select>' : '') +
@@ -1404,7 +1414,7 @@
     var b = $('#pmBody'), top = b.scrollTop;
     if (!D.a.length) { b.innerHTML = '<div class="pmCard pmEmpty">پہلے «🗂️ اشتہار» میں ایک اشتہار بنائیں۔</div>'; return; }
     var one = oneAd(); if (S.one && !one) S.one = '';
-    if (!D.c.length) { b.innerHTML = (one ? oneBox(one) : '') + '<div class="pmCard pmEmpty">پہلے «📇 کنٹیکٹس» میں VCF فائل اپ لوڈ کریں۔</div>'; return; }
+    if (!D.c.length) { b.innerHTML = (one ? oneBox(one) : '') + '<div class="pmCard pmEmpty">پہلے اپنے کنٹیکٹس کی فائل ڈالیں۔<div class="pmRow"><button class="pmB blue" data-pm="docs">🗂️ My Documents کھولیں</button></div></div>'; return; }
     var ids = {}; D.a.forEach(function (a) { ids[a.id] = 1; }); Object.keys(S.sel).forEach(function (k) { if (!ids[k]) delete S.sel[k]; });
     var gl = grpList(), src = D.g.src || 'ur';
     var SRC = srcl();
@@ -1519,7 +1529,7 @@
     tab: function (t) { S.back = ''; S.np = null; S.one = ''; S.tx1 = 0; if (t.getAttribute('data-v') === 'a') { S.av = ''; S.avk = ''; S.adEdit = null; } tab(t.getAttribute('data-v')); },
     vcf: function () { var i = $('#pmVcf'); if (i) { i.value = ''; i.click(); } },
     pick: pickPhone,
-    pbsync: function () { SYQ = !SYQ; pktDraw(); }, pbfile: function () { var i = $('#pmSyn'); if (i) { i.value = ''; i.click(); } }, idc: idcOpen, pvopen: function () { if (PKT) { PV = { i: 0, m: 'real', cal: 0 }; pvDraw(); } }, pvx: pvClose, pvpg: function (t) { PV.i = +t.getAttribute('data-v'); PV.cal = 0; pvDraw(); }, pvm: function (t) { PV.m = t.getAttribute('data-v'); PV.cal = 0; pvDraw(); }, 
+    pbsync: function () { SYQ = !SYQ; pktDraw(); }, pbfile: function () { var i = $('#pmSyn'); if (i) { i.value = ''; i.click(); } }, idc: idcOpen, docs: function () { open('docs'); }, pvopen: function () { if (PKT) { PV = { i: 0, m: 'real', cal: 0 }; pvDraw(); } }, pvx: pvClose, pvpg: function (t) { PV.i = +t.getAttribute('data-v'); PV.cal = 0; pvDraw(); }, pvm: function (t) { PV.m = t.getAttribute('data-v'); PV.cal = 0; pvDraw(); }, 
     pvcal: function () { PV.cal = 1; PV.v = pvMM(); pvDraw(); }, pvok: function () { D.g.mm = PV.v; saveG(); PV.cal = 0; pvDraw(); toast('✅ ناپ محفوظ — اب پری ویو کاغذ جتنا ہے'); }, pksort: function (t) { var v = t.getAttribute('data-v'), pg = PKT || PV; if (PKB || v === pks()) return; D.g.pks = v; saveG(); if (pg) { if (PV) PV.cal = 0; pktMake(); } else pktDraw(); }, pktask: pktMake, pktland: function () { D.g.noLand = D.g.noLand ? 0 : 1; saveG(); PKT = null; pktDraw(); }, pktsv: pktSave, pktsh: pktShare,
     paste: function () {
       var el = $('#pmPaste'), l = el ? parseNums(el.value, 'نمبر') : []; if (!l.length) { toast('⚠️ کوئی نمبر نہیں ملا'); return; }

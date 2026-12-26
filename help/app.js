@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO&v=AIO318&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#554';
+const APP_VERSION = 'HD#555';
 /* HD#535 (مالک کا پکا حکم، 25 دسمبر 2026): بند ایپس — نظام میں کہیں نظر نہیں آتیں؛ بند ایپ کے اندر سے کھلا ہیلپ ڈیسک AIO POS بن کر چلتا ہے (offClean) */
 const OFF_APPS = ['AIO-POS-DIRECT', 'urdu-fonts-studio', 'DG'];
 const offClean = l => Store.isOwner() ? l.filter(x => !x || !OFF_APPS.includes(x.app)) : l.map(x => x && OFF_APPS.includes(x.app) ?Object.assign({}, x, { app: 'AIO' }) : x);
@@ -18,7 +18,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '☁️ بیک اپ کی یاد دہانی اب سبزی منڈی اور AIO POS میں بھی۔ خودکار بیک اپ کا وقت دن 12 اور رات 9۔';
+const UPDATE_NOTE = '🗂️ نیا ٹیب «My Documents»: شناختی کارڈ، میرے کنٹیکٹس اور پرنٹ لسٹ اب یہاں، Promo میں نہیں۔ پیکج کے ہر کارڈ پر پہلے نام، پھر شہر، پھر مدرسہ یا دکان۔';
+const UPDATE_NOTE_554 = '☁️ بیک اپ کی یاد دہانی اب سبزی منڈی اور AIO POS میں بھی۔ خودکار بیک اپ کا وقت دن 12 اور رات 9۔';
 const UPDATE_NOTE_552 = '🎧 ہر ایپ میں پیلے «Help Desk» بٹن کی جگہ اب یہی نیلا «PBT HELP» آئیکن۔';
 const UPDATE_NOTE_551 = '🎧 ہیلپ ڈیسک کا نیا آئیکن: گہرے نیلے رنگ پر «PBT HELP»۔ 🔐 My City Shines میں کوئی اپنا بند ریکارڈ کھلوانا چاہے تو یہاں لال پٹی آئے گی: کال کر کے 4 ہندسے ملائیں اور ایک بٹن سے منظور کریں۔';
 const UPDATE_NOTE_550 = '🎧 ہیلپ ڈیسک کا نیا آئیکن، اور ہیلپ ڈیسک اب الگ ایپ (APK) کی طرح بھی لگتی ہے — کروم کے نشان کے بغیر۔';
@@ -833,9 +834,10 @@ function vHome() {
   const SV = d => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const IC = { home: SV('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>'), apps: SV('<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'),
     promo: SV('<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6.5a8 8 0 0 1 0 11"/>'),
+    docs: SV('<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.500" cy="11" r="2"/><path d="M5.500 16c.5-1.700 1.600-2.500 3-2.500s2.500.8 3 2.500"/><path d="M14.500 10h4M14.500 14h4"/>'),
     videos: SV('<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>'), upd: SV('<path d="M20 11a8 8 0 0 0-14-4.5L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14 4.5L20 15"/><path d="M20 20v-5h-5"/>'),
     arc: SV('<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 11h18"/>'), info: SV('<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.8" r=".6" fill="currentColor"/>') };
-  const hDef = [['home', IC.home, E ? 'Home' : 'ہوم'], ['apps', IC.apps, E ? 'Apps' : 'ایپس'], (own ? ['videos', IC.promo, E ? 'Promo' : 'پرومو'] : ['videos', IC.videos, E ? 'Videos' : 'ویڈیوز']), ['upd', IC.upd, E ? 'Updates' : 'اپڈیٹس']]
+  const hDef = [['home', IC.home, E ? 'Home' : 'ہوم'], ['apps', IC.apps, E ? 'Apps' : 'ایپس'], (own ? ['videos', IC.promo, E ? 'Promo' : 'پرومو'] : ['videos', IC.videos, E ? 'Videos' : 'ویڈیوز'])].concat(own ? [['docs', IC.docs, 'My Documents']] : [], [['upd', IC.upd, E ? 'Updates' : 'اپڈیٹس']])   /* 🗂️ HD#555 (#973): مالک کی ذاتی چیزیں — promo.js کا «docs» */
     .concat(own ? [['arc', IC.arc, E ? 'Archive' : 'آرکائیو']] : []).concat([['info', IC.info, E ? 'Info' : 'معلومات']]);
   if (own && HTAB === 'videos') HTAB = 'home';   /* HD#442 (#749): مالک کے لیے «ویڈیوز» ٹیب = مشہوری (promo.js کی ونڈو) */
   if (!hDef.some(t => t[0] === HTAB)) HTAB = 'home';
@@ -5421,7 +5423,8 @@ document.addEventListener('click', async e => {
       toast(LANG === 'en' ? '📋 Copied — paste it in the Claude chat and send' : '📋 کاپی ہو گیا — Claude کی چیٹ میں پیسٹ کر کے بھیج دیں', 6000);
       setTimeout(() => window.open(CLAUDE_CHAT, '_blank'), 700);
       break; }
-    case 'htab': { if (id === 'videos' && Store.isOwner() && window.promoOpen) { try { promoOpen(t.closest('#hTrain') ? 'v' : ''); } catch (e) {} break; }   /* HD#442 (#749): مالک کے لیے یہ ٹیب «مشہوری» ہے */
+    case 'htab': { if (id === 'docs') { try { if (window.promoOpen) promoOpen('docs'); } catch (e) {} break; }
+      if (id === 'videos' && Store.isOwner() && window.promoOpen) { try { promoOpen(t.closest('#hTrain') ? 'v' : ''); } catch (e) {} break; }   /* HD#442 (#749): مالک کے لیے یہ ٹیب «مشہوری» ہے */
       HTAB = id; try { sessionStorage.setItem('pbthd_htab', id); } catch (_) {} document.querySelectorAll('.htab').forEach(b => b.classList.toggle('on', b.dataset.id === id)); document.querySelectorAll('.hTab').forEach(q => q.classList.toggle('on', q.dataset.t === id)); window.scrollTo(0, 0); break; }
     case 'hvapp': { HVAPP = HVAPP === id ? '' : id; try { sessionStorage.setItem('pbthd_hvapp', HVAPP); } catch (_) {} document.querySelectorAll('#hFeat .fa').forEach(b => b.classList.toggle('on', b.dataset.id === HVAPP)); const t = document.getElementById('hTrain'); if (t) t.outerHTML = trainHTML(); break; }
     case 'vtab': { VTAB = id; try { localStorage.setItem('pbthd_vtab', id); } catch (_) {} const vb = document.getElementById('vbox'); if (vb) vb.outerHTML = videosHTML(); break; }
