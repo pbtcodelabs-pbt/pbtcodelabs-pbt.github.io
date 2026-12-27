@@ -600,19 +600,72 @@
     }
     return out.join('\n');
   }
+  /* 💰 HD#558 (مالک کا حکم، 28 دسمبر 2026 — #985): فروٹ منڈی کی زپ میں سرور والا بقایا (FM#663) بھی — نظام چالو ہے یا نہیں، ہر کھاتے کی سرور والی رقم،
+     کھاتوں کی کلاؤڈ فہرست سے فرق، اور تین دن کا ہر فرق (balLog_)۔ صرف پڑھنا (GET)، کچھ نہیں بدلتا۔ نہ پڑھا جائے تو زپ پھر بھی بنتی ہے مگر صاف لکھا آتا ہے۔ */
+  async function fmBalText() {
+    var c = RA.FM, tok = await token('FM'); if (!tok) throw new Error('لاگ اِن نہیں');
+    async function doc(id) {
+      var r = await fetch('https://firestore.googleapis.com/v1/projects/' + c.project + '/databases/(default)/documents/shopData/' + id + '?key=' + c.key, { headers: { Authorization: 'Bearer ' + tok }, cache: 'no-store' });
+      if (r.status === 404) return null; if (!r.ok) throw new Error(id + ': HTTP ' + r.status);
+      return (await r.json()).fields || {};
+    }
+    function r2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+    function nv(v) { return v ? r2(v.doubleValue != null ? v.doubleValue : v.integerValue) : 0; }
+    function sv(v) { return (v && v.stringValue) || '—'; }
+    function mp(v) { var m = (v && v.mapValue && v.mapValue.fields) || {}, o = {}; Object.keys(m).forEach(function (k) { o[k] = nv(m[k]); }); return o; }
+    function box(f) { var A = f && f.json && f.json.stringValue ? JSON.parse(f.json.stringValue) : []; return Array.isArray(A) ? A : []; }
+    function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+    function at(t) { return t ? dmy(t) + ' ' + hm(t) : '—'; }
+    var days = [2, 1, 0].map(function (d) { var x = new Date(); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - d); return '' + x.getFullYear() + pad(x.getMonth() + 1) + pad(x.getDate()); });
+    var R = await Promise.all(['balLive', 'customers', 'suppliers'].concat(days.map(function (k) { return 'balLog_' + k; })).map(doc));
+    var out = ['', '', '==================== 💰 سرور کا بقایا (shopData/balLive، FM#663) — صرف پڑھا گیا ====================', 'پڑھا گیا: ' + at(Date.now())], B = R[0];
+    if (!B) { out.push('حالت: ⏸️ ابھی چالو نہیں ہوا (سرور پر balLive موجود نہیں)'); return { t: out.join('\n'), s: '⏸️ ابھی چالو نہیں ہوا' }; }
+    var on = !!(B.on && B.on.booleanValue), s = mp(B.s), x = mp(B.x), nm = {}, rows = [], dif = 0, neg = 0, miss = 0, old = 0;
+    out.push('حالت: ' + (on ? '🟢 چالو' : '⏸️ بند') + ' · چالو ہوا: ' + at(nv(B.ep)) + ' · چالو کرنے والا ورژن: ' + sv(B.ver) + ' · آخری تبدیلی: ' + at(nv(B.at)) + ' (فون ' + sv(B.by) + ')');
+    [['c', R[1], 'customer_id', 'total_receivable', 'گاہک'], ['s', R[2], 'supplier_id', 'total_payable', 'بیوپاری']].forEach(function (q) {
+      box(q[1]).forEach(function (y) {
+        if (!y || y[q[2]] == null) return; var id = q[0] + String(y[q[2]]).replace(/[^A-Za-z0-9]/g, ''); nm[id] = String(y.name || '').trim();
+        [['t', q[3], '_bm', 'بقایا'], ['w', 'wallet_balance', '_bw', 'ایڈوانس']].forEach(function (f) {
+          var k = id + f[0], b = r2(y[f[1]]), h = has(s, k), v = r2(s[k]), w = [];
+          if (!h) { if (!b) return; miss++; w.push('سرور پر خانہ نہیں'); } else if (Math.abs(v - b) >= 0.01) { dif++; w.push('فہرست ≠ سرور، فرق ' + r2(b - v)); }
+          if (h && v < 0) { neg++; w.push('سرور پر منفی'); }
+          if (y[f[2]] != null && Math.abs(r2(b - r2(y[f[2]])) - r2(x[k])) >= 0.01) { old++; w.push('پرانے ورژن والے فون کا کام ابھی نہیں جڑا'); }
+          if (w.length || v || b) rows.push([w.length ? 0 : 1, (w.length ? '🚨 ' : '▫️ ') + q[4] + ' · ' + nm[id] + ' · ' + f[3] + ' · سرور ' + (h ? v : '—') + ' · فہرست ' + b + ' · ' + k + (w.length ? ' · ' + w.join('، ') : '')]);
+        });
+      });
+    });
+    var gone = Object.keys(s).filter(function (k) { return s[k] && !has(nm, k.slice(0, -1)); }), log = [], bad = 0, dev = {}, seen = {}, dup = 0;
+    R.slice(3).forEach(function (f) { ((f && f.L && f.L.arrayValue && f.L.arrayValue.values) || []).forEach(function (v) { try { var e = JSON.parse(v.stringValue); if (!e || typeof e !== 'object') { bad++; return; } log.push(e); if (e.d) dev[e.d] = (dev[e.d] || 0) + 1; if (e.i) { if (has(seen, e.i)) dup++; seen[e.i] = 1; } } catch (y) { bad++; } }); });
+    log.sort(function (a, b) { return a.t - b.t; }); rows.sort(function (a, b) { return a[0] - b[0]; });
+    out.push('خلاصہ: سرور کے خانے ' + Object.keys(s).length + ' · فہرست ≠ سرور ' + dif + ' · سرور پر خانہ نہیں ' + miss + ' · منفی ' + neg + ' · پرانے فون کا کام باقی ' + old + ' · فہرست میں نام نہیں ' + gone.length + ' · ایک ہی فرق دو بار ' + dup + (bad ? ' · نہ پڑھی گئی لائنیں ' + bad : ''),
+      'فرق بھیجنے والے فون: ' + (Object.keys(dev).map(function (d) { return d + ' (' + dev[d] + ')'; }).join('، ') || 'ابھی کوئی نہیں'),
+      'نوٹ: فہرست = customers / suppliers کا کلاؤڈ ڈبہ، جو سرور سے چند لمحے پیچھے رہ سکتا ہے؛ «فہرست ≠ سرور» اکیلا غلطی کا ثبوت نہیں۔ کسی فون کی سکرین کی اپنی رقم یہاں نہیں ہوتی، وہ اوپر بلیک باکس کی لائنوں (فون کا نشان) سے ملائیں۔', '', '== ہر کھاتہ (صفر والے چھوڑ کر) ==');
+    rows.forEach(function (r) { out.push(r[1]); });
+    gone.forEach(function (k) { out.push('⚠️ فہرست میں نام نہیں · ' + k + ' · سرور ' + s[k]); });
+    out.push('', '== ہر فرق، پرانا سے نیا (balLog، ' + days[0] + ' تا ' + days[2] + ') — کل ' + log.length + ' ==');
+    log.forEach(function (e) { out.push('[' + at(e.t) + '] ' + Object.keys(e.x || {}).map(function (k) { return (nm[k.slice(0, -1)] || k) + (k.slice(-1) === 'w' ? ' ایڈوانس ' : ' بقایا ') + (e.x[k] > 0 ? '+' : '') + e.x[k]; }).join('، ') + ' · ' + (e.u || '—') + ' · فون ' + (e.d || '—') + ' · ⚙️ ' + (e.f || e.k || '') + '\n   RAW: ' + JSON.stringify(e)); });
+    return { t: out.join('\n'), s: (on ? '🟢 چالو' : '⏸️ بند') + ' · ' + log.length + ' تبدیلیاں' };
+  }
   /* 🎒 HD#492 (مالک کا حکم، 22 دسمبر 2026 — #845): ٹیکسٹ فائل نہیں، ایک مکمل زپ — ریکارڈ + ایپ کی تازہ فائلیں + ہدایت (bbBundle، help/app.js)؛ فری اور پیڈ دونوں Claude کے لیے یہی ایک۔ پتا (url) زندہ رہتا ہے تاکہ «دوبارہ ڈاؤن لوڈ» چلے */
   async function aiFile(L, kind) {
     var txt = aiText(L, kind), bad = L.filter(isBad).length, d = new Date(), h = d.getHours();
     var nm = 'BLACKBOX-' + F.app + '-' + (F.snap ? 't' + F.snap : ({ 0: 'aaj', 1: 'kal', 2: 'parson', 9: '3din' })[F.day]) + '-' + (kind === 'cur' ? 'filter' : kind) + '-' + pad(h % 12 || 12) + pad(d.getMinutes()) + (h < 12 ? 'AM' : 'PM') + '.zip';
     if (typeof window.bbBundle !== 'function') throw new Error('ہیلپ ڈیسک پورا نہیں کھلا — صفحہ تازہ کر کے دوبارہ دبائیں');
+    var bal = null;
+    if (F.app === 'FM') {
+      aiMsg('<div class="rcem">💰 سرور کا بقایا آ رہا ہے…</div>');
+      try { bal = await fmBalText(); } catch (e) { var m = (e && e.message) || 'نیٹ'; bal = { err: 1, s: m, t: '\n\n== 💰 سرور کا بقایا: نہیں پڑھا گیا — ' + m + ' ==' }; }
+      txt += bal.t;
+    }
     var r = await window.bbBundle(F.app, { text: txt, n: L.length, bad: bad, kind: kind }, function (t) { aiMsg('<div class="rcem">🎒 ایپ کی تازہ فائلیں جڑ رہی ہیں… ' + E(t || '') + '</div>'); });
     if (AI.url) { try { URL.revokeObjectURL(AI.url); } catch (y) {} }
     AI.url = URL.createObjectURL(r.blob);
     var a = document.createElement('a'); a.href = AI.url; a.download = nm; document.body.appendChild(a); a.click(); a.remove();
-    return { nm: nm, n: L.length, bad: bad, kb: r.blob.size / 1024, files: r.count, ver: r.ver, miss: r.miss };
+    return { nm: nm, n: L.length, bad: bad, kb: r.blob.size / 1024, files: r.count, ver: r.ver, miss: r.miss, bal: bal };
   }
   function aiDone(r) {
-    return '<div style="background:#dcfce7;border:1.5px solid #86efac;border-radius:12px;padding:10px 12px;line-height:2;color:#14532d"><b>✅ مکمل زپ ڈاؤن لوڈ ہو گئی</b><div>📼 ریکارڈ: ' + r.n + ' لائنیں (گڑبڑ ' + r.bad + ')</div><div>📦 ایپ کی تازہ فائلیں: ' + r.files + ' · ورژن <bdi>' + E(r.ver) + '</bdi></div><div>سائز: <bdi>' + (r.kb > 1024 ? (r.kb / 1024).toFixed(1) + ' MB' : Math.ceil(r.kb) + ' KB') + '</bdi></div>'
+    return '<div style="background:#dcfce7;border:1.5px solid #86efac;border-radius:12px;padding:10px 12px;line-height:2;color:#14532d"><b>✅ مکمل زپ ڈاؤن لوڈ ہو گئی</b><div>📼 ریکارڈ: ' + r.n + ' لائنیں (گڑبڑ ' + r.bad + ')</div>' + (r.bal && !r.bal.err ? '<div>💰 سرور کا بقایا: ' + E(r.bal.s) + '</div>' : '') + '<div>📦 ایپ کی تازہ فائلیں: ' + r.files + ' · ورژن <bdi>' + E(r.ver) + '</bdi></div><div>سائز: <bdi>' + (r.kb > 1024 ? (r.kb / 1024).toFixed(1) + ' MB' : Math.ceil(r.kb) + ' KB') + '</bdi></div>'
+      + (r.bal && r.bal.err ? '<div style="background:#fee2e2;color:#991b1b;border-radius:10px;padding:4px 10px">⚠️ سرور کا بقایا نہیں آیا (<bdi>' + E(r.bal.s) + '</bdi>) — زپ دوبارہ بنائیں</div>' : '')
       + (r.miss.length ? '<div style="background:#fee2e2;color:#991b1b;border-radius:10px;padding:4px 10px">⚠️ یہ فائلیں نیٹ کی وجہ سے نہیں آئیں: <bdi>' + E(r.miss.join(', ')) + '</bdi> — زپ دوبارہ بنائیں</div>' : '') + '<div dir="ltr" style="font:700 12px Arial,sans-serif;overflow-wrap:anywhere;text-align:right">' + E(r.nm) + '</div>'
       + '<div style="color:#334155">یہی ایک زپ Claude کی چیٹ میں 📎 سے لگا دیں، ساتھ کچھ اور نہیں لگانا۔</div>'
       + '<a href="' + AI.url + '" download="' + E(r.nm) + '" style="display:block;text-align:center;background:#166534;color:#fff;border-radius:10px;padding:8px;margin-top:6px;font-weight:800;text-decoration:none">⬇️ فائل نہیں آئی؟ دوبارہ ڈاؤن لوڈ کریں</a></div>';
