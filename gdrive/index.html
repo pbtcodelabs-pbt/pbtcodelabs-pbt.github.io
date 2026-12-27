@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>My City Shines — Google Drive</title>
+<!-- 👪 MCS#858 (ہیلپ ڈیسک #968): My City Shines ← My Family کے لیے گوگل ڈرائیو کی اجازت کا پل۔
+     گوگل کلائنٹ میں یہی پتہ (pbtcodelabs-pbt.github.io) درج ہے؛ ایپ pbt-mycityshines.pages.dev پر ہے۔ نمونہ: AIO/gbridge.html۔
+     اجازت نامہ صرف نیچے لکھے پتوں کو postMessage سے جاتا ہے، کہیں محفوظ نہیں ہوتا؛ اجازت صرف drive.file (ایپ کی اپنی بنائی فائلیں)۔ -->
+<style>
+  html,body{margin:0;height:100%;background:#fbf4ec;font-family:"Segoe UI",system-ui,Roboto,Arial,sans-serif;color:#3d1c09}
+  .c{max-width:360px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 16px;box-sizing:border-box}
+  h1{font-size:22px;margin:14px 0 4px}p{margin:6px 0;font-size:15px;line-height:1.5}
+  #b{margin:18px 0 6px;min-height:48px}
+  button{border:1.5px solid #cbb59c;background:#fff;border-radius:999px;padding:13px 24px;font-size:16px;font-weight:700;color:#1f2937;box-shadow:0 2px 6px rgba(0,0,0,.12);cursor:pointer}
+  #s{font-size:14px;color:#b91c1c;min-height:18px}
+</style>
+</head>
+<body>
+<div class="c">
+  <svg width="64" height="58" viewBox="0 0 87.3 78"><path fill="#0066da" d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z"/><path fill="#00ac47" d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z"/><path fill="#ea4335" d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z"/><path fill="#00832d" d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z"/><path fill="#2684fc" d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z"/><path fill="#ffba00" d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z"/></svg>
+  <h1>My Family — Google Drive</h1>
+  <p id="t">Connecting to Google…</p>
+  <div id="b"></div>
+  <p id="s"></p>
+</div>
+<script>
+(function(){
+  var Q = new URLSearchParams(location.search), O = Q.get('o') || '', N = String(Q.get('n') || '').slice(0, 64), sent = false;
+  var OK = ['https://pbt-mycityshines.pages.dev', 'https://pbtcodelabs-pbt.github.io'];
+  var DRIVE_ID = '751661674362-49d5habgkr9h6t1sb8a9err7e6r1b975.apps.googleusercontent.com', SCOPE = 'https://www.googleapis.com/auth/drive.file';
+  var $ = function(i){ return document.getElementById(i); };
+  function say(t){ $('s').textContent = t || ''; }
+  function post(r){ try{ window.opener.postMessage({ k: 'mcs-gd', n: N, resp: r }, O); }catch(e){} }
+  function send(r){ if(sent) return; sent = true; post(r); $('t').textContent = r.error ? 'Going back to My City Shines…' : '✅ Connected — going back to My City Shines…'; $('b').innerHTML = ''; setTimeout(function(){ try{ window.close(); }catch(e){} }, 400); }
+  if(OK.indexOf(O) < 0 || !window.opener){ $('t').textContent = 'Please open this from My City Shines → My Family.'; return; }
+  window.addEventListener('pagehide', function(){ if(!sent) post({ error: 'closed' }); });
+  function go(){
+    if(!window.google || !google.accounts){ say('Google could not load — check internet and try again.'); return; }
+    $('t').textContent = 'Allow My City Shines to keep your family photos and documents in your own Google Drive. It can only see the files it creates.';
+    var c = google.accounts.oauth2.initTokenClient({ client_id: DRIVE_ID, scope: SCOPE,
+      callback: function(r){ if(r && r.access_token && google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)) send({ access_token: r.access_token, expires_in: r.expires_in }); else say(r && r.access_token ? 'Please tick the Google Drive box, then continue.' : 'Permission was not given — tap the button to try again.'); },
+      error_callback: function(){ say('Google window was closed — tap the button again.'); } });
+    $('b').innerHTML = '<button type="button">Continue with Google</button>';
+    $('b').firstChild.onclick = function(){ say(''); c.requestAccessToken({ prompt: Q.get('p') === '1' ? 'select_account' : '', hint: Q.get('h') || '' }); };
+  }
+  var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = go;
+  sc.onerror = function(){ say('Google could not load — check internet and try again.'); }; document.head.appendChild(sc);
+})();
+</script>
+</body>
+</html>
