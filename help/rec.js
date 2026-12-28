@@ -31,7 +31,7 @@
   function hm(t) { var d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
   function tk(a) { try { return JSON.parse(localStorage.getItem('pbthd_rec_' + a) || 'null'); } catch (e) { return null; } }
   function tkSet(a, v) { try { if (v) localStorage.setItem('pbthd_rec_' + a, JSON.stringify(v)); else localStorage.removeItem('pbthd_rec_' + a); } catch (e) {} }
-  /* 🗜️ HD#559 (28 دسمبر 2026): FM / SM 150KB سے بڑی گاہکوں / بیوپاریوں کی فہرست دبا کر رکھتی ہیں (\u0002Y، ایپ کا _czPack)۔ یہاں کھولنے والا روپ وہی _czUnpack؛ عام JSON ویسے ہی گزرتا ہے۔ */
+  /* 🗜️ HD#561 (28 دسمبر 2026): FM / SM 150KB سے بڑی گاہکوں / بیوپاریوں کی فہرست دبا کر رکھتی ہیں (\u0002Y، ایپ کا _czPack)۔ یہاں کھولنے والا روپ وہی _czUnpack؛ عام JSON ویسے ہی گزرتا ہے۔ */
   var CZA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   function lzUnpack(z){
     let pos = 0, buf = 0, blen = 0;

@@ -13,6 +13,7 @@
   python3 help/tools/hd.py set <no|id> status=dup dupOf=12
   python3 help/tools/hd.py set <no|id> stage=work          # ⚡ فوری کی پیش رفت: seen → work → test → push → live → done
   python3 help/tools/hd.py add <app> <bug|idea|ask> "متن" [urgent] [done "جواب"]   # مالک نے چیٹ میں جو کام کہا، ہیلپ ڈیسک میں درج
+  python3 help/tools/hd.py pic <no|id> فائل.jpg   # ٹکٹ کی پرانی تصویریں ہٹا کر یہ ایک تصویر (1MB سے کم)
   python3 help/tools/hd.py notify [--force]  # 🔔 مالک کے فون پر اطلاع (نئے / کام جاری / منظوری) — صرف تبدیلی پر
 
 HD_EMU=1 ہو تو مقامی فائربیس ایمولیٹر (127.0.0.1:9099 / 8080) — جانچ کے لیے۔
@@ -155,6 +156,18 @@ def cmd_set(tok, key, pairs):
     mask = '&'.join('updateMask.fieldPaths=' + k for k in patch)
     curl('PATCH', f"{FS}/issues/{i['id']}?{mask}", {'fields': {k: enc(k, v) for k, v in patch.items()}}, tok)
     print('ok', i.get('no'), {k: v for k, v in patch.items() if k != 'upd'})
+
+
+def cmd_pic(tok, key, path):
+    i = find(tok, key)
+    if i.get('uid') != OWNER_UID or i.get('pub'): sys.exit('صرف مالک کے اپنے، نجی ٹکٹ پر')
+    data = 'data:image/' + ('png' if path.endswith('.png') else 'jpeg') + ';base64,' + base64.b64encode(open(path, 'rb').read()).decode()
+    if len(data) >= 1000000: sys.exit('تصویر 1MB سے بڑی ہے')
+    old = [b['id'] for b in blobs(tok, i['id']) if b.get('kind') == 'shot']
+    S = lambda x: {'stringValue': x}
+    curl('POST', f'{FS}/blobs', {'fields': {'issue': S(i['id']), 'kind': S('shot'), 'data': S(data), 'uid': S(OWNER_UID), 'created': {'integerValue': str(int(time.time() * 1000))}}}, tok)
+    for o in old: curl('DELETE', f'{FS}/blobs/{o}', None, tok)
+    cmd_set(tok, i['id'], ['shots=1'])
 
 
 # ---------- HD0311TU022: مالک کا چیٹ والا کام ہیلپ ڈیسک میں درج (نیا نمبر، مالک کے نام) ----------
@@ -313,6 +326,7 @@ if __name__ == '__main__':
     elif a[0] == 'show': cmd_show(t, a[1])
     elif a[0] == 'set': cmd_set(t, a[1], a[2:])
     elif a[0] == 'add': cmd_add(t, a[1], a[2], a[3], a[4:])
+    elif a[0] == 'pic': cmd_pic(t, a[1], a[2])
     elif a[0] == 'notify': cmd_notify(t, '--force' in a)
     elif a[0] == 'limit': cmd_limit(t, a[1:])
     else: sys.exit(__doc__)
