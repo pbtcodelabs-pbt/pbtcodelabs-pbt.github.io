@@ -49,6 +49,51 @@ def lines(fields, bad):
         except Exception: bad.append(s)
 
 
+A64 = {c: i for i, c in enumerate('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_')}
+
+
+def lz(t, n):
+    """ایک دبا ہوا ٹکڑا (FM: _cz64to15 + _lzUnpack) — نتیجہ UTF-16 کے یونٹ"""
+    val, bits = 0, 0
+    z = []
+    for ch in t:
+        val = (val << 6) | A64[ch]; bits += 6
+        if bits >= 15:
+            bits -= 15; z.append(val >> bits); val &= (1 << bits) - 1
+            if len(z) == n: break
+    pos, buf, blen, d, out, prev = 0, 0, 0, [None, None], [], None
+
+    def get(w):
+        nonlocal pos, buf, blen
+        v = 0
+        while w:
+            if not blen: buf, blen, pos = z[pos], 15, pos + 1
+            k = min(w, blen); blen -= k; w -= k; v = (v << k) | ((buf >> blen) & ((1 << k) - 1))
+        return v
+    while True:
+        nx = len(d) + (prev is not None); b = 1
+        while (1 << b) <= nx: b += 1
+        k = get(b)
+        if k == 1: return ''.join(out)
+        if k == 0:
+            c = chr(get(16))
+            if prev is not None: d.append(prev + c)
+            d.append(c); out.append(c); prev = None; continue
+        if k < len(d): e = d[k]
+        elif k == len(d) and prev is not None: e = prev + prev[0]
+        else: raise ValueError('lz bad')
+        if prev is not None: d.append(prev + e[0])
+        out.append(e); prev = e
+
+
+def czjson(s):
+    """150KB سے بڑی فہرست سرور پر دبی ہوتی ہے (\\x02Y)؛ عام JSON ویسے ہی"""
+    if s[:2] == '\x02Y':
+        s = ''.join(lz(c.split(':', 1)[1], int(c.split(':', 1)[0])) for c in s[2:].split('.'))
+        s = s.encode('utf-16-le', 'surrogatepass').decode('utf-16-le', 'surrogatepass')
+    return json.loads(s)
+
+
 def main():
     if len(sys.argv) < 2: sys.exit(__doc__)
     out, nd = os.path.abspath(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else 3
@@ -72,7 +117,7 @@ def main():
     live = doc('balLive'); live = None if live is None else {k: dec(v) for k, v in live.items()}
     log = [e for dk in days for e in lines(doc('balLog_' + dk), bad)]
     data = {'rec': sorted(rec.values(), key=lambda e: e.get('t', 0)), 'balLive': live, 'balLog': log}
-    for n in ('customers', 'suppliers'): data[n] = json.loads(dec((doc(n) or {}).get('json', {'stringValue': '[]'})))
+    for n in ('customers', 'suppliers'): data[n] = czjson(dec((doc(n) or {}).get('json', {'stringValue': '[]'})))
     os.makedirs(out, mode=0o700, exist_ok=True)
     for k, v in data.items():
         with open(os.path.join(out, k + '.json'), 'w', encoding='utf-8') as f: json.dump(v, f, ensure_ascii=False, indent=0)

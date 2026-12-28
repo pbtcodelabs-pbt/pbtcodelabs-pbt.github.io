@@ -31,6 +31,30 @@
   function hm(t) { var d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
   function tk(a) { try { return JSON.parse(localStorage.getItem('pbthd_rec_' + a) || 'null'); } catch (e) { return null; } }
   function tkSet(a, v) { try { if (v) localStorage.setItem('pbthd_rec_' + a, JSON.stringify(v)); else localStorage.removeItem('pbthd_rec_' + a); } catch (e) {} }
+  /* 🗜️ HD#561 (28 دسمبر 2026): FM / SM 150KB سے بڑی گاہکوں / بیوپاریوں کی فہرست دبا کر رکھتی ہیں (\u0002Y، ایپ کا _czPack)۔ یہاں کھولنے والا روپ وہی _czUnpack؛ عام JSON ویسے ہی گزرتا ہے۔ */
+  var CZA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  function lzUnpack(z){
+    let pos = 0, buf = 0, blen = 0;
+    const get = w => { let v = 0; while(w > 0){ if(blen === 0){ if(pos >= z.length) throw new Error('lz eof'); buf = z.charCodeAt(pos++) - 32; blen = 15; } const n = w < blen ? w : blen; blen -= n; w -= n; v = v * Math.pow(2, n) + ((buf >>> blen) & ((1 << n) - 1)); } return v; };
+    const d = [null, null], out = []; let prev = null;
+    for(;;){
+      const nx = d.length + (prev !== null ? 1 : 0); let b = 1; while((1 << b) <= nx) b++;
+      const k = get(b);
+      if(k === 1) break;
+      if(k === 0){ const c = String.fromCharCode(get(16)); if(prev !== null) d.push(prev + c); d.push(c); out.push(c); prev = null; continue; }
+      let e;
+      if(k < d.length) e = d[k]; else if(k === d.length && prev !== null) e = prev + prev[0]; else throw new Error('lz bad');
+      if(prev !== null) d.push(prev + e[0]);
+      out.push(e); prev = e;
+    }
+    return out.join('');
+  }
+  function cz64to15(t, n) {
+    var out = [], buf = 0, bl = 0;
+    for (var i = 0; i < t.length && out.length < n; i++) { buf = (buf << 6) | CZA.indexOf(t[i]); bl += 6; if (bl >= 15) { bl -= 15; out.push(String.fromCharCode(((buf >>> bl) & 0x7fff) + 32)); } buf &= (1 << bl) - 1; }
+    return out.join('');
+  }
+  function czText(v) { return v && v.charCodeAt(0) === 2 && v[1] === 'Y' ? v.slice(2).split('.').map(function (c) { var i = c.indexOf(':'); return lzUnpack(cz64to15(c.slice(i + 1), +c.slice(0, i))); }).join('') : v; }
   async function token(a) {
     var c = RA[a], t = tk(a); if (!t || !t.r) return null;
     if (t.i && t.x > Date.now() + 60000) return t.i;
@@ -613,7 +637,7 @@
     function nv(v) { return v ? r2(v.doubleValue != null ? v.doubleValue : v.integerValue) : 0; }
     function sv(v) { return (v && v.stringValue) || '—'; }
     function mp(v) { var m = (v && v.mapValue && v.mapValue.fields) || {}, o = {}; Object.keys(m).forEach(function (k) { o[k] = nv(m[k]); }); return o; }
-    function box(f) { var A = f && f.json && f.json.stringValue ? JSON.parse(f.json.stringValue) : []; return Array.isArray(A) ? A : []; }
+    function box(f) { var A = f && f.json && f.json.stringValue ? JSON.parse(czText(f.json.stringValue)) : []; return Array.isArray(A) ? A : []; }
     function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
     function at(t) { return t ? dmy(t) + ' ' + hm(t) : '—'; }
     var days = [2, 1, 0].map(function (d) { var x = new Date(); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - d); return '' + x.getFullYear() + pad(x.getMonth() + 1) + pad(x.getDate()); });
@@ -719,7 +743,7 @@
         try {
           var r = await fetch('https://firestore.googleapis.com/v1/projects/' + c.project + '/databases/(default)/documents/' + sp.replace(/\/?$/, '/') + x[0] + '?key=' + c.key, { headers: { Authorization: 'Bearer ' + tok }, cache: 'no-store' });
           if (!r.ok) continue;
-          var j = await r.json(), st = j.fields && j.fields.json && j.fields.json.stringValue, A = st ? JSON.parse(st) : [];
+          var j = await r.json(), st = czText(j.fields && j.fields.json && j.fields.json.stringValue), A = st ? JSON.parse(st) : [];
           (Array.isArray(A) ? A : []).forEach(function (y) { if (!y || !y.name || y.deleted || y.isDeleted) return;
             out.push({ k: (x[1] ? 's|' : 'c|') + N(y.name), n: String(y.name).trim(), sup: !!x[1], ph: y.phone || '', id: x[1] ? y.supplier_id : y.customer_id, ob: +(y.openingBalance || y.opening_balance || 0) || 0, sr: +(y.serial_no || (x[1] ? y.supplier_id : y.customer_id)) || 0, bal: x[1] ? (y.total_payable != null ? +y.total_payable : y.balance != null ? +y.balance : null) : (y.total_receivable != null ? +y.total_receivable : null) }); });
         } catch (e) {}
@@ -893,7 +917,7 @@
     var c = RA[a], tok = await token(a), sp = a === 'SM' ? (shopGet() || {}).p : 'shopData/'; if (!tok || !sp) return null;
     var r = await fetch('https://firestore.googleapis.com/v1/projects/' + c.project + '/databases/(default)/documents/' + sp.replace(/\/?$/, '/') + name + '?key=' + c.key, { headers: { Authorization: 'Bearer ' + tok }, cache: 'no-store' });
     if (r.status === 404) return null; if (!r.ok) throw new Error(name + ': HTTP ' + r.status);
-    var j = await r.json(), st = j.fields && j.fields.json && j.fields.json.stringValue; if (!st) return null;
+    var j = await r.json(), st = czText(j.fields && j.fields.json && j.fields.json.stringValue); if (!st) return null;
     try { return JSON.parse(st); } catch (e) { return null; }
   }
   async function jmany(a, names) { var out = [], i = 0; async function w() { while (i < names.length) { var n = names[i++]; var d = await jdoc(a, n); if (Array.isArray(d)) out.push(d); } } await Promise.all([w(), w(), w(), w()]); return out; }
