@@ -467,7 +467,7 @@ td{{height:var(--r);padding:0 4px;border-top:1.5px solid #a9d6ae;border-left:1px
     with tempfile.TemporaryDirectory() as td:
         f = os.path.join(td, 'r.html'); open(f, 'w', encoding='utf-8').write(h)
         js = """const{chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1055,height:1491},deviceScaleFactor:2});await p.goto('file://'+process.argv[1]);await p.evaluate(()=>document.fonts.ready);
-await p.evaluate(()=>{const B=document.body,f=m=>{for(let r=43;r>=m;r--){B.style.setProperty('--r',r+'px');if(B.scrollHeight<=1491)return 1}};f(30)||(B.classList.add('z'),f(23))});await p.screenshot({path:process.argv[2],type:'jpeg',quality:88,fullPage:true});await b.close()})().catch(e=>{console.error(e.message);process.exit(1)})"""
+await p.evaluate(()=>{const B=document.body,f=m=>{for(let r=43;r>=m;r--){B.style.setProperty('--r',r+'px');if(B.scrollHeight<=1491)return 1}};f(30)||(B.classList.add('z'),f(23))});await p.screenshot({path:process.argv[2],type:'jpeg',quality:80,fullPage:true});await b.close()})().catch(e=>{console.error(e.message);process.exit(1)})"""
         r = subprocess.run(['node', '-e', js, f, os.path.abspath(path)], capture_output=True, text=True, timeout=120)
         if r.returncode: print('⚠️ تصویر نہیں بنی: ' + r.stderr[:200], file=sys.stderr)
 
