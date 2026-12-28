@@ -30,7 +30,7 @@
     { k: 'courier', n: 'Courier New', fam: '"Courier New",Courier,"Liberation Mono",monospace', en: 1 }
   ];
   const FM = {}; FONTS.forEach(f => { FM[f.k] = f; });
-  const LBL = { name: 'ایپ کا نام', hi: 'سلام / گاہک کا نام', status: 'بڑی پٹی (حالت)', date: 'تاریخ', lead: 'درمیان کی عبارت', st0: 'پہلا نکتہ', st1: 'دوسرا نکتہ', tail: 'آخری عبارت', idl: 'ID لائن', brand: 'PBT CodeLabs', thanks: 'شکریہ' };
+  const LBL = { name: 'ایپ کا نام', hi: 'سلام / گاہک کا نام', status: 'بڑی پٹی (حالت)', date: 'تاریخ', lead: 'درمیان کی عبارت', st0: 'پہلا نکتہ', st1: 'دوسرا نکتہ', tail: 'آخری عبارت', gt: 'تحفہ پیکج کا عنوان', gb: 'تحفہ پیکج کی عبارت', gn: '«ابھی دعوت دیں» بٹن', gs: 'بٹن کے نیچے کی لائن', idl: 'ID لائن', brand: 'PBT CodeLabs', thanks: 'شکریہ' };
   const BORDERS = [['none', 'بغیر'], ['solid', 'سیدھی'], ['double', 'دوہری'], ['dashed', 'ڈیش'], ['dotted', 'نقطے'], ['ornate', 'سجاوٹی'], ['thick', 'موٹی گول']];
 
   /* ---------- فونٹ فائلیں ---------- */
@@ -113,8 +113,10 @@
       st0: { sz: ur ? 38 : 31, col: '#166534', bg: '#dcfce7' }, st1: { sz: ur ? 38 : 31, col: '#075985', bg: '#e0f2fe' },
       tail: { sz: ur ? 42 : 30, col: a.c2 }, idl: { sz: 34, col: a.c1, en: 1 }, brand: { sz: 44, col: '#ffffff', en: 1 }, thanks: { sz: ur ? 32 : 26, col: '#ffffff', alpha: .85 }
     };
-    const LHR = { lead: ur ? 62 / 40 : 46 / 32, st0: ur ? 60 / 38 : 44 / 31, st1: ur ? 60 / 38 : 44 / 31, tail: ur ? 66 / 42 : 42 / 30 };
+    if (C.gift) Object.assign(DEF, { gt: { sz: 56, col: '#b91c1c' }, gb: { sz: 40, col: '#3f2d06' }, gn: { sz: 48, col: '#ffffff', bg: '#b91c1c' }, gs: { sz: 30, col: '#92400e' } });   /* 🎁 HD#562 */
+    const LHR = { gb: 62 / 40,  lead: ur ? 62 / 40 : 46 / 32, st0: ur ? 60 / 38 : 44 / 31, st1: ur ? 60 / 38 : 44 / 31, tail: ur ? 66 / 42 : 42 / 30 };
     const TXT = { name: a.n, hi: C.hi, status: C.status, date: C.date || '', lead: C.lead, st0: C.steps[0], st1: C.steps[1], tail: C.tail, idl: o.idn + ': ' + o.aio, brand: 'PBT CodeLabs', thanks: C.thanks };
+    if (C.gift) Object.assign(TXT, { gt: C.gift.t, gb: C.gift.b, gn: C.gift.btn, gs: C.gift.sub });
     const lhr = id => LHR[id] || 1.4;
     const eff = id => {
       const e = (S.e && S.e[id]) || {}, d = DEF[id];
@@ -216,6 +218,22 @@
       /* آخری عبارت */
       const Lt = lay(x, 'tail', eff('tail'), W - 220);
       if (!Lt.empty) { const cl = put(x, Lt, y + gr(Lt), dry); y = cl + lastLh(Lt) + gr(Lt) * 0; }
+      /* 🎁 HD#562: تحفہ پیکج کا سنہری ڈبہ — چاروں لائنیں ایڈیٹر میں بدلی / چھپائی جا سکتی ہیں؛ سب چھپی ہوں تو ڈبہ نہیں */
+      if (C.gift) {
+        const G = ['gt', 'gb', 'gn', 'gs'].map(id => lay(x, id, eff(id), W - 270)).filter(L => !L.empty);
+        if (G.length) {
+          const padOf = L => L.id === 'gn' ? 14 : 0, gh = 36 + G.reduce((s, L) => s + L.h + 2 * padOf(L) + 6, 0), top = y - 22;
+          if (!dry) { const q = x.createLinearGradient(0, top, 0, top + gh); q.addColorStop(0, '#fffbeb'); q.addColorStop(1, '#fde68a'); rr(x, q, 100, top, W - 200, gh, 34); x.strokeStyle = '#d4af37'; x.lineWidth = 6; x.stroke(); }
+          let gy = top + 18;
+          G.forEach(L => {
+            const pd = padOf(L), h = L.h + 2 * pd;
+            if (!dry && L.id === 'gn' && L.E.bg) { const bw = Math.min(W - 260, L.mw + 130); x.save(); x.shadowColor = 'rgba(127,29,29,.45)'; x.shadowBlur = 14; x.shadowOffsetY = 6; rr(x, L.E.bg, cx - bw / 2, gy, bw, h, h / 2); x.restore(); x.strokeStyle = '#fde047'; x.lineWidth = 5; pathRR(x, cx - bw / 2, gy, bw, h, h / 2); x.stroke(); }
+            put(x, L, gy + pd + L.lines[0].lh / 2, dry, { noBg: L.id === 'gn', dy: L.id === 'gn' ? 3 : 0 });
+            gy += h + 6;
+          });
+          y = top + gh + 40;
+        }
+      }
       y += 6;
       const Li = lay(x, 'idl', eff('idl'), W - 160);
       if (!Li.empty) { put(x, Li, y + gr(Li), dry); y += gr(Li) + ex(Li); }

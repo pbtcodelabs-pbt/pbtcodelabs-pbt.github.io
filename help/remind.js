@@ -26,6 +26,17 @@
   const vurl = app => { const v = (A[app] || {}).v; return v ? BASE + 'help/v/' + v + '.html' : ''; };
   const vline = (app, ur) => { const v = vurl(app); return v ? (ur ? '🎬 ایپ کا تعارف 1 منٹ میں دیکھیں:' : '🎬 See the app in 1 minute (Urdu video):') + '\n' + v : ''; };
 
+  /* 🎁 HD#562 (مالک کا حکم، 28 دسمبر 2026): پیکج کی یاد دہانی میں «تحفہ پیکج» — دوست کو دعوت دیں، اس کے پہلے پیکج پر 30 دن مفت + «ابھی دعوت دیں» (help/v/dawat.html، ایپ کے ہوم والا ہی دعوتی میسج)۔
+     صرف اسے جس نے پیکج لیا ہو (soon / exp): ٹرائل والے کو سرور دن نہیں دیتا (قانون 1️⃣1️⃣)، اس سے وعدہ نہیں۔ ابھی صرف مدرسہ */
+  const GIFT = { MD: { who: 'کسی دوست یا عزیز قاری صاحب' } };
+  function gift(o, k) {
+    const g = GIFT[o.app], c = (/(\d{5})$/.exec(String(o.aio || '')) || [])[1];
+    if (!g || !c || (k.t !== 'soon' && k.t !== 'exp')) return null;
+    const url = BASE + 'help/v/dawat.html?c=' + c, t = '🎁 زبردست تحفہ پیکج 🎁', btn = '🤝 ابھی دعوت دیں';
+    const b = 'پیکج خریدے بغیر 30 دن مفت چاہتے ہیں؟ ' + g.who + ' کو ایپ کی دعوت دیں۔ جیسے ہی وہ اپنا پہلا پیکج لیں گے، آپ کی ایپ میں 30 دن مفت تحفے کے طور پر خود لگ جائیں گے۔';
+    return { t, b, btn, sub: 'یہ بٹن ساتھ آئے میسج کے لنک میں ہے', url, text: ['━━━━━━━━━━', '*' + t + '*', b, '', '👇 *ابھی دعوت دیں* (تیار دعوتی میسج، بس دوست چنیں):', url, '━━━━━━━━━━'] };
+  }
+
   /* حالت → کیا کہنا ہے */
   function kind(st, o) {
     if (o && o.welcome) return { t: 'hi', left: st && st.left, exp: st && st.exp, tr: !!(st && st.k === 'trial') };   /* HD#458 (#789): خوش آمدید */
@@ -73,8 +84,9 @@
         a.play ? 'گوگل پلے سے پیکج لینے میں کوئی مشکل ہو تو اپنا مسئلہ ایپ کے «Help Desk» میں لکھ کر پوچھ لیں' : 'یا ایپ کے «Help Desk» میں ہم سے بات کریں'];
       const tail0 = a.play ? (a.ptl || 'Google Play سے پیکج لیتے ہی ایپ آپ کے موبائل پر خود چالو ہو جائے گی — آپ کا سارا ریکارڈ محفوظ رہے گا۔') : 'پیکج منگوانے پر ہمارے سسٹم سے آپ کی ' + o.idn + ' پر سبسکرپشن پیکج خود لگا دیا جائے گا اور آپ کے موبائل پر خود چالو ہو جائے گا۔';
       const tail = k.t === 'soon' && a.play ? '🎁 پریشان نہ ہوں: Google Play سے پیکج رینیو کریں گے تو آپ کے پچھلے بچے ہوئے ' + k.left + ' دن بھی ساتھ جمع ہو جائیں گے — آپ کا کوئی دن ضائع نہیں ہوگا۔ آپ کا سارا ریکارڈ محفوظ رہے گا۔' : k.t === 'soon' ? '🎁 اچھی خبر: ابھی نیا پیکج منگوا لیں گے تو آپ کے موجودہ پیکج کے بچے ہوئے ' + k.left + ' دن ضائع نہیں ہوں گے — نئے پیکج میں جمع ہو جائیں گے (مثلاً 30 دن کا پیکج + ' + k.left + ' دن = ' + (30 + k.left) + ' دن)۔ ' + tail0 : tail0;
-      return { ur, a, k, hi: honor(o.name, 1), status, date, lead, steps, tail, idl: '🆔 ' + o.idn + ': ' + o.aio, thanks: 'شکریہ 🌹',
-        text: ['السلام علیکم 🌹', honor(o.name, 1) + '،', '', '📱 ' + a.n, '⏳ ' + status + '۔' + (date ? '\n📅 ' + date : ''), '', lead, '✅ ' + steps[0], '💬 ' + steps[1], '', tail, '🆔 ' + o.idn + ': ' + o.aio, '', 'شکریہ 🌹 — PBT CodeLabs'].join('\n') };
+      const gf = gift(o, k);
+      return { gift: gf, ur, a, k, hi: honor(o.name, 1), status, date, lead, steps, tail, idl: '🆔 ' + o.idn + ': ' + o.aio, thanks: 'شکریہ 🌹',
+        text: ['السلام علیکم 🌹', honor(o.name, 1) + '،', '', '📱 ' + a.n, '⏳ ' + status + '۔' + (date ? '\n📅 ' + date : ''), '', lead, '✅ ' + steps[0], '💬 ' + steps[1], '', tail].concat(gf ? ['', ...gf.text] : [], ['🆔 ' + o.idn + ': ' + o.aio, '', 'شکریہ 🌹 — PBT CodeLabs']).join('\n') };
     }
     const status = k.t === 'trial' ? 'Your free trial has ' + k.left + ' day' + (k.left === 1 ? '' : 's') + ' left'
       : k.t === 'soon' ? 'Your package expires ' + (k.left <= 1 ? 'tomorrow' : 'in ' + k.left + ' days')
@@ -113,6 +125,14 @@
       C.steps.forEach((s, i) => { const ls = wrap(x, s, W - 300), bh = ls.length * (C.ur ? 60 : 44) + 26; if (!dry) rr(x, i ? '#e0f2fe' : '#dcfce7', 120, y - 36, W - 240, bh, 26);
         x.fillStyle = i ? '#075985' : '#166534'; ls.forEach((l, j) => T(l, cx, y + j * (C.ur ? 60 : 44) + 6)); y += bh + 16; });
       y += 18; x.fillStyle = a.c2; x.font = F(C.ur ? 42 : 30, 1); wrap(x, C.tail, W - 220).forEach(l => { T(l, cx, y); y += C.ur ? 66 : 42; });
+      if (C.gift) {   /* 🎁 HD#562 */
+        x.font = F(40); const gl = wrap(x, C.gift.b, W - 270), top = y - 22, gh = 96 + gl.length * 62 + 170;
+        if (!dry) { rr(x, '#fffbeb', 100, top, W - 200, gh, 34); x.strokeStyle = '#d4af37'; x.lineWidth = 6; x.stroke(); }
+        y = top + 58; x.fillStyle = '#b91c1c'; x.font = F(56, 1); T(C.gift.t, cx, y); y += 78;
+        x.fillStyle = '#3f2d06'; x.font = F(40); gl.forEach(l => { T(l, cx, y); y += 62; });
+        y += 22; if (!dry) rr(x, '#b91c1c', cx - 230, y - 46, 460, 92, 46); x.fillStyle = '#fff'; x.font = F(48, 1); T(C.gift.btn, cx, y);
+        y += 76; x.fillStyle = '#92400e'; x.font = F(30); T(C.gift.sub, cx, y); y = top + gh + 40;
+      }
       y += 6; x.direction = 'ltr'; x.fillStyle = a.c1; x.font = 'bold 34px ' + EN; T(o.idn + ': ' + o.aio, cx, y);
       return y + 50;
     }

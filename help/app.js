@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO&v=AIO318&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#560';
+const APP_VERSION = 'HD#562';
 /* HD#535 (مالک کا پکا حکم، 25 دسمبر 2026): بند ایپس — نظام میں کہیں نظر نہیں آتیں؛ بند ایپ کے اندر سے کھلا ہیلپ ڈیسک AIO POS بن کر چلتا ہے (offClean) */
 const OFF_APPS = ['AIO-POS-DIRECT', 'urdu-fonts-studio', 'DG'];
 const offClean = l => Store.isOwner() ? l.filter(x => !x || !OFF_APPS.includes(x.app)) : l.map(x => x && OFF_APPS.includes(x.app) ?Object.assign({}, x, { app: 'AIO' }) : x);
@@ -18,7 +18,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
   "مالک کا پکا حکم (ہر ایپ کے لیے، ہمیشہ): ۱) ساری گفتگو صرف اردو میں۔ ۲) ورژن ایک نمبر بڑھا کر واپس دیں۔ ۳) ہر طرح چیک کر کے دیں — کوئی غلطی نہیں، سنٹیکس بھی پورا چیک کریں۔ ۴) پہلے کا کیا ہوا کام خراب نہ کریں۔ ۵) کام کے بعد اسکرین شاٹ چیٹ میں ضرور دکھائیں۔\n\n";
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
-const UPDATE_NOTE = '🎧 «PBT HELP» اب ہر ایپ میں ایک ہی جگہ: کنارے کی پٹی میں، شیئر اور Other Apps کے ساتھ، تینوں ایک برابر۔ پرانے الگ ہیلپ بٹن سب ایپس سے ختم (My City Shines کا اپنا کردار ویسا ہی)۔';
+const UPDATE_NOTE = '🎁 مدرسہ: پیکج کی یاد دہانی کے پوسٹر اور میسج میں «زبردست تحفہ پیکج»: دوست کو دعوت دیں، اس کے پہلے پیکج پر 30 دن مفت۔ ساتھ «ابھی دعوت دیں» کا لنک، جو تیار دعوتی میسج کھولتا ہے۔';
+const UPDATE_NOTE_560 = '🎧 «PBT HELP» اب ہر ایپ میں ایک ہی جگہ: کنارے کی پٹی میں، شیئر اور Other Apps کے ساتھ، تینوں ایک برابر۔ پرانے الگ ہیلپ بٹن سب ایپس سے ختم (My City Shines کا اپنا کردار ویسا ہی)۔';
 const UPDATE_NOTE_558 = '💰 فروٹ منڈی کی بلیک باکس زپ میں اب سرور والا بقایا بھی: نظام چالو ہے یا نہیں، ہر کھاتے کی رقم اور ہر تبدیلی۔';
 const UPDATE_NOTE_557 = '🖊️ شناختی کارڈ کا واٹر مارک: فرنٹ اور بیک اب بالکل الگ الگ۔ ایک کو ہلائیں، گھمائیں یا بڑا کریں تو دوسرا نہیں ہلتا۔';
 const UPDATE_NOTE_556 = '⚡ پیکجز: ایپ کا ٹیب یا کوئی بھی خانہ دباتے ہی ریکارڈ فوراً سامنے۔ 🗑️ کارڈ والا حذف کا بٹن اب کام کرتا ہے۔';
