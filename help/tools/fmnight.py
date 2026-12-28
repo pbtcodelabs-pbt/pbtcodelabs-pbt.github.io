@@ -431,7 +431,7 @@ td{{height:var(--r);padding:0 4px;border-top:1.5px solid #a9d6ae;border-left:1px
 </style>
 <svg class="d" style="top:0" width="1055" height="260"><path d="M0 0H250Q60 40 0 180z" fill="#8fd016"/><path d="M0 0H180Q36 34 0 140z" fill="#0f701b"/><path class="wv" d="M0 168Q180 160 350 160V164Q160 170 0 196zM1055 196Q960 160 700 160V164Q940 166 1055 212z" fill="#2b9a35"/></svg>
 <svg class="d" style="bottom:0" width="1055" height="120"><path d="M0 0Q60 90 300 120H0zM1055 0Q995 90 755 120H1055z" fill="#8fd016"/><path d="M0 24Q60 100 230 120H0zM1055 24Q995 100 825 120H1055z" fill="#0f701b"/><path d="M265 77H790" stroke="#12761d" stroke-width="2"/></svg>
-<header><img src="file://{basket}"><h1>فروٹ منڈی، رات کی چیکنگ رپورٹ</h1><svg class="ck" viewBox="0 0 108 108" style="stroke:#12761d"><rect x="6" y="4" width="66" height="84" rx="8"/><path d="M20 26h38M20 42h38M20 58h24"/><circle cx="76" cy="76" r="27" fill="#12861f" stroke="#fff"/><path d="M63 77l9 9 17-19" stroke="#fff" stroke-width="7"/></svg>
+<header><img src="file://{basket}"><h1>صدام حسین، تازہ ترین چیکنگ رپورٹ</h1><svg class="ck" viewBox="0 0 108 108" style="stroke:#12761d"><rect x="6" y="4" width="66" height="84" rx="8"/><path d="M20 26h38M20 42h38M20 58h24"/><circle cx="76" cy="76" r="27" fill="#12861f" stroke="#fff"/><path d="M63 77l9 9 17-19" stroke="#fff" stroke-width="7"/></svg>
 <div class="dt"><i>{DAYS[day.weekday()]}</i><span dir="ltr">{day.strftime('%d-%m-%Y')}</span></div></header>
 <div class="t {kind}">{warn}<span>{E(head)}</span></div>
 <div class="top"><div class="sum"><div class="st">{svg('k', clip)}چیکنگ کا خلاصہ</div>{lines}</div><div class="pb {kind}{' m' if len(P) > 1 else ''}">{probs}</div></div>

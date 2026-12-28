@@ -19,6 +19,7 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
 const UPDATE_NOTE = '🎁 مدرسہ: پیکج کی یاد دہانی کے پوسٹر اور میسج میں «زبردست تحفہ پیکج»: دوست کو دعوت دیں، اس کے پہلے پیکج پر 30 دن مفت۔ ساتھ «ابھی دعوت دیں» کا لنک، جو تیار دعوتی میسج کھولتا ہے۔';
+const UPDATE_NOTE_561 = '📼 بلیک باکس: گاہکوں اور بیوپاریوں کی بڑی فہرست اب پوری پڑھی جاتی ہے، زپ میں ہر کھاتے کی رقم آتی ہے۔';
 const UPDATE_NOTE_560 = '🎧 «PBT HELP» اب ہر ایپ میں ایک ہی جگہ: کنارے کی پٹی میں، شیئر اور Other Apps کے ساتھ، تینوں ایک برابر۔ پرانے الگ ہیلپ بٹن سب ایپس سے ختم (My City Shines کا اپنا کردار ویسا ہی)۔';
 const UPDATE_NOTE_558 = '💰 فروٹ منڈی کی بلیک باکس زپ میں اب سرور والا بقایا بھی: نظام چالو ہے یا نہیں، ہر کھاتے کی رقم اور ہر تبدیلی۔';
 const UPDATE_NOTE_557 = '🖊️ شناختی کارڈ کا واٹر مارک: فرنٹ اور بیک اب بالکل الگ الگ۔ ایک کو ہلائیں، گھمائیں یا بڑا کریں تو دوسرا نہیں ہلتا۔';
