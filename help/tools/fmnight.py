@@ -376,7 +376,7 @@ NOEXP = '<em>خرچہ نہیں لکھا جا رہا۔ صدام بھائی، آپ
 
 def picture(path, day, S, F):
     """ایپ کی «تازہ ترین رپورٹ» والا ہی ڈیزائن اور ترتیب (FM#674، مالک کا حکم 28 دسمبر 2026): سٹاک، بکنگ، بل، وصولی، بیوپاری، کیش، پھر خلاصے۔
-    شکل fmnight.css اور fmnight-art.html میں؛ گاہک بڑھیں تو صفحہ لمبا، کچھ کٹتا نہیں۔ فائل کبھی ریپو میں نہیں"""
+    شکل fmnight.css اور fmnight-art.html میں؛ گاہک بڑھیں تو صفحہ لمبا، کچھ کٹتا نہیں۔ تصویر 1MB سے کم رہتی ہے (hd.py pic کی حد)۔ فائل کبھی ریپو میں نہیں"""
     import html, subprocess, tempfile
     kind, P = S[0][0], S[1]
     here = os.path.dirname(os.path.abspath(__file__)); root = os.path.realpath(os.path.join(here, '..', '..'))
@@ -481,7 +481,7 @@ body{{margin:0}}.pg{{z-index:0}}{read('fmnight.css')}</style><div class="pg">{re
     with tempfile.TemporaryDirectory() as tmp:
         f = os.path.join(tmp, 'r.html'); open(f, 'w', encoding='utf-8').write(h)
         js = """const{chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1055,height:1870},deviceScaleFactor:2});await p.goto('file://'+process.argv[1]);await p.evaluate(()=>document.fonts.ready);
-await p.evaluate(()=>{const g=document.querySelector('.pg');for(let r=44;r>=36;r--){g.style.setProperty('--r',r+'px');if(g.offsetHeight<=1870)return}});await p.screenshot({path:process.argv[2],type:'jpeg',quality:80,fullPage:true});await b.close()})().catch(e=>{console.error(e.message);process.exit(1)})"""
+await p.evaluate(()=>{const g=document.querySelector('.pg');for(let r=44;r>=36;r--){g.style.setProperty('--r',r+'px');if(g.offsetHeight<=1870)return}});for(const q of [80,70,60,50,40,30]){const d=await p.screenshot({type:'jpeg',quality:q,fullPage:true});require('fs').writeFileSync(process.argv[2],d);if(d.length<950000)break}await b.close()})().catch(e=>{console.error(e.message);process.exit(1)})"""
         r = subprocess.run(['node', '-e', js, f, os.path.abspath(path)], capture_output=True, text=True, timeout=120)
         if r.returncode: print('⚠️ تصویر نہیں بنی: ' + r.stderr[:200], file=sys.stderr)
 
