@@ -47,7 +47,7 @@ def fetch(day):
         return None if j is None else j.get('fields', {})
     full = lambda n: (lambda f: None if f is None else {k: b.dec(v) for k, v in f.items()})(doc(n))
     log = [e for dk in days for e in b.lines(doc('balLog_' + dk), bad)]
-    return {'rec': sorted(rec.values(), key=lambda e: e.get('t', 0)), 'balLive': full('balLive'), 'stockLive': full('stockLive'), 'balLog': log, 'bad': len(bad)}
+    return {'rec': sorted(rec.values(), key=lambda e: e.get('t', 0)), 'balLive': full('balLive'), 'stockLive': full('stockLive'), 'balLog': log, 'finance': full('finance'), 'bad': len(bad)}
 
 
 def check(D, day):
@@ -129,7 +129,8 @@ def check(D, day):
             if less: look.append(f"{who(x)}: بکنگ پوری نہیں ملی، {len(less)} چیزیں کم ہیں (" + '، '.join(f'{k} {rs(v)} کی جگہ {rs(h)}' for k, v, h in less[:2]) + (' وغیرہ' if len(less) > 2 else '') + ')')
             else: full_bk += 1
         elif o not in gone and f.get('status') == 'pending' and not f.get('isDraft') and not f.get('bookingClearedAt') and f.get('createdAt') and pkt(iso(f['createdAt'])).date() == day:
-            bk += 1; look.append(f"{f.get('customerName') or '—'}: بکنگ لکھی ہے مگر بل نہیں بنا")
+            bk += 1
+            if tb: look.append(f"{f.get('customerName') or '—'}: بکنگ لکھی ہے مگر بل نہیں بنا")   # دن میں ابھی کوئی بل ہی نہ بنا ہو تو گڑبڑ نہیں
     cnt['بکنگ'] = bk; cnt['بکنگ پوری ملی'] = full_bk
 
     # 3) دوہرا اندراج
@@ -166,6 +167,68 @@ def check(D, day):
     for z in sup.values():
         if z['user'] and abs(z['led'] - z['goods'] + z['paid']) > 1.01: z['ask'] = True; look.append(f"بیوپاری {z['n']}: مال {rs(z['goods'])} کا اور ادائیگی {rs(z['paid'])} ہے، مگر کھاتے میں {rs(z['led'])} کا فرق پڑا")
     cnt['بیوپاری (آج کا مال / ادائیگی)'] = len(sup)
+
+    # 3ج) نقد خریداری: اپنا جوڑ، اور آیا ہوا ہر مال یا بیوپاری کے نام یا نقد خریداری میں (چیز وار مقدار)
+    info, cp, arr, rcv = [], {}, {}, {}
+    for e in R:
+        f = e.get('f') or {}
+        if e['k'] == 'cp' and f.get('id'): cp.pop(f['id'], None) if '🗑️' in e['x'] else cp.__setitem__(f['id'], f)
+        if e['k'] == 'ch' and f.get('chalanNo'):
+            if '🗑️' in e['x']: arr.pop((e['o'], f['chalanNo']), None)
+            else: arr[e['o'], f['chalanNo']] = dict(arr.get((e['o'], f['chalanNo']), {}), **f, _n=e.get('n'))
+        if e['k'] == 'rc' and f.get('id'): rcv[f['id']] = dict(f, _del='🗑️' in e['x'], _t=e['t'])
+    cp = [c for c in cp.values() if c.get('date') == d]; buy = sum(num(c.get('total')) for c in cp)
+    for c in cp:
+        calc = sum(num(i[1]) * num(i[2]) for i in c.get('it') or [])
+        if abs(calc - num(c.get('total'))) > 1.01: off.append(abs(calc - num(c['total']))); bad.append(f"نقد خریداری: {rs(c['total'])} لکھی ہے، چیزوں کا جوڑ {rs(calc)} بنتا ہے")
+    if tb:   # رات کو ہی: دن میں ریٹ ابھی لگنے ہوتے ہیں
+        came, got_ = collections.Counter(), collections.Counter()
+        for x in arr.values():
+            if x.get('ts') and not x.get('supplierId') and x.get('source') not in ('واپسی', 'پرانا سٹاک') and pkt(num(x['ts'])).date() == day: came[x['_n']] += num(x.get('origQty'))
+        for c in cp:
+            for i in c.get('it') or []: got_[i[0]] += num(i[1])
+        diff = [(k, came[k], got_[k]) for k in came | got_ if abs(came[k] - got_[k]) > 0.01]
+        if diff: look.append(f"نقد خریداری: {len(diff)} چیزوں کا آیا ہوا مال اور لکھی خریداری برابر نہیں (" + '، '.join(f'{k}: آیا {rs(v)}، لکھا {rs(h)}' for k, v, h in diff[:2]) + (' وغیرہ' if len(diff) > 2 else '') + ')')
+        zero = [i[0] for c in cp for i in c.get('it') or [] if num(i[2]) <= 0]
+        if zero: look.append(f"نقد خریداری: {len(zero)} چیزوں کا ریٹ صفر ہے ({'، '.join(zero[:3])})")
+    # 3د) خرچے
+    fin = D.get('finance') or {}
+    try: allexp = [x for x in json.loads(fin.get('expensesJson') or '[]') if isinstance(x, dict)]
+    except ValueError: allexp = []; note.append('خرچوں کا ریکارڈ پڑھا نہیں گیا')
+    exps = [x for x in allexp if x.get('date') == d]; exp = sum(num(x.get('amount')) for x in exps)
+    for (n_, a_), v in collections.Counter((str(x.get('name') or 'دیگر').strip(), num(x.get('amount'))) for x in exps).items():
+        if v > 1: look.append(f"خرچہ {n_}: {rs(a_)} ایک دن میں {v} بار لکھا ہے")
+        if a_ <= 0: bad.append(f"خرچہ {n_}: رقم {rs(a_)} لکھی ہے")
+    # 3ہ) وصولی کے حصے (نقد + جاز کیش …)، وصولی والے کی لکھی رقم کھاتے میں پہنچی؟
+    cday = lambda p: p.get('cash_day') or day_of(p)
+    cpart = lambda p: num(p['cash_amount'] if p.get('cash_amount') is not None else p['amount'])
+    for p in tp:
+        parts = [num(m.replace(',', '')) for m in re.findall(r'[\d,]*\d(?:\.\d+)?', str(p.get('method') or ''))]
+        if parts and abs(sum(parts) - num(p['amount'])) > 1.01: off.append(abs(sum(parts) - num(p['amount']))); bad.append(f"{who(p)}: وصولی {rs(p['amount'])} لکھی ہے، اس کے حصوں کا جوڑ {rs(sum(parts))} بنتا ہے")
+        elif cpart(p) - num(p['amount']) > 1.01: bad.append(f"{who(p)}: وصولی {rs(p['amount'])} ہے مگر نقد حصہ {rs(cpart(p))} لکھا ہے")
+    today_rc = [x for x in rcv.values() if x.get('bizDate') == d]
+    for x in today_rc:
+        nm = x.get('customerName') or '—'; mine_ = [p for p in tp if p.get('party_id') == x.get('customer_id')]
+        if x['_del']:
+            new_ = [y for y in today_rc if not y['_del'] and y.get('customer_id') == x.get('customer_id')]
+            if new_: info.append(f"{clean(nm)[0]}: وصولی {rs(x['amount'])} لکھ کر مٹائی، پھر {rs(new_[-1]['amount'])} لکھی گئی")
+            elif not any(abs(num(p['amount']) - num(x['amount'])) < 1.01 for p in mine_): look.append(f"{nm}: وصولی {rs(x['amount'])} لکھ کر مٹا دی گئی، دوبارہ نہیں لکھی")
+        elif tb and not any(abs(num(p['amount']) - num(x['amount'])) < 1.01 for p in mine_): look.append(f"{nm}: وصولی {rs(x['amount'])} لکھی گئی مگر کھاتے میں نہیں چڑھی")
+    # 3و) آج کا نقد: آیا − گیا (پرانے انداز کی فرضی وصولی نقد نہیں)
+    moved = [p for p in pays.values() if cday(p) == d]
+    billcash = sum(max(0, cash(x) - (num(x.get('discount')) if CARRY.search(str(x.get('discount_type') or '')) else 0)) for x in tb)
+    billcash += sum(cash(x) or num(x.get('paid_now')) for x in bills.values() if x.get('customer_id') is None and x.get('status') != 'voided' and not x.get('deleted') and day_of(x) == d)
+    cin_ = sum(cpart(p) for p in moved if p.get('direction') != 'out') + billcash
+    other = sum(num(p['amount']) - cpart(p) for p in moved if p.get('direction') != 'out')
+    cout = sum(cpart(p) for p in moved if p.get('direction') == 'out')
+    try: opening = num((json.loads(fin.get('openingCashJson') or '{}').get(d) or {}).get('amt'))
+    except (ValueError, AttributeError): opening = 0
+    # 3ز) بنے ہوئے بل میں تبدیلی / کینسل
+    ev = [e for e in R if e['k'] == 'bl' and e.get('sk') != 'sync' and pkt(e['t']).date() == day]
+    ed = {(e.get('f') or {}).get('invoice_id'): who(e['f']) for e in ev if e.get('f') and '✏️' in e['x'] and e['f'].get('status') != 'voided'}
+    vo = {(e.get('f') or {}).get('invoice_id'): who(e['f']) for e in ev if e.get('f') and (e['f'].get('status') == 'voided' or '🗑️' in e['x'])}
+    for w_, t_ in ((vo, 'کینسل ہوا'), (ed, 'بننے کے بعد بدلا گیا')): info += [f"{clean(x)[0]}: بل {t_}" for x in w_.values()]
+    cnt.update({'نقد خریداری': rs(buy), 'خرچے': rs(exp), 'آج کا نقد آیا': rs(cin_), 'بیوپاری وغیرہ کو نقد': rs(cout)})
 
     # 4) سرور کا بقایا بمقابلہ فون
     s = live.get('s') or {}
@@ -218,7 +281,7 @@ def check(D, day):
     if tot and day >= datetime.datetime.now(b.PKT).date(): left = tot   # آج کی جانچ: سرور کا پورا سٹاک
     left = {k: v for k, v in left.items() if vn.get(k) != 'منشی'}   # مزدوری، مال نہیں
     net = lambda x: num(x['grand_total']) - (num(x.get('discount')) if CARRY.search(str(x.get('discount_type') or '')) else 0)
-    F = {'names': [who(x) for x in tb], 'bills': [(who(x), pkt(iso(x['created_at'])), net(x)) for x in tb], 'sup': sorted(sup.values(), key=lambda z: z['t']), 'off': sum(off), 'left': sum(left.values()), 'stock_by': '، '.join(dict.fromkeys(e['u'] for e in chn if e.get('u'))), 'stock_items': len({e['o'] for e in chn}),
+    F = {'names': [who(x) for x in tb], 'bills': [(who(x), pkt(iso(x['created_at'])), net(x)) for x in tb], 'sup': sorted(sup.values(), key=lambda z: z['t']), 'off': sum(off), 'buy': buy, 'buyn': len({i[0] for c in cp for i in c.get('it') or [] if i[0] != 'منشی'}), 'exp': exp, 'expn': len(exps), 'cin': cin_, 'other': other, 'cout': cout, 'open': opening, 'info': info, 'left': sum(left.values()), 'stock_by': '، '.join(dict.fromkeys(e['u'] for e in chn if e.get('u'))), 'stock_items': len({e['o'] for e in chn}),
          'stock_in': sum(num((e.get('f') or {}).get('origQty') or (e.get('f') or {}).get('qty')) for e in chn), 'sold': sold, 'bk': bk, 'full': full_bk,
          'sale': sum(net(x) for x in tb),
          'got': sum(num(p['amount']) for p in tp), 'gotn': len(tp)}
@@ -238,17 +301,19 @@ def simple(bad, look, F, day, done):
         for x in L:
             w, s, m = x.partition(': '); P.append((w, m, hard) if s else ('ایپ', x, hard))
     has = lambda f: any(f(w, m) for w, m, _ in P)
-    stk = has(lambda w, m: w.startswith('سٹاک')); bk = has(lambda w, m: 'بکنگ' in m); sp = has(lambda w, m: w.startswith('بیوپاری')); money = has(lambda w, m: not w.startswith(('سٹاک', 'بیوپاری')) and 'بکنگ' not in m)
+    stk = has(lambda w, m: w.startswith('سٹاک')); bk = has(lambda w, m: 'بکنگ' in m); sp = has(lambda w, m: w.startswith('بیوپاری')); money = has(lambda w, m: not w.startswith(('سٹاک', 'بیوپاری', 'نقد خریداری', 'خرچہ')) and 'بکنگ' not in m)
     bn = len({w for w, m, _ in P if w in F['names'] and 'بکنگ' not in m})
     L = []
     if F['stock_items']: L.append((not stk, f"{F['stock_by']} نے {F['stock_items']} چیزوں کا سٹاک چڑھایا: کل {rs(F['stock_in'])} نگ، {rs(F['sold'])} تقسیم ہوئے، {rs(F['left'])} باقی"))
     else: L.append((None, 'آج کا نیا سٹاک ریکارڈ میں نہیں'))
-    L.append((None if not F['bk'] else not bk, f"{F['bk']} گاہکوں کی بکنگ ہوئی، {F['full']} کو پوری ملی"))
+    L.append((None if not F['bk'] or not F['names'] else not bk, f"{F['bk']} گاہکوں کی بکنگ ہوئی، {F['full']} کو پوری ملی"))
     L.append((None if not F['names'] else not money, f"{len(F['names'])} گاہکوں کے بل بنے، کل {rs(round(F['sale']))} روپے" + (f'، {bn} میں گڑبڑ' if bn else '')))
     L.append((None if not F['gotn'] else not has(lambda w, m: 'وصولی' in m), f"{F['gotn']} گاہکوں سے {rs(F['got'])} روپے وصول ہوئے"))
     if F['sup']:
         g, pd = sum(z['goods'] for z in F['sup']), sum(z['paid'] for z in F['sup'])
         L.append((not sp, f"{len(F['sup'])} بیوپاریوں کا {rs(g)} روپے کا مال لکھا گیا" + (f"، {rs(pd)} روپے ادا ہوئے" if pd else '')))
+    L.append((None if not F['buy'] else not has(lambda w, m: w == 'نقد خریداری'), f"{F['buyn']} چیزیں نقد خریدیں، کل {rs(F['buy'])} روپے" if F['buy'] else 'آج کی نقد خریداری نہیں لکھی گئی'))
+    L.append((None if not F['expn'] else not has(lambda w, m: w.startswith('خرچہ')), f"{F['expn']} خرچے لکھے گئے، کل {rs(F['exp'])} روپے" if F['expn'] else 'آج کوئی خرچہ نہیں لکھا گیا'))
     who = {w for w, _, _ in P}; n = len({w for w, _, h in P if h}); q = len({w for w, _, h in P if not h} - {w for w, _, h in P if h})
     head = ('bad', f'{n} جگہ گڑبڑ ملی') if n else ('ask', f'{q} بات صدام سے پوچھنے والی ہے') if q else ('ok', 'سب ٹھیک ہے، کوئی گڑبڑ نہیں') if done else ('part', 'آج کے بل ابھی سرور پر نہیں، جانچ ادھوری ہے')
     return head, P, L, [x for x in dict.fromkeys(F['names']) if x not in who]
@@ -311,8 +376,12 @@ def picture(path, day, S, F):
     stock = card(box, 'سٹاک کا خلاصہ', [('چیک کی گئی چیزیں', F['stock_items'], ''), ('کل مقدار', rs(F['stock_in']) + ' نگ', ''), ('تقسیم شدہ مقدار', rs(F['sold']) + ' نگ', ''), ('باقی مقدار', rs(F['left']) + ' نگ', 'gg')])
     money = card(coin, 'مالی خلاصہ', [(f'آج کے بل ({len(B)} گاہک)', rs(round(F['sale'])) + ' روپے', ''), (f'آج کی وصولی ({F["gotn"]} گاہک)', rs(F['got']) + ' روپے', ''),
         ('بل وصولی سے زیادہ' if gap >= 0 else 'وصولی بل سے زیادہ', rs(abs(gap)) + ' روپے', ''), ('گڑبڑ کی رقم', rs(F['off']) + ' روپے', 'rr' if F['off'] else 'gg')])
+    left_ = F['open'] + F['cin'] - F['buy'] - F['cout'] - F['exp']
+    cells = ([('صبح کا کیش', F['open'], '')] if F['open'] else []) + [('نقد آیا', F['cin'], ''), ('نقد خریداری', F['buy'], 'm'), ('بیوپاری کو نقد', F['cout'], 'm'), ('خرچے', F['exp'], 'm'), ('نقد بچا' if left_ >= 0 else 'نقد کم پڑا', abs(left_), 'gg' if left_ >= 0 else 'rr'), ('جاز کیش، بینک وغیرہ', F['other'], 'o')]
+    cash_ = '<div class="cash"><div class="ch">آج کا کیش</div>' + ''.join(f'<div class="cc {c}"><span>{a}</span><strong>{"− " if c == "m" and v else ""}{rs(round(v))}</strong></div>' for a, v, c in cells) + '</div>'
     who = [clean(w)[0] for w in dict.fromkeys(w for w, _, _ in P)]
     tips = [f"{'، '.join(who[:4])}{' وغیرہ' if len(who) > 4 else ''}: تصدیق ضروری ہے، پوچھے بغیر کچھ نہیں بدلا گیا۔"] if P else []
+    tips += F['info'][:3] + ([f"اور {len(F['info']) - 3} تبدیلیاں"] if len(F['info']) > 3 else [])
     if kind == 'part': tips.append('آج کے بل سرور پر نہیں پہنچے، اس لیے جانچ ادھوری ہے۔')
     else: tips.append('باقی سب بل، بکنگ اور سٹاک درست ہیں۔' if P else 'سب بل، بکنگ، سٹاک اور بقایا درست ہیں۔')
     basket = os.path.join(here, 'fm-basket.png')
@@ -335,6 +404,8 @@ td{{height:var(--r);padding:0 4px;border-top:1.5px solid #a9d6ae;border-left:1px
 .xr td{{background:#fbd5d5;color:#b00010}}.xa td{{background:#ffe8cc;color:#a84a05}}
 .cards{{display:flex;gap:16px;margin-top:12px}}.card{{flex:1;border:2px solid #12761d;border-radius:14px;overflow:hidden}}.cr{{display:flex;border-top:1.5px solid #a9d6ae;font-size:22px;line-height:1.65;align-items:center}}.cr span{{flex:1;padding:0 18px;border-left:1.5px solid #a9d6ae}}.cr strong{{flex:1;text-align:center;font:24px/1.5 N}}.rr{{background:#fbd5d5;color:#b00010}}.gg{{background:#dff3dc}}
 .nt{{margin-top:12px;border:2px solid #a9d6ae;border-radius:14px;background:#f3faf3;display:flex;align-items:center;gap:20px;padding:8px 16px;font-size:23px;line-height:1.65}}
+.cash{{margin-top:12px;border:2px solid #12761d;border-radius:14px;overflow:hidden;display:flex;text-align:center}}.ch{{background:#0f701b;color:#fff;font-size:24px;padding:0 14px;display:flex;align-items:center;white-space:nowrap}}.cc{{flex:1;border-right:1.5px solid #a9d6ae;padding:2px 4px 7px;white-space:nowrap}}.cc span{{display:block;font-size:19px;line-height:1.7}}.cc strong{{font-size:21px;line-height:1.1;direction:ltr;display:block}}.cc.o{{background:#f3faf3;border-right:4px solid #12761d}}
+.z .cash{{margin-top:7px}}.z .ch{{font-size:21px}}.z .cc span{{font-size:17px;line-height:1.5}}.z .cc strong{{font-size:19px}}.z .cc{{padding-bottom:4px}}
 .z header{{height:176px}}.z h1{{top:6px}}.z header img{{top:4px;width:190px}}.z .ck{{top:36px}}.z .dt{{top:116px;height:52px}}.z .wv{{transform:translateY(-16px)}}.z .t{{margin-top:0;height:56px;font-size:32px}}.z .w{{width:44px;height:42px}}.z .top,.z .cards,.z .nt{{margin-top:7px}}
 .z .st,.z .ct{{font-size:23px;line-height:1.45}}.z .k{{width:32px;height:32px}}.z .l{{font-size:20px;line-height:1.4;padding:1px 12px}}.z .i{{width:27px;height:27px}}.z .q p{{font-size:26px;line-height:1.55}}.z .m .q p{{font-size:19px;line-height:1.45}}.z .m .q u{{font-size:20px}}
 .z .bar{{height:36px;margin:8px 4px 6px}}.z .bar div{{font-size:25px;line-height:40px}}.z th{{height:32px;line-height:28px;font-size:18px}}.z td{{font-size:18px}}.z td.n{{font-size:18px}}.z .sp td.n{{font-size:15px}}.z .cr{{font-size:19px;line-height:1.42}}.z .cr strong{{font-size:21px;line-height:1.3}}.z .nt{{font-size:19px;line-height:1.45;padding:4px 14px}}.z .nt>div:first-child{{font-size:22px}}
@@ -346,7 +417,7 @@ td{{height:var(--r);padding:0 4px;border-top:1.5px solid #a9d6ae;border-left:1px
 <div class="dt">{svg('', '<rect x="4" y="7" width="32" height="29" rx="4"/><path d="M4 16h32M13 3v8M27 3v8M12 23h.1M20 23h.1M28 23h.1M12 30h.1M20 30h.1"/>')}<span dir="ltr">{day.strftime('%d-%m-%Y')}</span></div></header>
 <div class="t {kind}">{warn}<span>{E(head)}</span></div>
 <div class="top"><div class="sum"><div class="st">{svg('k', clip)}چیکنگ کا خلاصہ</div>{lines}</div><div class="pb {kind}{' m' if len(P) > 1 else ''}">{probs}</div></div>
-<div>{tabs}</div><div class="cards">{stock}{money}</div>
+<div>{tabs}</div><div class="cards">{stock}{money}</div>{cash_}
 <div class="nt"><div>{svg('k', clip)}نوٹ:</div><div>{'<br>'.join('• ' + E(x) for x in tips)}</div></div>
 <div style="position:absolute;bottom:22px;left:422px;width:172px;height:42px;border-radius:21px;background:#0f701b;color:#fff;text-align:center;font-size:21px;line-height:38px">صفحہ {E(1)} از {E(1)}</div>"""
     with tempfile.TemporaryDirectory() as td:
@@ -363,7 +434,7 @@ def main():
     day = datetime.date.fromisoformat(a.day) if a.day else (now - datetime.timedelta(hours=5)).date()   # رات 5 بجے تک پچھلا دن
     if a.src:
         rd = lambda n: json.load(open(os.path.join(a.src, n + '.json'), encoding='utf-8')) if os.path.exists(os.path.join(a.src, n + '.json')) else None
-        D = {'rec': rd('rec'), 'balLive': rd('balLive'), 'stockLive': rd('stockLive'), 'balLog': rd('balLog') or []}
+        D = {'rec': rd('rec'), 'balLive': rd('balLive'), 'stockLive': rd('stockLive'), 'balLog': rd('balLog') or [], 'finance': rd('finance')}
     else: D = fetch(day)
     bad, look, note, cnt, ph, links, F = check(D, day)
     done = cnt['بل'] > 0 and any(pkt(e['t']).date() == day for e in D['rec'])
@@ -375,6 +446,8 @@ def main():
         print({'ok': '✅', 'bad': '🔴', 'ask': '🟠', 'part': '⚪'}[kind], head)
         for w, m, hard in prob: print('🔴' if hard else '🟠', f'{w}: {m}')
         for v, s in lines: print('✅' if v else '🔴' if v is False else '⚪', s)
+        if F['cin'] or F['buy']: print(f"💵 آج کا کیش: آیا {rs(F['cin'])}، نقد خریداری {rs(F['buy'])}، بیوپاری کو {rs(F['cout'])}، خرچے {rs(F['exp'])}، بچا {rs(F['open'] + F['cin'] - F['buy'] - F['cout'] - F['exp'])}")
+        for x in F['info']: print('ℹ️', x)
         if good: print(f'✅ باقی {len(good)} گاہکوں کا بل، بکنگ اور بقایا ٹھیک' if prob else f'✅ سب {len(good)} گاہکوں کا بل، بکنگ اور بقایا ٹھیک')
         print('RESULT=' + ('bad' if bad or look else 'ok' if done else 'part')); sys.exit(1 if bad or look else 0)
     P = [f"🌙 فروٹ منڈی — رات کی جانچ، {day.strftime('%d/%m/%Y')} (جانچ کا وقت {hm(now.timestamp() * 1000)})", '']
