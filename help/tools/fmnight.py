@@ -199,6 +199,19 @@ def check(D, day):
     for (n_, a_), v in collections.Counter((str(x.get('name') or 'دیگر').strip(), num(x.get('amount'))) for x in exps).items():
         if v > 1: look.append(f"خرچہ {n_}: {rs(a_)} ایک دن میں {v} بار لکھا ہے")
         if a_ <= 0: bad.append(f"خرچہ {n_}: رقم {rs(a_)} لکھی ہے")
+    # خرچہ کس نے بدلا / مٹایا (بلیک باکس `ex`، اسی فون کی اصل لائن؛ دوسرے فون پر پہنچنے والی نقل نہیں)
+    exlog, exnew, exgone = [], {}, set()
+    for e in R:
+        if e['k'] != 'ex' or e.get('sk') == 'sync' or pkt(e['t']).date() != day: continue
+        nm, by, amt = e.get('n') or 'خرچہ', (e.get('u') or '—').split(' Hussain')[0], re.findall(r'-?\d+(?:\.\d+)?', e['x'].split('—')[0])
+        if '🗑️' in e['x']: exgone.add(e['o']); exlog.append(f"خرچہ {nm} {rs(num(amt[-1]))} مٹایا ({by})")
+        elif '✏️' in e['x'] and len(amt) > 1: exlog.append(f"خرچہ {nm} {rs(num(amt[0]))} سے {rs(num(amt[1]))} کیا ({by})")
+        elif '🆕' in e['x'] and amt: exnew[e['o']] = (nm, num(amt[0]), by)
+    where = {'e' + str(x.get('id')): x.get('date') for x in allexp}
+    for o, (nm, a_, by) in exnew.items():
+        if o in exgone or where.get(o) == d: continue
+        if where.get(o): exlog.append(f"خرچہ {nm} {rs(a_)} دوسری تاریخ پر لکھا ({by})")
+        else: look.append(f"خرچہ {nm}: {rs(a_)} لکھا گیا مگر سرور پر نہیں ملا")
     # 3ہ) وصولی کے حصے (نقد + جاز کیش …)، وصولی والے کی لکھی رقم کھاتے میں پہنچی؟
     cday = lambda p: p.get('cash_day') or day_of(p)
     cpart = lambda p: num(p['cash_amount'] if p.get('cash_amount') is not None else p['amount'])
@@ -281,7 +294,7 @@ def check(D, day):
     if tot and day >= datetime.datetime.now(b.PKT).date(): left = tot   # آج کی جانچ: سرور کا پورا سٹاک
     left = {k: v for k, v in left.items() if vn.get(k) != 'منشی'}   # مزدوری، مال نہیں
     net = lambda x: num(x['grand_total']) - (num(x.get('discount')) if CARRY.search(str(x.get('discount_type') or '')) else 0)
-    F = {'names': [who(x) for x in tb], 'bills': [(who(x), pkt(iso(x['created_at'])), net(x)) for x in tb], 'sup': sorted(sup.values(), key=lambda z: z['t']), 'off': sum(off), 'buy': buy, 'buyn': len({i[0] for c in cp for i in c.get('it') or [] if i[0] != 'منشی'}), 'exp': exp, 'expn': len(exps), 'cin': cin_, 'other': other, 'cout': cout, 'open': opening, 'info': info, 'left': sum(left.values()), 'stock_by': '، '.join(dict.fromkeys(e['u'] for e in chn if e.get('u'))), 'stock_items': len({e['o'] for e in chn}),
+    F = {'names': [who(x) for x in tb], 'bills': [(who(x), pkt(iso(x['created_at'])), net(x)) for x in tb], 'sup': sorted(sup.values(), key=lambda z: z['t']), 'off': sum(off), 'buy': buy, 'buyn': len({i[0] for c in cp for i in c.get('it') or [] if i[0] != 'منشی'}), 'exp': exp, 'expn': len(exps), 'cin': cin_, 'other': other, 'cout': cout, 'open': opening, 'info': info, 'exlog': exlog, 'left': sum(left.values()), 'stock_by': '، '.join(dict.fromkeys(e['u'] for e in chn if e.get('u'))), 'stock_items': len({e['o'] for e in chn}),
          'stock_in': sum(num((e.get('f') or {}).get('origQty') or (e.get('f') or {}).get('qty')) for e in chn), 'sold': sold, 'bk': bk, 'full': full_bk,
          'sale': sum(net(x) for x in tb),
          'got': sum(num(p['amount']) for p in tp), 'gotn': len(tp)}
@@ -330,6 +343,8 @@ def clock(t):
     return ('صبح' if h < 12 else 'دن' if h < 16 else 'شام' if h < 19 else 'رات'), f'{h % 12 or 12}:{t.minute:02d}'
 
 
+NOEXP = '<em>خرچہ نہیں لکھا جا رہا۔ صدام بھائی، آپ خرچہ مکمل لکھا کریں تاکہ آپ کا گلے کا حساب کتاب ٹھیک رہے</em>'
+
 def picture(path, day, S, F):
     """مالک کا دیا ہوا ڈیزائن (28 دسمبر 2026)، ایک صفحہ 1055×1491 (Playwright)؛ گاہک بڑھیں تو قطاریں خود چھوٹی، بہت زیادہ ہوں تو صفحہ لمبا، کچھ کٹتا نہیں۔ فائل کبھی ریپو میں نہیں"""
     import html, subprocess, tempfile
@@ -377,10 +392,12 @@ def picture(path, day, S, F):
     money = card(coin, 'مالی خلاصہ', [(f'آج کے بل ({len(B)} گاہک)', rs(round(F['sale'])) + ' روپے', ''), (f'آج کی وصولی ({F["gotn"]} گاہک)', rs(F['got']) + ' روپے', ''),
         ('بل وصولی سے زیادہ' if gap >= 0 else 'وصولی بل سے زیادہ', rs(abs(gap)) + ' روپے', ''), ('گڑبڑ کی رقم', rs(F['off']) + ' روپے', 'rr' if F['off'] else 'gg')])
     left_ = F['open'] + F['cin'] - F['buy'] - F['cout'] - F['exp']
-    cells = ([('صبح کا کیش', F['open'], '')] if F['open'] else []) + [('نقد آیا', F['cin'], ''), ('نقد خریداری', F['buy'], 'm'), ('بیوپاری کو نقد', F['cout'], 'm'), ('خرچے', F['exp'], 'm'), ('نقد بچا' if left_ >= 0 else 'نقد کم پڑا', abs(left_), 'gg' if left_ >= 0 else 'rr'), ('جاز کیش، بینک وغیرہ', F['other'], 'o')]
-    cash_ = '<div class="cash"><div class="ch">آج کا کیش</div>' + ''.join(f'<div class="cc {c}"><span>{a}</span><strong>{"− " if c == "m" and v else ""}{rs(round(v))}</strong></div>' for a, v, c in cells) + '</div>'
+    cells = ([('صبح کا کیش', F['open'], '')] if F['open'] else []) + [('نقد آیا', F['cin'], ''), ('نقد خریداری', F['buy'], 'm'), ('بیوپاری کو نقد', F['cout'], 'm'), ('خرچے', F['exp'], 'm' if F['expn'] or not F['names'] else 'no'), ('نقد بچا' if left_ >= 0 else 'نقد کم پڑا', abs(left_), 'gg' if left_ >= 0 else 'rr'), ('جاز کیش، بینک وغیرہ', F['other'], 'o')]
+    cash_ = '<div class="cash"><div class="ch">آج کا کیش</div>' + ''.join(f'<div class="cc {c}"><span>{a}</span><strong>{"− " if c == "m" and v else ""}{rs(round(v))}</strong>{NOEXP if c == "no" else ""}</div>' for a, v, c in cells) + '</div>'
     who = [clean(w)[0] for w in dict.fromkeys(w for w, _, _ in P)]
     tips = [f"{'، '.join(who[:4])}{' وغیرہ' if len(who) > 4 else ''}: تصدیق ضروری ہے، پوچھے بغیر کچھ نہیں بدلا گیا۔"] if P else []
+    xl = F['exlog']
+    if xl: tips.append('، '.join(xl[:2]) + (f" اور خرچے کی {len(xl) - 2} مزید تبدیلیاں" if len(xl) > 2 else ''))
     tips += F['info'][:3] + ([f"اور {len(F['info']) - 3} تبدیلیاں"] if len(F['info']) > 3 else [])
     if kind == 'part': tips.append('آج کے بل سرور پر نہیں پہنچے، اس لیے جانچ ادھوری ہے۔')
     else: tips.append('باقی سب بل، بکنگ اور سٹاک درست ہیں۔' if P else 'سب بل، بکنگ، سٹاک اور بقایا درست ہیں۔')
@@ -404,8 +421,8 @@ td{{height:var(--r);padding:0 4px;border-top:1.5px solid #a9d6ae;border-left:1px
 .xr td{{background:#fbd5d5;color:#b00010}}.xa td{{background:#ffe8cc;color:#a84a05}}
 .cards{{display:flex;gap:16px;margin-top:12px}}.card{{flex:1;border:2px solid #12761d;border-radius:14px;overflow:hidden}}.cr{{display:flex;border-top:1.5px solid #a9d6ae;font-size:22px;line-height:1.65;align-items:center}}.cr span{{flex:1;padding:0 18px;border-left:1.5px solid #a9d6ae}}.cr strong{{flex:1;text-align:center;font:24px/1.5 N}}.rr{{background:#fbd5d5;color:#b00010}}.gg{{background:#dff3dc}}
 .nt{{margin-top:12px;border:2px solid #a9d6ae;border-radius:14px;background:#f3faf3;display:flex;align-items:center;gap:20px;padding:8px 16px;font-size:23px;line-height:1.65}}
-.cash{{margin-top:12px;border:2px solid #12761d;border-radius:14px;overflow:hidden;display:flex;text-align:center}}.ch{{background:#0f701b;color:#fff;font-size:24px;padding:0 14px;display:flex;align-items:center;white-space:nowrap}}.cc{{flex:1;border-right:1.5px solid #a9d6ae;padding:2px 4px 7px;white-space:nowrap}}.cc span{{display:block;font-size:19px;line-height:1.7}}.cc strong{{font-size:21px;line-height:1.1;direction:ltr;display:block}}.cc.o{{background:#f3faf3;border-right:4px solid #12761d}}
-.z .cash{{margin-top:7px}}.z .ch{{font-size:21px}}.z .cc span{{font-size:17px;line-height:1.5}}.z .cc strong{{font-size:19px}}.z .cc{{padding-bottom:4px}}
+.cash{{margin-top:12px;border:2px solid #12761d;border-radius:14px;overflow:hidden;display:flex;text-align:center}}.ch{{background:#0f701b;color:#fff;font-size:24px;padding:0 14px;display:flex;align-items:center;white-space:nowrap}}.cc{{flex:1;align-self:stretch;align-content:center;border-right:1.5px solid #a9d6ae;padding:2px 4px 7px;white-space:nowrap}}.cc span{{display:block;font-size:19px;line-height:1.7}}.cc strong{{font-size:21px;line-height:1.1;direction:ltr;display:block}}.cc.no{{flex:0 0 330px;white-space:normal;border:4px solid #d0121b;border-radius:10px;background:#fdeaea;color:#b00d17;margin:3px}}.cc.no span,.cc.no strong{{display:inline;margin:0 5px}}.cc.no em{{display:block;font-style:normal;font-size:17px;line-height:1.6;text-wrap:balance}}.cc.o{{background:#f3faf3;border-right:4px solid #12761d}}
+.z .cash{{margin-top:7px}}.z .cc.no{{flex-basis:390px;padding:0 6px;margin:2px;border-width:3px;line-height:1.3}}.z .cc.no em{{display:inline;font-size:15.5px;line-height:1.5}}.z .cc.no span{{font-size:16px}}.z .cc.no strong{{font-size:17px}}.z .ch{{font-size:21px}}.z .cc span{{font-size:17px;line-height:1.5}}.z .cc strong{{font-size:19px}}.z .cc{{padding-bottom:4px}}
 .z header{{height:176px}}.z h1{{top:6px}}.z header img{{top:4px;width:190px}}.z .ck{{top:36px}}.z .dt{{top:116px;height:52px}}.z .wv{{transform:translateY(-16px)}}.z .t{{margin-top:0;height:56px;font-size:32px}}.z .w{{width:44px;height:42px}}.z .top,.z .cards,.z .nt{{margin-top:7px}}
 .z .st,.z .ct{{font-size:23px;line-height:1.45}}.z .k{{width:32px;height:32px}}.z .l{{font-size:20px;line-height:1.4;padding:1px 12px}}.z .i{{width:27px;height:27px}}.z .q p{{font-size:26px;line-height:1.55}}.z .m .q p{{font-size:19px;line-height:1.45}}.z .m .q u{{font-size:20px}}
 .z .bar{{height:36px;margin:8px 4px 6px}}.z .bar div{{font-size:25px;line-height:40px}}.z th{{height:32px;line-height:28px;font-size:18px}}.z td{{font-size:18px}}.z td.n{{font-size:18px}}.z .sp td.n{{font-size:15px}}.z .cr{{font-size:19px;line-height:1.42}}.z .cr strong{{font-size:21px;line-height:1.3}}.z .nt{{font-size:19px;line-height:1.45;padding:4px 14px}}.z .nt>div:first-child{{font-size:22px}}
@@ -423,7 +440,7 @@ td{{height:var(--r);padding:0 4px;border-top:1.5px solid #a9d6ae;border-left:1px
     with tempfile.TemporaryDirectory() as td:
         f = os.path.join(td, 'r.html'); open(f, 'w', encoding='utf-8').write(h)
         js = """const{chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1055,height:1491},deviceScaleFactor:2});await p.goto('file://'+process.argv[1]);await p.evaluate(()=>document.fonts.ready);
-await p.evaluate(()=>{const B=document.body,f=m=>{for(let r=43;r>=m;r--){B.style.setProperty('--r',r+'px');if(B.scrollHeight<=1491)return 1}};f(30)||(B.classList.add('z'),f(26))});await p.screenshot({path:process.argv[2],type:'jpeg',quality:88,fullPage:true});await b.close()})().catch(e=>{console.error(e.message);process.exit(1)})"""
+await p.evaluate(()=>{const B=document.body,f=m=>{for(let r=43;r>=m;r--){B.style.setProperty('--r',r+'px');if(B.scrollHeight<=1491)return 1}};f(30)||(B.classList.add('z'),f(23))});await p.screenshot({path:process.argv[2],type:'jpeg',quality:88,fullPage:true});await b.close()})().catch(e=>{console.error(e.message);process.exit(1)})"""
         r = subprocess.run(['node', '-e', js, f, os.path.abspath(path)], capture_output=True, text=True, timeout=120)
         if r.returncode: print('⚠️ تصویر نہیں بنی: ' + r.stderr[:200], file=sys.stderr)
 
@@ -447,7 +464,7 @@ def main():
         for w, m, hard in prob: print('🔴' if hard else '🟠', f'{w}: {m}')
         for v, s in lines: print('✅' if v else '🔴' if v is False else '⚪', s)
         if F['cin'] or F['buy']: print(f"💵 آج کا کیش: آیا {rs(F['cin'])}، نقد خریداری {rs(F['buy'])}، بیوپاری کو {rs(F['cout'])}، خرچے {rs(F['exp'])}، بچا {rs(F['open'] + F['cin'] - F['buy'] - F['cout'] - F['exp'])}")
-        for x in F['info']: print('ℹ️', x)
+        for x in F['exlog'] + F['info']: print('ℹ️', x)
         if good: print(f'✅ باقی {len(good)} گاہکوں کا بل، بکنگ اور بقایا ٹھیک' if prob else f'✅ سب {len(good)} گاہکوں کا بل، بکنگ اور بقایا ٹھیک')
         print('RESULT=' + ('bad' if bad or look else 'ok' if done else 'part')); sys.exit(1 if bad or look else 0)
     P = [f"🌙 فروٹ منڈی — رات کی جانچ، {day.strftime('%d/%m/%Y')} (جانچ کا وقت {hm(now.timestamp() * 1000)})", '']
