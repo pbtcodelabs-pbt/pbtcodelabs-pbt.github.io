@@ -343,6 +343,7 @@ def clock(t):
     return ('صبح' if h < 12 else 'دن' if h < 16 else 'شام' if h < 19 else 'رات'), f'{h % 12 or 12}:{t.minute:02d}'
 
 
+DAYS = ['سوموار', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ', 'اتوار']   # تاریخ کے ساتھ دن کا نام (مالک کا حکم، 28 دسمبر 2026؛ کیلنڈر کا نشان نہیں)
 NOEXP = '<em>خرچہ نہیں لکھا جا رہا۔ صدام بھائی، آپ خرچہ مکمل لکھا کریں تاکہ آپ کا گلے کا حساب کتاب ٹھیک رہے</em>'
 
 def picture(path, day, S, F):
@@ -409,7 +410,7 @@ b,strong,td{{font-family:Arial,sans-serif;font-weight:700}}b{{font-size:.84em;ma
 .d{{position:absolute;stroke:none;z-index:-1;left:0}}.i{{width:34px;height:34px;display:block}}.k{{width:42px;height:42px;stroke-width:2.6}}.w{{width:60px;height:56px;stroke-width:3.4}}
 header{{height:194px;position:relative;margin:0 -16px;flex:none}}h1{{position:absolute;right:236px;left:206px;top:16px;margin:0;font-size:57px;font-weight:400;line-height:1.75;color:#0a4d14;text-align:center;white-space:nowrap}}
 header img{{position:absolute;right:26px;top:14px;width:200px}}.ck{{position:absolute;left:92px;top:46px;width:108px;height:108px}}
-.dt{{position:absolute;left:350px;width:347px;top:132px;height:58px;border:2px solid #12761d;border-radius:30px;background:#fff;display:flex;align-items:center;justify-content:center;gap:24px;font:700 34px Arial}}.dt svg{{width:44px;height:44px;stroke:#12761d;stroke-width:3}}
+.dt{{position:absolute;left:350px;width:347px;top:132px;height:58px;border:2px solid #12761d;border-radius:30px;background:#fff;display:flex;align-items:center;justify-content:center;gap:24px;font:700 34px Arial}}.dt i{{font:400 38px/1.5 N;color:#0a4d14}}
 .t{{margin:8px 36px 0;height:78px;border-radius:14px;color:#fff;font-size:40px;display:flex;align-items:center;justify-content:center;gap:22px;background:linear-gradient(#1d9a2b,#0b6416)}}.t.bad{{background:linear-gradient(#dd1c24,#a90610)}}.t.ask{{background:linear-gradient(#f08a1c,#cf6206)}}.t.part{{background:#64748b}}
 .top{{display:flex;gap:14px;margin:12px 2px 0}}.sum{{flex:1.13;border:2px solid #12761d;border-radius:14px;overflow:hidden}}.st,.ct{{background:linear-gradient(90deg,#0b5a17,#1a8a28);color:#fff;display:flex;align-items:center;justify-content:center;gap:22px;font-size:28px;line-height:1.7;padding:3px 10px 2px}}
 .l{{display:flex;gap:12px;align-items:center;padding:3px 14px 2px;font-size:22px;line-height:1.6;border-top:1.5px solid #8cc593}}.l.r{{background:#fde0e0;color:#a00812}}
@@ -431,7 +432,7 @@ td{{height:var(--r);padding:0 4px;border-top:1.5px solid #a9d6ae;border-left:1px
 <svg class="d" style="top:0" width="1055" height="260"><path d="M0 0H250Q60 40 0 180z" fill="#8fd016"/><path d="M0 0H180Q36 34 0 140z" fill="#0f701b"/><path class="wv" d="M0 168Q180 160 350 160V164Q160 170 0 196zM1055 196Q960 160 700 160V164Q940 166 1055 212z" fill="#2b9a35"/></svg>
 <svg class="d" style="bottom:0" width="1055" height="120"><path d="M0 0Q60 90 300 120H0zM1055 0Q995 90 755 120H1055z" fill="#8fd016"/><path d="M0 24Q60 100 230 120H0zM1055 24Q995 100 825 120H1055z" fill="#0f701b"/><path d="M265 77H790" stroke="#12761d" stroke-width="2"/></svg>
 <header><img src="file://{basket}"><h1>فروٹ منڈی، رات کی چیکنگ رپورٹ</h1><svg class="ck" viewBox="0 0 108 108" style="stroke:#12761d"><rect x="6" y="4" width="66" height="84" rx="8"/><path d="M20 26h38M20 42h38M20 58h24"/><circle cx="76" cy="76" r="27" fill="#12861f" stroke="#fff"/><path d="M63 77l9 9 17-19" stroke="#fff" stroke-width="7"/></svg>
-<div class="dt">{svg('', '<rect x="4" y="7" width="32" height="29" rx="4"/><path d="M4 16h32M13 3v8M27 3v8M12 23h.1M20 23h.1M28 23h.1M12 30h.1M20 30h.1"/>')}<span dir="ltr">{day.strftime('%d-%m-%Y')}</span></div></header>
+<div class="dt"><i>{DAYS[day.weekday()]}</i><span dir="ltr">{day.strftime('%d-%m-%Y')}</span></div></header>
 <div class="t {kind}">{warn}<span>{E(head)}</span></div>
 <div class="top"><div class="sum"><div class="st">{svg('k', clip)}چیکنگ کا خلاصہ</div>{lines}</div><div class="pb {kind}{' m' if len(P) > 1 else ''}">{probs}</div></div>
 <div>{tabs}</div><div class="cards">{stock}{money}</div>{cash_}
