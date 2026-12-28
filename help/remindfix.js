@@ -15,6 +15,7 @@
     if (!link || text.indexOf('play.google.com') >= 0) return text;
     return text.replace(/\s+$/, '') + '\n\n' + PLAYTXT[a] + '\n' + link;
   }
+  window.PBTRemTx = withLink;   /* HD#563: remind.js کے دونوں واٹس ایپ بٹن بھی یہی متن بھیجیں */
   function hook() {
     var R = window.PBTRemind; if (!R || R.__fx || typeof R.open !== 'function') return !!(R && R.__fx);
     var o = R.open;
@@ -45,13 +46,14 @@
       openChat(n, msg);
     });
   }
+  /* HD#563: پوسٹر کی کھڑکی کھلی ہو تب ہی — ورنہ 20 منٹ تک کوئی بھی دوسرا پوسٹر پچھلے بندے کی چیٹ میں چلا جاتا تھا */
   /* تصویر والی share (پوسٹر) — صرف تب جب ابھی ابھی ریمائنڈر پوسٹر کھلا ہو اور بندے کا نمبر معلوم ہو */
   if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
     var os = navigator.share.bind(navigator);
     navigator.share = function (d) {
       try {
         var f = d && d.files && d.files.length === 1 ? d.files[0] : null;
-        if (f && /^image\//i.test(f.type || '') && fresh() && digits(LAST.o.mobile).length >= 10 && typeof ClipboardItem !== 'undefined' && navigator.clipboard && navigator.clipboard.write) return sendPoster(f, d.text || '');
+        if (f && /^image\//i.test(f.type || '') && fresh() && document.getElementById('pbtRem') && digits(LAST.o.mobile).length >= 10 && typeof ClipboardItem !== 'undefined' && navigator.clipboard && navigator.clipboard.write) return sendPoster(f, d.text || '');
       } catch (e) {}
       return os(d);
     };

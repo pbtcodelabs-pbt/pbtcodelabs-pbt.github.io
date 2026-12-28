@@ -300,7 +300,7 @@
   function openWa(phone, text) {
     var web = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text), url = web, biz = (D.g.wa || 'b') !== 'n', tab = true;
     if (biz && /android/i.test(navigator.userAgent || '')) { url = 'intent://send?phone=' + phone + '&text=' + encodeURIComponent(text) + '#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=' + encodeURIComponent(web) + ';end'; tab = false; }
-    var a = document.createElement('a'); a.href = url; if (tab) { a.target = '_blank'; a.rel = 'noopener'; } a.style.display = 'none';
+    var a = document.createElement('a'); a.href = url; if (tab) { a.target = '_blank'; a.rel = 'noopener'; } a.dataset.wd = '1'; a.style.display = 'none';
     document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 800);
   }
   /* HD#455 (#762): «بھیجا» تب لکھا جائے جب خود ٹک لگائیں — واٹس ایپ کھلتے ہی نہیں۔ بٹن دبانے پر صرف واٹس ایپ کھلتا ہے اور نیچے پیلی پٹی «✔️ ٹک — بھیج دیا / ✖ نہیں بھیجا» رہتی ہے؛ ٹک پر ہی ریکارڈ، «بھیجے گئے» ڈبہ اور دھواں؛ ✖ پر کچھ نہیں لکھا جاتا */
