@@ -171,6 +171,9 @@
     { id: 'MT', n: 'Meter Tracker', d: 'Electricity & gas meter readings', i: 'mt.webp', u: GH + 'MT/' }
   ];
   var SHARE_U = { FM: 'https://fm-saddam-mandi.web.app/' };
+  /* 🎧 HD#559 (مالک کا حکم، 28 دسمبر 2026): ہیلپ کا ایک ہی بٹن، ہر ایپ میں ایک ہی جگہ — اسی کنارے کی پٹی میں تیسرا، شیئر اور Other Apps کے برابر سائز کا۔ ایپ کے ہوم / لاگ اِن پر الگ ہیلپ آئیکن دوبارہ نہ لگائیں۔
+     نہیں: My City Shines (وہاں کردار ہیلپ کھولتا ہے) اور بند / الماری والی ایپس */
+  var HP_OK = !{ MCS: 1, AB: 1, FFPOS: 1, DG: 1, 'AIO-POS-DIRECT': 1 }[CFG.app];
   var OA_OK = true, SH_OK = CFG.app !== 'FM';   /* HD#467 (مالک کا حکم، 20 دسمبر 2026): فروٹ منڈی (گاہک کی ذاتی ایپ) کسی کو شیئر نہیں کرنی — وہاں شیئر بٹن نہیں، صرف «Other Apps» (فروٹ منڈی خود کسی فہرست میں نہیں، NOPROMO) */
   var XSV_SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/></g><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
   var XSV_APPS = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="9" height="9" rx="2.5" fill="#ef4444"/><rect x="13" y="2" width="9" height="9" rx="2.5" fill="#facc15"/><rect x="2" y="13" width="9" height="9" rx="2.5" fill="#22c55e"/><rect x="13" y="13" width="9" height="9" rx="2.5" fill="#3b82f6"/></svg>';
@@ -178,6 +181,7 @@
     + '.pbthd-edge .pbthd-xb{display:flex !important;align-items:center;justify-content:center;width:36px !important;height:36px !important;min-width:0 !important;min-height:0 !important;margin:0 !important;padding:0 !important;border-radius:50% !important;border:1px solid rgba(0,0,0,.16) !important;box-sizing:border-box;cursor:pointer;'
     + 'background:#fff !important;color:#0f766e !important;box-shadow:0 1px 3px rgba(0,0,0,.22) !important;-webkit-tap-highlight-color:transparent}'
     + '.pbthd-edge .pbthd-xb:active{transform:scale(.93)}.pbthd-edge .pbthd-xb svg{width:19px !important;height:19px !important;display:block;flex:none}'
+    + '.pbthd-edge .pbthd-xb.hp{background:#0c1a52 url(' + SOS_IMG + ') center/100% 100% no-repeat !important}'
     + '.pbthd-sh{position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center;animation:pbthdF .2s;direction:ltr}'
     + '.pbthd-shb{width:100%;max-width:480px;max-height:86vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom,0px));box-sizing:border-box;font:14px/1.35 "Segoe UI",system-ui,Arial,sans-serif;color:#0f172a;animation:pbthdU .25s ease;text-align:left}'
     + '@media (min-width:700px){.pbthd-sh{align-items:center}.pbthd-shb{border-radius:20px}}'
@@ -254,7 +258,7 @@
      AUTH = ایپ کا id → لاگ اِن / سائن اپ کا عنصر (یا فنکشن جو عنصر دے؛ ایپ کے اندر سے کھلا «میری معلومات» والا وہی ڈبہ شمار نہیں) */
   var Q = function (q) { return document.querySelector(q); };
   function aioAuth() { return window._aioIdCanClose === false ? '#loginScreen,#aioIdModal' : '#loginScreen'; }
-  var AUTH = { AIO: aioAuth, 'AIO-POS-DIRECT': aioAuth, SM: '#loginScreen,#smRegOverlay,#ownerGate', FM: '#loginScreen,#ownerGate', DG: '#lock-screen',
+  var AUTH = { AIO: aioAuth, MA: '#maAccOv', 'AIO-POS-DIRECT': aioAuth, SM: '#loginScreen,#smRegOverlay,#ownerGate', FM: '#loginScreen,#ownerGate', DG: '#lock-screen',
     MCS: function () { var m = null; try { m = window.uaMe && window.uaMe(); } catch (e) {} return m || window.__uaInvMode ? '' : '#uaOv'; },
     'Hifz-progress': function () { var h = Q('#md28su h3'); return '#jm52,#jmaLogin' + (h && h.textContent.indexOf('✏') < 0 ? ',#md28su' : ''); } };
   function onAuth() { var a = AUTH[CFG.app]; if (typeof a === 'function') a = a(); return !!a && onTop(a); }
@@ -297,8 +301,9 @@
     if (!edge) {
       css(); edge = document.createElement('div'); edge.className = 'pbthd-edge'; edge.setAttribute('data-noen', ''); edge.setAttribute('translate', 'no'); edge.style.display = 'none';
       edge.innerHTML = (SH_OK ? '<button type="button" class="pbthd-xb sh" title="Share" aria-label="Share">' + XSV_SHARE + '</button>' : '')
-        + (OA_OK ? '<button type="button" class="pbthd-xb oa" title="Other Apps" aria-label="Other Apps">' + XSV_APPS + '</button>' : '');
-      if (SH_OK) edge.querySelector('.sh').onclick = shareTap; if (OA_OK) edge.querySelector('.oa').onclick = others;
+        + (OA_OK ? '<button type="button" class="pbthd-xb oa" title="Other Apps" aria-label="Other Apps">' + XSV_APPS + '</button>' : '')
+        + (HP_OK ? '<button type="button" class="pbthd-xb hp" title="' + SOS_TITLE + '" aria-label="' + SOS_TITLE + '"></button>' : '');
+      if (SH_OK) edge.querySelector('.sh').onclick = shareTap; if (OA_OK) edge.querySelector('.oa').onclick = others; if (HP_OK) edge.querySelector('.hp').onclick = function () { window.openHelpDesk(); };
       document.body.appendChild(edge);
     }
     var need = false; try { need = !document.querySelector('.pbthd-ov,.pbthd-sh') && !typing() && (onHome() || onAuth()); } catch (e) {}
