@@ -47,7 +47,20 @@ def fetch(day):
         return None if j is None else j.get('fields', {})
     full = lambda n: (lambda f: None if f is None else {k: b.dec(v) for k, v in f.items()})(doc(n))
     log = [e for dk in days for e in b.lines(doc('balLog_' + dk), bad)]
-    return {'rec': sorted(rec.values(), key=lambda e: e.get('t', 0)), 'balLive': full('balLive'), 'stockLive': full('stockLive'), 'balLog': log, 'finance': full('finance'), 'bad': len(bad)}
+    return {'rec': sorted(rec.values(), key=lambda e: e.get('t', 0)), 'balLive': full('balLive'), 'stockLive': full('stockLive'), 'balLog': log, 'finance': full('finance'), 'products': prods(doc('products')), 'bad': len(bad)}
+
+
+def prods(f):
+    """مال کی فہرست (چالان پر بیوپاری کا نام صرف یہیں پکا ہوتا ہے)؛ نہ پڑھی جائے تو None"""
+    try: return b.czjson(b.dec(f['json']))
+    except Exception: return None
+
+
+def woke(R, e):
+    """3 گھنٹے سے زیادہ بند فون کھلنے کے پہلے 10 منٹ: اس کے پاس ابھی پرانا سٹاک ہوتا ہے"""
+    T = sorted(x['t'] for x in R if x['d'] == e['d'] and x['t'] <= e['t']); i = len(T) - 1
+    while i > 0 and T[i] - T[i - 1] < 180 * MIN: i -= 1
+    return i > 0 and e['t'] - T[i] <= 10 * MIN
 
 
 def check(D, day):
@@ -146,7 +159,12 @@ def check(D, day):
     ch, sup = {}, {}
     for e in R:
         f = e.get('f') or {}
-        if e['k'] == 'ch' and f.get('supplierId') and f.get('accounted'): ch[f.get('variant'), f.get('chalanNo')] = f
+        if e['k'] == 'ch' and f.get('supplierId') and f.get('accounted'): ch[e['o'], f.get('chalanNo')] = f
+    # ریٹ لگنے کے بعد بیوپاری کا نام بلیک باکس کی لائن میں نہیں آتا، اس لیے سرور کی مال والی فہرست سے
+    real = {(f"v{v.get('variant_id')}", c.get('chalanNo')): c for p in D.get('products') or [] for v in p.get('variants') or [] for c in v.get('chalans') or [] if c.get('chalanNo')}
+    if not real: look.append('نقد خریداری: مال کی فہرست سرور سے نہیں پڑھی گئی، بیوپاریوں اور نقد خریداری کی جانچ ادھوری ہے')
+    ch.update({k: c for k, c in real.items() if c.get('supplierId') and c.get('accounted')})
+    for k in [k for k in ch if k in real and not real[k].get('supplierId')]: ch.pop(k)
     blank = lambda n: {'n': n, 'goods': 0, 'paid': 0, 'led': 0, 'user': False, 'bal': None, 'wal': 0, 't': 0}
     for f in ch.values():
         ts = f.get('rateTs'); ts = iso(ts) if isinstance(ts, str) else num(ts)
@@ -177,6 +195,8 @@ def check(D, day):
             if '🗑️' in e['x']: arr.pop((e['o'], f['chalanNo']), None)
             else: arr[e['o'], f['chalanNo']] = dict(arr.get((e['o'], f['chalanNo']), {}), **f, _n=e.get('n'))
         if e['k'] == 'rc' and f.get('id'): rcv[f['id']] = dict(f, _del='🗑️' in e['x'], _t=e['t'])
+    for k, c in real.items():
+        if k in arr: arr[k].update(c)
     cp = [c for c in cp.values() if c.get('date') == d]; buy = sum(num(c.get('total')) for c in cp)
     for c in cp:
         calc = sum(num(i[1]) * num(i[2]) for i in c.get('it') or [])
@@ -188,7 +208,7 @@ def check(D, day):
         for c in cp:
             for i in c.get('it') or []: got_[i[0]] += num(i[1])
         diff = [(k, came[k], got_[k]) for k in came | got_ if abs(came[k] - got_[k]) > 0.01]
-        if diff: look.append(f"نقد خریداری: {len(diff)} چیزوں کا آیا ہوا مال اور لکھی خریداری برابر نہیں (" + '، '.join(f'{k}: آیا {rs(v)}، لکھا {rs(h)}' for k, v, h in diff[:2]) + (' وغیرہ' if len(diff) > 2 else '') + ')')
+        if diff and real: look.append(f"نقد خریداری: {len(diff)} چیزوں کا آیا ہوا مال اور لکھی خریداری برابر نہیں (" + '، '.join(f'{k}: آیا {rs(v)}، لکھا {rs(h)}' for k, v, h in diff[:2]) + (' وغیرہ' if len(diff) > 2 else '') + ')')
         zero = [i[0] for c in cp for i in c.get('it') or [] if num(i[2]) <= 0]
         if zero: look.append(f"نقد خریداری: {len(zero)} چیزوں کا ریٹ صفر ہے ({'، '.join(zero[:3])})")
     # 3د) خرچے
@@ -281,8 +301,14 @@ def check(D, day):
         if v < -0.01: bad.append(f"سٹاک منفی: {vn.get(k, k)} ({rs(v)})")
         if k in chal and abs(sum(chal[k]) - v) > 0.01: bad.append(f"سٹاک: {vn.get(k, k)} کل {rs(v)}، چالانوں میں {rs(sum(chal[k]))}")
     today = [e for e in R if pkt(e['t']).date() == day]
+    okday = {(m[1], e['d']) for e in R if e['k'] == 'dy' and '✅' in e['x'] for m in [re.search(r'دن (\d{8})', e['x'])] if m}
+    def old(e):   # دیر بعد کھلے فون کا پرانا سٹاک: جھوٹا تبھی جب سرور کا سٹاک / دوسرا فون بھی درست بتائے
+        if e['k'] not in ('al', 'dy') or not woke(R, e): return False
+        if e['k'] == 'al': return e.get('o') in tot and e['o'] in chal and abs(sum(chal[e['o']]) - tot[e['o']]) < 0.01 and tot[e['o']] > -0.01
+        m = re.search(r'دن (\d{8})', e['x']); return bool(m) and any(x == m[1] and p != e['d'] for x, p in okday)
     for e in today:
-        if e.get('w') and not e.get('ok'): bad.append(f"سٹاک بغیر وجہ بدلا: {e.get('n')} — {e['x'][:90]}")
+        if (e.get('w') or e['k'] == 'al') and not e.get('ok') and old(e): note.append(f"فون {e['d']} دیر بعد کھلا تو کچھ دیر پرانا سٹاک دکھایا؛ سرور پر درست ہے ({hm(e['t'])})")
+        elif e.get('w') and not e.get('ok'): bad.append(f"سٹاک بغیر وجہ بدلا: {e.get('n')} — {e['x'][:90]}")
         elif e['k'] == 'al': bad.append(f"ایپ کا الارم: {e.get('n', '')} {e['x'][:110]}")
     cnt['سٹاک کی چیزیں'] = len(tot); cnt['سٹاک کی حرکتیں'] = sum(1 for e in today if e['k'] == 'st')
 
@@ -452,7 +478,7 @@ def main():
     day = datetime.date.fromisoformat(a.day) if a.day else (now - datetime.timedelta(hours=5)).date()   # رات 5 بجے تک پچھلا دن
     if a.src:
         rd = lambda n: json.load(open(os.path.join(a.src, n + '.json'), encoding='utf-8')) if os.path.exists(os.path.join(a.src, n + '.json')) else None
-        D = {'rec': rd('rec'), 'balLive': rd('balLive'), 'stockLive': rd('stockLive'), 'balLog': rd('balLog') or [], 'finance': rd('finance')}
+        D = {'rec': rd('rec'), 'balLive': rd('balLive'), 'stockLive': rd('stockLive'), 'balLog': rd('balLog') or [], 'finance': rd('finance'), 'products': rd('products')}
     else: D = fetch(day)
     bad, look, note, cnt, ph, links, F = check(D, day)
     done = cnt['بل'] > 0 and any(pkt(e['t']).date() == day for e in D['rec'])
