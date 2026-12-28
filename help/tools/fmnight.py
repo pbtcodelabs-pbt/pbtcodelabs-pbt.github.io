@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """🌙 فروٹ منڈی — رات کی خودکار جانچ (مالک کا حکم، 28 دسمبر 2026)
 
-  python3 help/tools/fmnight.py [--day 2026-12-27] [--from <bbox کا فولڈر>]
+  python3 help/tools/fmnight.py --png report.jpg              # مالک کے لیے: سادہ متن + ایک صفحے کی تصویر
+  python3 help/tools/fmnight.py --detail                      # Claude کے لیے: پوری تفصیل
+  (ساتھ --day 2026-12-27 یا --from <bbox کا فولڈر>)
+
+🟥 مالک کا حکم: رپورٹ ایک صفحہ، سادہ لائنیں؛ مسئلے والا گاہک لال بارڈر میں سب سے اوپر؛ گھڑی کے وقت، فون کے نشان، سبزیوں کی فہرست کبھی نہیں۔
 
 سرور سے پڑھتا ہے، اس لیے فون بند ہوں تب بھی چلتا ہے۔ صرف پڑھنا (help/tools/bbox.py کا call: لاگ اِن، runQuery، GET)؛ لکھنے والا کوڈ یہاں کبھی نہ جوڑیں۔
-نکلتا ہے: پوری اردو رپورٹ (ہر رات، گڑبڑ ہو یا نہ ہو)۔ آخری لائن RESULT=ok / bad / fail؛ کوڈ 0 / 1 / 2۔
+نکلتا ہے: پوری اردو رپورٹ (ہر رات، گڑبڑ ہو یا نہ ہو)۔ آخری لائن RESULT=ok / part (بل نہیں پہنچے) / bad / fail؛ کوڈ 0 / 1 / 2۔
 رپورٹ میں گاہکوں کا حساب ہے: ریپو، commit، PR میں کبھی نہیں؛ صرف مالک کے ہیلپ ڈیسک / چیٹ میں۔
 """
 import argparse, collections, datetime, json, os, re, sys
@@ -59,6 +63,11 @@ def check(D, day):
         if e['k'] == 'py' and f.get('payment_id'):
             if '🗑️' in e['x']: pays.pop(f['payment_id'], None)
             else: pays[f['payment_id']] = dict(f, _t=e['t'])
+    orders, gone = {}, set()
+    for e in R:
+        if e['k'] == 'bk' and e.get('o'):
+            f = dict(e.get('f') or {}); f['it'] = f.get('it') or orders.get(e['o'], {}).get('it'); orders[e['o']] = f
+            (gone.add if '🗑️' in e['x'] and f.get('status') != 'fulfilled' else gone.discard)(e['o'])
     ok = [x for x in bills.values() if x.get('status') != 'voided' and not x.get('deleted') and x.get('customer_id') is not None]
     day_of = lambda x: x.get('biz_date') or x.get('date') or pkt(iso(x['created_at'])).date().isoformat()
     who = lambda x: f"{x.get('customer_name') or x.get('party_name') or '—'}"
@@ -89,8 +98,8 @@ def check(D, day):
         seen.add(x['customer_id'])
         if CHOK.search(who(x)) and not c: continue
         yb = [y for y in ok if y['customer_id'] == x['customer_id'] and day_of(y) == pd]
-        if new(x) and x.get('carry_auto') is not None: exp, src = num(x['carry_auto']), 'ایپ کا حساب'
-        elif yb: exp, src = None, 'حساب'
+        if new(x) and x.get('carry_auto') is not None: exp = num(x['carry_auto'])
+        elif yb: exp = None
         else: continue
         mine = None
         if yb:
@@ -99,12 +108,28 @@ def check(D, day):
             mine = max(0, min(full - rec, num(x.get('previous_balance'))))
         if exp is None: exp = mine
         elif mine is not None and abs(exp - mine) > 1.01: look.append(f"{who(x)}: ایپ نے کل کا بقایا {rs(exp)} نکالا، رات کی جانچ میں {rs(mine)} بنتا ہے")
-        if abs(c - exp) > 1.01: bad.append(f"{who(x)}: بل پر کل کا بقایا {rs(c)} لکھا گیا، {src} {rs(exp)} ہے (فرق {rs(abs(c - exp))} {'زیادہ' if c > exp else 'کم'}، ہاتھ سے بدلا گیا ہو سکتا ہے)")
+        if abs(c - exp) > 1.01: bad.append(f"{who(x)}: بل پر کل کا بقایا {rs(c)} لکھا گیا، صحیح {rs(exp)} ہے۔ {rs(abs(c - exp))} {'زیادہ' if c > exp else 'کم'} لکھا ہے")
         if num(x.get('carry_prev')) > 0:   # FM#662 کے بعد پرانی عادت والی فرضی وصولی
             for p in cin:
                 if p.get('party_id') == x['customer_id'] and abs(num(p['amount']) - num(x['carry_prev'])) < 1.01 and p.get('created_at') and abs(iso(p['created_at']) - iso(x['created_at'])) < 30 * MIN:
                     look.append(f"{who(x)}: بل کے آس پاس بقایا جتنی ہی وصولی {rs(p['amount'])} لکھی ہے، اصل رقم ملی تھی یا نہیں؟")
     cnt['بل'] = len(tb); cnt['بل پر کل کا بقایا'] = sum(1 for x in tb if carry(x) > 0)
+
+    # 2ب) بکنگ پوری ملی؟
+    def qty(it):
+        c = collections.Counter()
+        for i in it or []: c[i[0]] += num(i[1])
+        return c
+    byid, bk, full_bk = {x['invoice_id']: x for x in tb}, 0, 0
+    for o, f in orders.items():
+        x = byid.get(f.get('fulfilledInvoiceId'))
+        if x:
+            bk += 1; have = qty(x.get('it')); less = [(k, v, have.get(k, 0)) for k, v in qty(f.get('it')).items() if have.get(k, 0) < v - 0.01]
+            if less: look.append(f"{who(x)}: بکنگ پوری نہیں ملی، {len(less)} چیزیں کم ہیں (" + '، '.join(f'{k} {rs(v)} کی جگہ {rs(h)}' for k, v, h in less[:2]) + (' وغیرہ' if len(less) > 2 else '') + ')')
+            else: full_bk += 1
+        elif o not in gone and f.get('status') == 'pending' and not f.get('isDraft') and not f.get('bookingClearedAt') and f.get('createdAt') and pkt(iso(f['createdAt'])).date() == day:
+            bk += 1; look.append(f"{f.get('customerName') or '—'}: بکنگ لکھی ہے مگر بل نہیں بنا")
+    cnt['بکنگ'] = bk; cnt['بکنگ پوری ملی'] = full_bk
 
     # 3) دوہرا اندراج
     for a, y in [(a, y) for i, a in enumerate(tb) for y in tb[i + 1:]]:
@@ -158,25 +183,93 @@ def check(D, day):
         elif e['k'] == 'al': bad.append(f"ایپ کا الارم: {e.get('n', '')} {e['x'][:110]}")
     cnt['سٹاک کی چیزیں'] = len(tot); cnt['سٹاک کی حرکتیں'] = sum(1 for e in today if e['k'] == 'st')
 
+    chn = [e for e in today if e['k'] == 'ch' and e.get('sk') != 'sync' and 'نیا چالان' in e['x']]
+    sold = sum(num(i[1]) for x in tb for i in x.get('it') or [] if i[0] != 'منشی')
+    F = {'names': [who(x) for x in tb], 'stock_by': '، '.join(dict.fromkeys(e['u'] for e in chn if e.get('u'))), 'stock_items': len({e['o'] for e in chn}),
+         'stock_in': sum(num((e.get('f') or {}).get('origQty') or (e.get('f') or {}).get('qty')) for e in chn), 'sold': sold, 'bk': bk, 'full': full_bk,
+         'sale': sum(num(x['grand_total']) - (num(x.get('discount')) if CARRY.search(str(x.get('discount_type') or '')) else 0) for x in tb),
+         'got': sum(num(p['amount']) for p in tp), 'gotn': len(tp)}
     ph = {}
     for e in R: ph[e['d']] = (e['t'], e.get('u') or ph.get(e['d'], (0, ''))[1])
     if not today: note.append('اس دن کا کوئی ریکارڈ سرور پر نہیں پہنچا')
     if not tb: note.append('اس دن کا کوئی بل ریکارڈ میں نہیں، بل والی جانچ نہیں ہو سکی')
     if D.get('bad'): note.append(f"{D['bad']} لائنیں پڑھی نہیں گئیں")
     for p in stale: note.append(f"فون {p} بعد کی تبدیلی کے بعد کھلا نہیں، اس کی برابری اگلی بار")
-    return list(dict.fromkeys(bad)), list(dict.fromkeys(look)), note, cnt, ph, links
+    return list(dict.fromkeys(bad)), list(dict.fromkeys(look)), note, cnt, ph, links, F
+
+
+def simple(bad, look, F, day, done):
+    """مالک والی رپورٹ کے حصے: نتیجہ، مسئلے [(کون، بات، پکی؟)]، سادہ لائنیں [(ٹھیک؟، متن)]، ٹھیک گاہک"""
+    P = []
+    for L, hard in ((bad, True), (look, False)):
+        for x in L:
+            w, s, m = x.partition(': '); P.append((w, m, hard) if s else ('ایپ', x, hard))
+    has = lambda f: any(f(w, m) for w, m, _ in P)
+    stk = has(lambda w, m: w.startswith('سٹاک')); bk = has(lambda w, m: 'بکنگ' in m); money = has(lambda w, m: not w.startswith('سٹاک') and 'بکنگ' not in m)
+    bn = len({w for w, m, _ in P if w in F['names'] and 'بکنگ' not in m})
+    L = []
+    if F['stock_items']: L.append((not stk, f"{F['stock_by']} نے {F['stock_items']} چیزوں کا سٹاک چڑھایا: کل {rs(F['stock_in'])} نگ، {rs(F['sold'])} تقسیم ہوئے"))
+    else: L.append((None, 'آج کا نیا سٹاک ریکارڈ میں نہیں'))
+    L.append((None if not F['bk'] else not bk, f"{F['bk']} گاہکوں کی بکنگ ہوئی، {F['full']} کو پوری ملی"))
+    L.append((None if not F['names'] else not money, f"{len(F['names'])} گاہکوں کے بل بنے، کل {rs(round(F['sale']))} روپے" + (f'، {bn} میں گڑبڑ' if bn else '')))
+    L.append((None if not F['gotn'] else not has(lambda w, m: 'وصولی' in m), f"{F['gotn']} گاہکوں سے {rs(F['got'])} روپے وصول ہوئے"))
+    who = {w for w, _, _ in P}; n = len({w for w, _, h in P if h}); q = len({w for w, _, h in P if not h} - {w for w, _, h in P if h})
+    head = ('bad', f'{n} جگہ گڑبڑ ملی') if n else ('ask', f'{q} بات صدام سے پوچھنے والی ہے') if q else ('ok', 'سب ٹھیک ہے، کوئی گڑبڑ نہیں') if done else ('part', 'آج کے بل ابھی سرور پر نہیں، جانچ ادھوری ہے')
+    return head, P, L, [x for x in dict.fromkeys(F['names']) if x not in who]
+
+
+def picture(path, day, S):
+    """فون جتنے ایک صفحے کی تصویر (Playwright)؛ فائل کبھی ریپو میں نہیں"""
+    import html, subprocess, tempfile
+    (kind, head), P, L, good = S
+    root = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+    if os.path.realpath(path).startswith(root + os.sep): sys.exit('تصویر ریپو کے اندر نہیں رکھنی')
+    E = lambda s: re.sub(r'([\d,.]*\d)', r'<b dir="ltr">\1</b>', html.escape(str(s)))
+    nm = lambda s: f'<bdi dir="auto">{html.escape(s)}</bdi>'
+    col = {'ok': '#15803d', 'bad': '#dc2626', 'ask': '#c2410c', 'part': '#475569'}[kind]
+    mark = lambda v: f'<i class="{"g" if v else "r" if v is False else "n"}">{"✓" if v else "✕" if v is False else "–"}</i>'
+    h = f"""<!DOCTYPE html><html lang="ur" dir="rtl"><meta charset="utf-8"><style>
+@font-face{{font-family:N;src:url('file://{root}/fonts/JameelNooriNastaleeqKasheeda.woff2')}}
+*{{box-sizing:border-box}}body{{margin:0;width:540px;background:#fff;color:#111827;font:25px/2 N,serif;padding:18px 18px 22px}}
+h1{{font-size:30px;margin:0;text-align:center;font-weight:400;line-height:1.9}}h1 b,b{{font-family:Arial,sans-serif;font-size:.8em;font-weight:700}}
+b{{margin:0 5px}}.t{{background:{col};color:#fff;border-radius:16px;text-align:center;font-size:33px;line-height:2;margin:6px 0 14px;padding:2px 10px 8px}}
+.p{{border:4px solid #dc2626;border-radius:16px;padding:4px 14px 10px;margin-bottom:12px;background:#fef2f2}}.p.a{{border-color:#ea580c;background:#fff7ed}}
+.p u{{text-decoration:none;font:700 24px Arial;color:#b91c1c;display:block;padding-top:8px}}.p.a u{{color:#c2410c}}
+.l{{display:flex;gap:12px;align-items:center;border-bottom:1px solid #e5e7eb;padding:4px 0 8px;line-height:1.75}}
+i{{flex:none;width:34px;height:34px;border-radius:50%;color:#fff;font:700 21px/34px Arial;text-align:center}}.g{{background:#16a34a}}.r{{background:#dc2626}}.n{{background:#94a3b8}}
+.k{{margin:12px 0 4px;color:#166534}}.c{{display:flex;flex-wrap:wrap;gap:8px}}.c span{{border:2px solid #86efac;background:#f0fdf4;border-radius:12px;padding:5px 11px;font:600 18px/1.4 Arial}}
+</style><h1>فروٹ منڈی، رات کی جانچ<br><b dir="ltr">{day.strftime('%d-%m-%Y')}</b></h1><div class="t">{E(head)}</div>"""
+    for w, m, hard in P[:8]: h += f'<div class="p{"" if hard else " a"}"><u>{nm(w)}</u>{E(m)}</div>'
+    if len(P) > 8: h += f'<div class="p">اور {E(len(P) - 8)} باتیں ہیلپ ڈیسک کے ٹکٹ میں</div>'
+    for v, s in L: h += f'<div class="l">{mark(v)}<div>{E(s)}</div></div>'
+    if good: h += f'<div class="k">ان {E(len(good))} گاہکوں کا بل، بکنگ اور بقایا بالکل ٹھیک:</div><div class="c">' + ''.join(f'<span>{nm(x)}</span>' for x in good) + '</div>'
+    with tempfile.TemporaryDirectory() as td:
+        f = os.path.join(td, 'r.html'); open(f, 'w', encoding='utf-8').write(h)
+        js = "const{chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:540,height:600},deviceScaleFactor:2});await p.goto('file://'+process.argv[1]);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:process.argv[2],type:'jpeg',quality:85,fullPage:true});await b.close()})().catch(e=>{console.error(e.message);process.exit(1)})"
+        r = subprocess.run(['node', '-e', js, f, os.path.abspath(path)], capture_output=True, text=True, timeout=120)
+        if r.returncode: print('⚠️ تصویر نہیں بنی: ' + r.stderr[:200], file=sys.stderr)
 
 
 def main():
-    a = argparse.ArgumentParser(); a.add_argument('--day'); a.add_argument('--from', dest='src'); a = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument('--day'); a.add_argument('--from', dest='src'); a.add_argument('--png'); a.add_argument('--detail', action='store_true'); a = a.parse_args()
     now = datetime.datetime.now(b.PKT)
     day = datetime.date.fromisoformat(a.day) if a.day else (now - datetime.timedelta(hours=5)).date()   # رات 5 بجے تک پچھلا دن
     if a.src:
         rd = lambda n: json.load(open(os.path.join(a.src, n + '.json'), encoding='utf-8')) if os.path.exists(os.path.join(a.src, n + '.json')) else None
         D = {'rec': rd('rec'), 'balLive': rd('balLive'), 'stockLive': rd('stockLive'), 'balLog': rd('balLog') or []}
     else: D = fetch(day)
-    bad, look, note, cnt, ph, links = check(D, day)
+    bad, look, note, cnt, ph, links, F = check(D, day)
     done = cnt['بل'] > 0 and any(pkt(e['t']).date() == day for e in D['rec'])
+    S = simple(bad, look, F, day, done)
+    if a.png: picture(a.png, day, S)
+    if not a.detail:
+        (kind, head), prob, lines, good = S
+        print(f"🌙 فروٹ منڈی، رات کی جانچ {day.strftime('%d/%m/%Y')}")
+        print({'ok': '✅', 'bad': '🔴', 'ask': '🟠', 'part': '⚪'}[kind], head)
+        for w, m, hard in prob: print('🔴' if hard else '🟠', f'{w}: {m}')
+        for v, s in lines: print('✅' if v else '🔴' if v is False else '⚪', s)
+        if good: print(f'✅ باقی {len(good)} گاہکوں کا بل، بکنگ اور بقایا ٹھیک' if prob else f'✅ سب {len(good)} گاہکوں کا بل، بکنگ اور بقایا ٹھیک')
+        print('RESULT=' + ('bad' if bad or look else 'ok' if done else 'part')); sys.exit(1 if bad or look else 0)
     P = [f"🌙 فروٹ منڈی — رات کی جانچ، {day.strftime('%d/%m/%Y')} (جانچ کا وقت {hm(now.timestamp() * 1000)})", '']
     P.append('🔴 گڑبڑ ملی: ' + str(len(bad)) if bad else '🟠 پکی گڑبڑ نہیں، مگر کچھ باتیں پوچھنے والی ہیں' if look else '✅ کوئی گڑبڑ نہیں ملی' if done else '⚪ جو ریکارڈ ملا اس میں گڑبڑ نہیں، مگر دن کا ریکارڈ ادھورا ہے')
     if bad: P += ['', '🔴 گڑبڑ:'] + [f'{i}. {x}' for i, x in enumerate(bad, 1)]
