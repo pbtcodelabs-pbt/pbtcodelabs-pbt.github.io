@@ -27,13 +27,13 @@
   const vline = (app, ur) => { const v = vurl(app); return v ? (ur ? '🎬 ایپ کا تعارف 1 منٹ میں دیکھیں:' : '🎬 See the app in 1 minute (Urdu video):') + '\n' + v : ''; };
 
   /* 🎁 HD#562 (مالک کا حکم، 28 دسمبر 2026): پیکج کی یاد دہانی میں «تحفہ پیکج» — دوست کو دعوت دیں، اس کے پہلے پیکج پر 30 دن مفت + «ابھی دعوت دیں» (help/v/dawat.html، ایپ کے ہوم والا ہی دعوتی میسج)۔
-     صرف اسے جس نے پیکج لیا ہو (soon / exp): ٹرائل والے کو سرور دن نہیں دیتا (قانون 1️⃣1️⃣)، اس سے وعدہ نہیں۔ ابھی صرف مدرسہ */
-  const GIFT = { MD: { who: 'کسی دوست یا عزیز قاری صاحب' } };
+     صرف اسے جس نے پیکج لیا ہو (soon / exp): ٹرائل والے کو سرور دن نہیں دیتا (قانون 1️⃣1️⃣)، اس سے وعدہ نہیں۔ HD#563 (مالک کا حکم): مدرسہ، مکتبہ، سبزی منڈی تینوں میں ایک ہی عبارت */
+  const GIFT = { MD: 'dawat', MA: 'dawat-ma', SM: 'dawat-sm' };   /* help/v/ کا صفحہ */
   function gift(o, k) {
     const g = GIFT[o.app], c = (/(\d{5})$/.exec(String(o.aio || '')) || [])[1];
     if (!g || !c || (k.t !== 'soon' && k.t !== 'exp')) return null;
-    const url = BASE + 'help/v/dawat.html?c=' + c, t = '🎁 زبردست تحفہ پیکج 🎁', btn = '🤝 ابھی دعوت دیں';
-    const b = 'پیکج خریدے بغیر 30 دن مفت چاہتے ہیں؟ ' + g.who + ' کو ایپ کی دعوت دیں۔ جیسے ہی وہ اپنا پہلا پیکج لیں گے، آپ کی ایپ میں 30 دن مفت تحفے کے طور پر خود لگ جائیں گے۔';
+    const url = BASE + 'help/v/' + g + '.html?c=' + c, t = '🎁 زبردست تحفہ پیکج 🎁', btn = '🤝 ابھی دعوت دیں';
+    const b = 'پیکج خریدے بغیر 30 دن مفت چاہتے ہیں؟ کسی دوست یا عزیز کو ایپ کی دعوت دیں۔ جیسے ہی وہ اپنا پہلا پیکج لیں گے، آپ کی ایپ میں 30 دن مفت تحفے کے طور پر خود لگ جائیں گے۔';
     return { t, b, btn, sub: 'یہ بٹن ساتھ آئے میسج کے لنک میں ہے', url, text: ['━━━━━━━━━━', '*' + t + '*', b, '', '👇 *ابھی دعوت دیں* (تیار دعوتی میسج، بس دوست چنیں):', url, '━━━━━━━━━━'] };
   }
 
@@ -176,16 +176,16 @@
     box.innerHTML = '<div style="position:sticky;top:-12px;z-index:3;margin:-12px -12px 8px;padding:8px 12px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15);display:flex;justify-content:space-between;align-items:center">' + TB('pkgs', '📦 پیکجز', '#1e293b') + TB('close', '✕', '#94a3b8') + '</div>'
       + '<b style="font-size:19px;display:block;margin-bottom:6px">💬 ' + esc(P.C.a.n) + ' — ' + (o.welcome ? 'خوش آمدید کا پوسٹر' : 'یاد دہانی کا پوسٹر') + '</b>'
       + '<img src="' + P.url + '" style="width:100%;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.2)">'
-      + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">' + B('share', '📤 پوسٹر + پیغام بھیجیں', '#16a34a') + B('wa', '💬 صرف پیغام (واٹس ایپ)', '#0e7490') + (window.PBTPosterEd ? B('edit', '✏️ پوسٹر ایڈیٹ', '#7c3aed') : '') + B('save', '⬇️ تصویر محفوظ', '#475569') + B('close', '✕ بند', '#94a3b8') + '</div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">' + B('share', '📤 پوسٹر + پیغام بھیجیں', '#16a34a') + B('wab', '💼 میسج: واٹس ایپ بزنس', '#0f766e') + B('wa', '💬 میسج: عام واٹس ایپ', '#0e7490') + (window.PBTPosterEd ? B('edit', '✏️ پوسٹر ایڈیٹ', '#7c3aed') : '') + B('save', '⬇️ تصویر محفوظ', '#475569') + B('close', '✕ بند', '#94a3b8') + '</div>'
       + '<details style="margin-top:8px;text-align:right"><summary style="cursor:pointer">📝 پیغام کا متن</summary><pre style="white-space:pre-wrap;font:15px Noori,system-ui;direction:' + (P.C.ur ? 'rtl' : 'ltr') + ';text-align:' + (P.C.ur ? 'right' : 'left') + '">' + esc(P.C.text) + '</pre></details>'
-      + '<small style="display:block;color:#64748b;margin-top:6px">📤 سے واٹس ایپ کھلے تو گاہک کا نام چنیں — تصویر اور پیغام ساتھ جائیں گے</small>';
+      + '<small style="display:block;color:#64748b;margin-top:6px">📤 پوسٹر کاپی ہو کر گاہک کی چیٹ کھلتی ہے (بزنس یا عام، آپ چنیں) — وہاں Paste کر کے بھیج دیں</small>';
     box.addEventListener('click', async e => {
       const b = e.target.closest('[data-r]'); if (!b) return; const r = b.dataset.r;
       if (r === 'close') { ov.remove(); return; }
       if (r === 'pkgs') { ov.remove(); if (!document.getElementById('aiOv') && !document.getElementById('licOv') && window.licOpen) window.licOpen(o.app); return; }   /* فہرست پیچھے ویسے ہی کھلی ہے؛ نہ ہو تو اسی ایپ کی کھلے */
       if (r === 'edit') { try { window.PBTPosterEd.edit(o, P, np => { P = np; file = new File([P.blob], fn, { type: 'image/png' }); const im = box.querySelector('img'); if (im) im.src = P.url; }); } catch (er) {} return; }   /* HD#459 */
       if (r === 'save') { const l = document.createElement('a'); l.href = P.url; l.download = fn; document.body.appendChild(l); l.click(); l.remove(); return; }
-      if (r === 'wa') { try { if (o.onSend) o.onSend(P.C.text); } catch (er) {} window.open('https://wa.me/' + (n || '') + '?text=' + encodeURIComponent(P.C.text), '_blank'); return; }
+      if (r === 'wa' || r === 'wab') { try { if (o.onSend) o.onSend(P.C.text); } catch (er) {} if (window.PBTWaGo) { window.PBTWaGo(n, window.PBTRemTx ? window.PBTRemTx(P.C.text) : P.C.text, r === 'wab' ? 'com.whatsapp.w4b' : 'com.whatsapp'); return; } window.open('https://wa.me/' + (n || '') + '?text=' + encodeURIComponent(P.C.text), '_blank'); return; }
       if (r === 'share') {
         try { if (o.onSend) o.onSend(P.C.text); } catch (er) {}
         try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: P.C.text }); return; } } catch (er) { if (er && er.name === 'AbortError') return; }
@@ -213,5 +213,5 @@
     depth = to;
     for (let i = LAY.length - 1; i >= 0 && layN() > to; i--) { const el = layEl(i); if (!el) continue; const c = el.querySelector('[data-a="cancel"]'); if (i === 2 && c) c.click(); if (el.isConnected) el.remove(); if (i === 0) document.body.style.overflow = ''; }
   });
-  window.PBTRemind = { vurl, open, poster, content, icon: k => (A[k] || {}).ic || '' };
+  window.PBTRemind = { dawat: (app, id) => { const c = (/(\d{5})$/.exec(String(id || '')) || [])[1]; return GIFT[app] && c ? BASE + 'help/v/' + GIFT[app] + '.html?c=' + c : ''; }, vurl, open, poster, content, icon: k => (A[k] || {}).ic || '' };
 })();

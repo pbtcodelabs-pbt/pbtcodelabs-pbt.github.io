@@ -340,23 +340,32 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     return await new Promise(res => c.toBlob(b => res(b), 'image/png'));
   }
   function refMsg(x) { return 'السلام علیکم و رحمۃ اللہ و برکاتہ\n\n🤝 مبارک ہو! «' + (x.newName || x.id) + '» نے آپ کی دعوت پر ' + RFT().use + ' استعمال کرنا شروع کی اور پہلا پیکج لیا۔\nان کی محبت میں *' + (x.days || 30) + ' دن* آپ کی ' + IDN() + ' میں جوڑ دیے گئے ہیں۔' + (x.refExp ? '\n📅 نئی ختم ہونے کی تاریخ: ' + dmy(x.refExp) : '') + '\n\nجزاک اللہ خیراً — ' + RFT().more + '۔'; }
-  async function refPostOpen(x) {
+  /* 🎉 HD#563 (مالک کا حکم): دوست کا پہلا پیکج لگتے / پوری رقم آتے ہی مالک کے سامنے مبارکباد خود کھلے — کس کے اکاؤنٹ میں 30 دن گئے، اور ایک ٹچ میں اسے پوسٹر */
+  function refPop(ref, nid) { try { if (!ref || ref.st !== 'ok' || !ref.days) return; const x = (REFL || []).find(y => y.id === nid && y.st === 'ok'); if (x) refPostOpen(x, true); } catch (e) {} }
+  /* پیکج لینے والے کے پیغام میں: کس کی دعوت سے آیا + وہ بھی دعوت دے کر 30 دن لے (تینوں ایپس میں ایک عبارت) */
+  function refTail(w) {
+    if (!REFAPP() || !w) return '';
+    const x = (REFL || []).find(y => y.id === w.aio && y.st !== 'undo' && y.st !== 'block'), u = window.PBTRemind && PBTRemind.dawat ? PBTRemind.dawat(APP, w.aio) : '';
+    return (x && x.refName ? '\n\n🤝 آپ «' + x.refName + '» کی دعوت پر تشریف لائے، خوش آمدید 🌹' : '') + (u ? '\n\n🎁 *زبردست تحفہ پیکج*\nاب آپ بھی کسی دوست یا عزیز کو دعوت دیں۔ جیسے ہی وہ اپنا پہلا پیکج لیں گے، آپ کی ایپ میں 30 دن مفت تحفے کے طور پر خود لگ جائیں گے۔\n👇 *ابھی دعوت دیں:*\n' + u : '');
+  }
+  async function refPostOpen(x, auto) {
     const old = document.getElementById('aiRefP'); if (old) old.remove();
     const m = document.createElement('div'); m.id = 'aiRefP'; m.setAttribute('dir', 'rtl');
     m.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:rgba(2,44,34,.85);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:14px';
     m.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:420px;width:100%;padding:12px;margin:auto"><div style="text-align:center;padding:30px">⏳ پوسٹر بن رہا ہے…</div></div>';
     document.body.appendChild(m);
+    { const st = document.createElement('style'); st.textContent = '#aiRefP .aRow{display:flex}#aiRefP .aBtn{border:1px solid #cbd5e1;background:#f1f5f9;border-radius:12px;padding:10px;font:inherit;font-size:16px;color:#0f172a}#aiRefP .aBtn.grn{background:#16a34a;border-color:#16a34a;color:#fff}'; m.appendChild(st); }
     m.addEventListener('click', e => { if (e.target === m) m.remove(); });
     let blob = null; try { blob = await refPoster(x); } catch (e) {}
     const url = blob ? URL.createObjectURL(blob) : '', fn = 'Referral-' + x.ref + '-' + x.id + '.png', ph = String(x.refMob || '').replace(/\D/g, '').replace(/^0/, '92');
-    m.firstChild.innerHTML = (url ? '<img src="' + url + '" alt="" style="width:100%;border-radius:12px;display:block">' : '<div class="aSub">⚠️ پوسٹر نہیں بن سکا</div>')
+    m.firstChild.innerHTML = (auto ? '<div data-refok style="background:#ecfdf5;border:2px solid #10b981;border-radius:12px;padding:6px 10px;margin-bottom:8px;text-align:center;color:#065f46;line-height:2">🎉 مبارک ہو! <b>' + (x.days || 0) + ' دن</b> «' + esc(x.refName || '') + '» <b dir="ltr">' + esc(x.ref) + '</b> کے اکاؤنٹ میں تحفے کے طور پر جوڑ دیے گئے' + (x.refExp ? '<br>📅 نئی آخری تاریخ: <b>' + dmy(x.refExp) + '</b>' : '') + '<br>وجہ: ان کی دعوت پر «' + esc(x.newName || x.id) + '» نے پہلا پیکج لیا</div>' : '') + (url ? '<img src="' + url + '" alt="" style="width:100%;border-radius:12px;display:block">' : '<div class="aSub">⚠️ پوسٹر نہیں بن سکا</div>')
       + '<div class="aSub" style="margin-top:6px">واٹس ایپ پر بھیجنے کے لیے پہلے «📤 پوسٹر شیئر» (تصویر + پیغام) — Send آپ خود دبائیں۔</div>'
       + '<div class="aRow" style="margin-top:8px;gap:6px"><button class="aBtn grn" data-p="sh" style="flex:1">📤 پوسٹر شیئر</button>' + (ph.length >= 11 ? '<button class="aBtn" data-p="wa" style="flex:1;border-color:#16a34a;color:#15803d">💬 صرف پیغام (' + esc(aPh(x.refMob)) + ')</button>' : '') + '</div>'
       + '<div class="aRow" style="margin-top:6px;gap:6px"><button class="aBtn" data-p="dl" style="flex:1">⬇️ ڈاؤن لوڈ</button><button class="aBtn" data-p="x" style="flex:1">✕ بند</button></div>';
     m.firstChild.addEventListener('click', async ev => { const b = ev.target.closest('[data-p]'); if (!b) return; const k = b.dataset.p;
       if (k === 'x') { m.remove(); return; }
       if (k === 'dl' && url) { const a = document.createElement('a'); a.href = url; a.download = fn; document.body.appendChild(a); a.click(); a.remove(); return; }
-      if (k === 'wa') { window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(refMsg(x)), '_blank'); return; }
+      if (k === 'wa') { waGo(ph, refMsg(x)); return; }
       if (k === 'sh') { try { const f = new File([blob], fn, { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: refMsg(x) }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
         try { await navigator.clipboard.writeText(refMsg(x)); } catch (e) {} if (url) { const a = document.createElement('a'); a.href = url; a.download = fn; document.body.appendChild(a); a.click(); a.remove(); } alert('⬇️ پوسٹر ڈاؤن لوڈ ہو گیا اور پیغام کاپی — واٹس ایپ میں تصویر لگا کر پیغام پیسٹ کریں'); }
     });
@@ -548,28 +557,38 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   }
   const waNum = m => { const d = String(m || '').replace(/\D/g, ''); return d.startsWith('92') ? d : d.startsWith('0') ? '92' + d.slice(1) : d.length === 10 ? '92' + d : d; };
   /* HD0512SA312 (#550): واٹس ایپ پیغام — اسی بندے کی چیٹ (نمبر کے ساتھ)، اور ہر بار چنیں: واٹس ایپ / واٹس ایپ بزنس */
-  function waGo(n, text) {
+  /* HD#563 (مالک کا حکم): کاروباری یا عام واٹس ایپ ہر جگہ خود چنیں — ڈبہ ہر پوسٹر کے اوپر کھلے (پہلے پیچھے چھپ جاتا تھا)؛ `pk` دیں تو بغیر پوچھے وہی؛ نمبر نہ ہو تو بھی */
+  let WEBGO = false;   /* waGo کا اپنا عام لنک — نیچے والی پکڑ سے باہر */
+  function waGo(n, text, pk0) {
     n = String(n || '').replace(/\D/g, '');
     const enc = encodeURIComponent(text || ''), web = 'https://wa.me/' + n + '?text=' + enc;
-    if (!n || !/Android/i.test(navigator.userAgent || '')) { try { window.open(web, '_blank'); } catch (e) {} return; }
+    const goWeb = () => { WEBGO = true; try { window.open(web, '_blank'); } catch (e) {} WEBGO = false; };
+    if (!/Android/i.test(navigator.userAgent || '')) { goWeb(); return; }
     const old = document.getElementById('aWaPick'); if (old) old.remove();
-    const intent = pk => 'intent://send?phone=' + n + '&text=' + enc + '#Intent;scheme=whatsapp;package=' + pk + ';S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+    const intent = pk => 'intent://send?' + (n ? 'phone=' + n + '&' : '') + 'text=' + enc + '#Intent;scheme=whatsapp;package=' + pk + ';S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+    if (pk0) { try { location.href = intent(pk0); } catch (e) {} return; }
     const o = document.createElement('div'); o.id = 'aWaPick';
-    o.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;direction:rtl';
+    o.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;direction:rtl';
     const bs = 'display:block;width:100%;border:0;border-radius:14px;padding:13px;font-size:17px;font-weight:800;margin-top:9px;color:#fff;';
     o.innerHTML = '<div style="background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));text-align:center">'
-      + '<div style="font-size:17px;font-weight:800">💬 کس واٹس ایپ میں پیغام کھولیں؟</div><div style="color:#64748b;font-size:14px;margin-top:4px;direction:ltr">+' + n + '</div>'
-      + '<button data-wp="com.whatsapp" style="' + bs + 'background:#16a34a">💬 واٹس ایپ</button>'
+      + '<div style="font-size:17px;font-weight:800">💬 کس واٹس ایپ میں پیغام کھولیں؟</div><div style="color:#64748b;font-size:14px;margin-top:4px;direction:ltr">' + (n ? '+' + n : '') + '</div>'
       + '<button data-wp="com.whatsapp.w4b" style="' + bs + 'background:#0f766e">💼 واٹس ایپ بزنس</button>'
+      + '<button data-wp="com.whatsapp" style="' + bs + 'background:#16a34a">💬 عام واٹس ایپ</button>'
       + '<button data-wp="web" style="' + bs + 'background:#e2e8f0;color:#0f172a;font-weight:700">🌐 عام لنک (براؤزر)</button>'
       + '<button data-wp="" style="' + bs + 'background:#fff;color:#64748b;font-weight:600">✕ بند کریں</button></div>';
     o.addEventListener('click', e => {
       const b = e.target.closest('[data-wp]'); if (!b && e.target !== o) return;
       const pk = b ? b.dataset.wp : ''; o.remove(); if (!pk) return;
-      try { if (pk === 'web') window.open(web, '_blank'); else location.href = intent(pk); } catch (er) {}
+      try { if (pk === 'web') goWeb(); else location.href = intent(pk); } catch (er) {}
     });
     document.body.appendChild(o);
   }
+  /* مالک کے فون پر ہیلپ ڈیسک کا ہر واٹس ایپ لنک اسی ڈبے سے (گاہک کے فون پر ویسا ہی)۔ `data-wd` والا لنک (Promo، اپنی پسند پہلے سے) نہیں */
+  const waUrl = u => { const m = /^https:\/\/wa\.me\/(\d*)(?:\?text=([^&]*))?$/.exec(String(u || '')); if (!m || !/Android/i.test(navigator.userAgent || '')) return null; try { return window.Store && Store.isOwner && Store.isOwner() ? [m[1], decodeURIComponent(m[2] || '')] : null; } catch (e) { return null; } };
+  { const op = window.open; window.open = function (u) { const w = WEBGO ? null : waUrl(u); if (w) { waGo(w[0], w[1]); return null; } return op.apply(window, arguments); }; }
+  const waTap = cap => e => { const a = e.target && e.target.closest && e.target.closest('a[href^="https://wa.me/"]'); if (!a || a.dataset.wd || e.defaultPrevented || a.hasAttribute('onclick') !== cap) return; const w = waUrl(a.getAttribute('href')); if (w) { e.preventDefault(); waGo(w[0], w[1]); } };
+  document.addEventListener('click', waTap(true), true);   /* جن لنکس کا اپنا onclick (stopPropagation) ہے وہ یہیں پکڑے جائیں */
+  document.addEventListener('click', waTap(false));
   window.PBTWaGo = waGo;   /* HD#353 (#635): remindfix.js پوسٹر بھیجتے وقت سیدھی اسی نمبر کی چیٹ کھولنے کے لیے */
   function trialMsg(a) {
     const t = a && a.made ? trial(a) : null;
@@ -668,13 +687,13 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   function aioMsg(w, e) {
     if (!w || !e) return '';
     const h = (e.hist || [])[(e.hist || []).length - 1] || {};
-    if (APP === 'MD') return ['✅ مدرسہ سافٹ ویئر — آپ کا پیکج چالو ہو گیا', '', '🕌 ' + (w.name || e.name || ''), '🆔 MD ID: ' + w.aio, w.mobile ? '📱 موبائل: ' + aPh(w.mobile) : '', '📦 پیکج: ' + (h.pkg || e.pkgName || ''), '📅 شروع: ' + dmy(h.at || Date.now()), e.life ? '♾️ لائف ٹائم' : '⏳ ختم: ' + dmy(e.exp), e.revoked ? '⛔ معطل' : '', '', 'اپنے فون پر مدرسہ ایپ کھولیں — پیکج خود لگ جائے گا، کوئی کوڈ نہیں۔'].filter((x, i) => x || i === 1 || i === 9).join('\n');
-    if (APP === 'MA') return ['✅ میرا مکتبہ — آپ کا پیکج چالو ہو گیا', '', '👤 نام: ' + (w.name || e.name || ''), '🆔 MA ID: ' + w.aio, w.mobile ? '📱 موبائل: ' + aPh(w.mobile) : '', w.district ? '📍 ضلع: ' + w.district : '', '📦 پیکج: ' + (h.pkg || e.pkgName || ''), '📅 شروع: ' + dmy(h.at || Date.now()), e.life ? '♾️ لائف ٹائم' : '⏳ ختم: ' + dmy(e.exp), e.revoked ? '⛔ معطل' : '', '', 'اپنے فون پر میرا مکتبہ ایپ کھولیں — پیکج خود لگ جائے گا، کوئی کوڈ نہیں۔'].filter((x, i) => x || i === 1 || i === 10).join('\n');
+    if (APP === 'MD') return ['✅ مدرسہ سافٹ ویئر — آپ کا پیکج چالو ہو گیا', '', '🕌 ' + (w.name || e.name || ''), '🆔 MD ID: ' + w.aio, w.mobile ? '📱 موبائل: ' + aPh(w.mobile) : '', '📦 پیکج: ' + (h.pkg || e.pkgName || ''), '📅 شروع: ' + dmy(h.at || Date.now()), e.life ? '♾️ لائف ٹائم' : '⏳ ختم: ' + dmy(e.exp), e.revoked ? '⛔ معطل' : '', '', 'اپنے فون پر مدرسہ ایپ کھولیں — پیکج خود لگ جائے گا، کوئی کوڈ نہیں۔'].filter((x, i) => x || i === 1 || i === 9).join('\n') + refTail(w);
+    if (APP === 'MA') return ['✅ میرا مکتبہ — آپ کا پیکج چالو ہو گیا', '', '👤 نام: ' + (w.name || e.name || ''), '🆔 MA ID: ' + w.aio, w.mobile ? '📱 موبائل: ' + aPh(w.mobile) : '', w.district ? '📍 ضلع: ' + w.district : '', '📦 پیکج: ' + (h.pkg || e.pkgName || ''), '📅 شروع: ' + dmy(h.at || Date.now()), e.life ? '♾️ لائف ٹائم' : '⏳ ختم: ' + dmy(e.exp), e.revoked ? '⛔ معطل' : '', '', 'اپنے فون پر میرا مکتبہ ایپ کھولیں — پیکج خود لگ جائے گا، کوئی کوڈ نہیں۔'].filter((x, i) => x || i === 1 || i === 10).join('\n') + refTail(w);
     if (APP === 'SM' || APP === 'FM') {   /* HD0212WE276 (مالک کا حکم): فروٹ منڈی بھی اردو میں؛ رعایت ہو تو اصل قیمت / رعایت / وصول */
       const nm = APP === 'FM' ? 'فروٹ منڈی' : 'سبزی منڈی', fN = Number(String(h.full || '').replace(/[^0-9]/g, '')) || 0, pN = Number(String(h.price || '').replace(/[^0-9]/g, '')) || 0;
       const money = fN > pN && pN > 0 ? ['💰 اصل قیمت: Rs ' + fN.toLocaleString('en-US'), '🎁 آپ کے لیے رعایت: Rs ' + (fN - pN).toLocaleString('en-US'), '✅ آپ سے وصول: Rs ' + pN.toLocaleString('en-US')] : pN > 0 ? ['✅ وصول: Rs ' + pN.toLocaleString('en-US')] : [];
       const body = ['👤 نام: ' + (w.name || e.name || ''), '🆔 ' + APP + ' ID: ' + w.aio, w.mobile ? '📱 موبائل: ' + aPh(w.mobile) : '', '📦 پیکج: ' + (h.pkg || e.pkgName || ''), '📅 شروع: ' + dmy(h.at || Date.now()), e.life ? '♾️ لائف ٹائم' : '⏳ ختم: ' + dmy(e.exp)].concat(money, [e.revoked ? '⛔ معطل' : '']).filter(Boolean);
-      return ['✅ ' + nm + ' — آپ کا پیکج چالو ہو گیا', ''].concat(body, ['', 'اپنے فون پر ' + nm + ' ایپ کھولیں — پیکج خود لگ جائے گا، کوئی کوڈ نہیں۔ شکریہ 🌹']).join('\n');
+      return ['✅ ' + nm + ' — آپ کا پیکج چالو ہو گیا', ''].concat(body, ['', 'اپنے فون پر ' + nm + ' ایپ کھولیں — پیکج خود لگ جائے گا، کوئی کوڈ نہیں۔ شکریہ 🌹']).join('\n') + refTail(w);
     }
     const L1 = ['✅ ' + PNM() + ' — package activated', '', '👤 Name: ' + (w.name || e.name || ''), '🆔 ' + IDN() + ': ' + w.aio];
     if (w.mobile) L1.push('📱 Mobile: ' + aPh(w.mobile)); if (w.gmail) L1.push('✉️ Gmail: ' + w.gmail);
@@ -786,7 +805,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       (SHOWPK ? (act.map(p => '<div class="aPk"><label class="' + (APK === p.id ? 'on' : '') + '"><input type="checkbox" data-a="apk" data-v="' + esc(p.id) + '" ' + (APK === p.id ? 'checked' : '') + '><span style="flex:1;min-width:0"><b>' + esc(p.name) + '</b><span class="aSub" style="display:block">' + (p.life ? 'لائف ٹائم' : p.days + ' دن') + ' · ' + p.devices + ' فون</span></span></label><input type="text" inputmode="numeric" data-pr="' + esc(p.id) + '" value="' + esc(PRICE[p.id] || '') + '" placeholder="قیمت"></div>').join('') || '<div class="aSub">کوئی پیکج نہیں — نیچے «پیکج بنانا / بدلنا» سے بنائیں</div>') : '') +
       (sel ? '<div class="aRow" style="margin-top:10px"><button class="aBtn" data-a="apay" style="flex:1">💰 ادائیگی کا پیغام</button><button class="aBtn grn" data-a="aact" style="flex:1" ' + (BUSY ? 'disabled' : '') + '>✅ ایکٹیویٹ</button></div>' : '') +
       (e && e.due && e.due.amt > 0 ? '<div style="margin-top:10px;padding:8px;border:2px solid #dc2626;border-radius:12px;background:#fef2f2"><b style="color:#991b1b">⏳ پیسے باقی: Rs ' + Number(e.due.amt).toLocaleString('en-US') + '</b> <span class="aSub">(' + esc(e.due.pkg || '') + ' · ' + dmy(e.due.at) + ')</span><div>' + byTx(e.due.by) + '</div><button class="aBtn grn" data-a="dpay" data-v="' + esc(w.aio) + '" style="width:100%;margin-top:6px">✅ پیسے مل گئے</button></div>' : '') + (e && (e.keys || []).includes('a:' + w.aio) ? '<div class="aRow" style="margin-top:12px"><button class="aBtn pri" data-a="ashare">📤 ایکٹیویشن کا پیغام</button>' + (e.revoked ? '<button class="aBtn" data-a="aop" data-op="unrevoke" data-id="' + esc(e.id) + '">↩️ بحال</button>' : '<button class="aBtn" data-a="aop" data-op="revoke" data-id="' + esc(e.id) + '">⛔ معطل</button>') + '<button class="aBtn" data-a="aop" data-op="reset" data-id="' + esc(e.id) + '">📱 فون صاف</button><button class="aBtn red" data-a="aop" data-op="delete" data-id="' + esc(e.id) + '">🗑️</button></div>' : '') +
-      (SHARE ? '<textarea readonly style="width:100%;box-sizing:border-box;margin-top:8px;min-height:170px;border:1.5px solid #dbe1ea;border-radius:10px;padding:8px;font-size:13px;direction:ltr">' + esc(SHARE) + '</textarea><div class="aRow" style="margin-top:6px"><button class="aBtn grn" data-a="copy" data-v="' + esc(SHARE) + '">📋 کاپی</button><button class="aBtn pri" data-a="send" data-v="' + esc(SHARE) + '">📤 شیئر</button></div>' : '') +
+      (SHARE ? '<textarea readonly style="width:100%;box-sizing:border-box;margin-top:8px;min-height:170px;border:1.5px solid #dbe1ea;border-radius:10px;padding:8px;font-size:13px;direction:ltr">' + esc(SHARE) + '</textarea><div class="aRow" style="margin-top:6px"><button class="aBtn grn" data-a="copy" data-v="' + esc(SHARE) + '">📋 کاپی</button><button class="aBtn pri" data-a="shwa" data-v="' + esc(SHARE) + '" style="background:#0f766e;color:#fff">💬 واٹس ایپ</button><button class="aBtn" data-a="send" data-v="' + esc(SHARE) + '">📤 شیئر</button></div>' : '') +
       '<button class="aBtn" data-a="aclose" style="width:100%;margin-top:10px">↩️ بند</button></div>';
   }
 
@@ -1034,7 +1053,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       /* HD#522: ایک ہی تصدیق — رقم پہلے سے لکھی */
       const g0 = prompt('💰 کیا واقعی پیسے مل گئے؟\n\n' + v + ' ' + ((x && x.name) || '') + '\nباقی: ' + Number(left).toLocaleString('en-US') + ' روپے\n\nجتنی رقم ملی وہ لکھیں۔' + (PAYAPP() ? ' OK دباتے ہی گاہک کو ایپ میں شکریہ کا پیغام چلا جائے گا۔' : ''), String(left || '')); if (g0 === null) return;
       const g = Number(String(pn(g0)).replace(/[^0-9]/g, '') || 0); if (!g) { say('رقم نہیں لکھی', false); return; }
-      BUSY = true; draw(); try { const r = await call({ op: 'aiodue', aio: v, got: g }); if (r && r.ok) { say(r.ent && r.ent.due ? '✅ وصول — ابھی باقی ' + Number(r.ent.due.amt).toLocaleString('en-US') + ' روپے' : '✅ پوری رقم وصول — یاد دہانی ختم' + refLine(r.ref), true); await loadAll(); if (SEL) await loadDetail(SEL.who.aio); } else say('⚠️ ' + ((r && r.reason) || 'نہیں ہوا'), false); } catch (e) { say('⚠️ ' + e.message, false); } BUSY = false; draw(); return; }
+      BUSY = true; draw(); try { const r = await call({ op: 'aiodue', aio: v, got: g }); if (r && r.ok) { say(r.ent && r.ent.due ? '✅ وصول — ابھی باقی ' + Number(r.ent.due.amt).toLocaleString('en-US') + ' روپے' : '✅ پوری رقم وصول — یاد دہانی ختم' + refLine(r.ref), true); await loadAll(); refPop(r.ref, v); if (SEL) await loadDetail(SEL.who.aio); } else say('⚠️ ' + ((r && r.reason) || 'نہیں ہوا'), false); } catch (e) { say('⚠️ ' + e.message, false); } BUSY = false; draw(); return; }
     if (a === 'duewa') { const x = dueL().find(y => y.aio === v); if (x) waGo(waNum(x.mobile), dueTx(x)); return; }
     if (a === 'dby') { const x = dueL().find(y => y.aio === v); if (!x || BUSY) return; const by = askBy(x.name || v, x.ent.due.amt); if (!by) return;
       BUSY = true; draw(); try { const r = await call({ op: 'aiodue', aio: v, dueBy: by }); if (!r || !r.ok) throw new Error((r && r.reason) || 'نہیں ہوا'); await loadAll(); say('✅ نئی تاریخ ' + byT(by) + (PAYAPP() ? ' — اس دن گاہک کی ایپ خود یاد دلائے گی' : ''), true); } catch (e) { say('⚠️ ' + e.message, false); } BUSY = false; draw(); return; }
@@ -1062,6 +1081,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     if (a === 'pickpk') { await pick(v); if (SEL) { SHOWPK = true; draw(); setTimeout(() => { const h = document.getElementById('aPkH'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 120); } return; }
     if (a === 'apk') { APK = APK === v ? '' : v; SHARE = ''; draw(); return; }
     if (a === 'copy') { let ok = false; try { await navigator.clipboard.writeText(v); ok = true; } catch (e) { try { const ta = document.createElement('textarea'); ta.value = v; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e2) {} } say(ok ? '📋 کاپی ہو گیا' : '⚠️ کاپی نہیں ہوا', ok); return; }
+    if (a === 'shwa') { waGo(waNum(SEL && SEL.who && SEL.who.mobile), v); return; }
     if (a === 'send') { try { if (navigator.share) { await navigator.share({ text: v }); } else { window.open('https://wa.me/?text=' + encodeURIComponent(v), '_blank'); } } catch (e) {} return; }
     if (a === 'wamsg') {   /* HD0412FR296: سیدھا واٹس ایپ پیغام (وہی متن جو پوسٹر کے ساتھ) */
       const x = AIDS.find(z => z.aio === v) || (SEL && SEL.who.aio === v ? SEL.who : null); if (!x || !window.PBTRemind) return;
@@ -1186,7 +1206,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       PRICE[p.id] = PRICE[p.id] || due;
       guarded('<b>' + esc(w.aio) + '</b> (' + esc(name) + ') پر <b>«' + esc(p.name) + '»</b> · 💰 وصول: <b>Rs ' + esc(got.toLocaleString('en-US')) + '</b>' + (left ? ' · <b style="color:#b91c1c">⏳ باقی Rs ' + esc(left.toLocaleString('en-US')) + '</b>' : '') + ' — ایکٹیو ہو گا' + '۔ پاس ورڈ لکھیں:', async () => {
         const r = await call({ op: 'aiogrant', aio: w.aio, pkgId: p.id, price: String(got), full: full0 ? String(full0) : '', got, due: left, dueBy: by });
-        APK = ''; SHOWPK = false; SHARE = aioMsg(r.who, r.ent); await refresh(w.aio); showAct(w.aio); makeRes('✅ پیکج ایکٹیو ہو گیا' + (left ? ' — ⏳ باقی ' + left.toLocaleString('en-US') + ' روپے' + (by ? ' · وعدہ ' + byT(by) : '') : '') + refLine(r.ref), SEL && SEL.ent ? SEL : r); MSG = '';   /* 🤝 HD#481: دعوت کا نتیجہ */
+        APK = ''; SHOWPK = false; SHARE = aioMsg(r.who, r.ent); await refresh(w.aio); showAct(w.aio); makeRes('✅ پیکج ایکٹیو ہو گیا' + (left ? ' — ⏳ باقی ' + left.toLocaleString('en-US') + ' روپے' + (by ? ' · وعدہ ' + byT(by) : '') : '') + refLine(r.ref), SEL && SEL.ent ? SEL : r); MSG = ''; refPop(r.ref, w.aio);   /* 🤝 HD#481: دعوت کا نتیجہ */
       }, got > 0 || dueN > 0);
       return;
     }

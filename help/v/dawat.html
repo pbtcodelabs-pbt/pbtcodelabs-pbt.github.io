@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="ur" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<!-- HD#562 (مالک کا حکم): یاد دہانی کے میسج والا «ابھی دعوت دیں» — ?c=<5 ہندسوں کا دعوتی کوڈ>۔ میسج مدرسہ ایپ (Hifz-progress) کے msg() والا ہی: وہاں بدلے تو یہاں بھی -->
+<html lang="ur" dir="rtl" data-app="MD"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<!-- HD#562 (مالک کا حکم): یاد دہانی کے میسج والا «ابھی دعوت دیں» — ?c=<5 ہندسوں کا دعوتی کوڈ>۔ تینوں صفحے (dawat، dawat-ma، dawat-sm) ایک جیسے، میسج dawat.js میں -->
 <title>مدرسہ مینجمنٹ: ابھی دعوت دیں، 30 دن مفت پائیں</title>
 <meta property="og:type" content="website"><meta property="og:title" content="🎁 ابھی دعوت دیں، 30 دن مفت پائیں"><meta property="og:description" content="تیار دعوتی میسج: بس دبائیں اور دوست چنیں"><meta property="og:url" content="https://pbtcodelabs-pbt.github.io/help/v/dawat.html">
 <meta property="og:image" content="https://pbtcodelabs-pbt.github.io/help/media/madrasa-dawat-ur.jpg"><meta name="twitter:card" content="summary_large_image">
@@ -15,18 +15,5 @@ button{display:block;width:100%;border-radius:16px;padding:6px 10px;font:inherit
 <div id="ok"><p>دوست یا عزیز کو دعوت دیں۔ جیسے ہی وہ اپنا پہلا پیکج لیں گے، آپ کی ایپ میں 30 دن مفت خود لگ جائیں گے۔</p>
 <button id="go">🤝 ابھی دعوت دیں</button><button id="cp">📋 میسج کاپی کریں</button>
 <div class="lb">یہ میسج آپ کے دوست کو جائے گا:</div><pre id="tx"></pre></div>
-<div id="no" hidden><p>اس لنک میں آپ کا دعوتی کوڈ نہیں ہے۔ مدرسہ ایپ کھولیں اور ہوم پر «🤝 دعوت دیں» دبائیں۔</p></div></div>
-<script>
-(function(){
-  var q = /[?&]c=(?:MD)?(\d{5})(?!\d)/i.exec(location.search), $ = function(i){ return document.getElementById(i); };
-  if(!q){ $('ok').hidden = true; $('no').hidden = false; return; }
-  var c = q[1], APK = 'https://github.com/pbtcodelabs-pbt/Hifz-progress/releases/download/madrasa-apk/Madrasa.apk', WEB = 'https://pbtcodelabs-pbt.github.io/Hifz-progress/';
-  var t = 'السلام علیکم و رحمۃ اللہ و برکاتہ\n\n🕌 *مدرسہ مینجمنٹ ایپ*\nحفظ، ناظرہ اور گردان کا روزانہ ریکارڈ، حاضری، رپورٹیں اور والدین کا آن لائن لنک — سب ایک ہی ایپ میں۔\n\n'
-    + '🤝 آپ کو دعوت\n\n🎁 *یہ میرا دعوتی کوڈ ہے: ' + c + '*\nجب آپ پہلا پیکج لیں تو وہاں یہ کوڈ ضرور لکھ دیں۔ یہ میسج سنبھال کر رکھیں۔\n\n🆓 پہلے *7 دن مفت* چلا کر دیکھیں۔\n🤝 پیکج لینے کے بعد آپ بھی *اپنے دوستوں کو دعوت دیں اور ان کے پہلے پیکج پر 30 دن مفت پائیں*۔\n\n'
-    + '📲 ڈاؤن لوڈ (اینڈرائیڈ):\n' + APK + '\n\n🌐 ویب / کمپیوٹر:\n' + WEB + '?ref=' + c + '\n\n☎️ خود سائن اپ مشکل لگے تو فکر نہ کریں۔ مجھے اسی واٹس ایپ پر یہ لکھ کر یا بول کر بھیج دیں: آپ کا نام، مدرسے کا نام، موبائل نمبر، ضلع۔ میں آپ کا فارم بھر کر بھیج دوں گا، آپ نے صرف وہ میسج ایپ میں پیسٹ کرنا ہوگا۔\n\nجزاک اللہ خیراً';
-  $('tx').textContent = t;
-  function wa(){ location.href = 'https://wa.me/?text=' + encodeURIComponent(t); }
-  $('go').onclick = function(){ if(!navigator.share){ wa(); return; } navigator.share({ title: 'مدرسہ مینجمنٹ ایپ', text: t }).catch(function(e){ if(!e || e.name !== 'AbortError') wa(); }); };
-  $('cp').onclick = function(){ var b = this; try{ navigator.clipboard.writeText(t).then(function(){ b.textContent = '✅ میسج کاپی ہو گیا'; }, function(){ prompt('دعوتی میسج', t); }); }catch(e){ prompt('دعوتی میسج', t); } };
-})();
-</script></body></html>
+<div id="no" hidden><p>اس لنک میں آپ کا دعوتی کوڈ نہیں ہے۔ <span id="an">مدرسہ</span> ایپ کھولیں اور ہوم پر «🤝 دعوت دیں» دبائیں۔</p></div></div>
+<script src="dawat.js"></script></body></html>
