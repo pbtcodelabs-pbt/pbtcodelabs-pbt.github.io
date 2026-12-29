@@ -218,20 +218,31 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     return '<div class="aRow" style="margin-top:6px;flex-wrap:nowrap"><a class="aBtn" data-a="tel" href="tel:+' + esc(n) + '" style="' + bs + 'background:#dbeafe;color:#1d4ed8">📞 کال کریں</a><button class="aBtn" data-a="' + (mv ? 'askmv' : 'askrq') + '" data-v="' + esc(x.aio) + '" style="' + bs + 'background:#dcfce7;color:#166534">💬 واٹس ایپ پر پوچھیں</button></div>'; };
   /* 🛟 HD#560 / MD#287 (مالک کا حکم، 28 دسمبر 2026 — «موبائل نمبر سے ID، نام، دن خود آ جائیں؛ اسی کارڈ پر ڈیٹا، سبسکرپشن، پیکج»):
      سرور کی محفوظ نقل (صرف وقت + گنتی — متن یہاں کبھی نہیں آتا)۔ درخواست میں گاہک کے فون کے 4 ہندسے ملائے بغیر منظور نہیں */
+  /* 📱 MD#293 (مالک کا حکم، 29 دسمبر 2026 — «پیکج کا فیصلہ صرف ہیلپ ڈیسک کرے، دن جوڑنے کا جگاڑ نہیں»): فون میں پیکج چل رہا ہے مگر یہاں درج نہیں */
+  const pxOf = aio => { const x = APP === 'MD' && (AIDS || []).find(y => y.aio === aio); return x && x.px && x.px.exp > Date.now() ? x.px : null; };
+  const pxLong = p => p.exp - Date.now() > 50 * 365 * 864e5;
+  const pxBtns = aio => '<div class="aRow" style="margin-top:6px;flex-wrap:nowrap"><button class="aBtn grn" data-a="pxok" data-v="' + esc(aio) + '" style="flex:1">✅ درج کریں</button><button class="aBtn" data-a="pxno" data-v="' + esc(aio) + '" style="flex:1;border-color:#dc2626;color:#b91c1c">⛔ بند کریں</button></div>';
+  const pxLine = p => '📱 فون میں پیکج چل رہا ہے: <b>' + (pxLong(p) ? 'لائف ٹائم' : dayLeft(p.exp) + ' دن باقی، ' + dmy(p.exp) + ' تک') + '</b>۔ یہاں درج نہیں';
+  function pxHTML() { const L = (AIDS || []).filter(x => pxOf(x.aio)); if (!L.length) return '';
+    return '<div class="aBox" style="border:3px solid #d97706;background:#fffbeb"><b style="font-size:17px;color:#92400e">📱 فون میں پیکج، یہاں درج نہیں (' + L.length + ')</b><div class="aSub">آپ کے فیصلے تک یہ فون چلتے رہیں گے</div>' + L.map(x => '<div style="margin-top:8px;padding:8px;border:1px solid #fcd34d;border-radius:12px;background:#fff"><div class="aRow" style="flex-wrap:nowrap"><b dir="ltr" data-a="pick" data-v="' + esc(x.aio) + '" style="color:#0369a1;font:900 17px Arial,sans-serif;text-decoration:underline;cursor:pointer">' + esc(x.aio) + '</b><b style="flex:1;min-width:0;margin-inline-start:8px">' + esc(nmT(x)) + '</b></div><div class="aSub" style="color:#0f172a">' + pxLine(x.px) + '</div>' + pxBtns(x.aio) + '</div>').join('') + '</div>'; }
+  /* ختم کیا ہوا پیکج: نئے موبائل کی منظوری پر مالک کی مرضی */
+  const endLeft = x => APP === 'MD' && x && x.ent && x.ent.revoked && (x.ent.leftDays > 0 || x.ent.leftDays === -1) ? x.ent.leftDays : 0;
+  const leftT = n => n === -1 ? 'لائف ٹائم' : 'باقی ' + n + ' دن';
+  const mvBtns = (x, tx) => endLeft(x) ? '<div class="aSub" style="color:#b91c1c;font-weight:800">⛔ اس کا پیکج آپ نے ختم کیا تھا (' + leftT(endLeft(x)) + ' محفوظ)</div><button class="aBtn grn" data-a="mvok" data-w="1" data-v="' + esc(x.aio) + '" style="width:100%;margin-top:6px">✅ منظور، ' + leftT(endLeft(x)) + ' کے ساتھ چلائیں</button><button class="aBtn" data-a="mvok" data-v="' + esc(x.aio) + '" style="width:100%;margin-top:6px">✅ منظور، بغیر پیکج</button>' : tx;
   const BKAPP = () => APP === 'MD' || APP === 'MA', BKN = () => APP === 'MA' ? 'اندراجات' : 'طلبہ';   /* HD#565 / MA#200: مکتبہ بھی (اندراجات = کتابیں + حوالے + مضامین + پروگرام + ڈائری) */
   const bkDt = t => '<bdi dir="ltr" style="font:700 12.5px Arial,sans-serif">' + dmy(t) + '&nbsp; ' + hm(t) + '</bdi>';
   const bkLine = b => b && b.bk ? '✅ آخری نقل: ' + bkDt(b.bk.at) + ' · <b>' + (b.bk.n || 0) + '</b> ' + BKN() +(b.bk.max > b.bk.n ? ' · سب سے بھری نقل میں <b>' + b.bk.max + '</b>' : '') : '⏳ اس ID کی پہلی نقل ابھی بننی ہے (نئی ایپ کھلتے ہی خود)';
   const codeBox = c => '<div style="margin-top:5px;padding:2px 9px;border:2px dashed #0284c7;border-radius:10px;text-align:center;color:#075985">🔢 رجسٹرڈ نمبر پر کال کر کے «تصدیقی نمبر» پوچھیں، یہی ہو تو منظور کریں:<br><b dir="ltr" style="font:900 26px Arial,sans-serif;letter-spacing:5px">' + esc(c) + '</b></div>';
   function bkHTML(w, e) {   /* تفصیل والے کارڈ پر */
     if (!BKAPP()) return ''; const x = Object.assign({}, AIDS.find(y => y.aio === w.aio) || {}, w), b = x.bk, q = b && b.ask, left = e && !e.life ? Math.max(0, Math.ceil(((e.exp || 0) - Date.now()) / 864e5)) : 0;
-    const sub = !e ? '🎁 پیکج نہیں لگا' : e.revoked ? (e.leftDays > 0 ? '⛔ پیکج بند — ' + e.leftDays + ' دن باقی تھے' : '⛔ پیکج معطل ہے') : e.life ? '♾️ لائف ٹائم — نئے موبائل پر خود ساتھ جائے گا' : left ? '✅ ' + left + ' دن باقی — نئے موبائل پر خود ساتھ جائیں گے' : '⌛ پیکج ختم ' + dmy(e.exp);
+    const px = !e && pxOf(w.aio), sub = px ? pxLine(px) : !e ? '🎁 پیکج نہیں لگا' : e.revoked ? (e.leftDays > 0 ? '⛔ پیکج بند — ' + e.leftDays + ' دن باقی تھے' : '⛔ پیکج معطل ہے') : e.life ? '♾️ لائف ٹائم — نئے موبائل پر خود ساتھ جائے گا' : left ? '✅ ' + left + ' دن باقی — نئے موبائل پر خود ساتھ جائیں گے' : '⌛ پیکج ختم ' + dmy(e.exp);
     return '<div class="aBox" style="border:2px solid #16a34a;background:#f0fdf4;margin-top:8px"><b style="font-size:16px;color:#166534">🛟 ڈیٹا اور سبسکرپشن واپس</b><div class="aSub" style="color:#0f172a;font-size:13.5px">' + bkLine(b) + '</div>'
-      + (x.mv && x.mv.at ? '<div class="aSub" style="color:#075985;font-weight:800">📲 نئے موبائل سے درخواست آئی ہوئی ہے</div>' + (x.mv.c ? codeBox(x.mv.c) : '') + askRow(x, 1) + '<button class="aBtn grn" data-a="mvok" data-v="' + esc(w.aio) + '" style="width:100%;margin-top:6px">✅ نمبر مل گیا — ID، دن' + (b && b.bk && x.mv.c ? ' اور ڈیٹا' : '') + ' نئے موبائل پر</button>'
+      + (x.mv && x.mv.at ? '<div class="aSub" style="color:#075985;font-weight:800">📲 نئے موبائل سے درخواست آئی ہوئی ہے</div>' + (x.mv.c ? codeBox(x.mv.c) : '') + askRow(x, 1) + mvBtns(x, '<button class="aBtn grn" data-a="mvok" data-v="' + esc(w.aio) + '" style="width:100%;margin-top:6px">✅ نمبر مل گیا — ID، دن' + (b && b.bk && x.mv.c ? ' اور ڈیٹا' : '') + ' نئے موبائل پر</button>')
         : q ? '<div class="aSub" style="color:#075985;font-weight:800">🛟 اسی موبائل سے ڈیٹا واپسی کی درخواست</div>' + codeBox(q.c) + askRow(x, 1) + '<div class="aRow" style="margin-top:6px;flex-wrap:nowrap"><button class="aBtn grn" data-a="bkok" data-v="' + esc(w.aio) + '" style="flex:1">✅ نمبر مل گیا — ڈیٹا واپس کریں</button><button class="aBtn" data-a="bkno" data-v="' + esc(w.aio) + '" style="border-color:#dc2626;color:#b91c1c">🗑️ رد</button></div>'
         : b && b.open ? '<div class="aMsg ok" style="margin:6px 0 0">✅ اجازت دے دی گئی — گاہک ایپ کھول کر «میرا ریکارڈ واپس لائیں» دبائے (30 دن تک)</div><button class="aBtn" data-a="bkno" data-v="' + esc(w.aio) + '" style="width:100%;margin-top:6px">✕ اجازت واپس لیں</button>'
         : (b && b.done ? '<div class="aSub" style="color:#166534;font-weight:800">✅ ' + bkDt(b.done.at) + ' کو <bdi>' + (b.done.n || 0) + '</bdi> ' + BKN() + ' کا ریکارڈ واپس لگا</div>' : '')
           + (b && b.bk ? '<button class="aBtn grn" data-a="bkok" data-v="' + esc(w.aio) + '" style="width:100%;margin-top:6px">🛟 ڈیٹا واپس کریں (اسی موبائل پر)</button>' : '') + (waNum(w.mobile).length < 11 ? '' : '<button class="aBtn" data-a="bkhow" data-v="' + esc(w.aio) + '" style="width:100%;margin-top:6px;background:#dcfce7;color:#166534">💬 نیا موبائل؟ گاہک کو طریقہ بھیجیں</button>'))
-      + '<div style="margin-top:8px;padding-top:6px;border-top:1px dashed #86efac;font-weight:800;color:' + (e && (e.revoked || (!e.life && !left)) ? '#b91c1c' : '#166534') + '">' + sub + '</div>'
+      + '<div style="margin-top:8px;padding-top:6px;border-top:1px dashed #86efac;font-weight:800;color:' + (e && (e.revoked || (!e.life && !left)) ? '#b91c1c' : px ? '#92400e' : '#166534') + '">' + sub + '</div>' + (px ? pxBtns(w.aio) : '')
       + (e && e.revoked ? (e.leftDays > 0 ? '<button class="aBtn grn" data-a="aadd" data-v="' + Number(e.leftDays) + '" style="width:100%;margin-top:6px">🔄 باقی ' + Number(e.leftDays) + ' دن واپس لگائیں</button>' : '<button class="aBtn grn" data-a="aop" data-op="unrevoke" data-id="' + esc(e.id) + '" style="width:100%;margin-top:6px">🔄 سبسکرپشن بحال کریں</button>') : '')
       + '</div>'; }
   function bkRqHTML() { const L = BKAPP() ? (AIDS || []).filter(x => x.bk && x.bk.ask && !(x.mv && x.mv.at)) : []; if (!L.length) return '';   /* فہرست کے اوپر */
@@ -242,7 +253,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       + M.map(x => '<div style="margin-top:8px;padding:8px;border:1px solid #7dd3fc;border-radius:12px;background:#fff"><div class="aRow" style="flex-wrap:nowrap"><b dir="ltr" style="color:#0369a1;font:900 17px Arial,sans-serif">' + esc(x.aio) + '</b><b style="flex:1;min-width:0;margin-inline-start:8px">' + esc(nmT(x)) + '</b></div>'
         + '<div class="aSub" style="color:#0f172a">📱 <span dir="ltr">' + esc(aPh(x.mobile) || '—') + '</span>' + (x.ent ? ' · 📦 ' + esc(x.ent.pkg || '') + (x.ent.active ? ' ✅' : ' ⛔') : ' · پیکج نہیں') + ' · 🕒 ' + dmy(x.mv.at) + ' ' + hm(x.mv.at) + (x.mv.name ? ' · ' + esc(x.mv.name) : '') + (x.mv.idok ? ' · ✅ ID بھی درست لکھی' : '') + (BKAPP() ? '<br>' + bkLine(x.bk) : '') + '</div>'
         + (x.mv.c ? '<div style="margin-top:5px;padding:2px 9px;border:2px dashed #0284c7;border-radius:10px;text-align:center;color:#075985">🔢 گاہک سے اس کے فون پر لکھا «تصدیقی نمبر» پوچھیں، یہی ہو تو منظور کریں:<br><b dir="ltr" style="font:900 26px Arial,sans-serif;letter-spacing:5px">' + esc(x.mv.c) + '</b></div>' : '')
-        + askRow(x, 1) + '<div class="aRow" style="margin-top:6px;flex-wrap:nowrap"><button class="aBtn grn" data-a="mvok" data-v="' + esc(x.aio) + '" style="flex:1">✅ منظور — نئے موبائل پر منتقل</button><button class="aBtn" data-a="mvdel" data-v="' + esc(x.aio) + '" style="border-color:#dc2626;color:#b91c1c" aria-label="رد">🗑️ رد</button></div></div>').join('') + '</div>'; }
+        + askRow(x, 1) + (endLeft(x) ? mvBtns(x, '') : '') + '<div class="aRow" style="margin-top:6px;flex-wrap:nowrap">' + (endLeft(x) ? '' : '<button class="aBtn grn" data-a="mvok" data-v="' + esc(x.aio) + '" style="flex:1">✅ منظور — نئے موبائل پر منتقل</button>') + '<button class="aBtn" data-a="mvdel" data-v="' + esc(x.aio) + '" style="border-color:#dc2626;color:#b91c1c" aria-label="رد">🗑️ رد</button></div></div>').join('') + '</div>'; }
   function rqHTML(){
     const R = (AIDS || []).filter(wantOpen);
     if (!R.length) return mvHTML();
@@ -511,6 +522,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     /* HD2611TH189 (مالک کا حکم — فروٹ منڈی / صدام): ایپ میں پہلے سے چلتا پیکج (پرانا کوڈ) — ایپ اپنی آخری تاریخ (`exp0`) بھیجتی ہے؛ ہیلپ ڈیسک کا پیکج لگنے تک وہی دن باقی دکھیں */
     if ((APP === 'FM' || APP === 'SM') && (a.exp0 || 0) > 0) {   /* HD0412FR295: سبزی منڈی کا اپنا (پرانا کوڈ) پیکج بھی */
       const l0 = dayLeft(a.exp0); return l0 > 0 ? { k: 'app', left: l0, exp: a.exp0 } : { k: 'tend', exp: a.exp0 }; }
+    if (APP === 'MD') { const p = pxOf(a.aio); if (p) return { k: 'app', left: dayLeft(p.exp), exp: p.exp }; }   /* MD#293 */
     /* HD0212WE263 (مالک کا حکم): سبزی منڈی کا ٹرائل موبائل نمبر پر — اسی نمبر کی سب سے پہلی ID سے (ایپ / سرور بھی یہی گنتے ہیں)؛ نئی ID سے نیا ٹرائل نہیں */
     let made = a.made || 0;
     if (APP === 'SM') { const m = String(a.mobile || '').replace(/\D/g, '').slice(-10); if (m.length === 10) (AIDS || []).forEach(x => { if (x && x.made > 1.7e12 && String(x.mobile || '').replace(/\D/g, '').slice(-10) === m) made = Math.min(made || x.made, x.made); }); }
@@ -922,15 +934,15 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   async function endPkg(eid) {
     if (BUSY) return wait();
     const e = ENTS.find(x => x.id === eid) || {}, who = e.aio || e.code || (SEL && SEL.who.aio) || '';
-    if (!window.confirm('ID ' + who + (e.name ? ' (' + e.name + ')' : '') + ' کا پیکج ہمیشہ کے لیے ختم کریں؟')) return;
+    if (!window.confirm('ID ' + who + (e.name ? ' (' + e.name + ')' : '') + (APP === 'MD' ? ' کا پیکج ختم کریں؟\n\n• فون انٹرنیٹ ملتے ہی بند ہو جائے گا\n• ریکارڈ اور باقی دن محفوظ رہیں گے، بعد میں آپ چاہیں تو واپس چلا سکیں گے' : ' کا پیکج ہمیشہ کے لیے ختم کریں؟'))) return;
     BUSY = ACT = true; MSG = '⏳ ختم ہو رہا ہے…'; OK = true; draw();
     let note = '';
     try {
       await call({ op: 'delete', id: eid });
       const l = await call({ op: 'list' });
-      if ((l.list || []).some(x => x.id === eid)) throw new Error('سرور پر پیکج ابھی موجود ہے');
-      ENTS = l.list || []; AIDS.forEach(a => { if (a.aio === who) a.ent = null; }); draw();
-      note = '✅ ID ' + who + ' کا پیکج سرور سے ختم ہو گیا۔' + (APP === 'MA' && e.aio ? '\nگاہک کے موبائل پر انٹرنیٹ کے ساتھ ایپ کھلتے ہی بند ہو جائے گا۔' : '');
+      if ((l.list || []).some(x => x.id === eid && !(APP === 'MD' && x.revoked))) throw new Error('سرور پر پیکج ابھی موجود ہے');
+      ENTS = l.list || []; AIDS.forEach(a => { if (a.aio === who && APP !== 'MD') a.ent = null; }); draw();
+      note = '✅ ID ' + who + (APP === 'MD' ? ' کا پیکج ختم ہو گیا۔ باقی دن محفوظ ہیں۔' : ' کا پیکج سرور سے ختم ہو گیا۔') + ((APP === 'MA' || APP === 'MD') && e.aio ? '\nگاہک کے موبائل پر انٹرنیٹ کے ساتھ ایپ کھلتے ہی بند ہو جائے گا۔' : '');
       const open = SEL && SEL.who.aio; await loadAll(); if (open) await loadDetail(open);
       RES = null; SHARE = ''; MSG = note.replace('\n', ' '); OK = true;
     } catch (x) { if (!note) { MSG = '⚠️ ختم ہونے کی تصدیق نہیں ہوئی: ' + x.message; OK = false; note = MSG; } }
@@ -948,7 +960,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     const fq = document.activeElement && document.activeElement.id === 'aiQ' ? document.activeElement : null, fs = fq ? fq.selectionStart : 0;
     o.innerHTML = '<div class="aStk"><div class="aTop"><b>✅ ' + IDN() + ' — پیکج ایکٹیو کریں</b><button class="aX" data-a="aref" ' + (BUSY ? 'disabled' : '') + ' aria-label="تازہ کریں">🔄</button><button class="aX" data-a="close">✕</button></div>' + searchRow() + '</div>' +
       '<div class="aBox" style="padding:8px"><div class="aTabs">' + TABS.filter(([k]) => k === APP || !window.PBT_TAB_ARC(k)).map(([k, t]) => { const ic = window.PBTRemind && PBTRemind.icon && PBTRemind.icon(k); return '<button class="' + (APP === k ? 'on' : '') + '" data-a="tab" data-v="' + k + '" title="' + esc(t) + '">' + (ic ? '<img src="' + esc(ic) + '" alt="" loading="lazy">' : '') + '<span>' + t + '</span></button>'; }).join('') + '</div></div>' +
-      (MSG ? '<div class="aMsg ' + (OK ? 'ok' : 'bad') + '">' + esc(MSG) + '</div>' : '') + (!SEL ? bkRqHTML() + rqHTML() : '') + (APP === 'SM' && !SEL ? '<div class="aBox" style="border:2px solid #b45309"><button class="aBtn" data-a="rpaste" style="width:100%;border-color:#b45309;color:#92400e">🛟 دکان بحال کریں — دکان کا پیغام (موبائل + کوڈ) پیسٹ کریں</button>' + rcHTML() + '</div>' : '') + detailHTML() +
+      (MSG ? '<div class="aMsg ' + (OK ? 'ok' : 'bad') + '">' + esc(MSG) + '</div>' : '') + (!SEL ? bkRqHTML() + pxHTML() + rqHTML() : '') + (APP === 'SM' && !SEL ? '<div class="aBox" style="border:2px solid #b45309"><button class="aBtn" data-a="rpaste" style="width:100%;border-color:#b45309;color:#92400e">🛟 دکان بحال کریں — دکان کا پیغام (موبائل + کوڈ) پیسٹ کریں</button>' + rcHTML() + '</div>' : '') + detailHTML() +
       '<div class="aBox">' + filHTML() +
       '<div id="aiList">' + listHTML() + '</div></div>' +
       (APP === 'MD' || APP === 'FM' || APP === 'MA' || APP === 'FF' ? '' : '<div class="aBox"><button class="aBtn" data-a="oldscr" style="width:100%">🛠️ پیکج بنانا / بدلنا (پرانی سکرین)</button></div>');
@@ -1024,11 +1036,20 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       });
       return;
     }
+    if (a === 'pxok' || a === 'pxno') {   /* MD#293 */
+      const x = (AIDS || []).find(y => y.aio === v) || { aio: v }, p = x.px || { exp: 0 }, t = pxLong(p) ? 'لائف ٹائم' : dayLeft(p.exp) + ' دن (' + dmy(p.exp) + ' تک)';
+      guarded(v + ' «' + (x.name || '—') + '»\n\n' + (a === 'pxok' ? '✅ فون میں چلتا پیکج یہاں درج کریں؟\n' + t + '\nفون ویسے ہی چلتا رہے گا۔' : '⛔ یہ پیکج بند کریں؟\n' + t + '\nفون انٹرنیٹ ملتے ہی بند ہو جائے گا۔ ریکارڈ اور باقی دن محفوظ رہیں گے۔'), async () => {
+        const r = await call({ op: 'aiopx', aio: v, keep: a === 'pxok' }); if (!r || !r.ok) throw new Error((r && r.reason) || 'نہیں ہوا');
+        await loadAll(); if (SEL && SEL.who.aio === v) await loadDetail(v); RES = null; MSG = a === 'pxok' ? '✅ ' + v + ' کا پیکج درج ہو گیا' : '⛔ ' + v + ' کا پیکج بند، باقی دن محفوظ'; OK = true;
+      });
+      return;
+    }
     if (a === 'mvok' || a === 'mvdel') {   /* MD#227 */
-      const x = (AIDS || []).find(y => y.aio === v) || { aio: v };
-      guarded(a === 'mvok' ? '📲 ' + v + ' «' + (x.name || '—') + '» (' + (aPh(x.mobile) || '') + ')\n\nکیا یہ اکاؤنٹ نئے موبائل پر منتقل کر دیں؟\n• یہی ID، نام اور باقی دن نئے موبائل پر\n• پرانا موبائل اس ID سے الگ ہو جائے گا' + (x.mv && x.mv.c ? '\n\n🔢 گاہک نے فون پر یہی نمبر بتایا؟ ' + x.mv.c : '\n\nپہلے گاہک کو فون کر کے تصدیق کر لیں۔') : '🗑️ ' + v + ' کی نئے موبائل والی درخواست رد کریں؟', async () => {
+      const x = (AIDS || []).find(y => y.aio === v) || { aio: v }, keepN = a === 'mvok' && t.dataset.w === '1' ? endLeft(x) : 0, offN = a === 'mvok' && !keepN && endLeft(x);
+      guarded(a === 'mvok' ? '📲 ' + v + ' «' + (x.name || '—') + '» (' + (aPh(x.mobile) || '') + ')\n\nکیا یہ اکاؤنٹ نئے موبائل پر منتقل کر دیں؟\n• یہی ID اور نام نئے موبائل پر' + (offN ? '، پیکج بند رہے گا' : keepN ? '، ' + leftT(keepN) + ' کے ساتھ' : '، سارے باقی دن بھی') + '\n• پرانا موبائل اس ID سے الگ ہو جائے گا' + (x.mv && x.mv.c ? '\n\n🔢 گاہک نے فون پر یہی نمبر بتایا؟ ' + x.mv.c : '\n\nپہلے گاہک کو فون کر کے تصدیق کر لیں۔') : '🗑️ ' + v + ' کی نئے موبائل والی درخواست رد کریں؟', async () => {
         const r = await call({ op: a === 'mvok' ? 'aiomove' : 'aiomovedel', aio: v, mvc: (x.mv && x.mv.c) || '' });
         if (!r || !r.ok) throw new Error((r && r.reason) || 'نہیں ہوا');
+        if (keepN) await call({ op: 'aioadd', aio: v, days: keepN > 0 ? keepN : 0, life: keepN === -1 });
         await loadAll(); if (SEL && SEL.who.aio === v) await loadDetail(v); RES = null; MSG = a === 'mvok' ? '✅ ' + v + ' نئے موبائل پر منتقل — گاہک کے نئے موبائل پر چند سیکنڈ میں خود کھل جائے گا' : '✅ درخواست رد'; OK = true;
       });
       return;
