@@ -5,7 +5,7 @@
     MD: { n: 'مدرسہ مینجمنٹ ایپ', ic: '🕌', d: 'حفظ، ناظرہ اور گردان کا روزانہ ریکارڈ، حاضری، رپورٹیں اور والدین کا آن لائن لنک — سب ایک ہی ایپ میں۔', f: 'آپ کا نام، مدرسے کا نام، موبائل نمبر، ضلع',
       l: function(c){ return '📲 ڈاؤن لوڈ (اینڈرائیڈ):\n' + REL + 'Hifz-progress/releases/download/madrasa-apk/Madrasa.apk'; } },
     MA: { n: 'میرا مکتبہ', ic: '📚', d: 'ڈیجیٹل لائبریری، ڈیجیٹل ڈائری اور مصروفیات — تینوں ایک ہی ایپ میں۔', f: 'آپ کا نام، موبائل نمبر، ضلع',
-      l: function(c){ return '📲 یہ لنک کھولیں اور سبز بٹن سے ایپ لگائیں:\nhttps://pbt-maktaba.pages.dev/get.html?ref=' + c; } },
+      l: function(c){ return '📲 ڈاؤن لوڈ (اینڈرائیڈ):\n' + REL + 'pbtcodelabs-pbt.github.io/releases/download/apk-maktaba/Maktaba.apk'; } },
     SM: { n: 'سبزی منڈی', ic: '🥬', d: 'منڈی کے چالان، بل، سٹاک اور کھاتے — سب ایک ہی ایپ میں۔', f: 'آپ کا نام، دکان کا نام، موبائل نمبر، ضلع',
       l: function(c){ return '📲 ڈاؤن لوڈ (اینڈرائیڈ):\n' + REL + 'SM/releases/download/sm-webview-apk/SabziMandi.apk\n\n🌐 ویب / کمپیوٹر:\nhttps://pbt-sabzi-mandi.pages.dev/?ref=' + c; } }
   };
