@@ -6,7 +6,7 @@ B = 'https://pbtcodelabs-pbt.github.io/'
 P = 'https://play.google.com/store/apps/details?id='
 MCS = ('My City Shines', P + 'com.pbtcodelabs.mycityshines', '#7e22ce')
 AIO = ('AIO POS', P + 'com.pbtcodelabs.aiopos', '#1e3a8a')
-MA = ('میرا مکتبہ', 'https://pbt-maktaba.pages.dev/get.html', '#7c2d12')
+MA = ('میرا مکتبہ', 'https://github.com/pbtcodelabs-pbt/pbtcodelabs-pbt.github.io/releases/download/apk-maktaba/Maktaba.apk', '#7c2d12')   # HD#566: سیدھی APK
 MD = ('مدرسہ مینجمنٹ', 'https://github.com/pbtcodelabs-pbt/Hifz-progress/releases/download/madrasa-apk/Madrasa.apk', '#047857')   # HD#564: ویب نہیں، سیدھی APK
 SM = ('سبزی منڈی', 'https://github.com/pbtcodelabs-pbt/SM/releases/download/sm-webview-apk/SabziMandi.apk', '#0a3270')
 HD = ('Help Desk', B + 'help/', '#b45309')
