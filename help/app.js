@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO&v=AIO318&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#566';
+const APP_VERSION = 'HD#567';
 /* HD#535 (مالک کا پکا حکم، 25 دسمبر 2026): بند ایپس — نظام میں کہیں نظر نہیں آتیں؛ بند ایپ کے اندر سے کھلا ہیلپ ڈیسک AIO POS بن کر چلتا ہے (offClean) */
 const OFF_APPS = ['AIO-POS-DIRECT', 'urdu-fonts-studio', 'DG'];
 const offClean = l => Store.isOwner() ? l.filter(x => !x || !OFF_APPS.includes(x.app)) : l.map(x => x && OFF_APPS.includes(x.app) ?Object.assign({}, x, { app: 'AIO' }) : x);
@@ -19,7 +19,8 @@ const PERMA = "PERMANENT RULES (owner's firm order — for EVERY app, EVERY time
 const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I do this work?', 'what should I do?' or for permission. Everything needed is already in this zip (files, screenshots, voice). Solve EVERY issue completely, bump the version everywhere (index.html + sw.js + app), and hand over the finished zip IMMEDIATELY. Ask only if an issue is truly impossible to understand, and even then finish all the others first.\nمالک کا پکا حکم: بار بار پوچھنا بند — «کام کروں یا نہیں؟» مت پوچھیں۔ زپ میں جو مسئلہ لکھا ہے اسے مکمل حل کریں، ہر جگہ ورژن بڑھائیں اور فوراً زپ دیں۔ ساری بات اردو میں۔\n\n" + PERMA;
 
 const UPDATE_NOTE_564 = '📲 مدرسہ کے ہر پیغام، دعوت اور ویڈیو کے ساتھ اب سیدھی ایپ (APK) کا لنک جاتا ہے، ویب کا نہیں۔';
-const UPDATE_NOTE = '📲 میرا مکتبہ کے ہر پیغام، دعوت اور ویڈیو کے ساتھ بھی اب سیدھی ایپ (APK) کا لنک جاتا ہے، ویب کا نہیں۔';
+const UPDATE_NOTE_566 = '📲 میرا مکتبہ کے ہر پیغام، دعوت اور ویڈیو کے ساتھ بھی اب سیدھی ایپ (APK) کا لنک جاتا ہے، ویب کا نہیں۔';
+const UPDATE_NOTE = '🎧 ہر ایپ کے کنارے والے ہیلپ آئیکن میں اب گولڈن ہیڈ فون کے اندر بڑا سفید «HELP»، «PBT» ختم۔';
 const UPDATE_NOTE_565 = '🛟 میرا مکتبہ میں بھی محفوظ نقل اور بحالی: گاہک کے کارڈ پر آخری نقل کا وقت اور اندراجات، درخواست فہرست کے اوپر اور ہوم کی پٹی میں، کال پر 4 ہندسے ملا کر ایک بٹن سے ID، باقی دن اور ریکارڈ واپس۔';
 const UPDATE_NOTE_563 = '💼 ہر واٹس ایپ میسج پر خود چنیں: واٹس ایپ بزنس یا عام واٹس ایپ (پہلے ہمیشہ عام والی کھلتی تھی)۔ 🎁 مدرسہ، مکتبہ اور سبزی منڈی تینوں میں ایک جیسا «زبردست تحفہ پیکج» کا پیغام۔ 🎉 دوست کا پہلا پیکج لگتے ہی مبارکباد خود سامنے: کس کے اکاؤنٹ میں 30 دن جڑے، ایک ٹچ میں اسے پوسٹر۔';
 const UPDATE_NOTE_562 = '🎁 مدرسہ: پیکج کی یاد دہانی کے پوسٹر اور میسج میں «زبردست تحفہ پیکج»: دوست کو دعوت دیں، اس کے پہلے پیکج پر 30 دن مفت۔ ساتھ «ابھی دعوت دیں» کا لنک، جو تیار دعوتی میسج کھولتا ہے۔';
