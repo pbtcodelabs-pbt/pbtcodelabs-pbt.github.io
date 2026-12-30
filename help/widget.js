@@ -182,17 +182,14 @@
   var XSV_SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/></g><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
   var XSV_APPS = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="9" height="9" rx="2.5" fill="#ef4444"/><rect x="13" y="2" width="9" height="9" rx="2.5" fill="#facc15"/><rect x="2" y="13" width="9" height="9" rx="2.5" fill="#22c55e"/><rect x="13" y="13" width="9" height="9" rx="2.5" fill="#3b82f6"/></svg>';
   CSS += '#pbtMoreBtn,.gsbHomeIcons .gsbBtn[onclick^="shareAppLink"],#topbarShareBtn,.hbcIconsRow .hbcChatBtn[onclick^="shareAppLink"],.page .share-me[data-appshare],.page #shareApp,#lock-screen .gg049 [data-k="sh"],#loginScreen .hdl570 .sh,#loginScreen .hdl333 .sh{display:none !important}'
-    + '.pbthd-edge .pbthd-xb{display:flex !important;align-items:center;justify-content:center;width:36px !important;height:36px !important;min-width:0 !important;min-height:0 !important;margin:0 !important;padding:0 !important;border-radius:50% !important;border:1px solid rgba(0,0,0,.16) !important;box-sizing:border-box;cursor:pointer;'
-    + 'background:#fff !important;color:#0f766e !important;box-shadow:0 1px 3px rgba(0,0,0,.22) !important;-webkit-tap-highlight-color:transparent}'
-    + '.pbthd-edge .pbthd-xb:active{transform:scale(.93)}.pbthd-edge .pbthd-xb svg{width:19px !important;height:19px !important;display:block;flex:none}'
-    + '.pbthd-edge .pbthd-xb.hp{background:#0c1a52 url(' + SOS_IMG + ') center/100% 100% no-repeat !important;border:0 !important;box-shadow:0 2px 5px rgba(0,0,0,.35) !important}'
-    /* HD#572 (ہیلپ ڈیسک #1038): شیشے جیسی پٹی + ابھرے ہوئے بٹن جو دبانے پر نیچے جاتے ہیں — کلاس d3، ابھی صرف My City Shines؛ in = ایپ کی دی ہوئی جگہ ([data-pbthd-slot]) کے اندر، پٹی اس کے دائیں */
-    + '.pbthd-edge.d3{right:4px;top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));gap:9px;padding:7px 5px 9px;border-radius:26px;border:1px solid rgba(255,255,255,.95);background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(203,213,225,.6));box-shadow:0 4px 14px rgba(15,40,70,.26),inset 0 1px 1px #fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}'
-    + '.pbthd-edge.d3.in{position:absolute;bottom:auto;left:calc(100% + 7px);right:auto;top:0;z-index:1}'
-    + '.pbthd-edge.d3 .pbthd-xb{border:0 !important;background:radial-gradient(circle at 34% 24%,#fff 0 32%,#edf2f7 66%,#d3dde8 100%) !important;box-shadow:0 3px 0 #9fb0c2,0 6px 8px rgba(15,40,70,.32),inset 0 1.5px 1px #fff,inset 0 -2px 3px rgba(15,40,70,.14) !important;transition:transform .09s ease-out,box-shadow .09s ease-out;touch-action:manipulation}'
-    + '.pbthd-edge.d3 .pbthd-xb.hp{background:#0c1a52 url(' + SOS_IMG + ') center/100% 100% no-repeat !important;box-shadow:0 3px 0 #8a5a12,0 6px 8px rgba(15,40,70,.38),inset 0 1.5px 1px rgba(255,255,255,.5) !important}'
-    + '.pbthd-edge.d3 .pbthd-xb:active{transform:translateY(3px) scale(.97);box-shadow:0 0 0 #9fb0c2,0 1px 3px rgba(15,40,70,.4),inset 0 2px 4px rgba(15,40,70,.3) !important}'
-    + '.pbthd-edge.d3 .pbthd-xb svg{width:20px !important;height:20px !important;filter:drop-shadow(0 1px .6px rgba(15,40,70,.35))}'
+    + '.pbthd-edge .pbthd-xb{display:flex !important;align-items:center;justify-content:center;width:36px !important;height:36px !important;min-width:0 !important;min-height:0 !important;margin:0 !important;padding:0 !important;border-radius:50% !important;box-sizing:border-box;cursor:pointer;'
+    + 'color:#0f766e !important;-webkit-tap-highlight-color:transparent}'
+    /* 📏 HD#576 (مالک کا پکا حکم، 30 دسمبر 2026): تینوں بٹن موبائل کے عین درمیان، دائیں کنارے کے ساتھ لگے، ہر چیز کے اوپر؛ پیچھے کوئی پٹی / رنگ نہیں؛ ان کے لیے کسی ایپ کا کوئی بٹن، آئیکن یا خانہ نہ سکڑے نہ ہٹے۔ بٹن ابھرے ہوئے، دبانے پر نیچے جاتے ہیں */
+    + '.pbthd-edge{position:fixed;right:2px;top:50%;transform:translateY(-50%);z-index:2147483647;display:flex;flex-direction:column;gap:9px;direction:ltr;pointer-events:none}.pbthd-edge .pbthd-xb{pointer-events:auto}'
+    + '.pbthd-edge .pbthd-xb{border:0 !important;background:radial-gradient(circle at 34% 24%,#fff 0 32%,#edf2f7 66%,#d3dde8 100%) !important;box-shadow:0 3px 0 #9fb0c2,0 6px 8px rgba(15,40,70,.32),inset 0 1.5px 1px #fff,inset 0 -2px 3px rgba(15,40,70,.14) !important;transition:transform .09s ease-out,box-shadow .09s ease-out;touch-action:manipulation}'
+    + '.pbthd-edge .pbthd-xb.hp{background:#0c1a52 url(' + SOS_IMG + ') center/100% 100% no-repeat !important;box-shadow:0 3px 0 #8a5a12,0 6px 8px rgba(15,40,70,.38),inset 0 1.5px 1px rgba(255,255,255,.5) !important}'
+    + '.pbthd-edge .pbthd-xb:active{transform:translateY(3px) scale(.97);box-shadow:0 0 0 #9fb0c2,0 1px 3px rgba(15,40,70,.4),inset 0 2px 4px rgba(15,40,70,.3) !important}'
+    + '.pbthd-edge .pbthd-xb svg{width:20px !important;height:20px !important;display:block;flex:none;filter:drop-shadow(0 1px .6px rgba(15,40,70,.35))}'
     + '.pbthd-sh{position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center;animation:pbthdF .2s;direction:ltr}'
     + '.pbthd-shb{width:100%;max-width:480px;max-height:86vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom,0px));box-sizing:border-box;font:14px/1.35 "Segoe UI",system-ui,Arial,sans-serif;color:#0f172a;animation:pbthdU .25s ease;text-align:left}'
     + '@media (min-width:700px){.pbthd-sh{align-items:center}.pbthd-shb{border-radius:20px}}'
@@ -208,7 +205,6 @@
     + '.pbthd-oa a.p{background:#16a34a}.pbthd-oas{flex:none;width:38px;height:38px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.pbthd-oas svg{width:20px;height:20px}'
     + '.pbthd-shr{display:flex;gap:8px;margin-top:10px}.pbthd-shr .pbthd-sha{flex:1;text-align:center;padding:12px 8px;font-size:14px}.pbthd-sha.w{background:#16a34a}'
     + '.pbthd-shu{margin-top:6px;padding:9px 10px;background:#f1f5f9;border-radius:10px;font:12.5px/1.3 monospace;word-break:break-all;color:#334155}'
-    + '.pbthd-edge{position:fixed;right:0;top:62%;z-index:2147483647;display:flex;flex-direction:column;gap:6px;padding:6px 4px 6px 6px;border-radius:16px 0 0 16px;background:rgba(255,255,255,.92);box-shadow:-2px 3px 12px rgba(0,0,0,.25);direction:ltr}'
     + '.pbthd-sw{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 0;padding:11px 12px;border:0;border-radius:16px;box-sizing:border-box;cursor:pointer;text-align:left;background:linear-gradient(135deg,#1e3a8a,#0f766e);color:#fff;box-shadow:0 -8px 14px rgba(255,255,255,.9),0 4px 12px rgba(15,23,42,.3)}'
     + '.pbthd-sw>i{font-style:normal;font-size:28px;flex:none}.pbthd-sw>span{flex:1;min-width:0}.pbthd-sw b{display:block;font:800 15px/1.3 "Segoe UI",Arial,sans-serif}.pbthd-sw small{display:block;font:500 12.5px/1.45 "Segoe UI",Arial,sans-serif;opacity:.95}'
     + '.pbthd-sw small.u{direction:rtl;text-align:right;font:400 16px/1.75 "Jameel Noori Nastaleeq","Noori","JNKasheeda","Noto Nastaliq Urdu",serif}.pbthd-sw em{flex:none;font:800 12.5px Arial,sans-serif;background:#facc15;color:#1f2937;border-radius:10px;padding:9px 10px}'
@@ -313,25 +309,23 @@
     if (S && S.getAttribute('data-noxtra') === '1') return;
     if (!document.body) return;
     if (!edge) {
-      css(); edge = document.createElement('div'); edge.className = 'pbthd-edge' + (CFG.app === 'MCS' ? ' d3' : ''); edge.setAttribute('data-noen', ''); edge.setAttribute('translate', 'no'); edge.style.display = 'none';
+      css(); edge = document.createElement('div'); edge.className = 'pbthd-edge'; edge.setAttribute('data-noen', ''); edge.setAttribute('translate', 'no'); edge.style.display = 'none';
       edge.innerHTML = (SH_OK ? '<button type="button" class="pbthd-xb sh" title="Share" aria-label="Share">' + XSV_SHARE + '</button>' : '')
         + (OA_OK ? '<button type="button" class="pbthd-xb oa" title="Other Apps" aria-label="Other Apps">' + XSV_APPS + '</button>' : '')
         + (HP_OK ? '<button type="button" class="pbthd-xb hp" title="' + SOS_TITLE + '" aria-label="' + SOS_TITLE + '"></button>' : '');
       if (SH_OK) edge.querySelector('.sh').onclick = shareTap; if (OA_OK) edge.querySelector('.oa').onclick = others; if (HP_OK) edge.querySelector('.hp').onclick = function () { window.openHelpDesk(); };
       document.body.appendChild(edge);
     }
-    var slot = null, au = false; try { au = onAuth(); slot = !au && document.querySelector('[data-pbthd-slot]'); } catch (e) {}   /* HD#572: ایپ نے ہوم میں پٹی کی جگہ دی ہو تو وہیں بیٹھے (صفحے کے ساتھ چلے، کسی بٹن پر نہ چڑھے)؛ لاگ اِن پر کنارے پر */
-    if (edge.parentNode !== (slot || document.body)) { edge.classList.toggle('in', !!slot); (slot || document.body).appendChild(edge); }
-    if (slot && !edge._kept) {   /* HD#574: پٹی کی نقل فون میں — اگلی بار ایپ اسے کھلتے ہی، نیٹ کے بغیر بھی دکھاتی ہے؛ یہاں اصل آتے ہی نقل ہٹ جاتی ہے */
-      edge._kept = 1; [].forEach.call(slot.querySelectorAll('.pbthd-kept'), function (x) { x.remove(); }); edge.style.display = '';
-      try { var kc = (CSS.match(/\.pbthd-edge[^{}]*\{[^{}]*\}/g) || []).filter(function (r) { return r.indexOf('display:none') < 0; }).join(''), kh = '<div class="pbthd-kept"><style>' + kc + '</style></div>' + edge.outerHTML.replace('class="pbthd-edge', 'class="pbthd-kept pbthd-edge'); if (localStorage.getItem('pbthd_strip') !== kh) localStorage.setItem('pbthd_strip', kh); } catch (e) {}
-    }
-    var need = !!slot; try { need = need || !document.querySelector('.pbthd-ov,.pbthd-sh') && !typing() && (onHome() || au); } catch (e) {}
-    try {   // لاگ اِن کا پرانا الگ «Share app» خانہ (AIO) — اب شیئر صرف پٹی میں؛ Hifz کے پن والے صفحے پر پٹی ہندسوں سے اوپر
+    edge.style.setProperty('top', '50%', 'important');
+    var need = false, au = false; try { au = onAuth(); need = !document.querySelector('.pbthd-ov,.pbthd-sh') && !typing() && (onHome() || au); } catch (e) {}
+    try {   // لاگ اِن کا پرانا الگ «Share app» خانہ (AIO) — اب شیئر صرف پٹی میں
       [].forEach.call(document.querySelectorAll('#loginTiles button'), function (b) { var i = b.querySelector('i'); if (i && i.textContent === '📤' && b.style.display !== 'none') b.style.display = 'none'; });
-      var pin = CFG.app === 'Hifz-progress' && Q('#jm52'), tp = pin && pin.getBoundingClientRect().height > 0 ? '14%' : ''; if (edge.style.top !== tp) edge.style.top = tp;
     } catch (e) {}
     var d = need ? '' : 'none'; if (edge.style.display !== d) edge.style.display = d;
+    if (need && !au && CFG.app === 'MCS' && !edge._kept) {   /* HD#574: بٹنوں کی نقل فون میں — اگلی بار My City Shines انہیں کھلتے ہی، نیٹ کے بغیر بھی دکھاتی ہے؛ اصل آتے ہی نقل ہٹ جاتی ہے */
+      edge._kept = 1; [].forEach.call(document.querySelectorAll('.pbthd-kept'), function (x) { x.remove(); });
+      try { var kc = (CSS.match(/\.pbthd-edge[^{}]*\{[^{}]*\}/g) || []).filter(function (r) { return r.indexOf('display:none') < 0; }).join(''), kh = '<div class="pbthd-kept"><style>' + kc + '</style></div>' + edge.outerHTML.replace('class="pbthd-edge', 'class="pbthd-kept pbthd-edge'); if (localStorage.getItem('pbthd_strip') !== kh) localStorage.setItem('pbthd_strip', kh); } catch (e) {}
+    }
   }
   try { document.addEventListener('click', edgeSoon, true); window.addEventListener('popstate', edgeSoon); } catch (e) {}
   try { window.addEventListener('scroll', edgeSoon, { passive: true }); window.addEventListener('resize', edgeSoon); window.addEventListener('hashchange', edgeSoon); setInterval(edgeChk, 1500); } catch (e) {}
