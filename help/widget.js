@@ -322,6 +322,10 @@
     }
     var slot = null, au = false; try { au = onAuth(); slot = !au && document.querySelector('[data-pbthd-slot]'); } catch (e) {}   /* HD#572: ایپ نے ہوم میں پٹی کی جگہ دی ہو تو وہیں بیٹھے (صفحے کے ساتھ چلے، کسی بٹن پر نہ چڑھے)؛ لاگ اِن پر کنارے پر */
     if (edge.parentNode !== (slot || document.body)) { edge.classList.toggle('in', !!slot); (slot || document.body).appendChild(edge); }
+    if (slot && !edge._kept) {   /* HD#574: پٹی کی نقل فون میں — اگلی بار ایپ اسے کھلتے ہی، نیٹ کے بغیر بھی دکھاتی ہے؛ یہاں اصل آتے ہی نقل ہٹ جاتی ہے */
+      edge._kept = 1; [].forEach.call(slot.querySelectorAll('.pbthd-kept'), function (x) { x.remove(); }); edge.style.display = '';
+      try { var kc = (CSS.match(/\.pbthd-edge[^{}]*\{[^{}]*\}/g) || []).filter(function (r) { return r.indexOf('display:none') < 0; }).join(''), kh = '<div class="pbthd-kept"><style>' + kc + '</style></div>' + edge.outerHTML.replace('class="pbthd-edge', 'class="pbthd-kept pbthd-edge'); if (localStorage.getItem('pbthd_strip') !== kh) localStorage.setItem('pbthd_strip', kh); } catch (e) {}
+    }
     var need = !!slot; try { need = need || !document.querySelector('.pbthd-ov,.pbthd-sh') && !typing() && (onHome() || au); } catch (e) {}
     try {   // لاگ اِن کا پرانا الگ «Share app» خانہ (AIO) — اب شیئر صرف پٹی میں؛ Hifz کے پن والے صفحے پر پٹی ہندسوں سے اوپر
       [].forEach.call(document.querySelectorAll('#loginTiles button'), function (b) { var i = b.querySelector('i'); if (i && i.textContent === '📤' && b.style.display !== 'none') b.style.display = 'none'; });
