@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO&v=AIO318&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#581';
+const APP_VERSION = 'HD#582';
 /* HD#535 (مالک کا پکا حکم، 25 دسمبر 2026): بند ایپس — نظام میں کہیں نظر نہیں آتیں؛ بند ایپ کے اندر سے کھلا ہیلپ ڈیسک AIO POS بن کر چلتا ہے (offClean) */
 const OFF_APPS = ['AIO-POS-DIRECT', 'urdu-fonts-studio', 'DG'];
 const offClean = l => Store.isOwner() ? l.filter(x => !x || !OFF_APPS.includes(x.app)) : l.map(x => x && OFF_APPS.includes(x.app) ?Object.assign({}, x, { app: 'AIO' }) : x);
@@ -20,7 +20,8 @@ const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I
 
 const UPDATE_NOTE_564 = '📲 مدرسہ کے ہر پیغام، دعوت اور ویڈیو کے ساتھ اب سیدھی ایپ (APK) کا لنک جاتا ہے، ویب کا نہیں۔';
 const UPDATE_NOTE_566 = '📲 میرا مکتبہ کے ہر پیغام، دعوت اور ویڈیو کے ساتھ بھی اب سیدھی ایپ (APK) کا لنک جاتا ہے، ویب کا نہیں۔';
-const UPDATE_NOTE = '💰 فروٹ منڈی: پیکج کے ہر بٹن پر قیمت لکھی ہے، رقم وصول کرتے وقت بھی قیمت، وصولی اور باقی ادھار سامنے، اور پیکج دو دفعہ تصدیق کے بعد لگتا ہے۔';
+const UPDATE_NOTE = '📏 فروٹ منڈی کا کارڈ اب چھوٹا ہے: پیکج کا خانہ «⚡ پیکج دیں» دبانے پر کھلتا ہے اور پیکج لگتے ہی خود بند ہو جاتا ہے۔ فالتو ID فہرست سے غائب۔';
+const UPDATE_NOTE_581 = '💰 فروٹ منڈی: پیکج کے ہر بٹن پر قیمت لکھی ہے، رقم وصول کرتے وقت بھی قیمت، وصولی اور باقی ادھار سامنے، اور پیکج دو دفعہ تصدیق کے بعد لگتا ہے۔';
 const UPDATE_NOTE_580 = '⚡ فروٹ منڈی: صدام صاحب کے کارڈ پر ایک ٹچ سے پیکج (1، 3، 6 مہینے یا 1 سال)۔ درخواست یا ID کی ضرورت نہیں، دکان کے ہر فون پر خود چالو۔';
 const UPDATE_NOTE_579 = '🛟 AIO POS کے گاہک کے کارڈ پر بھی محفوظ نقل کا وقت اور گنتی؛ نیا موبائل یا ریکارڈ واپسی کی درخواست یہیں 4 ہندسے ملا کر منظور ہو گی۔';
 const UPDATE_NOTE_575 = '🎁 سامان کی لسٹ (Shopping List) اب بالکل مفت: ٹرائل اور کوڈ ختم، «Other Apps» میں اس پر سبز «FREE» لکھا آتا ہے۔';
