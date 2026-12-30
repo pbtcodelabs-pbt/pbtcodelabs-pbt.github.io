@@ -155,24 +155,30 @@
   if (typeof window.openHelpDesk !== 'function') window.openHelpDesk = function (o) { open(o); };
   /* ===== HD#466 (مالک کے احکام 6️⃣ اور 7️⃣، 20 دسمبر 2026): ہر ایپ میں 🔗 شیئر (اینڈرائیڈ والا نشان) + 📱 «Other Apps» — جگہ / انداز HD#496 والا (نیچے) =====
      ہر ایپ میں یہی widget.js لگا ہے — اس لیے ہر ایپ کے ہوم / سائن اپ پر (جہاں Help Desk بٹن ہے) دونوں خود۔ عنوان صرف «Other Apps» (کمپنی کا نام نہیں)۔
-     لنک صرف Google Play (پلے اسٹور ایپس) یا ویب پتہ — APK اور قیمت کبھی نہیں (گوگل پالیسی)۔ فروٹ منڈی (گاہک کی ذاتی ایپ) اور ARCHIVE والی ایپس فہرست میں نہیں۔
+     لنک: پلے اسٹور ایپس کا Google Play، باقی سب کی سیدھی APK (HD#578، نیچے)؛ قیمت کبھی نہیں۔ فروٹ منڈی (گاہک کی ذاتی ایپ) اور ARCHIVE والی ایپس فہرست میں نہیں۔
      HD#496 سے ہر ایپ میں یہی ایک فہرست۔ ایپ چاہے تو data-share="url" سے اپنا شیئر لنک دے، data-noxtra="1" سے دونوں بٹن بند۔ */
-  var PLAYU = 'https://play.google.com/store/apps/details?id=', GH = 'https://pbtcodelabs-pbt.github.io/', IMG = GH + 'img/';
+  var PLAYU = 'https://play.google.com/store/apps/details?id=', GH = 'https://pbtcodelabs-pbt.github.io/', IMG = GH + 'img/', GHR = 'https://github.com/pbtcodelabs-pbt/';
   /* 🏷️ HD#573 (مالک کی منظوری، 30 دسمبر 2026): آئیکن پر لیبل — l: 'f' = FREE (پوری ایپ ہمیشہ مفت)، 'n' = FREE PLAN (مفت بھی، پوری سہولت پیکج پر)، 't' = FREE TRIAL (7 دن)۔
      «PAID» / «SUBSCRIBE» کبھی نہیں۔ مفت ایپ پر پیکج لگے تو l اسی دن بدلیں۔ پلے اسٹور والی ایپس (PLAY_APP) کے اندر صرف سبز FREE (گوگل پالیسی کی احتیاط)۔ */
-  var OA_LB = { f: 'FREE', n: 'FREE PLAN', t: 'FREE TRIAL' }, PLAY_APP = { AIO: 1, MCS: 1, 'hafiz-musab-app': 1, FFPOS: 1 }[CFG.app];
+  var OA_LB = { f: 'FREE', n: 'FREE PLAN', t: 'FREE TRIAL' }, PLAY_APP = { AIO: 1, MCS: 1, 'hafiz-musab-app': 1, FFPOS: 1, DG: 1 }[CFG.app];
   function oaLb(a) { return a.l && (a.l === 'f' || !PLAY_APP) ? '<i class="l' + a.l + '">' + OA_LB[a.l] + '</i>' : ''; }
+  /* 📲 HD#578 (مالک کا حکم، 30 دسمبر 2026): پلے اسٹور والی ایپ (p) = Google Play؛ باقی ہر ایپ (k) ٹچ کرتے ہی تازہ APK ڈاؤن لوڈ، ویب نہیں۔
+     ویب صرف جہاں APK چل نہیں سکتی (کمپیوٹر / آئی فون) اور پلے اسٹور والی ایپس (PLAY_APP) کے اندر (گوگل APK بانٹنے والی ایپ ہٹا دیتا ہے)۔ نئی ایپ: k لازمی، اور ہیلپ ڈیسک کے APKS میں بھی */
+  var OA_APK = /android/i.test(navigator.userAgent) && !PLAY_APP, OA_BT = { p: '▶ Google Play', k: '⬇️ Download', w: '🌐 Open' };
+  function oaGo(a) { return a.p ? 'p' : a.k && OA_APK ? 'k' : 'w'; }
+  function oaA(a, c, h) { var g = oaGo(a); return '<a class="' + c + ' ' + g + '" href="' + (g === 'k' ? a.k + '" data-apk' : a.u + '" target="_blank" rel="noopener"') + '>' + h + '</a>'; }
+  function shLink(a) { return a.k && !PLAY_APP ? a.k : a.u; }
   var OA = [
     { id: 'AIO', l: 'n', n: 'AIO POS', d: 'Billing & POS for every shop', i: 'aio.webp', u: PLAYU + 'com.pbtcodelabs.aiopos', p: 1 },
     { id: 'MCS', l: 'n', n: 'My City Shines', d: 'Your city — businesses, places & people', i: 'mcs.webp', u: PLAYU + 'com.pbtcodelabs.mycityshines', p: 1 },
     { id: 'hafiz-musab-app', l: 'f', n: 'Hifz Pro', d: 'Quran hifz — listen, repeat, revise', i: 'hifzpro.webp', u: PLAYU + 'io.github.pbtcodelabs_pbt.twa', p: 1 },
-    { id: 'SM', l: 't', n: 'Sabzi Mandi', d: 'Billing & khata for vegetable-market traders', i: 'sm.webp', u: 'https://pbt-sabzi-mandi.pages.dev/' },
-    { id: 'MA', l: 't', n: 'Maktaba', d: 'Library — books, issue & return', i: 'ma.webp', u: 'https://pbt-maktaba.pages.dev/' },
-    { id: 'Hifz-progress', l: 't', n: 'Madrasa', d: 'Students, hifz progress & attendance', i: 'hifz.webp', u: GH + 'Hifz-progress/' },
-    { id: 'DDL', l: 'f', n: 'Doodh Diary', d: 'Daily milk record & monthly bill', i: 'ddl.webp', u: GH + 'DDL/' },
-    { id: 'MS', l: 'f', n: 'Medicine Record', d: 'Medicines & reminders for the family', i: 'ms.svg', u: GH + 'MR/' },
-    { id: 'Stylish-listing-', l: 'f', n: 'Shopping List', d: 'Make & share your shopping list', i: 'list.webp', u: GH + 'Stylish-listing-/' },
-    { id: 'MT', l: 'f', n: 'Meter Tracker', d: 'Electricity & gas meter readings', i: 'mt.webp', u: GH + 'MT/' }
+    { id: 'SM', l: 't', n: 'Sabzi Mandi', d: 'Billing & khata for vegetable-market traders', i: 'sm.webp', u: 'https://pbt-sabzi-mandi.pages.dev/', k: GHR + 'SM/releases/download/sm-webview-apk/SabziMandi.apk' },
+    { id: 'MA', l: 't', n: 'Maktaba', d: 'Library — books, issue & return', i: 'ma.webp', u: 'https://pbt-maktaba.pages.dev/', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-maktaba/Maktaba.apk' },
+    { id: 'Hifz-progress', l: 't', n: 'Madrasa', d: 'Students, hifz progress & attendance', i: 'hifz.webp', u: GH + 'Hifz-progress/', k: GHR + 'Hifz-progress/releases/download/madrasa-apk/Madrasa.apk' },
+    { id: 'DDL', l: 'f', n: 'Doodh Diary', d: 'Daily milk record & monthly bill', i: 'ddl.webp', u: GH + 'DDL/', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-doodhdiary/DoodhDiary.apk' },
+    { id: 'MS', l: 'f', n: 'Medicine Record', d: 'Medicines & reminders for the family', i: 'ms.svg', u: GH + 'MR/', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-medicineshelf/MedicineShelf.apk' },
+    { id: 'Stylish-listing-', l: 'f', n: 'Shopping List', d: 'Make & share your shopping list', i: 'list.webp', u: GH + 'Stylish-listing-/', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-shoppinglist/ShoppingList.apk' },
+    { id: 'MT', l: 'f', n: 'Meter Tracker', d: 'Electricity & gas meter readings', i: 'mt.webp', u: GH + 'MT/', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-metertracker/MeterTracker.apk' }
   ];
   var SHARE_U = { FM: 'https://fm-saddam-mandi.web.app/' };
   /* 🎧 HD#559 (مالک کا حکم، 28 دسمبر 2026): ہیلپ کا ایک ہی بٹن، ہر ایپ میں ایک ہی جگہ — اسی کنارے کی پٹی میں تیسرا، شیئر اور Other Apps کے برابر سائز کا۔ ایپ کے ہوم / لاگ اِن پر الگ ہیلپ آئیکن دوبارہ نہ لگائیں۔
@@ -201,8 +207,9 @@
     + '.pbthd-oi i{position:absolute;max-width:none !important;width:max-content;left:50%;bottom:0;transform:translateX(-50%);font:800 8.5px/1 Arial,sans-serif;letter-spacing:.2px;padding:3px 5px;border-radius:99px;border:1.5px solid #fff;color:#fff;white-space:nowrap;direction:ltr;box-shadow:0 1px 3px rgba(0,0,0,.35)}'
     + '.pbthd-oi .lf{background:#16a34a;font-size:10px;padding:3px 9px}.pbthd-oi .ln{background:#2563eb}.pbthd-oi .lt{background:#facc15;color:#1f2937}'
     + '.pbthd-oa span{flex:1;min-width:0;display:flex;flex-direction:column}.pbthd-oa span b{font-size:15px}.pbthd-oa span small{font-size:12px;color:#475569}'
-    + '.pbthd-oa a,.pbthd-sha{flex:none;padding:9px 10px;border-radius:10px;background:#2563eb;color:#fff !important;font:800 12.5px Arial,sans-serif;text-decoration:none;white-space:nowrap;border:0;cursor:pointer}'
-    + '.pbthd-oa a.p{background:#16a34a}.pbthd-oas{flex:none;width:38px;height:38px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.pbthd-oas svg{width:20px;height:20px}'
+    + '.pbthd-oa .pbthd-ot{flex:1;min-width:0;display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}.pbthd-oa.dl{border-color:#16a34a;background:#f0fdf4}.pbthd-oa.dl small{color:#166534;font-weight:700}'
+    + '.pbthd-oa .pbthd-ob,.pbthd-sha{flex:none;padding:9px 10px;border-radius:10px;background:#2563eb;color:#fff !important;font:800 12.5px Arial,sans-serif;text-decoration:none;white-space:nowrap;border:0;cursor:pointer}'
+    + '.pbthd-oa .pbthd-ob.p{background:#16a34a}.pbthd-oa .pbthd-ob.k{background:#0f766e}.pbthd-oas{flex:none;width:38px;height:38px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.pbthd-oas svg{width:20px;height:20px}'
     + '.pbthd-shr{display:flex;gap:8px;margin-top:10px}.pbthd-shr .pbthd-sha{flex:1;text-align:center;padding:12px 8px;font-size:14px}.pbthd-sha.w{background:#16a34a}'
     + '.pbthd-shu{margin-top:6px;padding:9px 10px;background:#f1f5f9;border-radius:10px;font:12.5px/1.3 monospace;word-break:break-all;color:#334155}'
     + '.pbthd-sw{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 0;padding:11px 12px;border:0;border-radius:16px;box-sizing:border-box;cursor:pointer;text-align:left;background:linear-gradient(135deg,#1e3a8a,#0f766e);color:#fff;box-shadow:0 -8px 14px rgba(255,255,255,.9),0 4px 12px rgba(15,23,42,.3)}'
@@ -214,7 +221,7 @@
   function myEntry() { for (var i = 0; i < OA.length; i++) if (sameApp(OA[i])) return OA[i]; return null; }
   function shareUrl() {
     var a = S && S.getAttribute('data-share'); if (a) return a;
-    var m = myEntry(); if (m) return m.u;
+    var m = myEntry(); if (m) return shLink(m);
     if (SHARE_U[CFG.app]) return SHARE_U[CFG.app];
     try { return location.origin + location.pathname.replace(/index\.html$/i, ''); } catch (e) { return location.href; }
   }
@@ -228,14 +235,18 @@
     var L = OA.filter(function (a) { return !sameApp(a); });
     var o = sheet('<div class="pbthd-shh"><b>📱 Other Apps</b><button type="button" data-x aria-label="Close">✖</button></div>'
       + L.map(function (a) {
-        return '<div class="pbthd-oa"><div class="pbthd-oi"><img src="' + IMG + a.i + '" alt="" loading="lazy">' + oaLb(a) + '</div><span><b>' + esc(a.n) + '</b><small>' + esc(a.d) + '</small></span>'
-          + '<a class="' + (a.p ? 'p' : '') + '" href="' + a.u + '" target="_blank" rel="noopener">' + (a.p ? '▶ Google Play' : '🌐 Open') + '</a>'
-          + (SH_OK ? '<button type="button" class="pbthd-oas" data-oas="' + esc(a.u) + '" data-oan="' + esc(a.n) + '" title="Share" aria-label="Share">' + XSV_SHARE + '</button>' : '') + '</div>';
+        return '<div class="pbthd-oa">' + oaA(a, 'pbthd-ot', '<div class="pbthd-oi"><img src="' + IMG + a.i + '" alt="" loading="lazy">' + oaLb(a) + '</div><span><b>' + esc(a.n) + '</b><small>' + esc(a.d) + '</small></span>')
+          + oaA(a, 'pbthd-ob', OA_BT[oaGo(a)])
+          + (SH_OK ? '<button type="button" class="pbthd-oas" data-oas="' + esc(shLink(a)) + '" data-oan="' + esc(a.n) + '" title="Share" aria-label="Share">' + XSV_SHARE + '</button>' : '') + '</div>';
       }).join('')
       /* 💼 HD#496 (مالک کا حکم، #853): اپنی ضرورت کا سافٹ ویئر بنوانے کا اشتہار → ہیلپ ڈیسک کا الگ فارم (help/soft.js) → مالک کے «تجاویز» ← «💼 سافٹ ویئر»۔ قیمت کبھی نہیں (گوگل پالیسی) */
       + '<button type="button" class="pbthd-sw" data-sw><i>💼</i><span><b>Need your own software?</b>' + (EN_APPS[CFG.app] ? '<small>For your business — on PC or Android, made the way you want. Tell us what you need.</small>' : '<small class="u">اپنے کاروبار یا ضرورت کے لیے کمپیوٹر / موبائل کا سافٹ ویئر بنوائیں — تفصیل ہمیں بھیجیں</small>') + '</span><em>' + (EN_APPS[CFG.app] ? 'Tell us' : 'لکھیں ›') + '</em></button>');
+    if (o) [].forEach.call(o.querySelectorAll('[data-apk]'), function (l) { l.addEventListener('click', function () {
+      var w = l.closest('.pbthd-oa'); w.classList.add('dl');
+      var s = w.querySelector('small'), en = EN_APPS[CFG.app]; s.dir = en ? 'ltr' : 'rtl'; s.textContent = en ? 'Downloading… open the file and tap Install' : 'ڈاؤن لوڈ شروع، فائل کھول کر Install دبائیں';
+    }); });
     if (o) o.querySelector('[data-sw]').onclick = function (e) { e.stopPropagation(); o.remove(); open({ type: 'soft', text: '' }); };
-    /* 🔗 HD#479 (مالک کا حکم، ہیلپ ڈیسک #805): ہر دوسری ایپ کے ساتھ شیئر — اسی ایپ کا Google Play / ویب لنک کسی کو بھیجیں؛ فروٹ منڈی میں نہیں (HD#467، SH_OK) */
+    /* 🔗 HD#479 (مالک کا حکم، ہیلپ ڈیسک #805): ہر دوسری ایپ کے ساتھ شیئر — اسی ایپ کا Google Play / APK لنک (HD#578) کسی کو بھیجیں؛ فروٹ منڈی میں نہیں (HD#467، SH_OK) */
     if (o) [].forEach.call(o.querySelectorAll('[data-oas]'), function (bt) { bt.onclick = function (e) { e.preventDefault(); shareLink(bt.getAttribute('data-oas'), bt.getAttribute('data-oan')); }; });
   }
   function appName() { var m = myEntry(); if (m) return m.n; var t = String(document.title || '').split(/[|—–-]/)[0].trim(); return t || 'App'; }
