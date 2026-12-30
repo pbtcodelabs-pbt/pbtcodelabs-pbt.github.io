@@ -167,7 +167,7 @@
     { id: 'Hifz-progress', n: 'Madrasa', d: 'Students, hifz progress & attendance', i: 'hifz.webp', u: GH + 'Hifz-progress/' },
     { id: 'DDL', n: 'Doodh Diary', d: 'Daily milk record & monthly bill', i: 'ddl.webp', u: GH + 'DDL/' },
     { id: 'MS', n: 'Medicine Record', d: 'Medicines & reminders for the family', i: 'ms.svg', u: GH + 'MR/' },
-    { id: 'Stylish-listing-', n: 'Shopping List', d: 'Make & share your shopping list', i: 'list.webp', u: GH + 'Stylish-listing-/' },
+    { id: 'Stylish-listing-', n: 'Shopping List', d: 'Make & share your shopping list', i: 'list.webp', u: GH + 'Stylish-listing-/', f: 1 }   /* f: 1 = بالکل مفت ایپ → «FREE» کا نشان (HD#564) */,
     { id: 'MT', n: 'Meter Tracker', d: 'Electricity & gas meter readings', i: 'mt.webp', u: GH + 'MT/' }
   ];
   var SHARE_U = { FM: 'https://fm-saddam-mandi.web.app/' };
@@ -189,7 +189,7 @@
     + '.pbthd-shh button{border:0;background:#f1f5f9;border-radius:10px;width:36px;height:36px;font-size:15px;cursor:pointer;flex:none}'
     + '.pbthd-oa{display:flex;align-items:center;gap:10px;padding:9px;border:1.5px solid #e2e8f0;border-radius:14px;margin-top:8px}'
     + '.pbthd-oa img{width:44px;height:44px;border-radius:11px;flex:none;object-fit:cover;background:#f1f5f9}'
-    + '.pbthd-oa span{flex:1;min-width:0;display:flex;flex-direction:column}.pbthd-oa span b{font-size:15px}.pbthd-oa span small{font-size:12px;color:#475569}'
+    + '.pbthd-oa span{flex:1;min-width:0;display:flex;flex-direction:column}.pbthd-oa span b{font-size:15px}.pbthd-oa span small{font-size:12px;color:#475569}.pbthd-fr{display:inline-block;font:800 11px/1 Arial,sans-serif;letter-spacing:.4px;background:#16a34a;color:#fff;border-radius:7px;padding:4px 7px;margin-left:4px;vertical-align:2px}'
     + '.pbthd-oa a,.pbthd-sha{flex:none;padding:9px 10px;border-radius:10px;background:#2563eb;color:#fff !important;font:800 12.5px Arial,sans-serif;text-decoration:none;white-space:nowrap;border:0;cursor:pointer}'
     + '.pbthd-oa a.p{background:#16a34a}.pbthd-oas{flex:none;width:38px;height:38px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.pbthd-oas svg{width:20px;height:20px}'
     + '.pbthd-shr{display:flex;gap:8px;margin-top:10px}.pbthd-shr .pbthd-sha{flex:1;text-align:center;padding:12px 8px;font-size:14px}.pbthd-sha.w{background:#16a34a}'
@@ -218,9 +218,9 @@
     var L = OA.filter(function (a) { return !sameApp(a); });
     var o = sheet('<div class="pbthd-shh"><b>📱 Other Apps</b><button type="button" data-x aria-label="Close">✖</button></div>'
       + L.map(function (a) {
-        return '<div class="pbthd-oa"><img src="' + IMG + a.i + '" alt="" loading="lazy"><span><b>' + esc(a.n) + '</b><small>' + esc(a.d) + '</small></span>'
+        return '<div class="pbthd-oa"><img src="' + IMG + a.i + '" alt="" loading="lazy"><span><b>' + esc(a.n) + (a.f ? ' <em class="pbthd-fr">FREE</em>' : '') + '</b><small>' + esc(a.d) + '</small></span>'
           + '<a class="' + (a.p ? 'p' : '') + '" href="' + a.u + '" target="_blank" rel="noopener">' + (a.p ? '▶ Google Play' : '🌐 Open') + '</a>'
-          + (SH_OK ? '<button type="button" class="pbthd-oas" data-oas="' + esc(a.u) + '" data-oan="' + esc(a.n) + '" title="Share" aria-label="Share">' + XSV_SHARE + '</button>' : '') + '</div>';
+          + (SH_OK ? '<button type="button" class="pbthd-oas" data-oas="' + esc(a.u) + '" data-oan="' + esc(shName(a)) + '" title="Share" aria-label="Share">' + XSV_SHARE + '</button>' : '') + '</div>';
       }).join('')
       /* 💼 HD#496 (مالک کا حکم، #853): اپنی ضرورت کا سافٹ ویئر بنوانے کا اشتہار → ہیلپ ڈیسک کا الگ فارم (help/soft.js) → مالک کے «تجاویز» ← «💼 سافٹ ویئر»۔ قیمت کبھی نہیں (گوگل پالیسی) */
       + '<button type="button" class="pbthd-sw" data-sw><i>💼</i><span><b>Need your own software?</b>' + (EN_APPS[CFG.app] ? '<small>For your business — on PC or Android, made the way you want. Tell us what you need.</small>' : '<small class="u">اپنے کاروبار یا ضرورت کے لیے کمپیوٹر / موبائل کا سافٹ ویئر بنوائیں — تفصیل ہمیں بھیجیں</small>') + '</span><em>' + (EN_APPS[CFG.app] ? 'Tell us' : 'لکھیں ›') + '</em></button>');
@@ -228,7 +228,8 @@
     /* 🔗 HD#479 (مالک کا حکم، ہیلپ ڈیسک #805): ہر دوسری ایپ کے ساتھ شیئر — اسی ایپ کا Google Play / ویب لنک کسی کو بھیجیں؛ فروٹ منڈی میں نہیں (HD#467، SH_OK) */
     if (o) [].forEach.call(o.querySelectorAll('[data-oas]'), function (bt) { bt.onclick = function (e) { e.preventDefault(); shareLink(bt.getAttribute('data-oas'), bt.getAttribute('data-oan')); }; });
   }
-  function appName() { var m = myEntry(); if (m) return m.n; var t = String(document.title || '').split(/[|—–-]/)[0].trim(); return t || 'App'; }
+  function shName(a) { return a.n + (a.f ? ' (100% Free)' : ''); }
+  function appName() { var m = myEntry(); if (m) return shName(m); var t = String(document.title || '').split(/[|—–-]/)[0].trim(); return t || 'App'; }
   function share() { shareLink(shareUrl(), appName()); }
   function shareLink(u, n) {
     var txt = n + ' — ' + u;

@@ -22,7 +22,7 @@
       f: [['🥛', 'روز کا اندراج', 'Daily entry'], ['🧮', 'مہینے کا حساب', 'Monthly total'], ['💰', 'ادائیگی اور بقایا', 'Payments & dues'], ['☁️', 'ڈرائیو بیک اپ', 'Drive backup']] },
     { id: 'MS', n: 'Medicine Record', c: ['#881337', '#e11d48', '#fecdd3'], t: ['گھر بھر کی دوائیں، ایک جگہ', 'Family medicines in one place'],
       f: [['💊', 'دوا، تصویر کے ساتھ', 'Medicine photos'], ['📋', 'ڈاکٹر کے نسخے', 'Prescriptions'], ['👤', 'مریض کا ریکارڈ', 'Patient record'], ['🔍', 'نام سے تلاش', 'Search by name']] },
-    { id: 'Stylish-listing-', n: 'Shopping List', c: ['#7c2d12', '#d9480f', '#fed7aa'], t: ['سامان کی خوبصورت لسٹ، فوراً', 'Beautiful lists in seconds'],
+    { id: 'Stylish-listing-', n: 'Shopping List', free: 1, c: ['#7c2d12', '#d9480f', '#fed7aa'], t: ['سامان کی خوبصورت لسٹ، فوراً', 'Beautiful lists in seconds'],
       f: [['🛒', 'سامان کی لسٹ', 'Shopping list'], ['💰', 'پرائس لسٹ', 'Price list'], ['🎨', 'رنگین پوسٹر', 'Colourful poster'], ['📲', 'واٹس ایپ شیئر', 'WhatsApp share']] },
     { id: 'MT', n: 'Meter Tracker', c: ['#18181b', '#52525b', '#facc15'], t: ['میٹر کی ریڈنگ، ہر وقت نظر میں', 'All your readings in view'],
       f: [['⚡', 'کئی میٹر اکٹھے', 'Many meters'], ['📊', 'مکمل رپورٹ', 'Full report'], ['🔔', 'الرٹ', 'Alerts'], ['💾', 'خودکار بیک اپ', 'Auto backup']] }
@@ -65,6 +65,7 @@
 .hdcH>div{flex:1;min-width:0}
 .hdcN{display:flex;align-items:center;gap:8px;direction:ltr;justify-content:flex-end}
 .hdcN b{font:800 21px/1.25 system-ui,'Segoe UI',Roboto,Arial,sans-serif;letter-spacing:.2px;white-space:nowrap}
+.hdcFr{flex:none;order:0;font:15px/1.7 Noori,'Jameel Noori Nastaleeq',serif;background:#facc15;color:#1f2937;border-radius:9px;padding:0 9px;white-space:nowrap}.hdcC.en .hdcFr{font:800 12px/1 system-ui,Arial,sans-serif;padding:5px 8px}
 .hdcT{font:17px/1.85 NooriK,Noori,'Jameel Noori Nastaleeq',serif;color:var(--k)}
 .hdcF{display:grid;grid-template-columns:1fr 1fr;gap:7px;position:relative;z-index:1}
 .hdcF span{display:flex;align-items:center;gap:7px;min-width:0;padding:1px 9px;border-radius:11px;background:rgba(255,255,255,.14);font:15.5px/2 Noori,'Jameel Noori Nastaleeq',serif;white-space:nowrap}
@@ -91,7 +92,7 @@
   }
   function card(c, on, e) {
     var a = appOf(c.id), k = act(c.id);
-    return `<a class="hdcC${e ? ' en' : ''}${on}" href="${esc(k.u)}" target="_blank" rel="noopener" data-hdk="${k.k}" style="--a:${c.c[0]};--b:${c.c[1]};--k:${c.c[2]}"><i class="hdcG"></i><div class="hdcH"><img src="${esc(a.img || '')}" alt=""><div><div class="hdcN"><b>${esc(c.n)}</b></div><div class="hdcT">${esc(c.t[e ? 1 : 0])}</div></div></div>
+    return `<a class="hdcC${e ? ' en' : ''}${on}" href="${esc(k.u)}" target="_blank" rel="noopener" data-hdk="${k.k}" style="--a:${c.c[0]};--b:${c.c[1]};--k:${c.c[2]}"><i class="hdcG"></i><div class="hdcH"><img src="${esc(a.img || '')}" alt=""><div><div class="hdcN"><b>${esc(c.n)}</b>${c.free ? `<i class="hdcFr">${e ? 'FREE' : 'بالکل مفت'}</i>` : ''}</div><div class="hdcT">${esc(c.t[e ? 1 : 0])}</div></div></div>
       <div class="hdcF">${c.f.map(function (x) { return `<span><u>${x[0]}</u>${esc(x[e ? 2 : 1])}</span>`; }).join('')}</div><div class="hdcA">${CTA[k.k][e ? 1 : 0]}</div></a>`;
   }
   /* 📲 HD#521 (مالک کا حکم): کارڈ دبائیں تو ایپ — پلے اسٹور والی: Google Play؛ باقی: اینڈرائیڈ پر سیدھی APK؛ کمپیوٹر / آئی فون / بغیر APK: ویب۔
