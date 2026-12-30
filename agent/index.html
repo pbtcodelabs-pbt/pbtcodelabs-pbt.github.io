@@ -55,7 +55,7 @@ button.sec{background:var(--line);color:var(--ink)}button.red{background:#fee2e2
 <link rel="stylesheet" href="ui2.css?v=AGP050">
 </head>
 <body>
-<header style="position:relative"><button onclick="openHelpDesk()" title="HELP — مسائل و تجاویز" style="position:absolute;left:12px;top:12px;background:none;padding:0;border:0"><span class="pbthd-sos" style="display:inline-flex;align-items:center;gap:4px;background:linear-gradient(#fde047,#facc15);color:#111;border-radius:999px;padding:2px 9px;font:800 12px/1.35 Arial,sans-serif;box-shadow:0 2px 0 #ca8a04;white-space:nowrap;vertical-align:middle;direction:ltr"><b style="background:#111;color:#facc15;border-radius:50%;width:15px;height:15px;display:inline-flex;align-items:center;justify-content:center;font-size:11px">?</b>HELP</span></button><h1 id="hdT">🤝 MCS Agent</h1><small id="hdS">ایجنٹ · ایڈمن · سپر ایڈمن — PBT Code Labs</small></header>
+<header style="position:relative"><h1 id="hdT">🤝 MCS Agent</h1><small id="hdS">ایجنٹ · ایڈمن · سپر ایڈمن — PBT Code Labs</small></header>
 <main id="app"></main>
 <div class="foot"><a href="guide.html" style="color:var(--pri);font-weight:800">📄 How to Become an MCS Agent (Print / PDF)</a><br><a href="#" onclick="roleSwitch();return false" style="color:var(--pri);font-weight:800">🔄 Switch Login (Agent / Super Admin / Admin)</a><br>PBT Code Labs · <span class="num" id="agpVer">AGP1711TU042</span></div>
 <script>
@@ -78,7 +78,7 @@ function toast(t){ let el = document.getElementById('tst'); if(!el){ el = docume
 const D = t => t ? new Date(t).toLocaleDateString('en-GB') : '—';
 const ls = { get(k, d){ try{ const v = localStorage.getItem('agp_' + k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem('agp_' + k, JSON.stringify(v)); }catch(e){} }, del(k){ try{ localStorage.removeItem('agp_' + k); }catch(e){} } };
 /* AGP0911MO013 (مالک کا حکم، ہیلپ ڈیسک #174): ایک ہی «PBT Portal» ایپ (APK) — پہلے صفحے پر تین لاگ اِن؛ پچھلا چنا ہوا کردار یاد (agp_role) */
-const AGP_VER = 'AGP#052';   /* AGP2711FR048 (مالک کا حکم): PalmEarn اس پورٹل سے ہٹا دی — وہ اب الگ ایپ ہے (palmearn/، ورژن PE…)؛ پورٹل پہلے جیسا صرف MCS ایجنٹ / ایڈمن */
+const AGP_VER = 'AGP#053';   /* AGP2711FR048 (مالک کا حکم): PalmEarn اس پورٹل سے ہٹا دی — وہ اب الگ ایپ ہے (palmearn/، ورژن PE…)؛ پورٹل پہلے جیسا صرف MCS ایجنٹ / ایڈمن */
 const ROLE = location.hash.startsWith('#admin') ? 'admin' : location.hash.startsWith('#codev') ? 'codev' : location.hash.startsWith('#agent') ? 'agent' : (ls.get('role', '') || '');
 const ADMIN = ROLE === 'admin', CODEV = ROLE === 'codev';
 function roleGo(r){ ls.set('role', r); location.hash = '#' + r; location.reload(); }
@@ -146,13 +146,10 @@ async function cdDoLogin(){ const phone = $('#cp').value.trim(), pin = $('#cpin'
   try{ const r = await post('/cdfin', {phone, pin, mon: monNow()}); if(!r || !r.ok){ CDV = null; return cdLogin('❌ نمبر یا PIN غلط'); } ls.set('cd', {phone, pin}); CDV.name = r.name; admFin(); }catch(e){ CDV = null; cdLogin('📶 انٹرنیٹ نہیں'); } }
 function cdLogout(){ CDV = null; ls.set('cd', {phone: (ls.get('cd')||{}).phone}); cdLogin(); }
 /* AGP0511TH006 (مالک کا حکم): مسئلہ / مشورہ سیدھا PBT Help Desk میں (وہاں مالک منظور کرے تو کام شروع) — چیٹ صرف ایڈمن 1 سے بات کے لیے */
-function hdLink(prefix, name, phone){ const q = new URLSearchParams({app:'MCS', text: prefix + '\n', name: name || '', phone: phone || '', type: 'idea'}); return 'https://pbtcodelabs-pbt.github.io/help/?' + q.toString() + '#/new/MCS'; }
-function hdBox(prefix, name, phone){ return `<div class="card" style="border:2px dashed var(--gold);background:#fffbeb"><h2>🛠️ ایپ میں مسئلہ یا نیا مشورہ؟</h2><div style="font-size:14px;color:var(--mut)">ایپ کی کوئی خرابی یا بہتری کا مشورہ یہاں سے بھیجیں — سیدھا سپر ایڈمن کی منظوری کی فہرست میں جائے گا اور منظوری کے بعد کام شروع ہوگا۔ (عام بات چیت اور رسید نیچے چیٹ میں)</div><div class="btns"><a href="${E(hdLink(prefix, name, phone))}" target="_blank" rel="noopener"><button>🛠️ مسئلہ / مشورہ — HELP میں بھیجیں</button></a></div></div>`; }
 let THR = '';   /* ایڈمن: کھلا ہوا چیٹ دھاگہ (ایجنٹ کوڈ یا CD-<نمبر>) */
 async function cdChatView(x){
   const r = await post('/cdchat', Object.assign({phone: CDV.phone, pin: CDV.pin}, x || {})); if(!r || !r.ok) return cdLogin('دوبارہ لاگ اِن کریں');
   app.innerHTML = `<div class="card"><div class="btns" style="margin:0"><span style="align-self:center;font-weight:800">👥 ${E(r.name)}</span><button class="sec" onclick="admFin()">💰 حساب</button><button class="sec" onclick="cdLogout()">🚪 باہر</button></div></div>
-    ${hdBox('👥 ایڈمن (' + r.name + ', ' + CDV.phone + '):', r.name, CDV.phone)}
     <div class="card"><h2>💬 سپر ایڈمن سے بات کریں</h2><div style="font-size:13px;color:var(--mut)">یہ چیٹ صرف آپ اور سپر ایڈمن کے درمیان ہے — لکھیں، اسکرین شاٹ لگائیں یا آواز بھیجیں۔</div>${chatHtml(r.msgs, 'agent')}</div>`;
   scrollChat();
 }
@@ -186,7 +183,6 @@ function agRender(){
       <div class="att"><label>🖼️ اسکرین شاٹ<input type="file" accept="image/*" onchange="pickProof(this)"></label></div><div class="prev" id="pfPrev"></div>
       <div class="err" id="pfErr"></div><div class="btns"><button onclick="sendProof()">📨 ثبوت بھیجیں</button></div>
       <h2 style="margin-top:10px">میرے بھیجے ثبوت</h2>${proofsHtml(s)}</div>
-    ${hdBox('🤝 ایجنٹ (' + s.agent.name + ', ' + s.agent.code + '):', s.agent.name, '0' + String(s.agent.phone).slice(2))}
     <div class="card"><h2>💬 ایڈمن 1 سے بات کریں</h2><div style="font-size:13px;color:var(--mut)">یہ چیٹ صرف آپ اور ایڈمن 1 کے درمیان ہے — رہنمائی، ادائیگی کی رسید (تصویر)، آواز۔</div>${chatHtml(s.msgs, 'agent')}</div>`;
   scrollChat();
 }
@@ -408,7 +404,7 @@ function openHelpDesk(){
   location.href = 'https://pbtcodelabs-pbt.github.io/help/?' + new URLSearchParams({app: 'PBT-Portal', v: AGP_VER, phone: o.phone, name: o.name, text: o.text}) + '#/new/PBT-Portal';
 }
 </script>
-<script src="ui2.js?v=AGP052"></script>
-<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="PBT-Portal" data-ver="AGP#052" defer></script>
+<script src="ui2.js?v=AGP053"></script>
+<script src="https://pbtcodelabs-pbt.github.io/help/widget.js" data-app="PBT-Portal" data-ver="AGP#053" defer></script>
 </body>
 </html>

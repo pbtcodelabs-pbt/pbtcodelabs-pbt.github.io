@@ -181,7 +181,7 @@
   var OA_OK = true, SH_OK = CFG.app !== 'FM';   /* HD#467 (مالک کا حکم، 20 دسمبر 2026): فروٹ منڈی (گاہک کی ذاتی ایپ) کسی کو شیئر نہیں کرنی — وہاں شیئر بٹن نہیں، صرف «Other Apps» (فروٹ منڈی خود کسی فہرست میں نہیں، NOPROMO) */
   var XSV_SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/></g><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
   var XSV_APPS = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="9" height="9" rx="2.5" fill="#ef4444"/><rect x="13" y="2" width="9" height="9" rx="2.5" fill="#facc15"/><rect x="2" y="13" width="9" height="9" rx="2.5" fill="#22c55e"/><rect x="13" y="13" width="9" height="9" rx="2.5" fill="#3b82f6"/></svg>';
-  CSS += '#pbtMoreBtn,.gsbHomeIcons .gsbBtn[onclick^="shareAppLink"],#topbarShareBtn,.hbcIconsRow .hbcChatBtn[onclick^="shareAppLink"],.page .share-me[data-appshare],.page #shareApp,#lock-screen .gg049 [data-k="sh"],#loginScreen .hdl570 .sh,#loginScreen .hdl333 .sh{display:none !important}'
+  CSS += '#pbtMoreBtn,.gsbHomeIcons .gsbBtn[onclick^="shareAppLink"],#topbarShareBtn,.hbcIconsRow .hbcChatBtn[onclick^="shareAppLink"],#lock-screen .gg049 [data-k="sh"],#loginScreen .hdl570 .sh,#loginScreen .hdl333 .sh{display:none !important}'
     + '.pbthd-edge .pbthd-xb{display:flex !important;align-items:center;justify-content:center;width:36px !important;height:36px !important;min-width:0 !important;min-height:0 !important;margin:0 !important;padding:0 !important;border-radius:50% !important;box-sizing:border-box;cursor:pointer;'
     + 'color:#0f766e !important;-webkit-tap-highlight-color:transparent}'
     /* 📏 HD#576 (مالک کا پکا حکم، 30 دسمبر 2026): تینوں بٹن موبائل کے عین درمیان، دائیں کنارے کے ساتھ لگے، ہر چیز کے اوپر؛ پیچھے کوئی پٹی / رنگ نہیں؛ ان کے لیے کسی ایپ کا کوئی بٹن، آئیکن یا خانہ نہ سکڑے نہ ہٹے۔ بٹن ابھرے ہوئے، دبانے پر نیچے جاتے ہیں */
@@ -263,20 +263,20 @@
     'Hifz-progress': '#jmaDash .x62,#homeScreen', 'hafiz-musab-app': '#welcomeOverlay', DG: '#app', 'Stylish-listing-': '#tab-list', MA: function () { return document.querySelector('main.page .doors'); },
     'PBT-Portal': function () { return !document.querySelector('.v2wrap:not(.v2login)') || document.querySelector('.v2nav button:first-child.on'); } };   // لاگ اِن کے صفحے یا پہلا ٹیب (Home)
   /* ایپ کا اپنا مکمل شیئر (پوسٹر + پیغام + صحیح لنک) ہو تو پٹی کا بٹن وہی کھولے */
-  var NATIVE = { AIO: 'shareAppLink', 'AIO-POS-DIRECT': 'shareAppLink', SM: 'shareAppLink', MCS: 'openPromoText' };
+  var NATIVE = { AIO: 'shareAppLink', 'AIO-POS-DIRECT': 'shareAppLink', SM: 'shareAppLink', MCS: 'openPromoText', MA: 'MA_APPSHARE', 'Hifz-progress': 'jmaShareApp', 'hafiz-musab-app': 'hfzSharePoster' };
   /* ===== HD#497 (مالک کا پکا حکم، 22 دسمبر 2026، #854): یہی پٹی لاگ اِن اور سائن اپ کے صفحے پر بھی — ہوم، لاگ اِن، سائن اپ کے سوا کہیں نہیں۔
+     HD#577 (مالک کا پکا حکم، 30 دسمبر 2026): ایپ شیئر اور HELP کا بٹن پوری ایپ میں صرف یہی — سیٹنگ، مائی اکاؤنٹ، مینیو کہیں نہیں؛ اسی لیے پیکج بند والے صفحے پر بھی یہی بٹن (گاہک وہاں مدد لے سکے)۔
      AUTH = ایپ کا id → لاگ اِن / سائن اپ کا عنصر (یا فنکشن جو عنصر دے؛ ایپ کے اندر سے کھلا «میری معلومات» والا وہی ڈبہ شمار نہیں) */
   var Q = function (q) { return document.querySelector(q); };
   function aioAuth() { return window._aioIdCanClose === false ? '#loginScreen,#aioIdModal' : '#loginScreen'; }
-  var AUTH = { AIO: aioAuth, MA: '#maAccOv', 'AIO-POS-DIRECT': aioAuth, SM: '#loginScreen,#smRegOverlay,#ownerGate', FM: '#loginScreen,#ownerGate', DG: '#lock-screen',
+  var AUTH = { AIO: aioAuth, MA: '#maAccOv,#licOv', 'AIO-POS-DIRECT': aioAuth, SM: '#loginScreen,#smRegOverlay,#ownerGate,#subscriptionGateScreen', FM: '#loginScreen,#ownerGate,#subscriptionGateScreen', DG: '#lock-screen',
     MCS: function () { var m = null; try { m = window.uaMe && window.uaMe(); } catch (e) {} return m || window.__uaInvMode ? '' : '#uaOv'; },
-    'Hifz-progress': function () { var h = Q('#md28su h3'); return '#jm52,#jmaLogin' + (h && h.textContent.indexOf('✏') < 0 ? ',#md28su' : ''); } };
+    'Hifz-progress': function () { var h = Q('#md28su h3'); return '#jm52,#jmaLogin,#lockScreen' + (h && h.textContent.indexOf('✏') < 0 ? ',#md28su' : ''); } };
   function onAuth() { var a = AUTH[CFG.app]; if (typeof a === 'function') a = a(); return !!a && onTop(a); }
   function shareTap() {
     if (onAuth()) { share(); return; }   // لاگ اِن سے پہلے ایپ کا اپنا پوسٹر (دکان کا نام) نہیں — صرف لنک
     var f = NATIVE[CFG.app] && window[NATIVE[CFG.app]];
     if (typeof f === 'function') { try { f(); return; } catch (e) {} }
-    var b = CFG.app === 'MA' && document.getElementById('shareApp'); if (b) { b.click(); return; }
     share();
   }
   function onHome() {

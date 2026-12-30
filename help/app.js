@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO&v=AIO318&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#576';
+const APP_VERSION = 'HD#577';
 /* HD#535 (مالک کا پکا حکم، 25 دسمبر 2026): بند ایپس — نظام میں کہیں نظر نہیں آتیں؛ بند ایپ کے اندر سے کھلا ہیلپ ڈیسک AIO POS بن کر چلتا ہے (offClean) */
 const OFF_APPS = ['AIO-POS-DIRECT', 'urdu-fonts-studio', 'DG'];
 const offClean = l => Store.isOwner() ? l.filter(x => !x || !OFF_APPS.includes(x.app)) : l.map(x => x && OFF_APPS.includes(x.app) ?Object.assign({}, x, { app: 'AIO' }) : x);
@@ -20,7 +20,7 @@ const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I
 
 const UPDATE_NOTE_564 = '📲 مدرسہ کے ہر پیغام، دعوت اور ویڈیو کے ساتھ اب سیدھی ایپ (APK) کا لنک جاتا ہے، ویب کا نہیں۔';
 const UPDATE_NOTE_566 = '📲 میرا مکتبہ کے ہر پیغام، دعوت اور ویڈیو کے ساتھ بھی اب سیدھی ایپ (APK) کا لنک جاتا ہے، ویب کا نہیں۔';
-const UPDATE_NOTE = '📏 شیئر، Other Apps اور HELP کے بٹن اب ہر ایپ میں ایک ہی جگہ: دائیں کنارے پر عین درمیان، بغیر بیک گراؤنڈ۔';
+const UPDATE_NOTE = '🧹 ایپ شیئر اور HELP کے بٹن اب ہر ایپ میں صرف دائیں کنارے پر؛ سیٹنگ، مینیو اور باقی ہر جگہ سے ختم۔ پیکج بند والے صفحے پر بھی کنارے کے بٹن آتے ہیں۔';
 const UPDATE_NOTE_575 = '🎁 سامان کی لسٹ (Shopping List) اب بالکل مفت: ٹرائل اور کوڈ ختم، «Other Apps» میں اس پر سبز «FREE» لکھا آتا ہے۔';
 const UPDATE_NOTE_574 = '🏷️ «Other Apps» میں ہر ایپ کے آئیکن پر چھوٹا لیبل: FREE، FREE PLAN یا FREE TRIAL۔';
 const UPDATE_NOTE_572 = '🎧 My City Shines میں بھی اب وہی پٹی: شیئر، Other Apps اور HELP۔ کارٹون ختم، بٹن ابھرے ہوئے اور کسی دوسرے بٹن پر نہیں چڑھتے۔';
