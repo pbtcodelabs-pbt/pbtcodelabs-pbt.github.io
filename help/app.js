@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO&v=AIO318&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#570';
+const APP_VERSION = 'HD#571';
 /* HD#535 (مالک کا پکا حکم، 25 دسمبر 2026): بند ایپس — نظام میں کہیں نظر نہیں آتیں؛ بند ایپ کے اندر سے کھلا ہیلپ ڈیسک AIO POS بن کر چلتا ہے (offClean) */
 const OFF_APPS = ['AIO-POS-DIRECT', 'urdu-fonts-studio', 'DG'];
 const offClean = l => Store.isOwner() ? l.filter(x => !x || !OFF_APPS.includes(x.app)) : l.map(x => x && OFF_APPS.includes(x.app) ?Object.assign({}, x, { app: 'AIO' }) : x);
@@ -20,7 +20,8 @@ const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I
 
 const UPDATE_NOTE_564 = '📲 مدرسہ کے ہر پیغام، دعوت اور ویڈیو کے ساتھ اب سیدھی ایپ (APK) کا لنک جاتا ہے، ویب کا نہیں۔';
 const UPDATE_NOTE_566 = '📲 میرا مکتبہ کے ہر پیغام، دعوت اور ویڈیو کے ساتھ بھی اب سیدھی ایپ (APK) کا لنک جاتا ہے، ویب کا نہیں۔';
-const UPDATE_NOTE = '🏪 My City Shines: اب کاروبار بنانے سے پہلے بھی ایک سال ایکٹیو ہو جاتا ہے، فارم گاہک کی ایپ میں خود کھلتا ہے۔ ساتھ نیا بٹن «➕ ایک اور کاروبار (ایک سال)»۔';
+const UPDATE_NOTE = '🎧 گاہک کو جانے والے ہر میسج، پوسٹر اور یاد دہانی میں «Help Desk» کی جگہ اب صرف «HELP»۔';
+const UPDATE_NOTE_570 = '🏪 My City Shines: اب کاروبار بنانے سے پہلے بھی ایک سال ایکٹیو ہو جاتا ہے، فارم گاہک کی ایپ میں خود کھلتا ہے۔ ساتھ نیا بٹن «➕ ایک اور کاروبار (ایک سال)»۔';
 const UPDATE_NOTE_569 = '📦 مدرسہ: جس فون میں پیکج چل رہا ہو مگر یہاں درج نہ ہو وہ خود سامنے آتا ہے («درج کریں» / «بند کریں»)۔ «ختم کریں» دبانے پر فون بند، مگر باقی دن اور ریکارڈ محفوظ؛ وہی بندہ دوبارہ مانگے تو فیصلہ آپ کا۔';
 const UPDATE_NOTE_568 = '🎧 ہیلپ ڈیسک کا اپنا آئیکن بھی اب وہی گول بٹن جیسا: گولڈن ہیڈ فون کے اندر بڑا سفید «HELP»، «PBT» ختم۔';
 const UPDATE_NOTE_567 = '🎧 ہر ایپ کے کنارے والے ہیلپ آئیکن میں اب گولڈن ہیڈ فون کے اندر بڑا سفید «HELP»، «PBT» ختم۔';
@@ -616,10 +617,10 @@ const VIDEOS = [
   { id: 'madrasa', app: 'MD', at: '2026-12-25', file: 'media/madrasa-ur.mp4', poster: 'media/madrasa-ur.jpg', ur: 'مدرسہ مینجمنٹ — مکمل تعارف + دعوت پر 30 دن مفت (57 سیکنڈ)', en: 'Madrasa Management — introduction (Urdu, 57s)', dur: '0:57', dl: 'Madrasa-Management-Urdu', share: '🕌 مدرسہ مینجمنٹ: پورے مدرسے کا ریکارڈ آپ کے موبائل پر\n\n✅ ایک ٹچ میں حاضری\n📖 روز کا سبق، سبقی اور منزل\n📊 کون آگے، کون کمزور: ہر بچے کے نمبر\n🏆 امتحان کا نتیجہ اور پوزیشن خود\n🔗 والدین گھر بیٹھے بچے کی رپورٹ دیکھیں\n\n🎁 7 دن بالکل مفت چلا کر دیکھیں\n🤝 پیکج لینے کے بعد دوست کو دعوت دیں: وہ پہلا پیکج لے تو آپ کو 30 دن مفت\n📲 ایپ ڈاؤن لوڈ کریں:\nhttps://github.com/pbtcodelabs-pbt/Hifz-progress/releases/download/madrasa-apk/Madrasa.apk' },
   { id: 'madrasa-dawat', app: 'MD', own: 1, at: '2026-12-25', file: 'media/promo/madrasa-dawat-ur.mp4', poster: 'media/madrasa-dawat-ur.jpg', ur: 'مدرسہ مینجمنٹ — دعوت دیں، 30 دن مفت پائیں (54 سیکنڈ، ریٹ کے ساتھ)', en: 'Madrasa Management — invite friends, get 30 days free (54s, with prices)', dur: '0:54', dl: 'Madrasa-Management-Dawat', share: '🕌 مدرسہ مینجمنٹ — حفظ کے مدارس کا مکمل سافٹ ویئر\n🎁 دعوت دیں، 30 دن مفت پائیں: اپنا پہلا پیکج لیں، پھر ہر دوست کے پہلے پیکج پر آپ کو 30 دن مفت\n🆓 پہلے 7 دن بالکل مفت چلا کر دیکھیں\n📲 ایپ ڈاؤن لوڈ کریں:\nhttps://github.com/pbtcodelabs-pbt/Hifz-progress/releases/download/madrasa-apk/Madrasa.apk' },
 ];
-const vName = v => (v.dl || 'PBT-Help-Desk-' + v.id) + '.mp4';
-const POST_TEXT = "❓ *نئی سہولت — PBT Help Desk*\n\nالسلام علیکم! 🌹\nاب آپ کو کوئی مسئلہ بتانے کے لیے واٹس ایپ یا کسی اور ذریعے کی ضرورت نہیں۔\n\n📱 ہماری ہر ایپ کے اندر اب ایک پیلا *Help Desk* بٹن ہے۔\nایپ میں کوئی بھی مسئلہ نظر آئے تو:\n1️⃣ *Help Desk* دبائیں\n2️⃣ اپنا مسئلہ اردو یا انگلش میں *لکھیں* (لکھنا ضروری ہے) — اسکرین شاٹ لگائیں تو اور اچھا، آواز اختیاری\n3️⃣ بھیج دیں ✅\n\n🔔 پھر ہر قدم کی خبر آپ کو ایپ ہی میں ملتی رہے گی:\n📥 موصول ← 👀 دیکھ لیا ← 🔧 کام جاری ← ✅ حل ہو گیا\n\n🗂️ آپ کا ہر مسئلہ ریکارڈ میں محفوظ رہے گا، اور بہترین طریقے سے جلد حل ہوگا۔\n💡 اگر کوئی اور بھی یہی مسئلہ بتا چکا ہو تو بس «👋 میرا بھی یہی مسئلہ ہے» دبا دیں۔\n\n🔗 https://pbtcodelabs-pbt.github.io/help/\n\n*PBT Code Labs* — آپ کی رائے سے ہماری ایپس بہتر ہوتی ہیں\n📞 0320-6793793";
+const vName = v => (v.dl || 'HELP-' + v.id) + '.mp4';
+const POST_TEXT = "❓ *نئی سہولت — HELP*\n\nالسلام علیکم! 🌹\nاب آپ کو کوئی مسئلہ بتانے کے لیے واٹس ایپ یا کسی اور ذریعے کی ضرورت نہیں۔\n\n📱 ہماری ہر ایپ کے اندر اب ایک گول نیلا *HELP* بٹن ہے۔\nایپ میں کوئی بھی مسئلہ نظر آئے تو:\n1️⃣ *HELP* دبائیں\n2️⃣ اپنا مسئلہ اردو یا انگلش میں *لکھیں* (لکھنا ضروری ہے) — اسکرین شاٹ لگائیں تو اور اچھا، آواز اختیاری\n3️⃣ بھیج دیں ✅\n\n🔔 پھر ہر قدم کی خبر آپ کو ایپ ہی میں ملتی رہے گی:\n📥 موصول ← 👀 دیکھ لیا ← 🔧 کام جاری ← ✅ حل ہو گیا\n\n🗂️ آپ کا ہر مسئلہ ریکارڈ میں محفوظ رہے گا، اور بہترین طریقے سے جلد حل ہوگا۔\n💡 اگر کوئی اور بھی یہی مسئلہ بتا چکا ہو تو بس «👋 میرا بھی یہی مسئلہ ہے» دبا دیں۔\n\n🔗 https://pbtcodelabs-pbt.github.io/help/\n\n*PBT Code Labs* — آپ کی رائے سے ہماری ایپس بہتر ہوتی ہیں\n📞 0320-6793793";
 /* HD1911TH132 (مالک کا حکم): ویڈیوز ایپ وار ٹیبز میں — MCS / AIO / میرا مکتبہ / Help Desk */
-const VTABS = [['MCS', 'My City Shines', 'My City Shines'], ['AIO', 'AIO POS', 'AIO POS'], ['MA', 'میرا مکتبہ', 'Mera Maktaba'], ['MD', 'مدرسہ', 'Madrasa'], ['SM', 'سبزی منڈی', 'Sabzi Mandi'], ['HD', 'Help Desk', 'Help Desk']];
+const VTABS = [['MCS', 'My City Shines', 'My City Shines'], ['AIO', 'AIO POS', 'AIO POS'], ['MA', 'میرا مکتبہ', 'Mera Maktaba'], ['MD', 'مدرسہ', 'Madrasa'], ['SM', 'سبزی منڈی', 'Sabzi Mandi'], ['HD', 'HELP', 'HELP']];
 /* HD#450 (مالک کا حکم): ہیلپ ڈیسک کے تیار پوسٹر — یہاں جوڑیں تو Promotional Ads میں اپنی ایپ کے نیچے خود آ جاتے ہیں: { id, app: 'SM', file: 'media/…jpg', ur: 'عنوان', share: 'میسج' } (FM کبھی نہیں) */
 const PROMO_POSTERS = [   /* more = باقی صفحے، ایک ساتھ جاتے ہیں (HD#493)؛ ہر نئے پوسٹر / ویڈیو میں at: 'سال-مہینہ-دن' لازمی — سب سے نئی سب سے اوپر (HD#494) */
   { id: 'taaruf-ma', app: 'MA', at: '2026-12-25', file: 'media/promo/poster-ma-ur-1.jpg', ur: 'میرا مکتبہ کا تعارف (پوسٹر)', en: 'Mera Maktaba poster',
@@ -656,7 +657,7 @@ function videosHTML() {
    «Failed to execute 'share'… Must be handling a user gesture» آتا۔ اب: فائل ایک بار لا کر یاد (VFILE)، پھر «📤 ابھی شیئر کریں» بٹن —
    اسے دبانے پر فوراً شیئر (نئی اجازت کے ساتھ)؛ دوسری بار پہلی ہی دبانے پر۔ */
 const VFILE = {};
-function vShareText(v) { const E = LANG === 'en'; return v.share ? v.share + '\nPBT Code Labs' : 'PBT Help Desk — ' + (E ? 'Help Desk in every app' : 'ہر ایپ میں Help Desk') + ' ❓\nhttps://pbtcodelabs-pbt.github.io/help/'; }
+function vShareText(v) { const E = LANG === 'en'; return v.share ? v.share + '\nPBT Code Labs' : 'HELP — ' + (E ? 'HELP in every app' : 'ہر ایپ میں HELP') + ' ❓\nhttps://pbtcodelabs-pbt.github.io/help/'; }
 function vDownload(v) { const a = document.createElement('a'); a.href = v.file; a.download = vName(v); document.body.appendChild(a); a.click(); a.remove(); }
 async function shareVideo(id) {
   const v = VIDEOS.find(x => x.id === id); if (!v) return;
@@ -1007,7 +1008,7 @@ function qDoneSheet(appId) {
 }
 async function delMine(id) {
   const i = issueById(id); if (!i) return; const E = LANG === 'en';
-  if (!confirm(E ? 'Delete this from your phone and the Help Desk?' : 'اسے اپنے فون اور ہیلپ ڈیسک دونوں سے حذف کریں؟')) return;
+  if (!confirm(E ? 'Delete this from your phone and from HELP?' : 'اسے اپنے فون اور HELP دونوں سے حذف کریں؟')) return;
   try { if (!i._loc) await Store.remove(id); } catch (e) {}
   const A = archGet(); delete A[id]; ls.set('mineArch', A);
   ls.set('sentLocal', (ls.get('sentLocal', []) || []).filter(g => g.id !== id));
@@ -4060,7 +4061,7 @@ function holdBox(i) {
 }
 function claudeText(i, short) {
   const a = appOf(i.app), n = (i.metoo || []).length;
-  const L = [`❓ PBT Help Desk — #${i.no}`,
+  const L = [`❓ HELP — #${i.no}`,
     `App: ${a.en}${a.repo ? '  (repo: ' + a.repo + ')' : ''}`,
     i.ver ? `App version: ${i.ver}` : null,
     `Type: ${DICT[i.type][1]} · Status: ${DICT['s_' + i.status][1]}${n ? ' · 👋 ' + (n + 1) + ' people' : ''}`,
@@ -4089,7 +4090,7 @@ async function issueImage(i, shots) {
   const g = x.createLinearGradient(0, 0, W, 160); g.addColorStop(0, '#1e3a8a'); g.addColorStop(1, '#0f766e');
   x.fillStyle = g; x.fillRect(0, 0, W, 160);
   x.fillStyle = '#fff'; x.font = 'bold 44px Arial'; x.textAlign = 'left'; x.direction = 'ltr';
-  x.fillText('PBT Help Desk  #' + i.no, P, 70);
+  x.fillText('HELP  #' + i.no, P, 70);
   x.font = '30px Arial'; x.fillText(a.en + (i.ver ? '  ·  ' + i.ver : '') + '  ·  ' + DICT[i.type][1] + '  ·  ' + fullDate(i.created), P, 122);
   x.fillStyle = '#13203f'; x.font = font; x.direction = rtl ? 'rtl' : 'ltr'; x.textAlign = rtl ? 'right' : 'left';
   let y = 230; lines.forEach(l => { x.fillText(l, rtl ? W - P : P, y); y += 64; });
@@ -4108,12 +4109,12 @@ async function claudeAct(kind) {
     const shots = await ensureBlobs();
     const png = await issueImage(i, shots);
     busy(false);
-    if (kind === 'cImg') return download(png, 'HelpDesk-' + i.no + '.png');
+    if (kind === 'cImg') return download(png, 'HELP-' + i.no + '.png');
     if (kind === 'cShare') {
-      const files = [new File([png], 'HelpDesk-' + i.no + '.png', { type: 'image/png' })];
-      if (navigator.canShare && navigator.canShare({ files })) return await navigator.share({ files, text: txt, title: 'Help Desk #' + i.no });
+      const files = [new File([png], 'HELP-' + i.no + '.png', { type: 'image/png' })];
+      if (navigator.canShare && navigator.canShare({ files })) return await navigator.share({ files, text: txt, title: 'HELP #' + i.no });
       if (navigator.share) return await navigator.share({ text: txt });
-      return download(png, 'HelpDesk-' + i.no + '.png');
+      return download(png, 'HELP-' + i.no + '.png');
     }
     // cCopy: ایک ہی بار میں متن + تصویر
     try {
@@ -4151,7 +4152,7 @@ async function solvedPoster(i, op) {
   let g = x.createLinearGradient(0, 0, W, hH); g.addColorStop(0, '#1e3a8a'); g.addColorStop(1, '#0f766e'); x.fillStyle = g; x.fillRect(0, 0, W, hH);
   try { if (a.img) { const im = await loadImg(a.img); const ix = en ? W - P - 130 : P; x.save(); rr(ix, 60, 130, 130, 30); x.clip(); x.fillStyle = '#fff'; x.fillRect(ix, 60, 130, 130); x.drawImage(im, ix, 60, 130, 130); x.restore(); } } catch (e) {}
   T(L.t, en ? P : W - P, 120, en ? EF(56, 1) : 'bold 62px NooriK, Noori, serif', '#fff', side);
-  T(`PBT Help Desk  ·  ${en ? a.en : a.ur}  ·  #${i.no}`, en ? P : W - P, 190, en ? EF(32) : UF(34), 'rgba(255,255,255,.88)', side);
+  T(`HELP  ·  ${en ? a.en : a.ur}  ·  #${i.no}`, en ? P : W - P, 190, en ? EF(32) : UF(34), 'rgba(255,255,255,.88)', side);
   let y = hH + 40;
   const card = (h, fill, stroke) => { x.save(); x.shadowColor = 'rgba(15,23,42,.12)'; x.shadowBlur = 24; x.shadowOffsetY = 6; rr(P, y, W - 2 * P, h, 28); x.fillStyle = fill; x.fill(); x.restore(); if (stroke) { rr(P, y, W - 2 * P, h, 28); x.strokeStyle = stroke; x.lineWidth = 3; x.stroke(); } };
   card(qH, '#fff', '#dbeafe'); T(L.y, SX, y + 62, tf(38, 1), '#1e3a8a', side);
@@ -4315,8 +4316,8 @@ function notifyWA(i) {
   const a = appOf(i.app), link = location.origin + location.pathname + '#/i/' + i.id;
   const ur = (i.lang || 'ur') !== 'en';
   const m = ur
-    ? `${isOwnIssue(i) ? '' : `السلام علیکم ${greetName(i)}!\n`}PBT Help Desk — ${a.ur} — آپ کا مسئلہ #${i.no}: ${ST_IC[i.status]} ${DICT['s_' + i.status][0]}\n\n${i.reply || ''}\n\nتفصیل: ${link}\n\nشکریہ — PBT Code Labs`
-    : `${isOwnIssue(i) ? '' : `Assalam o Alaikum ${greetName(i)}!\n`}PBT Help Desk — ${a.en} — your request #${i.no}: ${ST_IC[i.status]} ${DICT['s_' + i.status][1]}\n\n${i.reply || ''}\n\nDetails: ${link}\n\nThank you — PBT Code Labs`;
+    ? `${isOwnIssue(i) ? '' : `السلام علیکم ${greetName(i)}!\n`}HELP — ${a.ur} — آپ کا مسئلہ #${i.no}: ${ST_IC[i.status]} ${DICT['s_' + i.status][0]}\n\n${i.reply || ''}\n\nتفصیل: ${link}\n\nشکریہ — PBT Code Labs`
+    : `${isOwnIssue(i) ? '' : `Assalam o Alaikum ${greetName(i)}!\n`}HELP — ${a.en} — your request #${i.no}: ${ST_IC[i.status]} ${DICT['s_' + i.status][1]}\n\n${i.reply || ''}\n\nDetails: ${link}\n\nThank you — PBT Code Labs`;
   window.open('https://wa.me/' + waNum(i.phone) + '?text=' + encodeURIComponent(m), '_blank');
 }
 
@@ -4468,7 +4469,7 @@ function chatMsgs(d, side) {
   if (!L.length) return `<div class="chEmpty">${side === 'c' ? (chatE() ? '👋 Ask your question — we will reply right here.' : '👋 اپنا سوال لکھیں — جواب اسی جگہ آئے گا۔') : '—'}</div>`;
   return L.slice().sort((a, b) => a.t - b.t).map(m => { const mine = m.by === side;
     const star = side === 'o' && m.by === 'o' ? `<button class="faqStar" data-act="faqSave" data-id="${m.t}">⭐ ${chatE() ? 'Make common answer' : 'عام جواب بنائیں'}</button>` : '';
-    return `<div class="chM ${mine ? 'me' : 'th'}"><div class="b" dir="auto">${m.by === 'o' && !mine ? '<i>PBT Help Desk</i>' : ''}${esc(m.x).replace(/\n/g, '<br>')}<span class="tm">${chatTime(m.t)}</span>${star}</div></div>`; }).join('');
+    return `<div class="chM ${mine ? 'me' : 'th'}"><div class="b" dir="auto">${m.by === 'o' && !mine ? '<i>HELP</i>' : ''}${esc(m.x).replace(/\n/g, '<br>')}<span class="tm">${chatTime(m.t)}</span>${star}</div></div>`; }).join('');
 }
 /* ---------- 📖 تیار جواب (FAQ، HD2411TU173): faq.js (window.HD_FAQ) + مالک کے «⭐ عام جواب» (CFG.faq) ---------- */
 const FAQ_STOP = new Set(['کیسے', 'کیا', 'ہے', 'ہیں', 'میں', 'کی', 'کا', 'کے', 'کو', 'سے', 'کریں', 'کرنا', 'کروں', 'اور', 'یہ', 'وہ', 'ہم', 'آپ', 'پر', 'نہیں', 'جی', 'تو', 'بھی', 'اگر', 'کیوں', 'کب', 'کہاں', 'ایک', 'السلام', 'علیکم', 'سر', 'بھائی', 'please', 'how', 'the', 'is', 'to', 'a', 'i', 'my']);
@@ -5803,7 +5804,7 @@ document.addEventListener('click', async e => {
     case 'cCopy': case 'cShare': case 'cText': case 'cImg': claudeAct(act); break;
     case 'park': { const i = ISSUES.find(x => x.id === DET.id); if (!i) break; const E = LANG === 'en', en = i.lang === 'en';
       if (id === 'info') {
-        const def = en ? 'Thank you! Please tell us a little more: what exactly happens, on which screen, and what you expected. A screenshot helps. (Send it as a new message in Help Desk.)' : 'شکریہ! برائے مہربانی تھوڑا مزید بتائیں: بالکل کیا ہوتا ہے، کس صفحے پر، اور آپ کیا چاہتے ہیں — اسکرین شاٹ ہو تو اور اچھا۔ (ہیلپ ڈیسک میں نیا پیغام بھیج دیں)';
+        const def = en ? 'Thank you! Please tell us a little more: what exactly happens, on which screen, and what you expected. A screenshot helps. (Send it as a new message in HELP.)' : 'شکریہ! برائے مہربانی تھوڑا مزید بتائیں: بالکل کیا ہوتا ہے، کس صفحے پر، اور آپ کیا چاہتے ہیں — اسکرین شاٹ ہو تو اور اچھا۔ (HELP میں نیا پیغام بھیج دیں)';
         const q = prompt(E ? 'Question for the customer (they see it as the reply):' : 'گاہک سے کیا پوچھنا ہے؟ (یہی جواب میں نظر آئے گا)', def); if (q == null) break;
         await Store.update(DET.id, { hold: 'info', reply: q.trim() || def, replyAt: Date.now(), urgent: false }); toast('❓ ✅');
       } else if (id === 'later') { await Store.update(DET.id, { hold: 'later', urgent: false }); toast('⏸️ ✅'); }
@@ -5970,7 +5971,7 @@ async function triAct(act, id) {
     if (act === 'triQuick' || act === 'triReplySave' || act === 'triReplyWa') {
       const box = $('#triReply'), typed = box ? box.value.trim() : '';
       if (act === 'triQuick' && id === 'ask') {
-        const def = en ? 'Thank you! Please tell us a little more: what exactly happens, on which screen, and what you expected. A screenshot helps. (Send it as a new message in Help Desk.)' : 'شکریہ! برائے مہربانی تھوڑا مزید بتائیں: بالکل کیا ہوتا ہے، کس صفحے پر، اور آپ کیا چاہتے ہیں — اسکرین شاٹ ہو تو اور اچھا۔ (ہیلپ ڈیسک میں نیا پیغام بھیج دیں)';
+        const def = en ? 'Thank you! Please tell us a little more: what exactly happens, on which screen, and what you expected. A screenshot helps. (Send it as a new message in HELP.)' : 'شکریہ! برائے مہربانی تھوڑا مزید بتائیں: بالکل کیا ہوتا ہے، کس صفحے پر، اور آپ کیا چاہتے ہیں — اسکرین شاٹ ہو تو اور اچھا۔ (HELP میں نیا پیغام بھیج دیں)';
         const p = { hold: 'info', reply: typed && typed !== (i.reply || '') ? typed : def, replyAt: now, urgent: false };
         await Store.update(i.id, p); Object.assign(i, p); TRI[i.id] = { dec: 'info', at: now }; triSave();
         toast('❓ گاہک سے تفصیل مانگ لی — مسئلہ «رکے» میں ہے', 4500); triNext(); return;

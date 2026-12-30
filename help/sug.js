@@ -160,7 +160,7 @@
     S.busy = true; paint();
     try { var now = Date.now(), p = { reply: t || (EN() ? '(see attachment)' : '(ساتھ لگی چیز دیکھیں)'), replyAt: now, rmed: rmed, status: 'done', doneAt: now };
       await Store.update(i.id, p); Object.assign(i, p); S.med = []; markSeen(i.id);
-      toast('✅ ' + L('جواب بھیج دیا — گاہک کو اس کی ایپ کے ہیلپ ڈیسک میں «💡 تجاویز» میں نظر آئے گا', 'Reply sent — the customer sees it in «💡 Ideas» in their Help Desk'), 4500);
+      toast('✅ ' + L('جواب بھیج دیا — گاہک کو اس کی ایپ کے HELP میں «💡 تجاویز» میں نظر آئے گا', 'Reply sent — the customer sees it in «💡 Ideas» in their HELP'), 4500);
       S.tab = 'rep';
     } catch (e) { toast('⚠️ ' + (e.message || e), 5000); }
     S.busy = false; paint();

@@ -8,25 +8,25 @@
   const KEY = 'pbthd_rvtpl', MY = 'pbthd_rvtpl_my', DAY = 864e5, MAX = 350;
   const T = [
     ['e1', 'en', 'Dear {n}, thank you for such a thoughtful review! The honest feedback our customers share has made {a} better for all shopkeepers. Your trust means a great deal to us, and we will keep working at the same speed to deserve it. May your business grow and prosper!'],
-    ['e2', 'en', 'Thank you, {n}! Reading your words made our whole day. We build {a} for people like you, and it is wonderful to know it is truly helping. We are only one message away in the Help Desk whenever you need us.'],
+    ['e2', 'en', 'Thank you, {n}! Reading your words made our whole day. We build {a} for people like you, and it is wonderful to know it is truly helping. We are only one message away in the HELP section whenever you need us.'],
     ['e3', 'en', 'Dear {n}, we are grateful for your kind words and your rating. Simple, fast and reliable is exactly what we aim for every day. Thank you for growing with {a}!'],
-    ['e4', 'en', 'Hello {n}, your support keeps us going! If there is ever a feature you wish {a} had, please tell us in the Help Desk. Many of our best improvements started as a customer\'s idea.'],
+    ['e4', 'en', 'Hello {n}, your support keeps us going! If there is ever a feature you wish {a} had, please tell us in the HELP section. Many of our best improvements started as a customer\'s idea.'],
     ['e5', 'en', 'Many thanks, {n}! It is an honour to be part of your daily work. We promise to keep {a} clean, quick and easy to use, with regular updates. Wishing you great success!'],
     ['e6', 'en', 'Dear {n}, thank you for taking a moment out of a busy day to write to us. Reviews like yours help others choose with confidence, and they push our team to do even better.'],
     ['e7', 'en', 'What a lovely review, {n}! Thank you for your trust in {a}. We listen to every suggestion personally, so please keep sharing your thoughts with us. Best wishes to you and your family.'],
     ['e8', 'en', 'Thank you so much, {n}! Happy customers are our real reward. New improvements are always on the way, and your feedback will help shape them. Stay blessed!'],
     ['u1', 'ur', 'محترم {n} صاحب، آپ کے خوبصورت الفاظ کا دل سے شکریہ! آپ کا اعتماد ہمارے لیے بہت قیمتی ہے۔ ہم {a} کو روز بہتر بنانے کی کوشش کرتے رہیں گے۔ اللہ آپ کے کام میں خوب برکت دے۔'],
-    ['u2', 'ur', '{n} صاحب، بہت شکریہ! آپ کا ریویو پڑھ کر پوری ٹیم کو خوشی ہوئی۔ کوئی بھی مشورہ یا ضرورت ہو تو ایپ کے ہیلپ ڈیسک پر بتائیں، ہم حاضر ہیں۔'],
+    ['u2', 'ur', '{n} صاحب، بہت شکریہ! آپ کا ریویو پڑھ کر پوری ٹیم کو خوشی ہوئی۔ کوئی بھی مشورہ یا ضرورت ہو تو ایپ کے HELP پر بتائیں، ہم حاضر ہیں۔'],
     ['u3', 'ur', 'السلام علیکم {n} صاحب! اچھی ریٹنگ اور حوصلہ افزائی کا شکریہ۔ ہماری کوشش یہی ہے کہ {a} سادہ، تیز اور قابلِ بھروسہ رہے۔ اپنی دعاؤں میں یاد رکھیے۔'],
     ['u4', 'ur', 'جزاک اللہ خیراً {n} صاحب! آپ جیسے قدردان لوگ ہی ہماری اصل کمائی ہیں۔ ایپ میں کوئی نئی چیز چاہیے ہو تو ضرور بتائیں، آپ کی رائے پر پورا غور ہوگا۔'],
     ['u5', 'ur', '{n} صاحب، وقت نکال کر رائے دینے کا بہت شکریہ۔ آپ کی تعریف سے حوصلہ بڑھتا ہے اور ذمہ داری بھی۔ اللہ تعالیٰ آپ کے رزق اور کاروبار میں برکت عطا فرمائے۔'],
     ['u6', 'ur', 'محترم {n} صاحب، آپ کی محبت کا شکریہ! {a} آپ ہی کے لیے ہے، اور اسے بہتر بنانے میں آپ کی رائے سب سے اہم ہے۔ نئی اپڈیٹس کے لیے ہمارے ساتھ رہیں۔'],
-    ['x1', 'enx', 'Dear {n}, thank you for your honest feedback, and we are sorry for the trouble. Please send us the details through the Help Desk button inside the app. We will look into it personally and do our best to put it right quickly.'],
-    ['x2', 'enx', 'Hello {n}, we are sorry {a} did not meet your expectations. Your comments help us improve. Please tell us in the Help Desk what went wrong, with a screenshot if you can, and we will work on it as a priority.'],
-    ['x3', 'enx', 'Thank you for telling us, {n}. We would really like to earn your trust back. Please update to the latest version, and if the problem is still there, write to us in the Help Desk so we can solve it with you.'],
-    ['y1', 'urx', 'محترم {n} صاحب، آپ کو جو تکلیف ہوئی اس پر معذرت۔ ایپ کے اندر ہیلپ ڈیسک کا بٹن دبا کر مسئلہ لکھ دیں، ہو سکے تو تصویر بھی لگائیں۔ ہم خود دیکھیں گے اور جلد حل کرنے کی پوری کوشش کریں گے۔'],
-    ['y2', 'urx', '{n} صاحب، سچی رائے دینے کا شکریہ۔ ہمیں افسوس ہے کہ {a} آپ کی توقع پر پوری نہ اتری۔ براہِ کرم تازہ ورژن لگا کر دیکھیں؛ مسئلہ رہے تو ہیلپ ڈیسک پر بتائیں، ہم آپ کے ساتھ مل کر حل کریں گے۔'],
-    ['y3', 'urx', 'السلام علیکم {n} صاحب! آپ کی شکایت ہمارے لیے اہم ہے۔ جو کمی آپ نے بتائی اس پر کام کریں گے۔ مزید تفصیل ہیلپ ڈیسک پر بھیج دیں تاکہ ٹھیک وہی چیز درست ہو جو آپ کو تنگ کر رہی ہے۔']
+    ['x1', 'enx', 'Dear {n}, thank you for your honest feedback, and we are sorry for the trouble. Please send us the details through the HELP button inside the app. We will look into it personally and do our best to put it right quickly.'],
+    ['x2', 'enx', 'Hello {n}, we are sorry {a} did not meet your expectations. Your comments help us improve. Please tell us in the HELP section what went wrong, with a screenshot if you can, and we will work on it as a priority.'],
+    ['x3', 'enx', 'Thank you for telling us, {n}. We would really like to earn your trust back. Please update to the latest version, and if the problem is still there, write to us in the HELP section so we can solve it with you.'],
+    ['y1', 'urx', 'محترم {n} صاحب، آپ کو جو تکلیف ہوئی اس پر معذرت۔ ایپ کے اندر HELP کا بٹن دبا کر مسئلہ لکھ دیں، ہو سکے تو تصویر بھی لگائیں۔ ہم خود دیکھیں گے اور جلد حل کرنے کی پوری کوشش کریں گے۔'],
+    ['y2', 'urx', '{n} صاحب، سچی رائے دینے کا شکریہ۔ ہمیں افسوس ہے کہ {a} آپ کی توقع پر پوری نہ اتری۔ براہِ کرم تازہ ورژن لگا کر دیکھیں؛ مسئلہ رہے تو HELP پر بتائیں، ہم آپ کے ساتھ مل کر حل کریں گے۔'],
+    ['y3', 'urx', 'السلام علیکم {n} صاحب! آپ کی شکایت ہمارے لیے اہم ہے۔ جو کمی آپ نے بتائی اس پر کام کریں گے۔ مزید تفصیل HELP پر بھیج دیں تاکہ ٹھیک وہی چیز درست ہو جو آپ کو تنگ کر رہی ہے۔']
   ];
   const KN = { en: 'English', ur: 'اردو', enx: 'English · شکایت', urx: 'اردو · شکایت' };
   const APPN = { 'com.pbtcodelabs.aiopos': 'AIO POS', 'com.pbtcodelabs.mycityshines': 'My City Shines' };

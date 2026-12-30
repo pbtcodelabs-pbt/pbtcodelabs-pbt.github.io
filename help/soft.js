@@ -81,7 +81,7 @@
     try {
       var r = await Store.add({ app: app, type: 'sug', text: text, name: name, phone: phone, ver: P.get('v') || '', dev: DEV, shots: S.shots.length, audio: false, lang: EN() ? 'en' : 'ur', hold: '' }, S.shots.map(function (d) { return { kind: 'shot', data: d }; }));
       try { ls.set('me', { name: name, phone: phone }); rememberMine(r.id, 'new|0'); addGhost({ id: r.id, no: r.no, app: app, type: 'sug', text: text, created: Date.now() }); sessionStorage.removeItem(DK); } catch (x) {}
-      $i('softOv').innerHTML = '<div class="w"><div class="ok"><i>✅</i><br><b style="font-size:23px">' + L('شکریہ! آپ کی تفصیل ہمیں مل گئی', 'Thank you! We have received your details') + '</b><br>' + L('ہم اسے دیکھ کر آپ کے نمبر پر رابطہ کریں گے، ان شاء اللہ۔ جواب یہیں ہیلپ ڈیسک ← «💡 تجاویز» میں بھی ملے گا۔', 'We will look at it and contact you on your number. The reply also appears here in Help Desk → “💡 Ideas”.') + '<br><b>#' + X(r.no) + '</b><button type="button" class="go" data-sf="x">' + L('ٹھیک ہے', 'OK') + '</button></div></div>';
+      $i('softOv').innerHTML = '<div class="w"><div class="ok"><i>✅</i><br><b style="font-size:23px">' + L('شکریہ! آپ کی تفصیل ہمیں مل گئی', 'Thank you! We have received your details') + '</b><br>' + L('ہم اسے دیکھ کر آپ کے نمبر پر رابطہ کریں گے، ان شاء اللہ۔ جواب یہیں HELP ← «💡 تجاویز» میں بھی ملے گا۔', 'We will look at it and contact you on your number. The reply also appears here in HELP → “💡 Ideas”.') + '<br><b>#' + X(r.no) + '</b><button type="button" class="go" data-sf="x">' + L('ٹھیک ہے', 'OK') + '</button></div></div>';
       $i('softOv').scrollTop = 0;
     } catch (e) {
       $i('sfGo').disabled = false; $i('sfGo').textContent = '📨 ' + L('بھیجیں', 'Send');
