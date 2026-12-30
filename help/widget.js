@@ -158,17 +158,21 @@
      لنک صرف Google Play (پلے اسٹور ایپس) یا ویب پتہ — APK اور قیمت کبھی نہیں (گوگل پالیسی)۔ فروٹ منڈی (گاہک کی ذاتی ایپ) اور ARCHIVE والی ایپس فہرست میں نہیں۔
      HD#496 سے ہر ایپ میں یہی ایک فہرست۔ ایپ چاہے تو data-share="url" سے اپنا شیئر لنک دے، data-noxtra="1" سے دونوں بٹن بند۔ */
   var PLAYU = 'https://play.google.com/store/apps/details?id=', GH = 'https://pbtcodelabs-pbt.github.io/', IMG = GH + 'img/';
+  /* 🏷️ HD#573 (مالک کی منظوری، 30 دسمبر 2026): آئیکن پر لیبل — l: 'f' = FREE (پوری ایپ ہمیشہ مفت)، 'n' = FREE PLAN (مفت بھی، پوری سہولت پیکج پر)، 't' = FREE TRIAL (7 دن)۔
+     «PAID» / «SUBSCRIBE» کبھی نہیں۔ مفت ایپ پر پیکج لگے تو l اسی دن بدلیں۔ پلے اسٹور والی ایپس (PLAY_APP) کے اندر صرف سبز FREE (گوگل پالیسی کی احتیاط)۔ */
+  var OA_LB = { f: 'FREE', n: 'FREE PLAN', t: 'FREE TRIAL' }, PLAY_APP = { AIO: 1, MCS: 1, 'hafiz-musab-app': 1, FFPOS: 1 }[CFG.app];
+  function oaLb(a) { return a.l && (a.l === 'f' || !PLAY_APP) ? '<i class="l' + a.l + '">' + OA_LB[a.l] + '</i>' : ''; }
   var OA = [
-    { id: 'AIO', n: 'AIO POS', d: 'Billing & POS for every shop', i: 'aio.webp', u: PLAYU + 'com.pbtcodelabs.aiopos', p: 1 },
-    { id: 'MCS', n: 'My City Shines', d: 'Your city — businesses, places & people', i: 'mcs.webp', u: PLAYU + 'com.pbtcodelabs.mycityshines', p: 1 },
-    { id: 'hafiz-musab-app', n: 'Hifz Pro', d: 'Quran hifz — listen, repeat, revise', i: 'hifzpro.webp', u: PLAYU + 'io.github.pbtcodelabs_pbt.twa', p: 1 },
-    { id: 'SM', n: 'Sabzi Mandi', d: 'Billing & khata for vegetable-market traders', i: 'sm.webp', u: 'https://pbt-sabzi-mandi.pages.dev/' },
-    { id: 'MA', n: 'Maktaba', d: 'Library — books, issue & return', i: 'ma.webp', u: 'https://pbt-maktaba.pages.dev/' },
-    { id: 'Hifz-progress', n: 'Madrasa', d: 'Students, hifz progress & attendance', i: 'hifz.webp', u: GH + 'Hifz-progress/' },
-    { id: 'DDL', n: 'Doodh Diary', d: 'Daily milk record & monthly bill', i: 'ddl.webp', u: GH + 'DDL/' },
-    { id: 'MS', n: 'Medicine Record', d: 'Medicines & reminders for the family', i: 'ms.svg', u: GH + 'MR/' },
-    { id: 'Stylish-listing-', n: 'Shopping List', d: 'Make & share your shopping list', i: 'list.webp', u: GH + 'Stylish-listing-/' },
-    { id: 'MT', n: 'Meter Tracker', d: 'Electricity & gas meter readings', i: 'mt.webp', u: GH + 'MT/' }
+    { id: 'AIO', l: 'n', n: 'AIO POS', d: 'Billing & POS for every shop', i: 'aio.webp', u: PLAYU + 'com.pbtcodelabs.aiopos', p: 1 },
+    { id: 'MCS', l: 'n', n: 'My City Shines', d: 'Your city — businesses, places & people', i: 'mcs.webp', u: PLAYU + 'com.pbtcodelabs.mycityshines', p: 1 },
+    { id: 'hafiz-musab-app', l: 'f', n: 'Hifz Pro', d: 'Quran hifz — listen, repeat, revise', i: 'hifzpro.webp', u: PLAYU + 'io.github.pbtcodelabs_pbt.twa', p: 1 },
+    { id: 'SM', l: 't', n: 'Sabzi Mandi', d: 'Billing & khata for vegetable-market traders', i: 'sm.webp', u: 'https://pbt-sabzi-mandi.pages.dev/' },
+    { id: 'MA', l: 't', n: 'Maktaba', d: 'Library — books, issue & return', i: 'ma.webp', u: 'https://pbt-maktaba.pages.dev/' },
+    { id: 'Hifz-progress', l: 't', n: 'Madrasa', d: 'Students, hifz progress & attendance', i: 'hifz.webp', u: GH + 'Hifz-progress/' },
+    { id: 'DDL', l: 'f', n: 'Doodh Diary', d: 'Daily milk record & monthly bill', i: 'ddl.webp', u: GH + 'DDL/' },
+    { id: 'MS', l: 'f', n: 'Medicine Record', d: 'Medicines & reminders for the family', i: 'ms.svg', u: GH + 'MR/' },
+    { id: 'Stylish-listing-', l: 't', n: 'Shopping List', d: 'Make & share your shopping list', i: 'list.webp', u: GH + 'Stylish-listing-/' },
+    { id: 'MT', l: 'f', n: 'Meter Tracker', d: 'Electricity & gas meter readings', i: 'mt.webp', u: GH + 'MT/' }
   ];
   var SHARE_U = { FM: 'https://fm-saddam-mandi.web.app/' };
   /* 🎧 HD#559 (مالک کا حکم، 28 دسمبر 2026): ہیلپ کا ایک ہی بٹن، ہر ایپ میں ایک ہی جگہ — اسی کنارے کی پٹی میں تیسرا، شیئر اور Other Apps کے برابر سائز کا۔ ایپ کے ہوم / لاگ اِن پر الگ ہیلپ آئیکن دوبارہ نہ لگائیں۔
@@ -196,6 +200,9 @@
     + '.pbthd-shh button{border:0;background:#f1f5f9;border-radius:10px;width:36px;height:36px;font-size:15px;cursor:pointer;flex:none}'
     + '.pbthd-oa{display:flex;align-items:center;gap:10px;padding:9px;border:1.5px solid #e2e8f0;border-radius:14px;margin-top:8px}'
     + '.pbthd-oa img{width:44px;height:44px;border-radius:11px;flex:none;object-fit:cover;background:#f1f5f9}'
+    + '.pbthd-oi{position:relative;flex:none;width:56px;height:54px}.pbthd-oi img{display:block;margin:0 auto}'
+    + '.pbthd-oi i{position:absolute;max-width:none !important;width:max-content;left:50%;bottom:0;transform:translateX(-50%);font:800 8.5px/1 Arial,sans-serif;letter-spacing:.2px;padding:3px 5px;border-radius:99px;border:1.5px solid #fff;color:#fff;white-space:nowrap;direction:ltr;box-shadow:0 1px 3px rgba(0,0,0,.35)}'
+    + '.pbthd-oi .lf{background:#16a34a;font-size:10px;padding:3px 9px}.pbthd-oi .ln{background:#2563eb}.pbthd-oi .lt{background:#facc15;color:#1f2937}'
     + '.pbthd-oa span{flex:1;min-width:0;display:flex;flex-direction:column}.pbthd-oa span b{font-size:15px}.pbthd-oa span small{font-size:12px;color:#475569}'
     + '.pbthd-oa a,.pbthd-sha{flex:none;padding:9px 10px;border-radius:10px;background:#2563eb;color:#fff !important;font:800 12.5px Arial,sans-serif;text-decoration:none;white-space:nowrap;border:0;cursor:pointer}'
     + '.pbthd-oa a.p{background:#16a34a}.pbthd-oas{flex:none;width:38px;height:38px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.pbthd-oas svg{width:20px;height:20px}'
@@ -225,7 +232,7 @@
     var L = OA.filter(function (a) { return !sameApp(a); });
     var o = sheet('<div class="pbthd-shh"><b>📱 Other Apps</b><button type="button" data-x aria-label="Close">✖</button></div>'
       + L.map(function (a) {
-        return '<div class="pbthd-oa"><img src="' + IMG + a.i + '" alt="" loading="lazy"><span><b>' + esc(a.n) + '</b><small>' + esc(a.d) + '</small></span>'
+        return '<div class="pbthd-oa"><div class="pbthd-oi"><img src="' + IMG + a.i + '" alt="" loading="lazy">' + oaLb(a) + '</div><span><b>' + esc(a.n) + '</b><small>' + esc(a.d) + '</small></span>'
           + '<a class="' + (a.p ? 'p' : '') + '" href="' + a.u + '" target="_blank" rel="noopener">' + (a.p ? '▶ Google Play' : '🌐 Open') + '</a>'
           + (SH_OK ? '<button type="button" class="pbthd-oas" data-oas="' + esc(a.u) + '" data-oan="' + esc(a.n) + '" title="Share" aria-label="Share">' + XSV_SHARE + '</button>' : '') + '</div>';
       }).join('')
