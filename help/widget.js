@@ -74,7 +74,7 @@
     css();
     ov = document.createElement('div'); ov.className = 'pbthd-ov';
     ov.innerHTML = '<div class="pbthd-box"><button class="pbthd-x" type="button" aria-label="close">✕</button>'
-      + '<iframe allow="camera; microphone; clipboard-read; clipboard-write" title="PBT Help Desk"></iframe></div>';
+      + '<iframe allow="camera; microphone; clipboard-read; clipboard-write" title="HELP"></iframe></div>';
     ov.querySelector('iframe').src = url(o);
     ov.querySelector('.pbthd-x').onclick = close;
     ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
@@ -92,7 +92,7 @@
   function button(o) {
     css();
     var b = document.createElement('button'); b.type = 'button'; b.className = 'pbthd-btn';
-    b.innerHTML = '<img src="' + BASE + 'icons/icon-192.png" alt=""><span>PBT Help Desk<small>اپنا مسئلہ یا مشورہ یہاں بتائیں</small></span>';
+    b.innerHTML = '<img src="' + BASE + 'icons/icon-192.png" alt=""><span>HELP<small>اپنا مسئلہ یا مشورہ یہاں بتائیں</small></span>';
     b.onclick = function () { open(o); };
     return b;
   }
@@ -100,7 +100,7 @@
     var els = document.querySelectorAll('[data-pbthd-btn]');
     for (var k = 0; k < els.length; k++) if (!els[k].firstChild) els[k].appendChild(button());
     if (S && S.getAttribute('data-float') === '1' && !document.querySelector('.pbthd-tab')) {
-      var t = document.createElement('button'); t.type = 'button'; t.className = 'pbthd-tab'; t.title = 'PBT Help Desk';
+      var t = document.createElement('button'); t.type = 'button'; t.className = 'pbthd-tab'; t.title = 'HELP';
       t.innerHTML = '<span class="pbthd-sos" data-ok="1"></span>';
       // انگلی سے اوپر نیچے سرکائیں (ہر ایپ اپنی جگہ یاد رکھے)؛ ہلکا سا چھونا = کھولیں
       var key = 'pbthd_tabY_' + (CFG.app || location.pathname), moved = false, y0 = 0, t0 = 0;
@@ -120,7 +120,7 @@
   }
   /* ایپ کے ہر 🆘 (ہیلپ ڈیسک والے بٹن میں) کو گول «SOS» نشان سے بدلیں — مینیو دوبارہ بنے تب بھی */
   var EN_APPS = { AIO: 1, 'AIO-POS-DIRECT': 1, FFPOS: 1, DG: 1, MT: 1 };
-  var SOS_TITLE = EN_APPS[CFG.app] ? 'Help Desk — Report problems & issues' : 'Help Desk — مسائل و تجاویز';
+  var SOS_TITLE = EN_APPS[CFG.app] ? 'HELP — Report problems & issues' : 'HELP — مسائل و تجاویز';
   function sosName(e) { e.title = SOS_TITLE; e.setAttribute('role', 'img'); e.setAttribute('aria-label', SOS_TITLE); }
   var SOS_SEL = '[onclick*="elpDesk"],[data-nav-id="22"],.pbthd-host';
   /* HD0412FR298 (مالک کا حکم — «ہر ایپ میں Help Desk کا بٹن ایک جیسا»): بٹن کے اندر Help Desk کے سوا کچھ نہ لکھا ہو تو باہر کا ڈبہ (کالا / لمبا پس منظر، چھوٹا بڑا) ہٹ کر صرف یہی ایک پیلا بٹن؛ ایپ کی اپنی کلاس / سائز (scale) بھی نہیں */

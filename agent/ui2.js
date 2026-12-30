@@ -155,7 +155,7 @@ function profHtml(name, lines, acct){
     <div class="v2card"><div class="v2list">
       <button onclick="v2Chat()">💬 Chat with Admin 1</button>
       ${ROLEK() === 'agent' ? `<button onclick="v2Proof()">📸 Send Shop Payment Proof</button><a href="guide.html" target="_blank" rel="noopener"><button>📄 How to Become an MCS Agent</button></a>` : ''}
-      <button onclick="openHelpDesk()">🛠️ Help Desk — Report a Problem</button>
+      <button onclick="openHelpDesk()">🛠️ HELP — Report a Problem</button>
       <button onclick="roleSwitch()">🔄 Switch Login</button>
       <button class="red" onclick="v2Logout()">🚪 Logout</button></div>
       <div class="v2ver">PBT Code Labs · <span class="num">${AGP_VER}</span></div></div>`;
@@ -514,7 +514,7 @@ window.v2Bell = async () => { const rk = ROLEK(); if(rk === 'dev') return admInb
 window.v2Chat = () => { const rk = ROLEK(); if(rk === 'dev') return admInbox(); if(rk === 'codev'){ const c = ls.get('cd') || {}; CDV = CDV || {phone: c.phone, pin: c.pin}; return cdChatView(); } agRender(); setTimeout(() => { const c = $('#chat'); if(c) c.scrollIntoView({block:'center'}); }, 60); };
 window.v2Proof = () => { agRender(); setTimeout(() => { const el = $('#pfRk'); if(el) el.scrollIntoView({block:'center'}); }, 60); };
 window.v2Menu = () => { const rk = ROLEK(); const b = document.createElement('div'); b.className = 'v2modal'; b.onclick = e => { if(e.target === b) b.remove(); };
-  b.innerHTML = `<div class="v2card v2menu">${NAV[rk].map(([k, t, i]) => `<button onclick="this.closest('.v2modal').remove();v2Go('${k}')">${ic(i, 22)} ${t}</button>`).join('')}<button onclick="this.closest('.v2modal').remove();v2Chat()">💬 Chat</button><button onclick="this.closest('.v2modal').remove();openHelpDesk()">🛠️ Help Desk</button><button onclick="this.closest('.v2modal').remove();v2Refresh()">🔄 Refresh</button><button onclick="roleSwitch()">🔄 Switch Login</button></div>`;
+  b.innerHTML = `<div class="v2card v2menu">${NAV[rk].map(([k, t, i]) => `<button onclick="this.closest('.v2modal').remove();v2Go('${k}')">${ic(i, 22)} ${t}</button>`).join('')}<button onclick="this.closest('.v2modal').remove();v2Chat()">💬 Chat</button><button onclick="this.closest('.v2modal').remove();openHelpDesk()">🛠️ HELP</button><button onclick="this.closest('.v2modal').remove();v2Refresh()">🔄 Refresh</button><button onclick="roleSwitch()">🔄 Switch Login</button></div>`;
   document.body.appendChild(b); };
 function v2Qr(code){ const el = $('#v2qr'); if(!el) return; const draw = () => { try{ el.innerHTML = ''; new QRCode(el, {text: refLink(code), width: 256, height: 256, correctLevel: QRCode.CorrectLevel.M}); }catch(e){} };
   if(window.QRCode) return draw(); const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; s.onload = draw; document.head.appendChild(s); }
@@ -723,7 +723,7 @@ window.v2AdPick = id => { const a = (MCSADS || []).find(x => +x.id === id); if(!
   toast(a.price > 0 ? 'Check amount and choose «Brought by»' : 'Enter amount and choose «Brought by»'); };
 /* ===== AGP1511SU040 (مالک کا حکم، ہیلپ ڈیسک #263): ایڈمن 1 — 👥 ایڈمنز اور اجازتیں + ⚖️ حصے کی شرحیں (فیصد یا مقررہ رقم، صرف آگے کی فروخت پر) ===== */
 (function(){
-  const PERMS = [['biz','🏪 Add / register businesses'],['agents','🤝 Propose new agents'],['chat','💬 Chats with users & agents'],['help','🛠️ Help Desk reports'],['accounts','💰 Own earnings & withdrawals'],['agview',"📋 See agents' records"],['company','📊 Company totals (all money)']];
+  const PERMS = [['biz','🏪 Add / register businesses'],['agents','🤝 Propose new agents'],['chat','💬 Chats with users & agents'],['help','🛠️ HELP reports'],['accounts','💰 Own earnings & withdrawals'],['agview',"📋 See agents' records"],['company','📊 Company totals (all money)']];
   const modal = (h) => { const b = document.createElement('div'); b.className = 'v2modal'; b.onclick = e => { if(e.target === b) b.remove(); }; b.innerHTML = `<div class="v2card en adm38">${h}</div>`; document.body.appendChild(b); return b; };
   const close = () => { const m = document.querySelector('.v2modal .adm38'); if(m) m.closest('.v2modal').remove(); };
   const cd = (body) => admCall('/codevadmin', body);

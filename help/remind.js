@@ -58,7 +58,7 @@
     if (ur && k.t === 'hi') {   /* HD#458 (#789): نئے سائن اپ کا خوش آمدید پوسٹر / پیغام */
       const status = 'خوش آمدید! ' + a.n + ' میں آپ کا استقبال ہے', date = k.tr && k.exp ? 'مفت ٹرائل کی آخری تاریخ: ' + dmy(k.exp) : '';
       const lead = 'ہماری ' + a.n + ' ایپ منتخب کرنے کا بہت شکریہ۔' + (k.tr && k.left > 0 ? ' آپ کا مفت ٹرائل ' + k.left + ' دن کا ہے — سارے فیچرز آزما کر دیکھیں۔' : '');
-      const steps = ['ایپ کے سارے فیچرز بے فکر ہو کر استعمال کریں', 'کوئی مشکل یا مشورہ ہو تو ایپ کے «Help Desk» میں ہمیں لکھیں'];
+      const steps = ['ایپ کے سارے فیچرز بے فکر ہو کر استعمال کریں', 'کوئی مشکل یا مشورہ ہو تو ایپ کے «HELP» میں ہمیں لکھیں'];
       const tail = 'ہماری ٹیم ہر قدم پر آپ کے ساتھ ہے۔ آپ کا سارا ریکارڈ محفوظ رہے گا۔';
       return { ur, a, k, hi: honor(o.name, 1), status, date, lead, steps, tail, idl: '🆔 ' + o.idn + ': ' + o.aio, thanks: 'شکریہ 🌹',
         text: ['السلام علیکم 🌹', honor(o.name, 1) + '،', '', '📱 ' + a.n, '🎉 ' + status + '۔' + (date ? '\n📅 ' + date : ''), '', lead, '✅ ' + steps[0], '💬 ' + steps[1], ''].concat(vline(o.app, 1) ? [vline(o.app, 1), ''] : [], [tail, '🆔 ' + o.idn + ': ' + o.aio, '', 'شکریہ 🌹 — PBT CodeLabs']).join('\n') };
@@ -66,7 +66,7 @@
     if (!ur && k.t === 'hi') {
       const status = 'Welcome to ' + a.n + '!', date = k.tr && k.exp ? 'Free trial ends: ' + dmy(k.exp) : '';
       const lead = 'Thank you for choosing ' + a.n + '.' + (k.tr && k.left > 0 ? ' Your free trial is ' + k.left + ' day' + (k.left === 1 ? '' : 's') + ' — explore every feature.' : '');
-      const steps = ['Use all the features with confidence', 'Need help or have a suggestion? Tap «Help Desk» in the app'];
+      const steps = ['Use all the features with confidence', 'Need help or have a suggestion? Tap «HELP» in the app'];
       const tail = 'Our team is with you every step of the way. Your data stays safe.';
       return { ur, a, k, hi: honor(o.name, 0), status, date, lead, steps, tail, idl: '🆔 ' + o.idn + ': ' + o.aio, thanks: 'Thank you 🙏',
         text: ['Hello 👋', honor(o.name, 0) + ',', '', '📱 ' + a.n, '🎉 ' + status + (date ? '\n📅 ' + date : ''), '', lead, '✅ ' + steps[0], '💬 ' + steps[1], ''].concat(vline(o.app, 0) ? [vline(o.app, 0), ''] : [], [tail, '🆔 ' + o.idn + ': ' + o.aio, '', 'Thank you 🙏 — PBT CodeLabs']).join('\n') };
@@ -81,7 +81,7 @@
         : k.t === 'soon' ? 'اگر آپ ' + a.n + ' ایپ کو پسند کر رہے ہیں تو اپنی سروسز بغیر کسی رکاوٹ اور تعطل کے جاری رکھنے کے لیے اپنا پیکج رینیو کر لیں:'
         : 'اپنا کام اور سروسز بغیر رکاوٹ جاری رکھنے کے لیے:';
       const steps = [a.play ? (k.t === 'soon' ? 'گوگل پلے اسٹور سے اپنا پیکج رینیو کر لیں' : a.pst || 'ایپ میں Google Play سے اپنا پیکج چنیں') : a.rq ? 'ایپ میں «' + a.rq + '» دبا کر پیکج کی درخواست بھیجیں' : 'پیکج لگوانے کے لیے اسی پیغام کا جواب دیں',
-        a.play ? 'گوگل پلے سے پیکج لینے میں کوئی مشکل ہو تو اپنا مسئلہ ایپ کے «Help Desk» میں لکھ کر پوچھ لیں' : 'یا ایپ کے «Help Desk» میں ہم سے بات کریں'];
+        a.play ? 'گوگل پلے سے پیکج لینے میں کوئی مشکل ہو تو اپنا مسئلہ ایپ کے «HELP» میں لکھ کر پوچھ لیں' : 'یا ایپ کے «HELP» میں ہم سے بات کریں'];
       const tail0 = a.play ? (a.ptl || 'Google Play سے پیکج لیتے ہی ایپ آپ کے موبائل پر خود چالو ہو جائے گی — آپ کا سارا ریکارڈ محفوظ رہے گا۔') : 'پیکج منگوانے پر ہمارے سسٹم سے آپ کی ' + o.idn + ' پر سبسکرپشن پیکج خود لگا دیا جائے گا اور آپ کے موبائل پر خود چالو ہو جائے گا۔';
       const tail = k.t === 'soon' && a.play ? '🎁 پریشان نہ ہوں: Google Play سے پیکج رینیو کریں گے تو آپ کے پچھلے بچے ہوئے ' + k.left + ' دن بھی ساتھ جمع ہو جائیں گے — آپ کا کوئی دن ضائع نہیں ہوگا۔ آپ کا سارا ریکارڈ محفوظ رہے گا۔' : k.t === 'soon' ? '🎁 اچھی خبر: ابھی نیا پیکج منگوا لیں گے تو آپ کے موجودہ پیکج کے بچے ہوئے ' + k.left + ' دن ضائع نہیں ہوں گے — نئے پیکج میں جمع ہو جائیں گے (مثلاً 30 دن کا پیکج + ' + k.left + ' دن = ' + (30 + k.left) + ' دن)۔ ' + tail0 : tail0;
       const gf = gift(o, k);
@@ -93,7 +93,7 @@
       : k.t === 'exp' ? 'Your package has expired' : 'Your free trial has ended';
     const date = k.exp ? (k.t === 'trial' || k.t === 'soon' ? 'Last date: ' : 'Ended on: ') + dmy(k.exp) : '';
     const lead = k.t === 'soon' ? 'If you like using ' + a.n + ', please renew your package so your services keep running without any interruption:' : 'To keep your work and services running without interruption:';
-    const steps = a.play ? [k.t === 'soon' ? 'Renew your package from the Google Play Store' : 'Choose a package in the app (Google Play)', 'Need help with Google Play? Write your question in the app «Help Desk»'] : ['Request a package from the app or reply to this message', 'Need help? Tap «Help Desk» in the app'];
+    const steps = a.play ? [k.t === 'soon' ? 'Renew your package from the Google Play Store' : 'Choose a package in the app (Google Play)', 'Need help with Google Play? Write your question in the app «HELP»'] : ['Request a package from the app or reply to this message', 'Need help? Tap «HELP» in the app'];
     const tail0 = a.play ? 'Your data stays safe — the app continues as soon as the package is active.' : 'Our system will switch it on for your ' + o.idn + ' — it starts on your phone automatically.';
     const tail = k.t === 'soon' && a.play ? '🎁 Do not worry: when you renew through Google Play, your remaining ' + k.left + ' day' + (k.left === 1 ? '' : 's') + ' are added too — no day is lost. Your data stays safe.' : k.t === 'soon' ? '🎁 Good news: if you renew now, the remaining ' + k.left + ' day' + (k.left === 1 ? '' : 's') + ' of your current package are NOT lost — they are added to your new package (e.g. 30-day package + ' + k.left + ' = ' + (30 + k.left) + ' days). ' + tail0 : tail0;
     return { ur, a, k, hi: honor(o.name, 0), status, date, lead, steps, tail, idl: '🆔 ' + o.idn + ': ' + o.aio, thanks: 'Thank you 🙏',

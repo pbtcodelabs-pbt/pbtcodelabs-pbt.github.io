@@ -277,7 +277,7 @@
     else { const LL = Ls.filter(i => grp(i) === tab);
       main = `${tab === 'sent' && LL.length ? `<div class="wm">⏳ ${sentMsg()}</div>` : ''}<div class="ls2">${LL.length ? LL.map(card).join('') : `<div class="em">${{ sent: L('کوئی بھیجا گیا مسئلہ انتظار میں نہیں', 'Nothing waiting'), work: L('ابھی کسی پر کام جاری نہیں', 'Nothing in progress'), done: L('ابھی کوئی حل شدہ نہیں', 'Nothing solved yet') }[tab]}</div>`}</div>`; }
     return `<div class="mhd ${UR() ? 'rtl' : ''}">
-  <div class="hd"><span class="ic">🎧</span><div class="tt"><b>${L('مدد و راہنمائی', 'Help Desk')}</b><small class="an">${esc(AN(appOf(APPID)))}</small></div><span class="pd">${L('زیرِ التوا', 'Pending')}: <b>${String(C.sent + C.work).padStart(2, '0')}</b></span></div>
+  <div class="hd"><span class="ic">🎧</span><div class="tt"><b>${L('مدد و راہنمائی', 'HELP')}</b><small class="an">${esc(AN(appOf(APPID)))}</small></div><span class="pd">${L('زیرِ التوا', 'Pending')}: <b>${String(C.sent + C.work).padStart(2, '0')}</b></span></div>
   <div class="sr"><span>🔎</span><div class="bx2"><b>HD-</b><input id="mhdQ" type="text" inputmode="numeric" autocomplete="off" placeholder="${L('ٹچ کریں — اپنے مسئلے نیچے', 'Tap — your problems below')}" value="${esc(M.q)}"></div><button type="button" data-m="qx" id="mhdQx" style="display:${M.q ? 'block' : 'none'}">✕</button></div>
   <div class="sg" id="mhdSug">${sug()}</div>
   <div class="ls2" id="mhdRes">${results()}</div>
@@ -386,7 +386,7 @@
     c.width = W; c.height = 10; x.font = F1(30); const H = measure(); c.width = W; c.height = H;
     x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
     const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#065c2b'); g.addColorStop(1, '#0e7a3c'); x.fillStyle = g; x.fillRect(0, 0, W, 150);
-    x.fillStyle = '#fff'; x.font = 'bold ' + F1(50); x.textBaseline = 'middle'; x.fillText('Help Desk — ' + hid(i.no), P, 62);
+    x.fillStyle = '#fff'; x.font = 'bold ' + F1(50); x.textBaseline = 'middle'; x.fillText('HELP — ' + hid(i.no), P, 62);
     x.font = F1(28); x.fillText(AN(appOf(APPID)), P, 115);
     let y = 200; x.textBaseline = 'top';
     rows.forEach(r => {
@@ -403,7 +403,7 @@
     block(tyOf(i) + ' details', body);
     if (i.reply) block('Reply', i.reply);
     if (shots.length) { y += 30; const cw = (lw - 40) / 3; for (let k = 0; k < shots.length; k++) { try { const im = await loadImg(shots[k]); const s = Math.min(cw / im.naturalWidth, 340 / im.naturalHeight); x.drawImage(im, P + (k % 3) * (cw + 20), y + Math.floor(k / 3) * 380, im.naturalWidth * s, im.naturalHeight * s); } catch (e) {} } }
-    x.fillStyle = '#94a3b8'; x.font = F1(22); x.textBaseline = 'alphabetic'; x.fillText(AN(appOf(APPID)) + ' · PBT Help Desk', P, H - 40);
+    x.fillStyle = '#94a3b8'; x.font = F1(22); x.textBaseline = 'alphabetic'; x.fillText(AN(appOf(APPID)) + ' · HELP', P, H - 40);
     return c;
   }
   /* ---------- PDF (A4، کئی صفحے) — اپنی چھوٹی PDF بنانے والی، کوئی باہر کی لائبریری نہیں ---------- */
