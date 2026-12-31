@@ -89,6 +89,7 @@
     const L = window.PBTPromoAds ? window.PBTPromoAds(o.app, o.name) : null; if (!L) return;
     close();
     L.push({ id: '_m', kind: 'msg', title: 'صرف میسج', text: o.msg || 'السلام علیکم' + (o.name ? ' ' + o.name : '') + '! 🌹', files: [], pu: '' });
+    if (o.sub) L.unshift(o.sub);   /* HD#584 (#1096) */
     X = { o, L, i: 0, n: waNum(o.mobile), tx: {}, did: 0 };
     if (!document.getElementById('pbtAttCss')) { const s = document.createElement('style'); s.id = 'pbtAttCss'; s.textContent = CSS; document.head.appendChild(s); }
     const v = document.createElement('div'); v.id = 'pbtAtt'; v.innerHTML = '<div class="bx"></div>'; document.body.appendChild(v); draw();

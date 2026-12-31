@@ -382,7 +382,7 @@ ${list.length > ASHOW ? `<button class="lcBtn" data-l="amore" style="width:100%;
     { const mb = ev.target.closest('[data-matt]'); if (mb && window.PBTAtt) { const m = MLIST.find(z => z.sid === mb.dataset.matt && !z.test); if (!m) return;
       const end = (m.at || 0) + 7 * 864e5, lf = Math.ceil((end - Date.now()) / 864e5), reg = m.until > Date.now(); let msg = '';
       try { msg = PBTRemind.content({ app: 'MCS', name: m.name, aio: String(m.sid).replace(/-/g, ''), idn: 'MCS ID', st: reg ? { k: 'act', left: 0, exp: m.until } : lf > 0 ? { k: 'trial', left: lf, exp: end } : { k: 'tend', exp: end }, welcome: reg || lf > 0 }).text; } catch (e) {}
-      window.PBTAtt.open({ app: 'MCS', name: m.name, mobile: m.mob, msg, onSend: t => armSent('MCS|' + m.sid, String(m.mob || '').replace(/\D/g, ''), t) }); return; } }
+      window.PBTAtt.open({ app: 'MCS', name: m.name, mobile: m.mob, msg, sub: !reg && window.PBTMcsSub ? PBTMcsSub(m.name) : null, onSend: t => armSent('MCS|' + m.sid, String(m.mob || '').replace(/\D/g, ''), t) }); return; } }
     if (ev.target.closest('.lcCw')) return;   /* HD2111SA148: کال / پیغام کے بٹن — فہرست کی تفصیل نہ کھلے، بس لنک چلے */
     const t = ev.target.closest('[data-l]'); if (!t) return;
     const a = t.dataset.l, v = t.dataset.v, id = t.dataset.id;
@@ -494,7 +494,14 @@ ${list.length > ASHOW ? `<button class="lcBtn" data-l="amore" style="width:100%;
       if (!confirm(L('💰 PAYMENT CHECK\n\n' + _who + '\n\nHave you checked and RECEIVED this person\'s payment? Is there any problem — is the payment still pending?\n\nOK = payment received, nothing pending\nCancel = stop', '💰 پیمنٹ کی تصدیق\n\n' + _who + '\n\nکیا آپ نے اس بندے کی پیمنٹ چیک کر لی ہے اور پیمنٹ موصول ہو گئی ہے؟ کوئی مسئلہ تو نہیں؟ کہیں ایسا تو نہیں کہ پیمنٹ ابھی نہ آئی ہو؟\n\nOK = پیمنٹ موصول ہو گئی، کچھ باقی نہیں\nCancel = رک جائیں'))) return;
       if (!confirm(L('✅ FINAL CONFIRMATION\n\n' + _who + '\nNow: ' + (_left ? _left + ' day(s) left (till ' + dmy(_till) + ')' : 'not active') + '\nAfter: active till ' + dmy(_new) + '\n\nThe payment is received. Activate 1 year now?', '✅ آخری تصدیق\n\n' + _who + '\nابھی: ' + (_left ? _left + ' دن باقی (' + dmy(_till) + ' تک)' : 'ایکٹیو نہیں') + '\nبعد میں: ' + dmy(_new) + ' تک ایکٹیو\n\nپیمنٹ موصول ہو چکی ہے۔ کیا ابھی ایک سال ایکٹیو کر دیں؟'))) return;
       BUSY = true; draw();
-      try { const r = await call({ op: 'mcsact', sid: LOOK.sid, fresh: _more }); LOOK = await call({ op: 'mcslook', sid: LOOK.sid }); await loadAll(); say('✅ ' + r.sid + (r.sub ? ' (' + r.sub + ')' : '') + ' — ' + L('active till ', 'ایکٹیو: ') + dmy(r.until) + L(' · the owner sees a congratulations message in the app', ' · گاہک کو ایپ میں مبارکباد کا پیغام'), true); }
+      try { const r = await call({ op: 'mcsact', sid: LOOK.sid, fresh: _more }); LOOK = await call({ op: 'mcslook', sid: LOOK.sid }); await loadAll(); say('✅ ' + r.sid + (r.sub ? ' (' + r.sub + ')' : '') + ' — ' + L('active till ', 'ایکٹیو: ') + dmy(r.until) + L(' · the owner sees a congratulations message in the app', ' · گاہک کو ایپ میں مبارکباد کا پیغام'), true);
+        /* HD#584 (#1096): واٹس ایپ پر بھی مبارکباد — مالک کے «OK» پر */
+        const d = String(LOOK.mob || '').replace(/\D/g, ''), n = d.startsWith('92') ? d : d.length >= 10 ? '92' + d.slice(-10) : '';
+        if (n && !LOOK.test && confirm(L('Send congratulations on WhatsApp?', '🎉 واٹس ایپ پر مبارکباد بھی بھیجیں؟'))) {
+          const t = ['🎉 *مبارک ہو! مبارک ہو!* 🎉', '', 'محترم *' + (LOOK.name || 'صارف') + '* صاحب!', '', 'آپ کی *My City Shines* کی ایک سال کی ایکٹیویشن کر دی گئی ہے۔ ✅', '🆔 ' + r.sid, '📅 ' + dmy(r.until) + ' تک', '', 'آپ کے اعتماد کا شکریہ۔ 🌹', '*PBT Code Labs*'].join('\n');
+          if (window.PBTWaGo) window.PBTWaGo(n, t); else window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(t), '_blank');
+        }
+      }
       catch (e) { say('⚠️ ' + e.message, false); }
       finally { BUSY = false; draw(); }
       return;
