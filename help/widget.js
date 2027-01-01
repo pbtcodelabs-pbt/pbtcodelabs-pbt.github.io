@@ -178,7 +178,9 @@
     { id: 'DDL', l: 'f', n: 'Doodh Diary', d: 'Daily milk record & monthly bill', i: 'ddl.webp', u: GH + 'DDL/', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-doodhdiary/DoodhDiary.apk' },
     { id: 'MS', l: 'f', n: 'Medicine Record', d: 'Medicines & reminders for the family', i: 'ms.svg', u: GH + 'MR/', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-medicineshelf/MedicineShelf.apk' },
     { id: 'Stylish-listing-', l: 'f', n: 'Shopping List', d: 'Make & share your shopping list', i: 'list.webp', u: GH + 'Stylish-listing-/', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-shoppinglist/ShoppingList.apk' },
-    { id: 'MT', l: 'f', n: 'Meter Tracker', d: 'Electricity & gas meter readings', i: 'mt.webp', u: GH + 'MT/', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-metertracker/MeterTracker.apk' }
+    { id: 'MT', l: 'f', n: 'Meter Tracker', d: 'Electricity & gas meter readings', i: 'mt.webp', u: GH + 'MT/', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-metertracker/MeterTracker.apk' },
+    /* HD#585 (مالک کا حکم، 1 جنوری 2027): ہمیشہ مفت۔ ویب ایپ نہیں، صرف APK — اس لیے na: پلے اسٹور والی ایپس (PLAY_APP) کے اندر نہیں دکھتی (گوگل کی پالیسی)؛ Google Play پر آئے تو p + پلے لنک، na ہٹا دیں */
+    { id: 'AL', l: 'f', n: 'Mission Alarm', d: 'Alarm that stops only after a mission', i: 'al.webp', u: GH + 'help/al.html', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-missionalarm/MissionAlarm.apk', na: 1, over: 1, kt: '⬇️ FREE<br>Download' }
   ];
   var SHARE_U = { FM: 'https://fm-saddam-mandi.web.app/' };
   /* 🎧 HD#559 (مالک کا حکم، 28 دسمبر 2026): ہیلپ کا ایک ہی بٹن، ہر ایپ میں ایک ہی جگہ — اسی کنارے کی پٹی میں تیسرا، شیئر اور Other Apps کے برابر سائز کا۔ ایپ کے ہوم / لاگ اِن پر الگ ہیلپ آئیکن دوبارہ نہ لگائیں۔
@@ -209,6 +211,7 @@
     + '.pbthd-oa span{flex:1;min-width:0;display:flex;flex-direction:column}.pbthd-oa span b{font-size:15px}.pbthd-oa span small{font-size:12px;color:#475569}'
     + '.pbthd-oa .pbthd-ot{flex:1;min-width:0;display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}.pbthd-oa.dl{border-color:#16a34a;background:#f0fdf4}.pbthd-oa.dl small{color:#166534;font-weight:700}'
     + '.pbthd-oa .pbthd-ob,.pbthd-sha{flex:none;padding:9px 10px;border-radius:10px;background:#2563eb;color:#fff !important;font:800 12.5px Arial,sans-serif;text-decoration:none;white-space:nowrap;border:0;cursor:pointer}'
+    + '.pbthd-oa{flex-wrap:wrap}.pbthd-oa .pbthd-ob{text-align:center;line-height:1.3}.pbthd-ovr{flex:0 0 100%;font-size:12px;font-weight:600;color:#166534;background:#f0fdf4;border-radius:10px;padding:5px 9px;box-sizing:border-box}.pbthd-ovr.u{direction:rtl;text-align:right;font:400 15px/1.9 "Jameel Noori Nastaleeq","Noori","JNKasheeda","Noto Nastaliq Urdu",serif}'
     + '.pbthd-oa .pbthd-ob.p{background:#16a34a}.pbthd-oa .pbthd-ob.k{background:#0f766e}.pbthd-oas{flex:none;width:38px;height:38px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.pbthd-oas svg{width:20px;height:20px}'
     + '.pbthd-shr{display:flex;gap:8px;margin-top:10px}.pbthd-shr .pbthd-sha{flex:1;text-align:center;padding:12px 8px;font-size:14px}.pbthd-sha.w{background:#16a34a}'
     + '.pbthd-shu{margin-top:6px;padding:9px 10px;background:#f1f5f9;border-radius:10px;font:12.5px/1.3 monospace;word-break:break-all;color:#334155}'
@@ -231,13 +234,15 @@
     o.addEventListener('click', function (e) { if (e.target === o || (e.target.closest && e.target.closest('[data-x]'))) o.remove(); });
     css(); document.body.appendChild(o); return o;
   }
+  /* HD#585 (مالک کا حکم): پہلے سے لگی ایپ ڈیلیٹ نہ کریں، نئی اسی کے اوپر لگتی ہے (ایک ہی پکی چابی، ڈیٹا محفوظ) */
+  function OVER() { return '<div class="pbthd-ovr' + (EN_APPS[CFG.app] ? '">Already installed? Do not delete it. Just download and install over it.' : ' u">پہلے سے لگی ہو تو ڈیلیٹ نہ کریں، بس ڈاؤن لوڈ کر کے انسٹال کریں، نئی اسی کے اوپر لگ جائے گی') + '</div>'; }
   function others() {
-    var L = OA.filter(function (a) { return !sameApp(a); });
+    var L = OA.filter(function (a) { return !sameApp(a) && !(a.na && PLAY_APP); });
     var o = sheet('<div class="pbthd-shh"><b>📱 Other Apps</b><button type="button" data-x aria-label="Close">✖</button></div>'
       + L.map(function (a) {
         return '<div class="pbthd-oa">' + oaA(a, 'pbthd-ot', '<div class="pbthd-oi"><img src="' + IMG + a.i + '" alt="" loading="lazy">' + oaLb(a) + '</div><span><b>' + esc(a.n) + '</b><small>' + esc(a.d) + '</small></span>')
-          + oaA(a, 'pbthd-ob', OA_BT[oaGo(a)])
-          + (SH_OK ? '<button type="button" class="pbthd-oas" data-oas="' + esc(shLink(a)) + '" data-oan="' + esc(a.n) + '" title="Share" aria-label="Share">' + XSV_SHARE + '</button>' : '') + '</div>';
+          + oaA(a, 'pbthd-ob', oaGo(a) === 'k' && a.kt || OA_BT[oaGo(a)])
+          + (SH_OK ? '<button type="button" class="pbthd-oas" data-oas="' + esc(shLink(a)) + '" data-oan="' + esc(a.n) + '" title="Share" aria-label="Share">' + XSV_SHARE + '</button>' : '') + (a.over && oaGo(a) === 'k' ? OVER() : '') + '</div>';
       }).join('')
       /* 💼 HD#496 (مالک کا حکم، #853): اپنی ضرورت کا سافٹ ویئر بنوانے کا اشتہار → ہیلپ ڈیسک کا الگ فارم (help/soft.js) → مالک کے «تجاویز» ← «💼 سافٹ ویئر»۔ قیمت کبھی نہیں (گوگل پالیسی) */
       + '<button type="button" class="pbthd-sw" data-sw><i>💼</i><span><b>Need your own software?</b>' + (EN_APPS[CFG.app] ? '<small>For your business — on PC or Android, made the way you want. Tell us what you need.</small>' : '<small class="u">اپنے کاروبار یا ضرورت کے لیے کمپیوٹر / موبائل کا سافٹ ویئر بنوائیں — تفصیل ہمیں بھیجیں</small>') + '</span><em>' + (EN_APPS[CFG.app] ? 'Tell us' : 'لکھیں ›') + '</em></button>');

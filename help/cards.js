@@ -25,7 +25,9 @@
     { id: 'Stylish-listing-', n: 'Shopping List', c: ['#7c2d12', '#d9480f', '#fed7aa'], t: ['سامان کی خوبصورت لسٹ، فوراً', 'Beautiful lists in seconds'],
       f: [['🛒', 'سامان کی لسٹ', 'Shopping list'], ['💰', 'پرائس لسٹ', 'Price list'], ['🎨', 'رنگین پوسٹر', 'Colourful poster'], ['📲', 'واٹس ایپ شیئر', 'WhatsApp share']] },
     { id: 'MT', n: 'Meter Tracker', c: ['#18181b', '#52525b', '#facc15'], t: ['میٹر کی ریڈنگ، ہر وقت نظر میں', 'All your readings in view'],
-      f: [['⚡', 'کئی میٹر اکٹھے', 'Many meters'], ['📊', 'مکمل رپورٹ', 'Full report'], ['🔔', 'الرٹ', 'Alerts'], ['💾', 'خودکار بیک اپ', 'Auto backup']] }
+      f: [['⚡', 'کئی میٹر اکٹھے', 'Many meters'], ['📊', 'مکمل رپورٹ', 'Full report'], ['🔔', 'الرٹ', 'Alerts'], ['💾', 'خودکار بیک اپ', 'Auto backup']] },
+    { id: 'AL', n: 'Mission Alarm', c: ['#0c1230', '#2b3470', '#ffc271'], t: ['مشن پورا کریں، تب الارم بند', 'Finish the mission to stop the alarm'],
+      f: [['📿', 'تسبیح کا مشن', 'Tasbeeh mission'], ['🎙️', 'اپنی آواز', 'Your own voice'], ['➕', 'حساب کے سوال', 'Quick sums'], ['📷', 'تصویر کا مشن', 'Photo mission']] }
   ];
   var idx = -1, tm = 0, fx = 0, FXN = 6;
   /* ⏩ HD#521 (#925، مالک کا حکم): کارڈ کے نیچے «آہستہ» / «تیز» — پسند اسی فون میں محفوظ۔ ہر کارڈ نئے انداز (fx0–fx5) سے آتا ہے */
