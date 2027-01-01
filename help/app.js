@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO&v=AIO318&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#585';
+const APP_VERSION = 'HD#586';
 /* HD#535 (مالک کا پکا حکم، 25 دسمبر 2026): بند ایپس — نظام میں کہیں نظر نہیں آتیں؛ بند ایپ کے اندر سے کھلا ہیلپ ڈیسک AIO POS بن کر چلتا ہے (offClean) */
 const OFF_APPS = ['AIO-POS-DIRECT', 'urdu-fonts-studio', 'DG'];
 const offClean = l => Store.isOwner() ? l.filter(x => !x || !OFF_APPS.includes(x.app)) : l.map(x => x && OFF_APPS.includes(x.app) ?Object.assign({}, x, { app: 'AIO' }) : x);
@@ -20,7 +20,7 @@ const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I
 
 const UPDATE_NOTE_564 = '📲 مدرسہ کے ہر پیغام، دعوت اور ویڈیو کے ساتھ اب سیدھی ایپ (APK) کا لنک جاتا ہے، ویب کا نہیں۔';
 const UPDATE_NOTE_566 = '📲 میرا مکتبہ کے ہر پیغام، دعوت اور ویڈیو کے ساتھ بھی اب سیدھی ایپ (APK) کا لنک جاتا ہے، ویب کا نہیں۔';
-const UPDATE_NOTE = '⏰ نئی مفت ایپ «مشن الارم» شامل: ایسا الارم جو مشن پورا کیے بغیر بند نہیں ہوتا۔ اب سب ایپس کے «Other Apps» میں بھی۔';
+const UPDATE_NOTE = '🎒 ایک ایپ کے سب مسائل کی ایک ہی گٹھڑی: متن، اسکرین شاٹ، آواز اور فائلیں سب اکٹھی۔ الگ الگ گٹھڑی والا بٹن بھی ویسا ہی ہے۔';
 const UPDATE_NOTE_581 = '💰 فروٹ منڈی: پیکج کے ہر بٹن پر قیمت لکھی ہے، رقم وصول کرتے وقت بھی قیمت، وصولی اور باقی ادھار سامنے، اور پیکج دو دفعہ تصدیق کے بعد لگتا ہے۔';
 const UPDATE_NOTE_580 = '⚡ فروٹ منڈی: صدام صاحب کے کارڈ پر ایک ٹچ سے پیکج (1، 3، 6 مہینے یا 1 سال)۔ درخواست یا ID کی ضرورت نہیں، دکان کے ہر فون پر خود چالو۔';
 const UPDATE_NOTE_579 = '🛟 AIO POS کے گاہک کے کارڈ پر بھی محفوظ نقل کا وقت اور گنتی؛ نیا موبائل یا ریکارڈ واپسی کی درخواست یہیں 4 ہندسے ملا کر منظور ہو گی۔';
@@ -3999,6 +3999,7 @@ function vOwner() {
     ${pendStrip(O.app || '')}${O.app ? boardBar(O.app) : ''}
     ${triCardHTML()}
     <div class="oTabs oT308">${tabs.map(([k, l]) => `<button class="${O.tab === k ? 'on' : ''} t-${k}" data-act="otab" data-id="${k}">${l}${k !== 'all' ? `<i>${C(k)}</i>` : ''}</button>`).join('')}</div>
+    ${fcgBar()}
     <div class="row"><select class="inp" data-oin="app">${opts}</select>
       <select class="inp" data-oin="sort"><option value="old" ${O.sort === 'old' ? 'selected' : ''}>⏳ ${LANG === 'en' ? 'Oldest first' : 'پرانے پہلے'}</option><option value="new" ${O.sort === 'new' ? 'selected' : ''}>🕒 ${LANG === 'en' ? 'Newest' : 'نئے پہلے'}</option><option value="votes" ${O.sort === 'votes' ? 'selected' : ''}>👋 ${LANG === 'en' ? 'Most voted' : 'زیادہ لوگ پہلے'}</option></select>
       <input class="inp" data-oin="q" value="${esc(O.q)}" placeholder="🔍 ${LANG === 'en' ? 'HD no, name, phone, text' : 'HD نمبر، نام، موبائل، متن'}"></div>
@@ -4787,7 +4788,7 @@ function fcMk(i) {
 function fcOptHTML(i) {
   if (!fcCan(i) || !Store.isOwner()) return '';
   const sk = FCSK.has(i.id), E = LANG === 'en';
-  return `<div class="fcOpt"><button class="tb pri" data-act="fcOne" data-id="${i.id}">🎒 ${E ? 'Make a bundle of only this issue now' : 'صرف اس مسئلے کی گٹھڑی ابھی بنائیں'}</button>
+  return `<div class="fcOpt"><button class="tb pri" data-act="fcOne" data-id="${i.id}">🎒 ${E ? 'Make a bundle of only this issue now' : 'صرف اس مسئلے کی گٹھڑی ابھی بنائیں'}</button>${fcgBtn(appOf(i.app).id)}
     <button class="tb ${sk ? 'grn' : 'red'}" data-act="fcSkTog" data-id="${i.id}">${sk ? '✅ ' + (E ? 'Allow in bundles again' : 'گٹھڑی میں شامل کریں') : '🚫 ' + (E ? 'Do not put in any bundle' : 'گٹھڑی میں نہ ڈالیں')}</button>
     ${sk ? `<div class="fcNote">${E ? 'This issue is left out of the auto bundle and of “Select all”.' : 'یہ مسئلہ خود گٹھڑی اور «سب چنیں» سے باہر ہے۔'}</div>` : ''}</div>`;
 }
@@ -4816,6 +4817,58 @@ async function fcOne(id) {
   try { AI.sel = {}; AI.sel[i.id] = { t: 1, s: 1, z: 1 }; closeSheet(); await fcBundles(); }
   catch (e) { toast('⚠️ ' + (e && e.message || e), 4500); }
   finally { AI.sel = keep; delete AI.sel[i.id]; FCA_BUSY = false; }
+}
+/* 🎒 HD#586 (مالک کا حکم، 1 جنوری 2027 — «ایک ہی شاپ کے تین مسئلے، بار بار جانا نہ پڑے»): ایک ایپ کے سب (یا چنے ہوئے) مسئلے ایک ہی زپ میں —
+   ہر مسئلے کا متن، اسکرین شاٹ، آواز، ساتھ لگی زپ، بلیک باکس + ایپ کی فائلیں + worker.js۔ الگ الگ والا 🎒 ویسا ہی۔
+   یہاں فری / پیڈ کی خودکار تقسیم نہیں (fcBundles(force)): ایک بھی مسئلہ پیڈ والا ہو تو پوری گٹھڑی پیڈ؛ مالک وہیں بدل سکتے ہیں۔ */
+let FCG = null;   /* { app, sel: {id:1}, kind: ''|'free'|'paid' } */
+const fcgNew = i => fcCan(i) && !handled(i) && !i.hold && !FCSK.has(i.id) && !zipOnly(i) ? 1 : 0;
+const fcgList = app => ISSUES.filter(i => appOf(i.app).id === app && bulkTodo(i) && !i.arch && !isCrash(i) && !isReq(i) && !isAcctReq(i.text || '')).sort((a, b) => (fcgNew(b) - fcgNew(a)) || a.created - b.created);
+const fcgPicked = () => FCG ? fcgList(FCG.app).filter(i => FCG.sel[i.id]) : [];
+const fcgKind = L => FCG.kind || (L.some(i => fcKind(i) === 'paid') ? 'paid' : 'free');
+function fcgBtn(app, cls) {
+  if (!Store.isOwner()) return '';
+  const n = fcgList(app).filter(fcgNew).length, E = LANG === 'en'; if (n < 2) return '';
+  return `<button class="${cls || 'tb pri'}" data-act="fcgOpen" data-id="${esc(app)}"><span>🎒 ${E ? `One bundle of all ${n} issues of this app` : `اس ایپ کے سب <b class="num">${n}</b> مسائل کی ایک ہی گٹھڑی`}</span></button>`;
+}
+function fcgBar() {   /* ڈویلپر پینل میں ٹیبوں کے نیچے: ہر ایپ جس کے دو یا زیادہ نئے مسئلے ہوں */
+  if (!['new', 'wip', 'open', 'urg', 'all'].includes(O.tab)) return '';
+  const E = LANG === 'en', m = new Map(); ISSUES.forEach(i => { const k = appOf(i.app).id; if ((!O.app || k === O.app) && !isArc(k) && !isCrash(i) && !isReq(i) && fcgNew(i)) m.set(k, (m.get(k) || 0) + 1); });
+  const L = [...m].filter(x => x[1] > 1).sort((a, b) => b[1] - a[1]); if (!L.length) return '';
+  return `<div class="fcgBar">${L.map(([k, n]) => `<button data-act="fcgOpen" data-id="${esc(k)}">${appIcon(appOf(k), 'appMini')}<span>🎒 ${E ? `<b>${n}</b> issues, one bundle` : `<b class="num">${n}</b> مسائل کی ایک گٹھڑی`}</span></button>`).join('')}</div>`;
+}
+function fcgOpen(app) {
+  const L = fcgList(app); if (!L.length) return;
+  FCG = { app, sel: {}, kind: '' }; L.filter(fcgNew).forEach(i => { FCG.sel[i.id] = 1; }); DET = null; TRI_CUR = null; sheet(fcgHTML()); $('#sheet').scrollTop = 0; triBar(0);
+}
+function fcgHTML() {
+  const E = LANG === 'en', a = appOf(FCG.app), L = fcgList(FCG.app), n = fcgPicked().length, k = n ? fcgKind(fcgPicked()) : '';
+  const row = i => {
+    const t = String(i.text || '').replace(/\nScreenshots:[^\n]*/g, '').trim();
+    const st = i.fcAt ? (E ? 'already in a bundle' : 'گٹھڑی پہلے بن چکی') : FCSK.has(i.id) ? (E ? 'left out' : 'گٹھڑی میں نہ ڈالیں') : zipOnly(i) ? (E ? 'zip only' : 'صرف زپ والا') : i.hold ? (E ? 'on hold' : 'رکا ہوا') : handled(i) ? (E ? 'in progress' : 'کام جاری') : '';
+    return `<label class="fcgRow${FCG.sel[i.id] ? ' on' : ''}"><input type="checkbox" class="aiChk" data-act="fcgPick" data-id="${i.id}" ${FCG.sel[i.id] ? 'checked' : ''}><span class="fcgTx"><span class="fcgHd"><b class="num">#${i.no}</b> ${i.name ? `<span dir="auto">${esc(i.name)}</span>` : ''}${i.shots ? ` <span class="num">🖼️ ${i.shots}</span>` : ''}${i.audio ? ' 🎤' : ''}${i.zip && i.zip.path ? ' 📎' : ''}${st ? ` <i>${st}</i>` : ''}</span><span class="fcgT2" dir="auto">${esc(t || (i.audio ? '🎤' : '—'))}</span></span></label>`;
+  };
+  return `<div class="fcg"><h2>🎒 ${E ? 'One bundle' : 'ایک ہی گٹھڑی'} ${appIcon(a, 'appMini')} ${esc(AN(a))}<button class="x" data-act="close">✕</button></h2>
+    <div class="fcgTop"><button class="tb" data-act="fcgAll">☑️ ${E ? 'All' : 'سب چنیں'} <b class="num">${L.length}</b></button><button class="tb" data-act="fcgNone">⬜ ${E ? 'Clear' : 'ہٹائیں'}</button></div>
+    ${L.map(row).join('')}
+    <div class="aiAct"><div class="fcgTop"><button class="tb ${k === 'free' ? 'grn' : ''}" data-act="fcgKind" data-id="free">🟢 ${E ? 'Free Claude' : 'فری Claude'}</button><button class="tb ${k === 'paid' ? 'red' : ''}" data-act="fcgKind" data-id="paid">🔴 ${E ? 'Paid Claude' : 'پیڈ Claude'}</button></div>
+    <button class="bigBtn blue" data-act="fcgGo" ${n ? '' : 'disabled'}><span>🎒 ${E ? `Make one zip of ${n} issue(s)` : `<b class="num">${n}</b> مسائل کی ایک زپ بنائیں`}</span></button></div></div>`;
+}
+function fcgAct(act, id) {
+  if (!FCG) return;
+  if (act === 'fcgPick') { if (FCG.sel[id]) delete FCG.sel[id]; else FCG.sel[id] = 1; }
+  else if (act === 'fcgAll') fcgList(FCG.app).forEach(i => { FCG.sel[i.id] = 1; });
+  else if (act === 'fcgNone') FCG.sel = {};
+  else if (act === 'fcgKind') FCG.kind = id;
+  sheet(fcgHTML(), true);
+}
+async function fcgGo() {
+  const P = fcgPicked(), E = LANG === 'en'; if (!P.length) return;
+  if (FCA_BUSY) { toast(E ? 'A bundle is being made — wait a moment' : 'ایک گٹھڑی بن رہی ہے — ذرا رکیں', 3000); return; }
+  const kind = fcgKind(P), keep = Object.assign({}, AI.sel); FCA_BUSY = true;
+  try { AI.sel = {}; P.forEach(i => { AI.sel[i.id] = { t: 1, s: 1, z: 1 }; }); closeSheet(); await fcBundles(kind); }
+  catch (e) { toast('⚠️ ' + (e && e.message || e), 4500); }
+  finally { AI.sel = keep; P.forEach(i => { delete AI.sel[i.id]; }); FCA_BUSY = false; FCG = null; }
 }
 const aiStanding = i => !isReq(i) && !i.arch && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done' && !i.fcAt && !okGone(i);   // HD2211SU159: گٹھڑی میں Claude کے پاس گئے مسئلے کھڑی فہرست / گنتی سے باہر
 const aiLive = i => !isReq(i) && !i.arch && i.status !== 'done' && i.status !== 'dup' && i.stage !== 'done' && !okGone(i);   // کل کھڑے (فری Claude کے پاس والے بھی)؛ HD#468: منظور شدہ باہر
@@ -5177,12 +5230,12 @@ function fcFileList(a, files) {
   const dec = new TextDecoder(), mp = FC_MAP[a.id] || {}, rows = files.filter(f => !/^(screenshots|voice|blackbox)\//.test(f.name)).map(f => { const n = f.data.length, code = /\.(html|js|css|json|txt|md)$/i.test(f.name); let ln = ''; if (code) { let c = 1; for (let k = 0; k < n; k++) if (f.data[k] === 10) c++; ln = c + ' lines'; } return `${f.name.padEnd(28)} ${String(n).padStart(9)} bytes  ${ln.padStart(12)}${n > 400000 ? '   ⚠️ BIG — search it, do not read top-to-bottom' : ''}${mp[f.name] ? '\n    ↳ ' + mp[f.name] : ''}`; });
   return `FILES IN THIS BUNDLE — ${a.en}\n${'='.repeat(60)}\nEvery file below is COMPLETE (exact size in bytes). If a file looks cut off to you, that is only YOUR reading limit:\nread it in parts or search inside it (function names from issues.txt) — do NOT tell the owner that files are missing.\nOnly a file named in the ⚠️ note of the READ-ME is really missing.\n\n${rows.join('\n')}\n`;
 }
-async function fcBundles() {
+async function fcBundles(force) {   /* force = 'free' | 'paid' (HD#586): سب چنے مسئلے ایک ہی گٹھڑی میں */
   const picks = aiPicked(); if (!picks.length) return;
   if (!window.HDZips || !HDZips.zip) { toast('⚠️ zip'); return; }
   const E = LANG === 'en', enc = new TextEncoder(), done = [], fail = [], wait = ms => new Promise(r => setTimeout(r, ms)), wks = {};
   /* HD#461: ہر ایپ کی دو گٹھڑیاں — 🟢 فری Claude (ڈیزائن / لکھائی / رنگ / چھوٹا بٹن) اور 🔴 پیڈ Claude (سٹاک / بکنگ / سرور / حساب / کریش / ڈیٹا / لاگ اِن) */
-  const grp = new Map(); picks.forEach(p => { const k = appOf(p.i.app).id + (zipOnly(p.i) ? '|zip|' + p.i.id : '|' + fcKind(p.i)); if (!grp.has(k)) grp.set(k, []); grp.get(k).push(p.i); });   /* HD#331: «صرف زپ» والا مسئلہ اپنی الگ گٹھڑی */
+  const grp = new Map(); picks.forEach(p => { const k = appOf(p.i.app).id + (force ? '|' + force : zipOnly(p.i) ? '|zip|' + p.i.id : '|' + fcKind(p.i)); if (!grp.has(k)) grp.set(k, []); grp.get(k).push(p.i); });   /* HD#331: «صرف زپ» والا مسئلہ اپنی الگ گٹھڑی */
   const jobs = [...grp.entries()];
   try {
     for (let k = 0; k < jobs.length; k++) {
@@ -5197,7 +5250,7 @@ async function fcBundles() {
           if (r.miss && r.miss.length) notes.push('These app files could NOT be downloaded (slow internet) — make the bundle again, or ask the owner for them: ' + r.miss.join(', '));   /* HD#484 */
         } else notes.push('App files: not available from the zip system — ask the owner for the zip.');
         const z = (HDZips.ZA && HDZips.ZA[a.id]) || {}, sv = Object.assign({}, SRV, z.srv || {});
-        const withSrv = !zo && (!!z.srv || FC_SRV_APPS.includes(a.id) || (typeof BN_SRV_RX !== 'undefined' && arr.some(i => BN_SRV_RX.test(i.text || ''))));
+        const withSrv = !zo && (!!z.srv || FC_SRV_APPS.includes(a.id) || (force === 'paid' && ['FM', 'MA', 'Hifz-progress'].includes(a.id)) || (typeof BN_SRV_RX !== 'undefined' && arr.some(i => BN_SRV_RX.test(i.text || ''))));
         if (withSrv) {
           try { const key = sv.repo + sv.path; if (!wks[key]) { const r = await fetch(`https://raw.githubusercontent.com/${sv.repo}/main/${sv.path}?t=${Date.now()}`, { cache: 'no-store' }); if (!r.ok) throw new Error('worker.js ' + r.status); wks[key] = new Uint8Array(await r.arrayBuffer()); }
             files.push({ name: 'server/worker.js', data: wks[key] }); } catch (e) { notes.push('server/worker.js: could not read (' + (e.message || e) + ')'); }
@@ -5713,6 +5766,9 @@ document.addEventListener('click', async e => {
     case 'expIss': aiOpen('exp'); break;   /* HD0512SA323 (#571): سب خود نہیں چنے جاتے — مالک اپنی مرضی سے چنے */   // HD2211SU158: گٹھڑی کی شیٹ — ہر مسئلہ الگ زپ، یا سب ایک زپ (bnGo)
     case 'aiTab': AI.tab = id; AI.edit = ''; AI.rest = ''; AI.conf = ''; if (id === 'arch') AI.sel = {}; aiRedraw(); break;
     case 'fcBundles': fcBundles(); break;
+    case 'fcgOpen': fcgOpen(id); break;
+    case 'fcgPick': case 'fcgAll': case 'fcgNone': case 'fcgKind': fcgAct(act, id); break;
+    case 'fcgGo': fcgGo(); break;
     case 'fcBack': fcBack(id); break;
     case 'fcMenu': fcMenu(id); break;
     case 'fcSkTog': fcSkTog(id); break;
@@ -5946,6 +6002,7 @@ function triWatch() {
     if (!L.length) return;
     const ov = $('#ov').classList.contains('on'), a = document.activeElement;
     const typing = (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || ['new', 'chat', 'ochat'].includes(R.v);
+    if (ov && $('#sheet .fcg')) return;   /* HD#586: ایک ہی گٹھڑی والی شیٹ کا عنوان پٹی سے نہ ڈھکے */
     const nx = L.find(i => !TRI_SEEN.has(i.id));
     if (nx && !ov && !typing && !document.hidden) { triSheet(nx.id); return; }
     if (TRI_CUR && ov && $('#sheet .tri') && L.length === 1 && L[0].id === TRI_CUR.id) return;   /* HD#548: یہی مسئلہ سامنے کھلا ہے — پٹی اس کے عنوان کو نہ ڈھانپے */
@@ -5983,7 +6040,7 @@ function triHTML() {
       <textarea class="big" id="triNote" dir="auto" style="min-height:70px" placeholder="مسئلے میں اپنی طرف سے کچھ اور لکھنا ہو تو یہاں لکھیں — گٹھڑی میں بھی جائے گا"></textarea>
       <button class="tb pri" data-act="triNoteSave">💾 تفصیل جوڑیں</button></div>
     <div class="triSec triDec"><b>🎯 فیصلہ — اس مسئلے پر کیا کرنا ہے؟</b>
-      <button class="bigBtn blue" data-act="triGo">🎒 ابھی فری Claude کی گٹھڑی بنائیں</button>
+      <button class="bigBtn blue" data-act="triGo">🎒 صرف اس مسئلے کی گٹھڑی بنائیں</button>${fcgBtn(appOf(i.app).id, 'bigBtn blue')}
       <div class="fcNote" style="margin-top:8px">⏱️ روکیں — وقت پورا ہوتے ہی گٹھڑی خود بن جائے گی</div>
       <div class="triRow">${[1, 2, 3, 6].map(h => `<button class="tb" data-act="triHold" data-id="${h}">${h} ${h === 1 ? 'گھنٹہ' : 'گھنٹے'}</button>`).join('')}</div>
       <div class="inpRow"><input class="inp ltr" type="number" id="triH" min="0.25" step="0.25" inputmode="decimal" placeholder="کتنے گھنٹے؟ (مثلاً 4)"><button class="tb" data-act="triHoldH">⏱️ روکیں</button></div>
