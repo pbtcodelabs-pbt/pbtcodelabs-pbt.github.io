@@ -178,7 +178,9 @@
     { id: 'DDL', l: 'f', n: 'Doodh Diary', d: 'Daily milk record & monthly bill', i: 'ddl.webp', u: GH + 'DDL/', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-doodhdiary/DoodhDiary.apk' },
     { id: 'MS', l: 'f', n: 'Medicine Record', d: 'Medicines & reminders for the family', i: 'ms.svg', u: GH + 'MR/', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-medicineshelf/MedicineShelf.apk' },
     { id: 'Stylish-listing-', l: 'f', n: 'Shopping List', d: 'Make & share your shopping list', i: 'list.webp', u: GH + 'Stylish-listing-/', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-shoppinglist/ShoppingList.apk' },
-    { id: 'MT', l: 'f', n: 'Meter Tracker', d: 'Electricity & gas meter readings', i: 'mt.webp', u: GH + 'MT/', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-metertracker/MeterTracker.apk' }
+    { id: 'MT', l: 'f', n: 'Meter Tracker', d: 'Electricity & gas meter readings', i: 'mt.webp', u: GH + 'MT/', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-metertracker/MeterTracker.apk' },
+    /* HD#585 (مالک کا حکم، 1 جنوری 2027): ہمیشہ مفت۔ ویب ایپ نہیں، صرف APK — اس لیے na: پلے اسٹور والی ایپس (PLAY_APP) کے اندر نہیں دکھتی (گوگل کی پالیسی)؛ Google Play پر آئے تو p + پلے لنک، na ہٹا دیں */
+    { id: 'AL', l: 'f', n: 'Mission Alarm', d: 'Alarm that stops only after a mission', i: 'al.webp', u: GH + 'help/al.html', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-missionalarm/MissionAlarm.apk', na: 1 }
   ];
   var SHARE_U = { FM: 'https://fm-saddam-mandi.web.app/' };
   /* 🎧 HD#559 (مالک کا حکم، 28 دسمبر 2026): ہیلپ کا ایک ہی بٹن، ہر ایپ میں ایک ہی جگہ — اسی کنارے کی پٹی میں تیسرا، شیئر اور Other Apps کے برابر سائز کا۔ ایپ کے ہوم / لاگ اِن پر الگ ہیلپ آئیکن دوبارہ نہ لگائیں۔
@@ -232,7 +234,7 @@
     css(); document.body.appendChild(o); return o;
   }
   function others() {
-    var L = OA.filter(function (a) { return !sameApp(a); });
+    var L = OA.filter(function (a) { return !sameApp(a) && !(a.na && PLAY_APP); });
     var o = sheet('<div class="pbthd-shh"><b>📱 Other Apps</b><button type="button" data-x aria-label="Close">✖</button></div>'
       + L.map(function (a) {
         return '<div class="pbthd-oa">' + oaA(a, 'pbthd-ot', '<div class="pbthd-oi"><img src="' + IMG + a.i + '" alt="" loading="lazy">' + oaLb(a) + '</div><span><b>' + esc(a.n) + '</b><small>' + esc(a.d) + '</small></span>')

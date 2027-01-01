@@ -11,6 +11,8 @@
     'DDL': { v: 'DDL(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' }, 'Hifz-progress': { v: 'MD(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' },
     'hafiz-musab-app': { v: 'HFZ(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', only: ['index.html', 'sw.js'] }, 'MA': { v: 'MA(?:#\\d{3}|\\d{3,4}[A-Z]{2}\\d{3})', extra: ['diary/index.html'] },
     'MS': { v: '(?:MR|MS)(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', pre: 'MR' },   /* HD#393: Medicine Record کا مخفف MR (ایپ id MS ویسی) */ 'Stylish-listing-': { v: 'SL(?:#\\d{3}|\\d{3}[a-zA-Z]{2}\\d{4})' }, 'MT': { v: '(?:MT#\\d{3}|mt\\d{4}[a-zA-Z]{2}\\d{3})', pre: 'MT' },
+    /* HD#585 (مالک کا حکم، 1 جنوری 2027): مشن الارم = اصل اینڈرائیڈ ایپ: index.html / sw.js نہیں۔ فہرست پورے ریپو سے (فونٹ / چابی نہیں)، ورژن app/build.gradle میں، گٹھڑی میں NATIVE_NOTE خود */
+    'AL': { v: 'AL#\\d{3}', native: 1, vf: 'app/build.gradle' },
     'MCS': { v: 'MCS(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})' },    'PBT-Portal': { v: 'AGP(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', dir: 'agent', files: ['index.html', 'ui2.js', 'ui2.css', 'manifest.json'], vf: 'index.html' },
     'PalmEarn': { v: 'PE(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', dir: 'palmearn', files: ['index.html', 'pe-api.js', 'pe.js', 'manifest.json'], vf: 'index.html' },
     'HD': { v: 'HD(?:#\\d{3}|\\d{4}[A-Z]{2}\\d{3})', dir: 'help', repo: 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io', files: ['index.html', 'sw.js', 'app.js', 'hdapp.js', 'cards.js', 'store.js', 'upd.js', 'widget.js', 'zips.js', 'lic.js', 'aioid.js', 'promo.js', 'shotedit.js', 'faq.js', 'rec.js', 'remind.js', 'remindfix.js', 'sug.js', 'posted.js', 'postmake.js', 'cloud-config.js', 'fonts.css', 'manifest.json', 'crash.html', 'devhub.html'], dyn: 1, skip: '^pf-', vf: 'app.js' }   /* HD#484: فہرست ریپو سے خود (نئی فائل خود شامل)؛ اوپر والی صرف تب جب گیٹ ہب فہرست نہ دے */
@@ -46,6 +48,21 @@
       return j.filter(x => x.type === 'file' && CODE.test(x.name) && !SKIP.test(x.name) && !(skip && RX(skip).test(x.name))).map(x => x.name);
     } catch (e) { return null; }
   }
+  const NATIVE_NOTE = `THIS APP IS A NATIVE ANDROID APP (Java, Gradle) — NOT a web page. This file wins over every other instruction in this zip where they differ.
+- There is NO index.html, sw.js, APP_VERSION, CACHE_NAME or UPDATE_NOTE. Wherever another file says "index.html + sw.js" or "raise the version", it means ONE line only: def ver = "AL#NNN" in app/build.gradle (serial +1).
+- Code: app/src/main/java/com/pbtcodelabs/missionalarm/*.java. Screens are drawn in Main.java with the helpers in Ui.java (one button system, same colours). Permissions: app/src/main/AndroidManifest.xml.
+- FILE paths in EDITS.txt are the full paths in this zip, e.g. === FILE: app/src/main/java/com/pbtcodelabs/missionalarm/Main.java. If you return whole files instead, keep the same folders and always include app/build.gradle.
+- Allowed to change: app/build.gradle, app/src/**, test/**, *.md. Never .github, never a keystore. Left out of this zip because it is big: app/src/main/res/font/nastaleeq.ttf (it stays in the repo).
+- No browser test (Playwright) is possible. Re-read every changed line for Java errors; after upload the repo compiles the app and rejects it if it does not build.
+- All text in the app is Urdu. Never rename the saved-data keys (a.xml: l, v, s, next…): customers would lose their alarms and recordings.
+- The app is free for everyone: no packages, prices, trial or lock.
+`;
+  /* HD#585: native ایپ — سب فولڈروں کی کوڈ فائلیں */
+  async function listTree(repo) {
+    const t = tok(), r = await fetch(`https://api.github.com/repos/${repo}/git/trees/main?recursive=1`, { cache: 'no-store', signal: tmo(15000), headers: t ? { Authorization: 'token ' + t } : {} });
+    if (!r.ok) throw new Error('GitHub ' + r.status);
+    return (await r.json()).tree.filter(x => x.type === 'blob' && /^(app\/|test\/|settings\.gradle$|[A-Z-]+\.md$)/.test(x.path) && /\.(java|xml|gradle|py|md|webp|png)$/i.test(x.path)).map(x => x.path);
+  }
   const tok = () => { try { return localStorage.getItem('pbthd_ghtok') || ''; } catch (e) { return ''; } };
   const tmo = ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };   /* HD2211SU151: اٹکی درخواست ہمیشہ «checking…» نہ رکھے */
   async function getFile(repo, path) {
@@ -80,24 +97,26 @@
   const serial = v => { const m = String(v).match(/(\d{3,4})(?:AM|PM)?$/); return m ? +m[1] : -1; };
   // ایپ اصل میں جہاں لائیو چلتی ہے (گیٹ ہب پیجز) اس کی ورژن فائل کا پتہ
   const liveUrl = (id, repo) => { const z = ZA[id] || {}; repo = z.repo || repo; const [o, n] = repo.split('/');
+    if (z.native) return `https://raw.githubusercontent.com/${repo}/main/${z.vf}`;
     return `https://${o}.github.io/${n.toLowerCase() === (o + '.github.io').toLowerCase() ? '' : n + '/'}${z.dir ? z.dir + '/' : ''}${z.vf || 'sw.js'}`; };
   async function build(id, repo, onStep) {
     const z = ZA[id]; if (!z) throw new Error('no-app');
     repo = z.repo || repo; const dir = z.dir ? z.dir + '/' : '';
     onStep && onStep('📋');
-    let names = (z.dyn && await listFiles(repo, z.dir, z.skip)) || z.files || await listFiles(repo, z.dir) || ['index.html', 'sw.js'];
-    if (!z.files || z.dyn) { names = names.filter(n => n !== 'sw.js' && n !== 'index.html'); names.unshift('index.html', 'sw.js'); }
+    let names = z.native ? await listTree(repo) : (z.dyn && await listFiles(repo, z.dir, z.skip)) || z.files || await listFiles(repo, z.dir) || ['index.html', 'sw.js'];
+    if (!z.native && (!z.files || z.dyn)) { names = names.filter(n => n !== 'sw.js' && n !== 'index.html'); names.unshift('index.html', 'sw.js'); }
     names = [...names, ...(z.extra || [])];
     const out = [], dec = new TextDecoder(); let ver = '';
     const pick = t => pickV(z, t);
     /* HD2211SU152: فائلیں گیٹ ہب API سے (raw کا ~5 منٹ کیش نہیں) اور 4 ایک ساتھ — زپ تیز بھی، تازہ بھی؛ ترتیب وہی رہتی ہے */
     const got = new Array(names.length); let nx = 0, dn = 0, fail = null;
     const worker = async () => { while (nx < names.length && !fail) { const i = nx++;
-      try { got[i] = await getFresh(repo, dir + names[i]); } catch (e) { try { got[i] = await getFile(repo, dir + names[i]); } catch (e2) { if (names[i] === 'index.html') fail = e2; } }   /* HD#484: ایک بار دوبارہ کوشش */
+      try { got[i] = await getFresh(repo, dir + names[i]); } catch (e) { try { got[i] = await getFile(repo, dir + names[i]); } catch (e2) { if (z.native || names[i] === 'index.html') fail = e2; } }   /* HD#484: ایک بار دوبارہ کوشش */
       dn++; onStep && onStep(`⬇️ ${dn}/${names.length}`, Math.round(dn / names.length * 100)); } };
     await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]); if (fail) throw fail;
     names.forEach((n, i) => { if (got[i]) out.push({ name: n, data: got[i] }); });
     onStep && onStep('📦', 100);
+    if (z.native) out.unshift({ name: '00-NATIVE-ANDROID-APP.txt', data: new TextEncoder().encode(NATIVE_NOTE) });
     const vf = out.find(f => f.name === (z.vf || 'sw.js')); if (vf) ver = pick(dec.decode(vf.data));
     if (!ver) { for (const f of out) { ver = pick(dec.decode(f.data)); if (ver) break; } }
     const miss = names.filter((n, i) => !got[i]);   /* HD#484: جو فائل نہ آئی وہ چپکے سے نہیں چھوٹتی — گٹھڑی میں صاف لکھا جاتا ہے */
