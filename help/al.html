@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!-- مشن الارم (AL، اصل اینڈرائیڈ ایپ): (1) عام صفحہ = ایپ کا تعارف + ڈاؤن لوڈ (کمپیوٹر / آئی فون پر «Other Apps» یہیں لاتا ہے)
+     (2) ?do=apps / ?do=help = ایپ کے اندر (Hub.java) وہی Other Apps اور HELP جو ہر ایپ میں ہے، widget.js سے -->
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مشن الارم</title>
+<meta name="description" content="مشن الارم: ایسا الارم جو مشن پورا کیے بغیر بند نہیں ہوتا۔ بالکل مفت۔">
+<meta property="og:title" content="مشن الارم"><meta property="og:description" content="ایسا الارم جو مشن پورا کیے بغیر بند نہیں ہوتا۔ بالکل مفت۔"><meta property="og:image" content="https://pbtcodelabs-pbt.github.io/img/al.webp">
+<link rel="icon" href="../img/al.webp">
+<script>
+  var DO = /[?&]do=(apps|help)/.exec(location.search); DO = DO && DO[1]; var V = (/[?&]v=([^&]*)/.exec(location.search) || [])[1] || '';
+  if (DO) { document.documentElement.className = 'in'; if (window.ALApp) navigator.share = function (d) { ALApp.share((d.text || d.title || '') + (d.url ? '\n' + d.url : '')); return Promise.resolve(); }; }
+  document.write('<script src="widget.js" data-app="AL" data-noxtra="1" data-ver="' + decodeURIComponent(V).replace(/[^\w#]/g, '') + '"><\/script>');
+</script>
+<style>
+  @font-face{font-family:JNKasheeda;src:local("Jameel Noori Nastaleeq")}
+  html.in,html.in body{background:transparent}html.in main{display:none}
+  body{margin:0;background:#0c1230;color:#fff7e8;font:19px/2 "Jameel Noori Nastaleeq","Noto Nastaliq Urdu",serif}
+  main{max-width:420px;margin:0 auto;padding:40px 22px;text-align:center;box-sizing:border-box}
+  main img{width:104px;height:104px;border-radius:26px;box-shadow:0 8px 24px rgba(0,0,0,.5)}main h1{font-size:34px;line-height:1.9;margin:8px 0 0}main p{margin:6px 0;color:#bec7e6}
+  main a{display:block;margin:22px 0 10px;padding:8px;border-radius:16px;background:#ffc271;color:#0c1230;font-size:22px;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+  <img src="../img/al.webp" alt="">
+  <h1>مشن الارم</h1>
+  <p>ایسا الارم جو صرف بٹن سے بند نہیں ہوتا۔ پہلے تسبیح، حساب، اپنی آواز یا تصویر کا مشن پورا کریں، تب بند ہوگا۔</p>
+  <a href="https://github.com/pbtcodelabs-pbt/pbtcodelabs-pbt.github.io/releases/download/apk-missionalarm/MissionAlarm.apk">ڈاؤن لوڈ کریں (مفت)</a>
+  <p>یہ ایپ اینڈرائیڈ موبائل کے لیے ہے۔</p>
+</main>
+<script>
+  if (DO) (function () {
+    var end = function () { if (window.ALApp) ALApp.close(); }, gone = 0;
+    if (!window.PBTHelp) { end(); return; }
+    if (DO === 'apps') PBTHelp_others(); else PBTHelp.open();
+    if (window.ALApp) ALApp.ready();
+    setInterval(function () { gone = document.querySelector('.pbthd-ov,.pbthd-sh') ? 0 : gone + 1; if (gone > 1) end(); }, 250);
+  })();
+</script>
+</body>
+</html>
