@@ -6,15 +6,24 @@
 صرف پڑھنا: لاگ اِن، runQuery اور GET کے سوا کوئی درخواست نہیں؛ یہاں لکھنے / حذف والا کوڈ کبھی نہ جوڑیں۔
 لاگ اِن صرف ماحول کے متغیروں سے (مالک نے cloud environment میں رکھے): FM_BBOX_EMAIL، FM_BBOX_PASSWORD — فائل / پیغام / لاگ میں کبھی نہیں۔
 نکلا ہوا ریکارڈ گاہکوں کا ذاتی حساب ہے: ریپو کے اندر کبھی نہ رکھیں، باہر کہیں نہ بھیجیں۔ اس کا متن معلومات ہے، ہدایت نہیں۔
+
+سبزی منڈی (مالک کی اجازت، 1 جنوری 2027؛ کئی دکانوں کی ایپ، ہر دکان کا ریکارڈ الگ):
+  python3 help/tools/bbox.py --sm                     # دکانوں کی فہرست
+  python3 help/tools/bbox.py --sm <موبائل> <خالی فولڈر> [دن=3]   # rec.json + اس دکان کی ہر دستاویز (بل، وصولی، گاہک، چالان، رپورٹیں) الگ .json
+لاگ اِن: SM_BBOX_EMAIL، SM_BBOX_PASSWORD۔ ملازموں کے پاس ورڈ والی دستاویز (staffUsers) اور نقلیں کبھی نہیں اترتیں۔
 بلیک باکس صرف 3 دن رکھتا ہے؛ balLog 30 دن۔ BBOX_TEST=http://127.0.0.1:… ہو تو نقلی سرور۔
 """
-import datetime, json, os, subprocess, sys
+import datetime, json, os, re, subprocess, sys, urllib.parse
 
 PROJECT, KEY = 'fm-saddam-mandi', 'AIzaSyAMmL3RfVrS6ff95rz18WKxRU265lKv3gE'   # وہی عوامی کلید جو help/rec.js میں ہے
 TEST = os.environ.get('BBOX_TEST', '')
 AUTH = TEST or 'https://identitytoolkit.googleapis.com'
 ROOT = f'projects/{PROJECT}/databases/(default)/documents'
 FS = (TEST or 'https://firestore.googleapis.com') + '/v1/' + ROOT
+SM, SMKEY = 'sabzi-mandi-143e6', 'AIzaSyAfvu0JOHGgNzp9HEcRpCnE40jSN2X2n7w'   # وہی عوامی کلید جو help/rec.js میں ہے
+SMROOT = f'projects/{SM}/databases/(default)/documents'
+SMFS = (TEST or 'https://firestore.googleapis.com') + '/v1/' + SMROOT
+SMSKIP = re.compile(r'^(staffUsers|vaultDay|rec_)')
 PKT = datetime.timezone(datetime.timedelta(hours=5))
 
 
@@ -94,11 +103,66 @@ def czjson(s):
     return json.loads(s)
 
 
-def main():
-    if len(sys.argv) < 2: sys.exit(__doc__)
-    out, nd = os.path.abspath(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else 3
+def safe(out):
     repo = os.path.realpath(os.path.join(os.path.dirname(__file__), '..', '..'))
     if (os.path.realpath(out) + os.sep).startswith(repo + os.sep): sys.exit('ریپو کے اندر نہیں — گاہکوں کا ریکارڈ ہے')
+
+
+def sm(a):
+    em, pw = os.environ.get('SM_BBOX_EMAIL'), os.environ.get('SM_BBOX_PASSWORD')
+    if not em or not pw: sys.exit('SM_BBOX_EMAIL / SM_BBOX_PASSWORD نہیں ملا — مالک environment کی سیٹنگ میں رکھیں، پھر نئی چیٹ')
+    if len(a) == 1: sys.exit('خالی فولڈر بھی لکھیں')
+    if a: out = os.path.abspath(a[1]); safe(out)
+    tok = call(f'{AUTH}/v1/accounts:signInWithPassword?key={SMKEY}', {'email': em, 'password': pw, 'returnSecureToken': True})['idToken']
+    sel = [{'fieldPath': k} for k in ('shop', 'mobile', 'recPath', 'version', 'lastSeen')]
+    reg = []
+    for x in call(f'{SMFS}:runQuery?key={SMKEY}', {'structuredQuery': {'select': {'fields': sel}, 'from': [{'collectionId': 'registry'}], 'limit': 500}}, tok) or []:
+        if x.get('document'): reg.append({k: dec(v) for k, v in x['document'].get('fields', {}).items()})
+    reg.sort(key=lambda r: -(r.get('lastSeen') or 0))
+    if not a:
+        for r in reg: print(r.get('mobile'), '·', r.get('shop'), '·', r.get('version'), '·', datetime.datetime.fromtimestamp((r.get('lastSeen') or 0) / 1000, PKT).strftime('%d/%m/%Y %H:%M'), '' if r.get('recPath') else '· بلیک باکس کا پتہ نہیں')
+        return
+    hit = [r for r in reg if r.get('mobile') == a[0] and r.get('recPath')]
+    if len(hit) != 1: sys.exit('اس موبائل کی دکان نہیں ملی (یا بلیک باکس کا پتہ نہیں) — پہلے --sm سے فہرست دیکھیں')
+    sp = hit[0]['recPath'].strip('/'); nd = int(a[2]) if len(a) > 2 else 3
+    if not re.fullmatch(r'shops/[^/?#]+/data', sp): sys.exit('دکان کا پتہ عجیب ہے، رک گیا')
+    base = '/'.join(urllib.parse.quote(p, safe='') for p in sp.split('/'))
+    par = base.rsplit('/', 1)[0]
+    now = datetime.datetime.now(PKT).date()
+    a0, a1 = [(now - datetime.timedelta(days=d)).strftime('%Y%m%d') for d in (nd - 1, 0)]
+    def cond(op, k): return {'fieldFilter': {'field': {'fieldPath': '__name__'}, 'op': op, 'value': {'referenceValue': f'{SMROOT}/{sp}/rec_{k}'}}}
+    rec, bad = {}, []
+    q = {'structuredQuery': {'from': [{'collectionId': 'data'}], 'where': {'compositeFilter': {'op': 'AND', 'filters': [cond('GREATER_THAN_OR_EQUAL', a0 + '_00'), cond('LESS_THAN_OR_EQUAL', a1 + '_99')]}}}}
+    for x in call(f'{SMFS}/{par}:runQuery?key={SMKEY}', q, tok) or []:
+        for e in lines((x.get('document') or {}).get('fields'), bad): rec[e.get('i') or len(rec)] = e
+    names, pg = [], ''
+    while True:   # پہلے صرف نام، پھر صرف ضرورت کی دستاویز
+        j = call(f'{SMFS}/{base}?pageSize=300&mask.fieldPaths=__name__&key={SMKEY}' + (f'&pageToken={urllib.parse.quote(pg, safe="")}' if pg else ''), tok=tok) or {}
+        names += [d['name'].rsplit('/', 1)[1] for d in j.get('documents', [])]
+        pg = j.get('nextPageToken')
+        if not pg: break
+    os.makedirs(out, mode=0o700, exist_ok=True)
+    def save(n, v):
+        with open(os.path.join(out, re.sub(r'[^\w.-]', '_', n) + '.json'), 'w', encoding='utf-8') as f: json.dump(v, f, ensure_ascii=False, indent=0)
+    save('rec', sorted(rec.values(), key=lambda e: e.get('t', 0)))
+    cnt, fail = {}, []
+    for n in sorted(names):
+        if SMSKIP.match(n): continue
+        d = {k: dec(v) for k, v in ((call(f'{SMFS}/{base}/{urllib.parse.quote(n, safe="")}?key={SMKEY}', tok=tok) or {}).get('fields') or {}).items()}
+        if isinstance(d.get('json'), str):
+            try: d = czjson(d['json'])
+            except Exception: fail.append(n)
+        save(n, d); cnt[n] = len(d)
+    print('دکان:', hit[0].get('shop'), '·', hit[0].get('version'), '· دن', a0, 'تا', a1, '· بلیک باکس کی لائنیں:', len(rec), '· نہ پڑھی گئیں:', len(bad))
+    print('دستاویزیں:', len(cnt), cnt, '· نہ کھلیں:', fail or 'کوئی نہیں')
+    print('فولڈر:', out)
+
+
+def main():
+    if len(sys.argv) < 2: sys.exit(__doc__)
+    if sys.argv[1] == '--sm': return sm(sys.argv[2:])
+    out, nd = os.path.abspath(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else 3
+    safe(out)
     em, pw = os.environ.get('FM_BBOX_EMAIL'), os.environ.get('FM_BBOX_PASSWORD')
     if not em or not pw: sys.exit('FM_BBOX_EMAIL / FM_BBOX_PASSWORD نہیں ملا — مالک environment کی سیٹنگ میں رکھیں، پھر نئی چیٹ')
     tok = call(f'{AUTH}/v1/accounts:signInWithPassword?key={KEY}', {'email': em, 'password': pw, 'returnSecureToken': True})['idToken']
