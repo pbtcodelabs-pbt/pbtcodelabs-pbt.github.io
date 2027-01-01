@@ -169,6 +169,9 @@
   function oaA(a, c, h) { var g = oaGo(a); return '<a class="' + c + ' ' + g + '" href="' + (g === 'k' ? a.k + '" data-apk' : a.u + '" target="_blank" rel="noopener"') + '>' + h + '</a>'; }
   function shLink(a) { return a.k && !PLAY_APP ? a.k : a.u; }
   var OA = [
+    /* HD#585 (مالک کا حکم، 1 جنوری 2027): ہمیشہ مفت۔ ویب ایپ نہیں، صرف APK — اس لیے na: پلے اسٹور والی ایپس (PLAY_APP) کے اندر نہیں دکھتی (گوگل کی پالیسی)؛ Google Play پر آئے تو p + پلے لنک، na ہٹا دیں */
+    /* HD#588 (مالک کا حکم، 1 جنوری 2027): فہرست میں سب سے اوپر؛ نیچے تھی تو نظر ہی نہیں آتی تھی */
+    { id: 'AL', l: 'f', n: 'Mission Alarm', d: 'Alarm that stops only after a mission', i: 'al.webp', u: GH + 'help/al.html', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-missionalarm/MissionAlarm.apk', na: 1, over: 1, kt: '⬇️ FREE<br>Download' },
     { id: 'AIO', l: 'n', n: 'AIO POS', d: 'Billing & POS for every shop', i: 'aio.webp', u: PLAYU + 'com.pbtcodelabs.aiopos', p: 1 },
     { id: 'MCS', l: 'n', n: 'My City Shines', d: 'Your city — businesses, places & people', i: 'mcs.webp', u: PLAYU + 'com.pbtcodelabs.mycityshines', p: 1 },
     { id: 'hafiz-musab-app', l: 'f', n: 'Hifz Pro', d: 'Quran hifz — listen, repeat, revise', i: 'hifzpro.webp', u: PLAYU + 'io.github.pbtcodelabs_pbt.twa', p: 1 },
@@ -178,9 +181,7 @@
     { id: 'DDL', l: 'f', n: 'Doodh Diary', d: 'Daily milk record & monthly bill', i: 'ddl.webp', u: GH + 'DDL/', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-doodhdiary/DoodhDiary.apk' },
     { id: 'MS', l: 'f', n: 'Medicine Record', d: 'Medicines & reminders for the family', i: 'ms.svg', u: GH + 'MR/', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-medicineshelf/MedicineShelf.apk' },
     { id: 'Stylish-listing-', l: 'f', n: 'Shopping List', d: 'Make & share your shopping list', i: 'list.webp', u: GH + 'Stylish-listing-/', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-shoppinglist/ShoppingList.apk' },
-    { id: 'MT', l: 'f', n: 'Meter Tracker', d: 'Electricity & gas meter readings', i: 'mt.webp', u: GH + 'MT/', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-metertracker/MeterTracker.apk' },
-    /* HD#585 (مالک کا حکم، 1 جنوری 2027): ہمیشہ مفت۔ ویب ایپ نہیں، صرف APK — اس لیے na: پلے اسٹور والی ایپس (PLAY_APP) کے اندر نہیں دکھتی (گوگل کی پالیسی)؛ Google Play پر آئے تو p + پلے لنک، na ہٹا دیں */
-    { id: 'AL', l: 'f', n: 'Mission Alarm', d: 'Alarm that stops only after a mission', i: 'al.webp', u: GH + 'help/al.html', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-missionalarm/MissionAlarm.apk', na: 1, over: 1, kt: '⬇️ FREE<br>Download' }
+    { id: 'MT', l: 'f', n: 'Meter Tracker', d: 'Electricity & gas meter readings', i: 'mt.webp', u: GH + 'MT/', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-metertracker/MeterTracker.apk' }
   ];
   var SHARE_U = { FM: 'https://fm-saddam-mandi.web.app/' };
   /* 🎧 HD#559 (مالک کا حکم، 28 دسمبر 2026): ہیلپ کا ایک ہی بٹن، ہر ایپ میں ایک ہی جگہ — اسی کنارے کی پٹی میں تیسرا، شیئر اور Other Apps کے برابر سائز کا۔ ایپ کے ہوم / لاگ اِن پر الگ ہیلپ آئیکن دوبارہ نہ لگائیں۔
