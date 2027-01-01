@@ -278,7 +278,7 @@ ${list.map(x => { const s = status(x); return `<div class="lcItem"><div class="l
     const mcsCard = (m, x) => {
       const reg = isReg(m), mob = ph(m.mob), wa = /^0\d{10}$/.test(mob) ? '92' + mob.slice(1) : String(m.mob || '').replace(/\D/g, ''), I = v => `<span style="white-space:nowrap">${v}</span>`;
       const left = reg ? dLeft(m) : (tOver(m) ? 0 : tLeft(m)), sel = x && x.sid === m.sid && !!x.test === !!m.test, sid = String(m.sid || '').replace(/-/g, '');
-      const L2 = reg ? ['📅 ' + L('started ', 'لگا ') + dmy(m.until - 365 * 864e5), '📦 <b>' + L('1 year registration', '1 سال رجسٹریشن') + '</b>'] : ['📥 ' + L('sign up ', 'آیا ') + dmy(m.at)];   /* HD#588: ختم کی تاریخ صرف گول دائرے کے نیچے (aioid.js جیسا) */
+      const L2 = reg ? ['📅 ' + L('started ', 'لگا ') + dmy(m.until - 365 * 864e5), '📦 <b>' + L('1 year registration', '1 سال رجسٹریشن') + '</b>'] : ['📥 ' + L('sign up ', 'آیا ') + dmy(m.at)];   /* HD#589: ختم کی تاریخ صرف گول دائرے کے نیچے (aioid.js جیسا) */
       const dot = !m.test ? `<span class="pDc"><span class="pDy"><b${left > 99 ? ' class="s"' : ''}>${left}</b><small>${L('days', 'دن')}</small></span><span class="pEx">${dmy(reg ? m.until : tEnd(m))}</span></span>` : '';
       const st = reg ? { k: 'act', left: left, exp: m.until } : left > 0 ? { k: 'trial', left: left, exp: tEnd(m) } : { k: 'tend', exp: tEnd(m) };
       let msg = '';
