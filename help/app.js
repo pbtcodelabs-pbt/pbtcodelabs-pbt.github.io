@@ -3026,7 +3026,8 @@ async function zipTrack(id, ver, g) {
     }
     zDurSave(Date.now() - t0); delete ZT0[id];
     LATEST[id] = ver; delete PEND[id]; delete ZIPC[id]; zlsSet(ZPK, id, null); zlsSet(ZFLK, id, { ver, t: Date.now() });
-    zpUpd(id, 100, z.native ? `✅ 100% — ${ver} کا کوڈ لگ گیا۔ فونوں والی نئی APK کے لیے «AL» چیٹ میں لکھیں: APK بنا دو` : `🌐 4/4 · 100% — ${ver} is LIVE in the app. Refresh the app.`); zipRefresh();
+    zpUpd(id, 100, z.native ? `✅ ${ver} کا کوڈ لگ گیا، اب نئی APK خود بن رہی ہے…` : `🌐 4/4 · 100% — ${ver} is LIVE in the app. Refresh the app.`); zipRefresh();
+    if (z.native) { zlsSet(NAPK, id, { ver, t: Date.now() }); natApk(id, ver); }
     try { fcAutoDone(id, ver); } catch (e) {}   /* HD2211SU159: گٹھڑی والے مسئلے خود حل + گاہک کو جواب */
   } catch (e) { if (live()) zpUpd(id, null, '⚠️ ' + (e && e.message || e)); }
   finally { delete ZTRK[id]; }
@@ -3064,8 +3065,35 @@ async function zipFailAwc(id, ver, repo, H, pct) {
   try { await Store.add({ app: id, type: 'bug', text, name: '', phone: '', ver, dev: DEV, shots: 0, audio: false, lang: LANG }, []); } catch (e) {}
   return why;
 }
+/* 📲 HD#585 (مالک کا حکم، 1 جنوری 2027 — «APK ہر وقت تیار، گیٹ ہب میں نہ جانا پڑے»): native ایپ (مشن الارم) کا کوڈ لگتے ہی APK خود:
+   (1) APP-BUILDER کا build-al.yml چلے ← (2) برانچ کی v.txt میں یہی ورژن آئے ← (3) app.apk ویب سائٹ ریپو کے apk-drop میں ← publish-apk.yml ہمیشہ والے ایک ہی لنک پر رکھ دے۔
+   سب اسی فون کے اجازت نامے سے؛ ایپ بیچ میں بند ہو جائے تو اگلی بار کھلنے پر وہیں سے (pbthd_natapk) */
+const NAPK = 'pbthd_natapk', NAPK_ON = {};
+async function natApk(id, ver) {
+  const n = (HDZips.ZA[id] || {}).native; if (!n || !ghTok() || NAPK_ON[id]) return; NAPK_ON[id] = 1;
+  const say = m => zpUpd(id, null, m), API = 'https://api.github.com/repos/', H = { Authorization: 'token ' + ghTok() }, RAW = Object.assign({ Accept: 'application/vnd.github.raw+json' }, H), SITE = 'pbtcodelabs-pbt/pbtcodelabs-pbt.github.io';
+  const must = async (u, o, w) => { const r = await fetch(API + u, Object.assign({ cache: 'no-store', headers: H }, o || {})); if (!r.ok) throw new Error(w + ' (GitHub ' + r.status + ')'); return r; };
+  const built = async () => { try { const r = await fetch(`${API}${n.repo}/contents/v.txt?ref=${n.branch}&t=${Date.now()}`, { headers: RAW, cache: 'no-store' }); return r.ok && (await r.text()).includes(`versionName='${ver}'`); } catch (e) { return false; } };
+  const until = async (f, min, every, m) => { const t0 = Date.now(); while (!(await f())) { if (Date.now() - t0 > min * 60e3) throw new Error(m + ' میں دیر ہو گئی'); await sleep(every); } };
+  try {
+    if (!(await built())) {
+      say(`⏳ ${ver}: نئی APK بن رہی ہے (2–3 منٹ)…`);
+      await must(`${n.repo}/actions/workflows/${n.wf}/dispatches`, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: '{"ref":"main"}' }, 'APK بنانے کا حکم نہیں چلا');
+      await until(built, 12, 10000, 'APK بننے');
+    }
+    say(`⏳ ${ver}: APK بن گئی، ڈاؤن لوڈ والے لنک پر رکھی جا رہی ہے…`);
+    const apk = await (await must(`${n.repo}/contents/app.apk?ref=${n.branch}&t=${Date.now()}`, { headers: RAW }, 'APK نہیں ملی')).arrayBuffer();
+    const asset = async () => { try { const r = await fetch(`${API}${SITE}/releases/tags/apk-${n.apk.toLowerCase()}?t=${Date.now()}`, { headers: H, cache: 'no-store' }); return r.ok ? ((await r.json()).assets || [])[0] : null; } catch (e) { return null; } };
+    const old = await asset(), p = `${SITE}/contents/apk-drop/${n.apk}.apk`, ex = await fetch(API + p + '?ref=main', { headers: H, cache: 'no-store' }), sha = ex.ok ? (await ex.json()).sha : undefined;
+    await must(p, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: JSON.stringify({ message: `${ver}: تازہ APK`, content: b64(apk), branch: 'main', sha }) }, 'APK لنک پر نہیں رکھی جا سکی');
+    await until(async () => { const a = await asset(); return !!a && a.state === 'uploaded' && a.size === apk.byteLength && (!old || a.id !== old.id); }, 8, 6000, 'APK کا لنک تازہ ہونے');
+    zlsSet(NAPK, id, null); say(`✅ ${ver} کی APK تیار: ہر ایپ کے «Other Apps» سے یہی اترے گی۔`); toast(`✅ ${ver} کی نئی APK ڈاؤن لوڈ کے لیے تیار ہے`, 6000);
+  } catch (e) { say(`⚠️ ${ver}: ${e && e.message || e}۔ ایپ دوبارہ کھولیں، خود کوشش کرے گی۔ پرانی APK کا لنک چلتا رہے گا۔`); }
+  finally { delete NAPK_ON[id]; }
+}
 function zipResume() {
   if (!window.HDZips || !ghTok()) return;
+  { const q = zlsGet(NAPK); Object.keys(q).forEach(id => { if (q[id] && q[id].ver && Date.now() - q[id].t < 7 * 864e5) natApk(id, q[id].ver); else zlsSet(NAPK, id, null); }); }
   const m = zlsGet(ZPK);
   Object.keys(m).forEach(id => { const p = m[id]; if (!p || !p.ver || ZTRK[id] || ZXHR[id]) return; if (Date.now() - p.t0 > 15 * 60e3) return;
     PEND[id] = p.ver; if (!ZPG[id]) ZPG[id] = { pct: 25 }; if (!ZUP[id]) ZUP[id] = '⏳ ' + ZSTG[25]; zipTrack(id, p.ver, ZGEN[id] || 0); });
