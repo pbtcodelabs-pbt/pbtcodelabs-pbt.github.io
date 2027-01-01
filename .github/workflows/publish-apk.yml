@@ -27,4 +27,8 @@ jobs:
             gh release create "$T" "$F" --title "📲 $B — APK" --notes "ڈاؤن لوڈ کر کے انسٹال کریں — اپڈیٹس ویب سائٹ سے خود آتی ہیں۔ کروم کا ڈیٹا صاف کرنے سے ایپ کا ڈیٹا نہیں مٹتا۔"
           done
           git config user.name "apk-bot"; git config user.email "actions@users.noreply.github.com"
-          git rm -rq apk-drop && git commit -qm "APK ریلیز میں — apk-drop صاف" && git push -q || true
+          # جس APK کے اندر assets/news.txt ہو (مشن الارم) وہ خود اپڈیٹ ہوتی ہے: ریلیز لگنے کے بعد ہی help/apk/<نام>.json میں ورژن، سائز اور «کیا نیا ہے»
+          for F in apk-drop/*.apk; do python3 .github/apkinfo.py "$F"; done
+          git add help/apk 2>/dev/null || true
+          git rm -rq apk-drop && git commit -qm "APK ریلیز میں — apk-drop صاف"
+          for i in 1 2 3 4 5; do git push -q && break; sleep 4; git pull -q --rebase; done
