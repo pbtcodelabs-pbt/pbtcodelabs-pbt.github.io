@@ -938,15 +938,15 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
   const shopOf = a => (a.shops || [])[0] || (m => m && AIDS.reduce((r, x) => r || (x.shops || []).find(s => m10(s.m) === m), null))(m10(a.mobile)) || null;
   /* 🔐 HD#589 (عبدالحفیظ صاحب کا حکم): کوڈ کارڈ پر سامنے نہیں؛ چھوٹا «بزنس کوڈ» بٹن، ٹچ پر کارڈ کے اوپر ہی ڈبہ کھلتا ہے تاکہ کارڈ کا سائز سب ایپس میں ایک رہے */
   let POP = '';
-  const popBtns = (a, st) => (APP === 'SM' && live(st) ? '<button data-a="pop" data-v="c|' + esc(a.aio) + '">🔐 بزنس کوڈ</button>' : '') + ((a.staff || []).length ? '<button data-a="pop" data-v="s|' + esc(a.aio) + '">👷 ملازم ' + a.staff.length + '</button>' : '') + (live(st) && refBy(a.aio) ? '<button data-a="pop" data-v="r|' + esc(a.aio) + '">🤝 دعوت</button>' : '');
+  const popBtns = (a, st) => ((APP === 'SM' || APP === 'AIO') && live(st) ? '<button data-a="pop" data-v="c|' + esc(a.aio) + '">🔐 بزنس کوڈ</button>' : '') + ((a.staff || []).length ? '<button data-a="pop" data-v="s|' + esc(a.aio) + '">👷 ملازم ' + a.staff.length + '</button>' : '') + (live(st) && refBy(a.aio) ? '<button data-a="pop" data-v="r|' + esc(a.aio) + '">🤝 دعوت</button>' : '');
   function popBox(a) {
     const k = POP === 'c|' + a.aio ? 'c' : POP === 's|' + a.aio ? 's' : POP === 'r|' + a.aio ? 'r' : ''; if (!k) return '';
     let h = '';
     if (k === 's') h = '<div>' + (a.staff || []).map(x => '👷 ' + esc(x.name || '—') + ' · ' + esc(aPh(x.mobile)) + ' · ' + esc(x.aio)).join('<br>') + '</div>';
     else if (k === 'r') h = '<div>' + refBy(a.aio) + '</div>';
-    else { const s = shopOf(a), c = s ? String(s.c).slice(0, 4) + '-' + String(s.c).slice(4) : '';
-      const t = s ? 'دکان: ' + (s.shop || '') + '\nموبائل: ' + s.m + '\nکوڈ: ' + c : '';
-      h = s ? '<div>🏪 <bdi>' + esc(s.m) + '</bdi> 🔐 <bdi class="c">' + esc(c) + '</bdi><span class="pB2"><button data-a="copy" data-q="1" data-v="' + esc(t) + '">📋 کاپی کریں</button><button class="g" data-a="codesend" data-v="' + esc('سبزی منڈی ایپ، دکان سے جڑنے کے لیے:\n1) ایپ کھولیں\n2) «ملازم ہیں؟ دکان سے جڑیں» دبائیں\n3) یہ پورا پیغام کاپی کر کے وہاں پیسٹ کر دیں\n\n' + t) + '">📤 بھیجیں</button></span></div>' : '<div>دکان کا کوڈ ابھی نہیں آیا، گاہک کے فون پر ایپ کھلتے ہی خود آ جائے گا</div>'; }
+    else { const s = shopOf(a), ai = APP === 'AIO', c = !s ? '' : ai ? String(s.c) : String(s.c).slice(0, 4) + '-' + String(s.c).slice(4);   /* HD#590: AIO کا کوڈ BIZ-XXXX-XXXX-XXXX، جوں کا توں */
+      const t = s ? 'دکان: ' + (s.shop || '') + (s.m ? '\nموبائل: ' + s.m : '') + '\nکوڈ: ' + c : '';
+      h = s ? '<div>' + (ai ? '' : '🏪 <bdi>' + esc(s.m) + '</bdi> ') + '🔐 <bdi class="c">' + esc(c) + '</bdi><span class="pB2"><button data-a="copy" data-q="1" data-v="' + esc(t) + '">📋 کاپی کریں</button>' + (ai ? '' : '<button class="g" data-a="codesend" data-v="' + esc('سبزی منڈی ایپ، دکان سے جڑنے کے لیے:\n1) ایپ کھولیں\n2) «ملازم ہیں؟ دکان سے جڑیں» دبائیں\n3) یہ پورا پیغام کاپی کر کے وہاں پیسٹ کر دیں\n\n' + t) + '">📤 بھیجیں</button>') + '</span></div>' : '<div>' + (ai ? 'کوڈ ابھی نہیں آیا۔ صرف اس دکان کا آتا ہے جس میں ایک سے زیادہ فون والا نظام آن ہو' : 'دکان کا کوڈ ابھی نہیں آیا، گاہک کے فون پر ایپ کھلتے ہی خود آ جائے گا') + '</div>'; }
     return '<div class="pPop" data-a="noop">' + h + '<button data-a="pop" data-v="" aria-label="بند کریں">✕</button></div>';
   }
   /* 🔴 HD#587: باقی دن کارڈ کے کونے میں گول دائرے میں، سب سے الگ */
