@@ -4839,7 +4839,7 @@ function fcgBar() {   /* ڈویلپر پینل میں ٹیبوں کے نیچے: 
 }
 function fcgOpen(app) {
   const L = fcgList(app); if (!L.length) return;
-  FCG = { app, sel: {}, kind: '' }; L.filter(fcgNew).forEach(i => { FCG.sel[i.id] = 1; }); DET = null; TRI_CUR = null; sheet(fcgHTML()); triBar(0);
+  FCG = { app, sel: {}, kind: '' }; L.filter(fcgNew).forEach(i => { FCG.sel[i.id] = 1; }); DET = null; TRI_CUR = null; sheet(fcgHTML()); $('#sheet').scrollTop = 0; triBar(0);
 }
 function fcgHTML() {
   const E = LANG === 'en', a = appOf(FCG.app), L = fcgList(FCG.app), n = fcgPicked().length, k = n ? fcgKind(fcgPicked()) : '';
