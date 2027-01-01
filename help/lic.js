@@ -43,6 +43,32 @@
   /* ایک سطر: «📨 کل 3 بار پیغام بھیجا · آخری: 21/11/2026 (2 دن پہلے)»؛ none=true ہو تو نہ بھیجا ہو تب بھی «ابھی پیغام نہیں بھیجا» لکھے */
   /* HD#524: MCS نمبر نئے بندے کو دوبارہ مل جاتا ہے — since (سائن اپ کا وقت) سے پہلے کے پیغام پرانے بندے کے ہیں، نہ گنیں */
   const slSince = (k, since) => (SLOG[k] || []).filter(t => t >= (since || 0));
+  let MGO = '';   /* HD#589 (عبدالحفیظ صاحب کا حکم): MCS کے کارڈ سے سیدھا پیکج، باقی ایپس جیسا */
+  /* HD1811WE124: کوڈ کے بغیر ایک سال ایکٹیو؛ تفصیل والے بٹن اور کارڈ والے بٹن دونوں کا ایک ہی راستہ */
+  async function mcsAct(v) {
+      const ph = m => String(m || '').replace(/^92/, '0');
+      if (!LOOK) return false;
+      /* HD2211SU154 (مالک کا حکم): فوراً سال نہیں — پہلے پیمنٹ کی تصدیق، پھر دوسری بار آخری تصدیق (موجودہ اور نئی تاریخ کے ساتھ) */
+      const _more = v === 'new';   /* HD#570: ایک اور کاروبار کی الگ رجسٹریشن (M2، M3…) */
+      const _now = Date.now(), _till = _more ? 0 : Math.max(0, ...(LOOK.recs || []).map(r => r.until || 0)), _new = Math.max(_till, _now) + 365 * 86400000;
+      const _left = _till > _now ? Math.ceil((_till - _now) / 86400000) : 0;
+      const _who = LOOK.sid + ' (' + (LOOK.name || '') + ')' + (LOOK.mob ? ' · ' + ph(LOOK.mob) : '') + (_more ? '\n' + L('➕ ONE MORE business', '➕ ایک اور (نیا) کاروبار') : '');
+      if (!confirm(L('💰 PAYMENT CHECK\n\n' + _who + '\n\nHave you checked and RECEIVED this person\'s payment? Is there any problem — is the payment still pending?\n\nOK = payment received, nothing pending\nCancel = stop', '💰 پیمنٹ کی تصدیق\n\n' + _who + '\n\nکیا آپ نے اس بندے کی پیمنٹ چیک کر لی ہے اور پیمنٹ موصول ہو گئی ہے؟ کوئی مسئلہ تو نہیں؟ کہیں ایسا تو نہیں کہ پیمنٹ ابھی نہ آئی ہو؟\n\nOK = پیمنٹ موصول ہو گئی، کچھ باقی نہیں\nCancel = رک جائیں'))) return false;
+      if (!confirm(L('✅ FINAL CONFIRMATION\n\n' + _who + '\nNow: ' + (_left ? _left + ' day(s) left (till ' + dmy(_till) + ')' : 'not active') + '\nAfter: active till ' + dmy(_new) + '\n\nThe payment is received. Activate 1 year now?', '✅ آخری تصدیق\n\n' + _who + '\nابھی: ' + (_left ? _left + ' دن باقی (' + dmy(_till) + ' تک)' : 'ایکٹیو نہیں') + '\nبعد میں: ' + dmy(_new) + ' تک ایکٹیو\n\nپیمنٹ موصول ہو چکی ہے۔ کیا ابھی ایک سال ایکٹیو کر دیں؟'))) return false;
+      let done = false;
+      BUSY = true; draw();
+      try { const r = await call({ op: 'mcsact', sid: LOOK.sid, fresh: _more }); done = true; LOOK = await call({ op: 'mcslook', sid: LOOK.sid }); await loadAll(); say('✅ ' + r.sid + (r.sub ? ' (' + r.sub + ')' : '') + ' — ' + L('active till ', 'ایکٹیو: ') + dmy(r.until) + L(' · the owner sees a congratulations message in the app', ' · گاہک کو ایپ میں مبارکباد کا پیغام'), true);
+        /* HD#584 (#1096): واٹس ایپ پر بھی مبارکباد — مالک کے «OK» پر */
+        const d = String(LOOK.mob || '').replace(/\D/g, ''), n = d.startsWith('92') ? d : d.length >= 10 ? '92' + d.slice(-10) : '';
+        if (n && !LOOK.test && confirm(L('Send congratulations on WhatsApp?', '🎉 واٹس ایپ پر مبارکباد بھی بھیجیں؟'))) {
+          const t = ['🎉 *مبارک ہو! مبارک ہو!* 🎉', '', 'محترم *' + (LOOK.name || 'صارف') + '* صاحب!', '', 'آپ کی *My City Shines* کی ایک سال کی ایکٹیویشن کر دی گئی ہے۔ ✅', '🆔 ' + r.sid, '📅 ' + dmy(r.until) + ' تک', '', 'آپ کے اعتماد کا شکریہ۔ 🌹', '*PBT Code Labs*'].join('\n');
+          if (window.PBTWaGo) window.PBTWaGo(n, t); else window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(t), '_blank');
+        }
+      }
+      catch (e) { say('⚠️ ' + e.message, false); }
+      finally { BUSY = false; draw(); }
+      return done;
+  }
   function slTag(k, none, full, since) {
     const a = slSince(k, since);
     if (!a.length) return none ? `<div class="lcSl n">📭 ${L('No message sent yet', 'ابھی تک پیغام نہیں بھیجا')}</div>` : '';
@@ -105,7 +131,7 @@
 #licOv .lcTabs{display:flex;gap:6px;margin-bottom:6px}#licOv .lcTabs button{flex:1;border:0;border-radius:10px;padding:9px 4px;font-weight:800;background:#e2e8f0}
 #licOv .lcTabs button.on{background:#1e293b;color:#fff}
 #licOv .lcIco{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}#licOv .lcIco::-webkit-scrollbar{display:none}#licOv .lcIco button{flex:0 0 auto;width:62px;border:2px solid transparent;border-radius:14px;padding:4px 2px 3px;background:#f1f5f9;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:800;line-height:1.25;color:#334155}#licOv .lcIco button.on{border-color:#1e293b;background:#e2e8f0}#licOv .lcIco img{width:40px;height:40px;border-radius:10px;object-fit:cover;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-#licOv .lcItem.lcC{padding:6px 8px;cursor:pointer;border:2px solid #7e22ce;border-radius:14px;margin-top:8px;position:relative;background:#fff}#licOv .lcItem.lcC.lcOn{background:#dcfce7;border-color:#15803d}#licOv .pHd{display:flex;align-items:flex-start;gap:6px}#licOv .pHd>div{flex:1;min-width:0}#licOv .pDy{flex:0 0 auto;width:54px;height:54px;box-sizing:border-box;border:3px solid #dc2626;border-radius:50%;background:#fff;color:#dc2626;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;margin:-1px 0 1px -3px}#licOv .pDy b{font:900 25px/1 Arial,sans-serif!important;direction:ltr}#licOv .pDy b.s{font-size:21px!important}#licOv .pDy small{font-size:11px;line-height:1;font-weight:800}#licOv .pEx{color:#b91c1c;word-spacing:5px;font-size:15px;font-weight:900}#licOv .lcNm{flex:1;min-width:0;display:flex;align-items:baseline;overflow:hidden;white-space:nowrap}#licOv .lcNm .pN{flex:0 0 auto;max-width:100%;overflow:hidden;text-overflow:ellipsis}#licOv .lcNm .pO{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:pre;color:#475569;font-size:13px}#licOv .lcTel{color:inherit;text-decoration:none;font-weight:800}#licOv .lcL2 .lcTag{padding:0 8px}#licOv .lcL2{font-size:12px;color:#334155;line-height:1.6}#licOv .lcIc{border:1.5px solid #cbd5e1;background:#fff;border-radius:9px;min-width:32px;height:30px;padding:0 3px;font-size:15px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}#licOv .lcIc.g{border-color:#86efac;background:#f0fdf4}#licOv .lcIc small{font-size:10px;font-weight:800}
+#licOv .lcItem.lcC{padding:6px 8px!important;cursor:pointer;border:2px solid #7e22ce;border-radius:14px!important;margin-top:8px!important;position:relative;background:#fff}#licOv .lcItem.lcC.lcOn{background:#dcfce7;border-color:#15803d}#licOv .pHd{display:flex;align-items:flex-start;gap:6px}#licOv .pHd>div{flex:1;min-width:0}#licOv .pDc{flex:0 0 auto;width:64px;margin:-1px 0 1px -3px;display:flex;flex-direction:column;align-items:center;gap:3px}#licOv .pDy{width:64px;height:64px;box-sizing:border-box;border:3px solid #dc2626;border-radius:50%;background:#fff;color:#dc2626;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}#licOv .pDy b{font:900 25px/1 Arial,sans-serif!important;direction:ltr}#licOv .pDy b.s{font-size:21px!important}#licOv .pDy small{font-size:11px;line-height:1;font-weight:800}#licOv .pEx{width:100%;box-sizing:border-box;border-radius:20px;background:#dc2626;color:#fff;text-align:center;font:900 11px/18px Arial,sans-serif!important;direction:ltr;white-space:nowrap}#licOv .pHd{height:86px}#licOv .pR2{display:flex;align-items:center;justify-content:space-between;gap:4px;height:32px;margin-top:4px}#licOv .pR2>span:first-child{flex:1;min-width:0;overflow:hidden;white-space:nowrap}#licOv .pR2>span:last-child{display:flex;gap:4px;flex:0 0 auto}#licOv .pR2 .lcIc{box-sizing:border-box;width:32px;min-width:32px;height:30px;padding:0}#licOv .pGo{display:block;width:100%;box-sizing:border-box;height:36px;margin:5px 0 0;padding:0 6px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-family:inherit;font-weight:900;font-size:15px;line-height:36px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}#licOv .pGo.w{background:#fef3c7;color:#92400e;font-size:12.5px}#licOv .pL3{display:flex;align-items:center;gap:6px;height:22px;margin-top:2px;font-size:12px;color:#334155;white-space:nowrap}#licOv .pL3 button{height:22px;padding:0 8px;border:1.5px solid #b45309;border-radius:8px;background:#fffbeb;color:#92400e;font-family:inherit;font-size:11.5px;font-weight:800;line-height:1;cursor:pointer}#licOv .fmOne{margin-top:5px;padding:5px;border:2px solid #16a34a;border-radius:11px;background:#fff}#licOv .fmOne .h{display:flex;justify-content:space-between;align-items:center;color:#166534}#licOv .fmOne .h button{border:0;border-radius:8px;background:#e2e8f0;color:#0f172a;padding:2px 10px;font:inherit;font-size:13px;font-weight:800}#licOv .fmOne .g{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}#licOv .fmOne .g button{border:0;border-radius:9px;background:#16a34a;color:#fff;padding:5px 2px;font:inherit;font-size:14px;font-weight:800}#licOv .lcNm{flex:1;min-width:0;display:flex;align-items:baseline;overflow:hidden;white-space:nowrap}#licOv .lcNm .pN{flex:0 0 auto;max-width:100%;overflow:hidden;text-overflow:ellipsis}#licOv .lcNm .pO{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:pre;color:#475569;font-size:13px}#licOv .lcTel{color:inherit;text-decoration:none;font-weight:800}#licOv .lcL2 .lcTag{padding:0 8px}#licOv .lcL2{font-size:12px;color:#334155;line-height:1.6}#licOv .lcIc{border:1.5px solid #cbd5e1;background:#fff;border-radius:9px;min-width:32px;height:30px;padding:0 3px;font-size:15px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}#licOv .lcIc.g{border-color:#86efac;background:#f0fdf4}#licOv .lcIc small{font-size:10px;font-weight:800}
 /* HD2111SA148 (مالک کا حکم): MCS اسکرین — AIO POS جیسے باریک بٹن اور چھوٹے خانے */
 #licOv.lcCmp .lcTop{padding:7px 12px;font-size:14px}#licOv.lcCmp .lcBox{margin:5px;padding:7px;border-radius:10px}#licOv.lcCmp .lcMsg{margin:5px;padding:6px 9px;font-size:12px}
 #licOv.lcCmp .lcTabs{gap:4px;margin-bottom:4px}#licOv.lcCmp .lcTabs button{padding:5px 2px;font-size:12px;border-radius:8px;line-height:1.3;white-space:nowrap}
@@ -252,24 +278,25 @@ ${list.map(x => { const s = status(x); return `<div class="lcItem"><div class="l
     const mcsCard = (m, x) => {
       const reg = isReg(m), mob = ph(m.mob), wa = /^0\d{10}$/.test(mob) ? '92' + mob.slice(1) : String(m.mob || '').replace(/\D/g, ''), I = v => `<span style="white-space:nowrap">${v}</span>`;
       const left = reg ? dLeft(m) : (tOver(m) ? 0 : tLeft(m)), sel = x && x.sid === m.sid && !!x.test === !!m.test, sid = String(m.sid || '').replace(/-/g, '');
-      const ex = t => '<b class="pEx">⏳ ' + L('ends ', 'ختم ') + dmy(t) + '</b>';   /* HD#587: باقی دن کونے کے گول دائرے میں، ختم کی تاریخ موٹی (aioid.js جیسا) */
-      const L2 = reg ? [ex(m.until), '📦 <b>' + L('1 year registration', '1 سال رجسٹریشن') + '</b>', '📅 ' + L('started ', 'لگا ') + dmy(m.until - 365 * 864e5)]
-        : left > 0 ? [ex(tEnd(m)), '📥 ' + L('sign up ', 'آیا ') + dmy(m.at)] : ['📥 ' + L('sign up ', 'آیا ') + dmy(m.at), '⏳ ' + L('ended ', 'ختم ہوا ') + dmy(tEnd(m))];
-      const dot = left > 0 && !m.test ? `<span class="pDy"><b${left > 99 ? ' class="s"' : ''}>${left}</b><small>${L('days', 'دن')}</small></span>` : '';
+      const L2 = reg ? ['📅 ' + L('started ', 'لگا ') + dmy(m.until - 365 * 864e5), '📦 <b>' + L('1 year registration', '1 سال رجسٹریشن') + '</b>'] : ['📥 ' + L('sign up ', 'آیا ') + dmy(m.at)];   /* HD#589: ختم کی تاریخ صرف گول دائرے کے نیچے (aioid.js جیسا) */
+      const dot = !m.test ? `<span class="pDc"><span class="pDy"><b${left > 99 ? ' class="s"' : ''}>${left}</b><small>${L('days', 'دن')}</small></span><span class="pEx">${dmy(reg ? m.until : tEnd(m))}</span></span>` : '';
       const st = reg ? { k: 'act', left: left, exp: m.until } : left > 0 ? { k: 'trial', left: left, exp: tEnd(m) } : { k: 'tend', exp: tEnd(m) };
       let msg = '';
       try { msg = reg ? (left <= 3 && window.PBTRemind ? PBTRemind.content({ app: 'MCS', name: m.name, aio: sid, idn: 'MCS ID', st: st, mobile: wa }).text : '') : inviteMsg(m, left); } catch (e) {}
       const n = slSince('MCS|' + m.sid, since(m)).length;
       const tools = m.test ? '' : (mob ? `<a class="lcIc" href="tel:${esc(mob)}" title="${L('Call', 'کال')}">📞</a><a class="lcIc g" data-lg="MCS|${esc(m.sid)}" href="https://wa.me/${esc(wa)}${msg ? '?text=' + encodeURIComponent(msg) : ''}" target="_blank" rel="noopener" title="WhatsApp">${WAI}${n ? '<small>' + n + '</small>' : ''}</a>` : '')
         + (!reg || left <= 3 ? `<button class="lcIc g" data-mpost="${esc(sid)}" data-key="${esc(m.sid)}" data-nm="${esc(m.name || '')}" data-mob="${esc(wa)}" data-left="${reg ? 0 : left}"${reg ? ` data-reg="${left}" data-exp="${m.until}"` : ''} title="${L('Poster', 'پوسٹر')}">🖼️</button>` : '')
+        + `<button class="lcIc g" data-mpost="${esc(sid)}" data-key="${esc(m.sid)}" data-wel="1" data-nm="${esc(m.name || '')}" data-mob="${esc(wa)}" data-left="${reg ? 0 : left}" data-exp="${reg ? m.until : tEnd(m)}"${reg ? ` data-reg="${left}"` : ''} title="${L('Welcome', 'خوش آمدید')}">🎉</button>`
         + (mob && window.PBTAtt && PBTAtt.can('MCS') ? `<button class="lcIc g" data-matt="${esc(m.sid)}" title="${L('Send video / poster', 'ویڈیو / پوسٹر / میسج بھیجیں')}">📎</button>` : '');
       const tag = m.test ? ['d', '🆕'] : left > 0 ? ['d', '🎁 ' + L('Trial', 'ٹرائل')] : ['r', '⛔ ' + L('Trial over', 'ٹرائل ختم')];
       const tg = `<span class="lcTag ${tag[0]}">${esc(tag[1])}</span>`;   /* HD#555 (#973، مالک کا پکا حکم): پہلے بندے کا نام، پھر شہر، آخر میں کاروبار — دنوں کا نشان نام والی لائن سے الگ (aioid.js جیسا) */
       return `<div class="lcItem lcC${reg ? ' lcOn' : ''}" data-l="${m.test ? 'mtpick' : 'mpick'}" data-v="${esc(m.test ? m.k : m.sid)}" style="${m.test ? 'border-style:dashed;border-color:#f59e0b;background:#fffbeb;' : ''}${sel ? 'background:#ecfeff;' : ''}">`
-        + `<div class="pHd"><div><div class="lcRow" style="flex-wrap:nowrap"><span class="lcCode" style="flex:0 0 auto;color:#166534">${m.test ? '🧪 ' : ''}${esc(sid)}</span><span class="lcNm" title="${esc([m.name, m.city, m.biz].filter(Boolean).join(' · '))}"><b class="pN"${(k => k > 34 ? ' style="font-size:11.5px"' : k > 26 ? ' style="font-size:13px"' : '')(((m.name || '') + (m.city || '')).length)}>${esc(m.name || '—')}${m.city ? ' · ' + esc(m.city) : ''}</b>${m.biz ? `<span class="pO"> · ${esc(m.biz)}</span>` : ''}</span></div>`
-        + `<div class="lcL2">${(reg ? [] : [tg]).concat(L2).map(I).join(' · ')}</div></div>${dot}</div>`
-        + `<div class="lcRow" style="flex-wrap:nowrap;justify-content:space-between;margin-top:2px;gap:4px"><span class="lcL2" style="flex:1;min-width:0">${[mob ? I(`☎️ <a class="lcTel" href="tel:${esc(mob)}">${esc(mob)}</a>`) : '', m.hasImg ? '📷' : ''].filter(Boolean).join(' · ')}</span><span style="display:flex;gap:4px;flex:0 0 auto">${tools}</span></div>`
-        + (m.test ? '' : `<div class="lcRow" style="justify-content:space-between;gap:4px;margin-top:4px">${slTag('MCS|' + m.sid, !reg, false, since(m))}<button class="lcIc g" style="margin-inline-start:auto;padding:0 9px;font-size:13px;font-weight:800;color:#166534" data-mpost="${esc(sid)}" data-key="${esc(m.sid)}" data-wel="1" data-nm="${esc(m.name || '')}" data-mob="${esc(wa)}" data-left="${reg ? 0 : left}" data-exp="${reg ? m.until : tEnd(m)}"${reg ? ` data-reg="${left}"` : ''}>🎉 ${L('Welcome', 'خوش آمدید')}</button></div>`) + '</div>';
+        + `<div class="pHd"><div><div class="lcRow" style="flex-wrap:nowrap"><span class="lcCode" style="flex:0 0 auto;color:#0e7490">${m.test ? '🧪 ' : ''}${esc(sid)}</span><span class="lcNm" title="${esc([m.name, m.city, m.biz].filter(Boolean).join(' · '))}"><b class="pN"${(k => k > 34 ? ' style="font-size:11.5px"' : k > 26 ? ' style="font-size:13px"' : '')(((m.name || '') + (m.city || '')).length)}>${esc(m.name || '—')}${m.city ? ' · ' + esc(m.city) : ''}</b>${m.biz ? `<span class="pO"> · ${esc(m.biz)}</span>` : ''}</span></div>`
+        + `<div class="lcL2">${(reg ? [] : [tg]).concat(L2).map(I).join(' · ')}</div><div class="pL3">${m.hasImg ? '📷' : ''}${m.test || reg ? '' : slTag('MCS|' + m.sid, true, false, since(m))}</div></div>${dot}</div>`
+        + `<div class="pR2"><span class="lcL2">${mob ? `☎️ <a class="lcTel" href="tel:${esc(mob)}">${esc(mob)}</a>` : ''}</span><span>${tools}</span></div>`
+        + (m.test ? `<button class="pGo" data-l="mtpick" data-v="${esc(m.k)}">⚡ ${L('Give package', 'پیکج دیں')}</button>`
+          : MGO !== m.sid ? `<button class="pGo" data-l="mgo" data-v="${esc(m.sid)}">⚡ ${L('Give package', 'پیکج دیں')}</button>`
+          : `<div class="fmOne" data-l="noop"><div class="h"><b>⚡ ${L('Give package', 'پیکج دیں')}</b><button data-l="mgo" data-v="">✕ ${L('Close', 'بند')}</button></div><div class="g"><button data-l="mone" data-v="${esc(m.sid)}">📦 ${reg ? L('1 more year', '1 سال مزید') : L('1 year', '1 سال')}</button>${reg ? `<button data-l="mone" data-v="${esc(m.sid)}|new">🏪 ${L('New business, 1 year', 'نیا کاروبار، 1 سال')}</button>` : ''}</div></div>`) + '</div>';
     };
     let det = '';
     if (x) {
@@ -485,28 +512,17 @@ ${list.length > ASHOW ? `<button class="lcBtn" data-l="amore" style="width:100%;
       finally { BUSY = false; draw(); }
       return;
     }
-    if (a === 'mact') {   /* HD1811WE124: کوڈ کے بغیر ایک سال ایکٹیو */
+    if (a === 'noop') return;
+    if (a === 'mgo') { MGO = v || ''; draw(); return; }
+    if (a === 'mone') {   /* کارڈ سے سیدھا: پہلے سرور سے تازہ حال، پھر وہی دو تصدیقیں (mcsAct) */
+      const [sid, more] = v.split('|'); BUSY = true; draw();
+      try { LOOK = await call({ op: 'mcslook', sid }); } catch (e) { LOOK = null; say('⚠️ ' + e.message, false); } finally { BUSY = false; draw(); }
       if (!LOOK) return;
-      /* HD2211SU154 (مالک کا حکم): فوراً سال نہیں — پہلے پیمنٹ کی تصدیق، پھر دوسری بار آخری تصدیق (موجودہ اور نئی تاریخ کے ساتھ) */
-      const _more = v === 'new';   /* HD#570: ایک اور کاروبار کی الگ رجسٹریشن (M2، M3…) */
-      const _now = Date.now(), _till = _more ? 0 : Math.max(0, ...(LOOK.recs || []).map(r => r.until || 0)), _new = Math.max(_till, _now) + 365 * 86400000;
-      const _left = _till > _now ? Math.ceil((_till - _now) / 86400000) : 0;
-      const _who = LOOK.sid + ' (' + (LOOK.name || '') + ')' + (LOOK.mob ? ' · ' + ph(LOOK.mob) : '') + (_more ? '\n' + L('➕ ONE MORE business', '➕ ایک اور (نیا) کاروبار') : '');
-      if (!confirm(L('💰 PAYMENT CHECK\n\n' + _who + '\n\nHave you checked and RECEIVED this person\'s payment? Is there any problem — is the payment still pending?\n\nOK = payment received, nothing pending\nCancel = stop', '💰 پیمنٹ کی تصدیق\n\n' + _who + '\n\nکیا آپ نے اس بندے کی پیمنٹ چیک کر لی ہے اور پیمنٹ موصول ہو گئی ہے؟ کوئی مسئلہ تو نہیں؟ کہیں ایسا تو نہیں کہ پیمنٹ ابھی نہ آئی ہو؟\n\nOK = پیمنٹ موصول ہو گئی، کچھ باقی نہیں\nCancel = رک جائیں'))) return;
-      if (!confirm(L('✅ FINAL CONFIRMATION\n\n' + _who + '\nNow: ' + (_left ? _left + ' day(s) left (till ' + dmy(_till) + ')' : 'not active') + '\nAfter: active till ' + dmy(_new) + '\n\nThe payment is received. Activate 1 year now?', '✅ آخری تصدیق\n\n' + _who + '\nابھی: ' + (_left ? _left + ' دن باقی (' + dmy(_till) + ' تک)' : 'ایکٹیو نہیں') + '\nبعد میں: ' + dmy(_new) + ' تک ایکٹیو\n\nپیمنٹ موصول ہو چکی ہے۔ کیا ابھی ایک سال ایکٹیو کر دیں؟'))) return;
-      BUSY = true; draw();
-      try { const r = await call({ op: 'mcsact', sid: LOOK.sid, fresh: _more }); LOOK = await call({ op: 'mcslook', sid: LOOK.sid }); await loadAll(); say('✅ ' + r.sid + (r.sub ? ' (' + r.sub + ')' : '') + ' — ' + L('active till ', 'ایکٹیو: ') + dmy(r.until) + L(' · the owner sees a congratulations message in the app', ' · گاہک کو ایپ میں مبارکباد کا پیغام'), true);
-        /* HD#584 (#1096): واٹس ایپ پر بھی مبارکباد — مالک کے «OK» پر */
-        const d = String(LOOK.mob || '').replace(/\D/g, ''), n = d.startsWith('92') ? d : d.length >= 10 ? '92' + d.slice(-10) : '';
-        if (n && !LOOK.test && confirm(L('Send congratulations on WhatsApp?', '🎉 واٹس ایپ پر مبارکباد بھی بھیجیں؟'))) {
-          const t = ['🎉 *مبارک ہو! مبارک ہو!* 🎉', '', 'محترم *' + (LOOK.name || 'صارف') + '* صاحب!', '', 'آپ کی *My City Shines* کی ایک سال کی ایکٹیویشن کر دی گئی ہے۔ ✅', '🆔 ' + r.sid, '📅 ' + dmy(r.until) + ' تک', '', 'آپ کے اعتماد کا شکریہ۔ 🌹', '*PBT Code Labs*'].join('\n');
-          if (window.PBTWaGo) window.PBTWaGo(n, t); else window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(t), '_blank');
-        }
-      }
-      catch (e) { say('⚠️ ' + e.message, false); }
-      finally { BUSY = false; draw(); }
-      return;
+      if (LOOK.susp) { LOOK = null; say('⏸️ ' + L('This account is suspended; open the card and restore it first', 'یہ اکاؤنٹ معطل ہے؛ کارڈ کھول کر پہلے بحال کریں'), false); return; }
+      if (await mcsAct(more || '')) MGO = '';
+      LOOK = null; draw(); return;
     }
+    if (a === 'mact') { await mcsAct(v); return; }
     if (a === 'look' || a === 'mgen') {
       SID = val('lcSid').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (/^\d+$/.test(SID)) SID = 'MCS' + SID.padStart(3, '0');
       if (!/^MCS\d+(M\d+)?$/.test(SID)) { say(L('Enter an MCS ID like MCS008', 'MCS نمبر لکھیں، مثلاً MCS008'), false); return; }
