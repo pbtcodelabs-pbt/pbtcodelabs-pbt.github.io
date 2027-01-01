@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO&v=AIO318&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#590';
+const APP_VERSION = 'HD#591';
 /* HD#535 (مالک کا پکا حکم، 25 دسمبر 2026): بند ایپس — نظام میں کہیں نظر نہیں آتیں؛ بند ایپ کے اندر سے کھلا ہیلپ ڈیسک AIO POS بن کر چلتا ہے (offClean) */
 const OFF_APPS = ['AIO-POS-DIRECT', 'urdu-fonts-studio', 'DG'];
 const offClean = l => Store.isOwner() ? l.filter(x => !x || !OFF_APPS.includes(x.app)) : l.map(x => x && OFF_APPS.includes(x.app) ?Object.assign({}, x, { app: 'AIO' }) : x);
@@ -20,7 +20,8 @@ const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I
 
 const UPDATE_NOTE_564 = '📲 مدرسہ کے ہر پیغام، دعوت اور ویڈیو کے ساتھ اب سیدھی ایپ (APK) کا لنک جاتا ہے، ویب کا نہیں۔';
 const UPDATE_NOTE_566 = '📲 میرا مکتبہ کے ہر پیغام، دعوت اور ویڈیو کے ساتھ بھی اب سیدھی ایپ (APK) کا لنک جاتا ہے، ویب کا نہیں۔';
-const UPDATE_NOTE = '🔐 AIO POS کے کارڈ پر بھی «بزنس کوڈ» کا چھوٹا بٹن: کھولیں، دیکھیں، کاپی کریں۔';
+const UPDATE_NOTE = '🎉 My City Shines ایکٹیو کرنے کے بعد مبارکباد صرف واٹس ایپ پر جاتی ہے، صفحے کی تحریر بھی یہی کر دی۔';
+const UPDATE_NOTE_590 = '🔐 AIO POS کے کارڈ پر بھی «بزنس کوڈ» کا چھوٹا بٹن: کھولیں، دیکھیں، کاپی کریں۔';
 const UPDATE_NOTE_589 = '📦پیکج کے کارڈ سب ایپس میں بالکل ایک سائز اور ایک ڈیزائن: گول دائرے کے نیچے ختم کی تاریخ، ہر ایپ میں «⚡ پیکج دیں» (My City Shines میں بھی)۔ سبزی منڈی کا «🔐 بزنس کوڈ» چھوٹے بٹن میں، کاپی اور بھیجنے سمیت۔';
 const UPDATE_NOTE_588 = '⏰«Other Apps» میں مشن الارم اب سب سے اوپر: ایک ٹچ سے تازہ APK ڈاؤن لوڈ۔';
 const UPDATE_NOTE_587 = '🔴 پیکج کے ہر کارڈ کے کونے میں گول دائرے میں باقی دن، ساتھ ختم کی تاریخ۔ سبزی منڈی کے کارڈ پر دکان کا نمبر اور کوڈ ہر وقت۔ سبزی منڈی، مکتبہ اور مدرسہ میں بھی «⚡ پیکج دیں» کا چھوٹا خانہ۔';
