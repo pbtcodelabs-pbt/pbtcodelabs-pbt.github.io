@@ -113,7 +113,7 @@ def sm(a):
     if not em or not pw: sys.exit('SM_BBOX_EMAIL / SM_BBOX_PASSWORD نہیں ملا — مالک environment کی سیٹنگ میں رکھیں، پھر نئی چیٹ')
     if len(a) < 2: sys.exit('موبائل اور خالی فولڈر لکھیں')
     out = os.path.abspath(a[1]); safe(out); nd = int(a[2]) if len(a) > 2 else 3
-    hit = [m for m in re.findall(r'(\d{10,13})[\s:-]+([A-Za-z0-9]{4})-?([A-Za-z0-9]{4})\b', os.environ.get('SM_BBOX_SHOPS', '')) if m[0] == a[0]]
+    hit = [m for m in re.findall(r'(\d{10,13})(?:[\s:,-]|کوڈ)+([A-Za-z0-9]{4})-?([A-Za-z0-9]{4})\b', os.environ.get('SM_BBOX_SHOPS', '')) if m[0] == a[0]]
     if len(hit) != 1: sys.exit('SM_BBOX_SHOPS میں اس موبائل کی دکان کا کوڈ نہیں ملا — مالک environment کی سیٹنگ میں رکھیں')
     sp = f'shops/{hit[0][0]}-{(hit[0][1] + hit[0][2]).upper()}/data'
     tok = call(f'{AUTH}/v1/accounts:signInWithPassword?key={SMKEY}', {'email': em, 'password': pw, 'returnSecureToken': True})['idToken']
