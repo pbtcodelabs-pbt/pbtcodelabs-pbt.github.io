@@ -238,7 +238,8 @@
   /* HD#585 (مالک کا حکم): پہلے سے لگی ایپ ڈیلیٹ نہ کریں، نئی اسی کے اوپر لگتی ہے (ایک ہی پکی چابی، ڈیٹا محفوظ) */
   function OVER() { return '<div class="pbthd-ovr' + (EN_APPS[CFG.app] ? '">Already installed? Do not delete it. Just download and install over it.' : ' u">پہلے سے لگی ہو تو ڈیلیٹ نہ کریں، بس ڈاؤن لوڈ کر کے انسٹال کریں، نئی اسی کے اوپر لگ جائے گی') + '</div>'; }
   function others() {
-    var L = OA.filter(function (a) { return !sameApp(a) && !(a.na && PLAY_APP); });
+    /* data-self (صرف help/al.html): مشن الارم اصل اینڈرائیڈ ایپ ہے، اس کی اپنی فہرست میں وہ خود بھی، تاکہ عام بندہ تازہ APK وہیں سے لے (عبدالحفیظ صاحب کا حکم، 2 جنوری 2027) */
+    var me = S && S.hasAttribute('data-self'), L = OA.filter(function (a) { return (me || !sameApp(a)) && !(a.na && PLAY_APP); });
     var o = sheet('<div class="pbthd-shh"><b>📱 Other Apps</b><button type="button" data-x aria-label="Close">✖</button></div>'
       + L.map(function (a) {
         return '<div class="pbthd-oa">' + oaA(a, 'pbthd-ot', '<div class="pbthd-oi"><img src="' + IMG + a.i + '" alt="" loading="lazy">' + oaLb(a) + '</div><span><b>' + esc(a.n) + '</b><small>' + esc(a.d) + '</small></span>')
