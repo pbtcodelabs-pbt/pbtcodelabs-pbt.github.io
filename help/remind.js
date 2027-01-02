@@ -42,7 +42,7 @@
     if (o && o.welcome) return { t: 'hi', left: st && st.left, exp: st && st.exp, tr: !!(st && st.k === 'trial') };   /* HD#458 (#789): خوش آمدید */
     const k = st && st.k;
     if (k === 'trial') return { t: 'trial', left: st.left, exp: st.exp };
-    if (k === 'act' || k === 'app') return { t: 'soon', left: st.left, exp: st.exp || (st.ent && st.ent.exp) };
+    if (k === 'act' || k === 'app') { const x = st.exp || (st.ent && st.ent.exp), z = t => new Date(t).setHours(0, 0, 0, 0); return { t: 'soon', left: st.left, exp: x, dd: x ? Math.round((z(x) - z(Date.now())) / 864e5) : st.left }; }   /* dd = تاریخ کے حساب سے دن: 0 آج، 1 کل */
     if (k === 'exp') return { t: 'exp', exp: st.exp || (st.ent && st.ent.exp) };
     return { t: 'tend', exp: st && st.exp };
   }
@@ -73,7 +73,7 @@
     }
     if (ur) {
       const status = k.t === 'trial' ? 'آپ کے مفت ٹرائل کے ' + k.left + ' دن باقی ہیں'
-        : k.t === 'soon' ? 'آپ کا پیکج ' + (k.left <= 1 ? 'کل' : k.left + ' دن میں') + ' ختم ہو رہا ہے'
+        : k.t === 'soon' ? 'آپ کا پیکج ' + (k.dd === 0 ? 'آج' : k.dd === 1 ? 'کل' : k.left + ' دن میں') + ' ختم ہو رہا ہے'
         : k.t === 'exp' ? 'آپ کا پیکج ختم ہو چکا ہے'
         : 'آپ کا مفت ٹرائل ختم ہو چکا ہے';
       const date = k.exp ? (k.t === 'trial' || k.t === 'soon' ? 'آخری تاریخ: ' : 'ختم ہوا: ') + dmy(k.exp) : '';
@@ -89,7 +89,7 @@
         text: ['السلام علیکم 🌹', honor(o.name, 1) + '،', '', '📱 ' + a.n, '⏳ ' + status + '۔' + (date ? '\n📅 ' + date : ''), '', lead, '✅ ' + steps[0], '💬 ' + steps[1], '', tail].concat(gf ? ['', ...gf.text] : [], ['🆔 ' + o.idn + ': ' + o.aio, '', 'شکریہ 🌹 — PBT CodeLabs']).join('\n') };
     }
     const status = k.t === 'trial' ? 'Your free trial has ' + k.left + ' day' + (k.left === 1 ? '' : 's') + ' left'
-      : k.t === 'soon' ? 'Your package expires ' + (k.left <= 1 ? 'tomorrow' : 'in ' + k.left + ' days')
+      : k.t === 'soon' ? 'Your package expires ' + (k.dd === 0 ? 'today' : k.dd === 1 ? 'tomorrow' : 'in ' + k.left + ' days')
       : k.t === 'exp' ? 'Your package has expired' : 'Your free trial has ended';
     const date = k.exp ? (k.t === 'trial' || k.t === 'soon' ? 'Last date: ' : 'Ended on: ') + dmy(k.exp) : '';
     const lead = k.t === 'soon' ? 'If you like using ' + a.n + ', please renew your package so your services keep running without any interruption:' : 'To keep your work and services running without interruption:';
@@ -173,8 +173,9 @@
     const box = ov.firstChild, B = (id, lbl, bg) => '<button data-r="' + id + '" style="flex:1;min-width:120px;border:0;border-radius:12px;padding:11px 8px;font:16px Noori,system-ui,sans-serif;color:#fff;background:' + bg + '">' + lbl + '</button>';
     /* HD#524 (مالک کا حکم): اوپر چپکی پٹی — «📦 پیکجز» سے سیدھا اسی فہرست پر جہاں سے چلے تھے */
     const TB = (id, lbl, bg) => '<button data-r="' + id + '" style="border:0;border-radius:12px;padding:8px 16px;font:17px Noori,system-ui,sans-serif;color:#fff;background:' + bg + '">' + lbl + '</button>';
-    box.innerHTML = '<div style="position:sticky;top:-12px;z-index:3;margin:-12px -12px 8px;padding:8px 12px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15);display:flex;justify-content:space-between;align-items:center">' + TB('pkgs', '📦 پیکجز', '#1e293b') + TB('close', '✕', '#94a3b8') + '</div>'
-      + '<b style="font-size:19px;display:block;margin-bottom:6px">💬 ' + esc(P.C.a.n) + ' — ' + (o.welcome ? 'خوش آمدید کا پوسٹر' : 'یاد دہانی کا پوسٹر') + '</b>'
+    box.innerHTML = '<div style="position:sticky;top:-12px;z-index:3;margin:-12px -12px 8px;padding:8px 12px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15);display:flex;justify-content:space-between;align-items:center">' + TB('pkgs', o.onPkg && !P.C.a.play ? '⚡ پیکج لگائیں' : '📦 پیکجز', '#1e293b') + TB('close', '✕', '#94a3b8') + '</div>'
+      + '<b style="font-size:19px;display:block;margin-bottom:6px">💬 ' + esc(P.C.a.n) + ' — ' + (o.welcome ? 'خوش آمدید کا پوسٹر' : P.C.k.t === 'soon' || P.C.k.t === 'exp' ? '🔔 نئے پیکج کی یاد دہانی' : 'یاد دہانی کا پوسٹر') + '</b>'
+      + (o.push ? '<button data-r="push" style="display:block;width:100%;border:0;border-radius:14px;padding:12px 8px;margin-bottom:4px;font:19px Noori,system-ui,sans-serif;color:#fff;background:#b91c1c">📲 ان کی ایپ میں یاد دہانی بھیجیں</button><small data-pt style="display:block;color:#166534;font-size:14px;margin-bottom:8px;line-height:1.9">' + (o.push.tag() || 'ان کی ایپ میں پیکجوں اور قیمتوں والا صفحہ کھلے گا، وہیں سے درخواست آپ کو آئے گی') + '</small>' : '')
       + '<img src="' + P.url + '" style="width:100%;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.2)">'
       + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">' + B('share', '📤 پوسٹر + پیغام بھیجیں', '#16a34a') + B('wab', '💼 میسج: واٹس ایپ بزنس', '#0f766e') + B('wa', '💬 میسج: عام واٹس ایپ', '#0e7490') + (window.PBTPosterEd ? B('edit', '✏️ پوسٹر ایڈیٹ', '#7c3aed') : '') + B('save', '⬇️ تصویر محفوظ', '#475569') + B('close', '✕ بند', '#94a3b8') + '</div>'
       + '<details style="margin-top:8px;text-align:right"><summary style="cursor:pointer">📝 پیغام کا متن</summary><pre style="white-space:pre-wrap;font:15px Noori,system-ui;direction:' + (P.C.ur ? 'rtl' : 'ltr') + ';text-align:' + (P.C.ur ? 'right' : 'left') + '">' + esc(P.C.text) + '</pre></details>'
@@ -182,7 +183,13 @@
     box.addEventListener('click', async e => {
       const b = e.target.closest('[data-r]'); if (!b) return; const r = b.dataset.r;
       if (r === 'close') { ov.remove(); return; }
-      if (r === 'pkgs') { ov.remove(); if (!document.getElementById('aiOv') && !document.getElementById('licOv') && window.licOpen) window.licOpen(o.app); return; }   /* فہرست پیچھے ویسے ہی کھلی ہے؛ نہ ہو تو اسی ایپ کی کھلے */
+      if (r === 'push') {   /* 🔔 HD#592 */
+        if (o.push.today() && !confirm('آج یاد دہانی بھیجی جا چکی ہے (' + o.push.tag() + ')۔ کیا دوبارہ بھیجنی ہے؟')) return;
+        const pt = box.querySelector('[data-pt]'); b.disabled = true; b.style.opacity = '.6'; pt.style.color = '#166534'; pt.textContent = '⏳ بھیجی جا رہی ہے…';
+        try { await o.push.send(); pt.textContent = '✅ ' + o.push.tag() + ' — ایپ کھلی ہوئی تو 10 منٹ کے اندر، ورنہ ایپ کھولتے ہی سامنے آئے گی'; } catch (er) { pt.style.color = '#b91c1c'; pt.textContent = '⚠️ نہیں بھیجی گئی: ' + er.message; }
+        b.disabled = false; b.style.opacity = ''; return;
+      }
+      if (r === 'pkgs') { ov.remove(); if (o.onPkg) { o.onPkg(); return; } if (!document.getElementById('aiOv') && !document.getElementById('licOv') && window.licOpen) window.licOpen(o.app); return; }   /* فہرست پیچھے ویسے ہی کھلی ہے؛ نہ ہو تو اسی ایپ کی کھلے */
       if (r === 'edit') { try { window.PBTPosterEd.edit(o, P, np => { P = np; file = new File([P.blob], fn, { type: 'image/png' }); const im = box.querySelector('img'); if (im) im.src = P.url; }); } catch (er) {} return; }   /* HD#459 */
       if (r === 'save') { const l = document.createElement('a'); l.href = P.url; l.download = fn; document.body.appendChild(l); l.click(); l.remove(); return; }
       if (r === 'wa' || r === 'wab') { try { if (o.onSend) o.onSend(P.C.text); } catch (er) {} if (window.PBTWaGo) { window.PBTWaGo(n, window.PBTRemTx ? window.PBTRemTx(P.C.text) : P.C.text, r === 'wab' ? 'com.whatsapp.w4b' : 'com.whatsapp'); return; } window.open('https://wa.me/' + (n || '') + '?text=' + encodeURIComponent(P.C.text), '_blank'); return; }
