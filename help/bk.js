@@ -65,6 +65,8 @@
     var t = document.elementFromPoint(innerWidth / 2, innerHeight / 2); if (t && !o.contains(t)) { o.remove(); return false; }
     return true;
   }
+  /* MA#209: جس ایپ کی نقل سرور پر بھی بنتی ہو وہ `tx()` سے اپنے سچے جملے دے (نقل بن چکی ہو تبھی)؛ باقی ایپس میں وہی اوپر والے */
+  function tx(k) { return (call('tx', null) || {})[k] || (k === 'nvP' ? T.nvP(n()) : T[k]); }
   function later() { ses('later', Date.now()); }
   function n() { var c = call('count', 0); return Number(c).toLocaleString('en-US') + ' ' + (EN && c === 1 ? A.what.replace(/s$/, '') : A.what); }
   function tick(force) {
@@ -72,11 +74,11 @@
     if (call('on', true) === false || !call('ready', true) || typing() || document.getElementById('pbtBkO') || document.getElementById('pbtTr')) return;
     if (S.tell) { if (show('pbkBig pbkGn', '<h4>' + T.done + '</h4><p>' + T.doneP + '</p><div class="pbkNt">' + T.doneN + '</div><button type="button" class="pbkGo" data-b="x">' + T.ok + '</button>')) { S.tell = 0; save(); } return; }
     if (st === 'ok' || st === 'work' || !force && Date.now() - ses('go') < 3 * 60e3) return;
-    if (st === 'none') { if (S.intro || S.last) return; if (show('pbkBig pbkGn', '<h4>' + T.in + '</h4><p>' + T.inP + '</p><div class="pbkNt">' + T.inN + '</div><button type="button" class="pbkGo" data-b="x">' + T.inOk + '</button>' + (A.restore ? '<button type="button" class="pbkLt" data-b="rs">' + T.rs + '</button>' : ''))) { S.intro = 1; save(); } return; }
+    if (st === 'none') { if (S.intro || S.last) return; if (show('pbkBig pbkGn', '<h4>' + tx('in') + '</h4><p>' + tx('inP') + '</p><div class="pbkNt">' + T.inN + '</div><button type="button" class="pbkGo" data-b="x">' + T.inOk + '</button>' + (A.restore ? '<button type="button" class="pbkLt" data-b="rs">' + T.rs + '</button>' : ''))) { S.intro = 1; save(); } return; }
     if (!force && (Date.now() - ses('later') < HOUR || curAt && Date.now() - curAt < QUIET)) return;
     var bt = '<button type="button" class="pbkGo" data-b="go">' + T.go + '</button><button type="button" class="pbkLt" data-b="x">' + T.lt + '</button>', lt = function (k) { if (k === 'x') later(); };
-    if (st === 'never') { show('pbkBig', '<h4>' + T.nv + '</h4><p>' + T.nvP(n()) + '</p><div class="pbkNt">' + T.nvN + '</div>' + bt, lt); return; }
-    show('pbkBig', '<h4>' + (cut() >= new Date().setHours(0, 0, 0, 0) ? T.due((A.at || 21) - 12) : T.old) + '</h4><p>' + T.dueP + '</p>' + bt, lt);
+    if (st === 'never') { show('pbkBig', '<h4>' + tx('nv') + '</h4><p>' + tx('nvP') + '</p><div class="pbkNt">' + T.nvN + '</div>' + bt, lt); return; }
+    show('pbkBig', '<h4>' + (cut() >= new Date().setHours(0, 0, 0, 0) ? T.due((A.at || 21) - 12) : T.old) + '</h4><p>' + tx('dueP') + '</p>' + bt, lt);
   }
   window.PBTBk = { state: function () { return st; }, tick: tick, scan: scan };
   scan(); setTimeout(function () { tick(); }, 5000); setInterval(function () { tick(); }, 15000);
