@@ -12,7 +12,7 @@
 <script>
   var DO = /[?&]do=(apps|help)/.exec(location.search); DO = DO && DO[1]; var V = (/[?&]v=([^&]*)/.exec(location.search) || [])[1] || '';
   if (DO) { document.documentElement.className = 'in'; if (window.ALApp) navigator.share = function (d) { ALApp.share((d.text || d.title || '') + (d.url ? '\n' + d.url : '')); return Promise.resolve(); }; }
-  document.write('<script src="widget.js" data-app="AL" data-noxtra="1" data-ver="' + decodeURIComponent(V).replace(/[^\w#]/g, '') + '"><\/script>');
+  document.write('<script src="widget.js" data-app="AL" data-self data-noxtra="1" data-ver="' + decodeURIComponent(V).replace(/[^\w#]/g, '') + '"><\/script>');
 </script>
 <style>
   @font-face{font-family:JNKasheeda;src:local("Jameel Noori Nastaleeq")}
