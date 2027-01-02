@@ -41,9 +41,9 @@
     try { if (window.Store && Store.setCfg) Store.setCfg({ licSendLog: SLOG }); } catch (e) {}
     try { tkDraw(); } catch (e) {}   /* HD#529: پیغام جاتے ہی نام چلتی پٹی سے ہٹے */
   }
-  /* 🔔 HD#592 (عبدالحفیظ صاحب کا حکم، 2 جنوری 2027): «نئے پیکج کی یاد دہانی» — ایپ کے اندر والا پوسٹر (سرور `aioremind`)۔ ابھی صرف سبزی منڈی؛ باقی ایپس ان کے دیکھنے کے بعد یہیں جوڑیں۔
+  /* 🔔 HD#592 (عبدالحفیظ صاحب کا حکم، 2 جنوری 2027): «نئے پیکج کی یاد دہانی» — ایپ کے اندر والا پوسٹر (سرور `aioremind`)۔ HD#598: سبزی منڈی، فروٹ منڈی، مدرسہ اور مکتبہ۔
      پلے اسٹور ایپس (MCS، AIO، FFPOS) یہاں کبھی نہیں: وہاں صرف Google Play کی یاد دہانی والا پیغام */
-  const REM_APPS = ['SM'], REMT = '🔔 نئے پیکج کی یاد دہانی';
+  const REM_APPS = ['SM', 'FM', 'MD', 'MA'], REMT = '🔔 نئے پیکج کی یاد دہانی';
   const remTag = r => !r ? '' : (t => (r.seen ? '👁️ دیکھ لی ' : '📲 بھیجی ') + '\u2066' + dmy(t) + ' ' + hm(t) + '\u2069')(r.seen || r.at);
   function remPush(ap, x) {
     if (!REM_APPS.includes(ap)) return null;
