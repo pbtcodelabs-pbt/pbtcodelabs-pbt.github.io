@@ -88,7 +88,7 @@
 .hdcC.en .hdcF span{font:600 12.5px/1.3 system-ui,'Segoe UI',Roboto,Arial,sans-serif;padding:9px 9px}
 @media(max-width:400px){.hdcC.en .hdcF span{font-size:11.5px;padding:9px 7px;gap:6px}.hdcN{gap:6px}.hdcN b{font-size:19px}}
 @media(max-width:356px){.hdcD{gap:3px}.hdcC.en .hdcF span{font-size:10.5px;padding:9px 5px;gap:4px}.hdcN b{font-size:18px}.hdcF span{font-size:14px;padding:1px 6px;gap:5px}}
-/* HD#595: 6 خوبیاں (مشن الارم) پتلی لائنوں میں، تاکہ کارڈ باقی سب کے برابر رہے */
+/* HD#597: 6 خوبیاں (مشن الارم) پتلی لائنوں میں، تاکہ کارڈ باقی سب کے برابر رہے */
 .hdcF.six{gap:4px 7px}.hdcF.six span,.hdcC.en .hdcF.six span{padding:0 8px;height:20.5px;line-height:20.5px}.hdcF.six span{font-size:14.5px}.hdcF.six u{font-size:13px}
 @media(prefers-reduced-motion:reduce){.hdcC,.hdcC.on{transform:none}.hdcC.go,.hdcC.go *{animation:none!important}}`;
     document.head.appendChild(s);

@@ -267,7 +267,7 @@
   }
   function appName() { var m = myEntry(); if (m) return m.n; var t = String(document.title || '').split(/[|—–-]/)[0].trim(); return t || 'App'; }
   function share() { shareLink(shareUrl(), appName()); }
-  function shareLink(u, n, full) {   /* full = ایپ کا اپنا پورا پیغام، لنک اسی میں (HD#595، مشن الارم) */
+  function shareLink(u, n, full) {   /* full = ایپ کا اپنا پورا پیغام، لنک اسی میں (HD#597، مشن الارم) */
     var txt = full || n + ' — ' + u;
     if (navigator.share) { navigator.share(full ? { title: n, text: full } : { title: n, text: n, url: u }).catch(function (e) { if (!e || e.name !== 'AbortError') fallback(); }); return; }
     fallback();
