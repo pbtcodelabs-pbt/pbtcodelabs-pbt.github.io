@@ -93,8 +93,8 @@
   }
   function card(c, on, e) {
     var a = appOf(c.id), k = act(c.id);
-    return `<a class="hdcC${e ? ' en' : ''}${on}" href="${esc(k.u)}" target="_blank" rel="noopener" data-hdk="${k.k}" style="--a:${c.c[0]};--b:${c.c[1]};--k:${c.c[2]}"><i class="hdcG"></i><div class="hdcH"><img src="${esc(a.img || '')}" alt=""><div><div class="hdcN"><b>${esc(c.n)}</b></div><div class="hdcT">${esc(c.t[e ? 1 : 0])}</div></div></div>
-      <div class="hdcF">${c.f.map(function (x) { return `<span><u>${x[0]}</u>${esc(x[e ? 2 : 1])}</span>`; }).join('')}</div><div class="hdcA">${CTA[k.k][e ? 1 : 0]}</div></a>`;
+    return `<a class="hdcC${e ? ' en' : ''}${on}" href="${esc(k.u)}" target="_blank" rel="noopener" data-hdk="${k.k}" data-hid="${esc(c.id)}" style="--a:${c.c[0]};--b:${c.c[1]};--k:${c.c[2]}"><i class="hdcG"></i><div class="hdcH"><img src="${esc(a.img || '')}" alt=""><div><div class="hdcN"><b>${esc(c.n)}</b></div><div class="hdcT">${esc(c.t[e ? 1 : 0])}</div></div></div>
+      <div class="hdcF">${c.f.map(function (x) { return `<span><u>${x[0]}</u>${esc(x[e ? 2 : 1])}</span>`; }).join('')}</div><div class="hdcA">${cta(k, c.id, e)}</div></a>`;
   }
   /* 📲 HD#521 (مالک کا حکم): کارڈ دبائیں تو ایپ — پلے اسٹور والی: Google Play؛ باقی: اینڈرائیڈ پر سیدھی APK؛ کمپیوٹر / آئی فون / بغیر APK: ویب۔
      لنک صرف APKS (app.js) سے۔ پلے اسٹور ایپ کے اندر کھلے ہیلپ ڈیسک میں APK نہیں، ویب لنک (گوگل کی پالیسی — Other Apps بھی یہی کرتا ہے) */
@@ -103,10 +103,13 @@
     apk: ['⬇️ ایپ ڈاؤن لوڈ کریں', '⬇️ Download the app'],
     web: ['🌐 ایپ کھولیں', '🌐 Open the app']
   };
+  /* HD#594: اصل اینڈرائیڈ ایپ (مشن الارم) کے بٹن پر ورژن بھی؛ نمبر بعد میں آئے تو کھلے کارڈ پر بھی لگ جائے */
+  function cta(k, id, e) { var v = k.k === 'apk' && APKS[id].ver; return CTA[k.k][e ? 1 : 0] + (v ? ' <bdi>' + esc(v) + '</bdi>' : ''); }
+  window.hdCardVer = function (id) { var k = act(id); document.querySelectorAll('#hdCards a[data-hid="' + id + '"]').forEach(function (l) { l.href = k.u; l.querySelector('.hdcA').innerHTML = cta(k, id, l.classList.contains('en')); }); };
   function act(id) {
     var k = APKS[id] || {}, host = new URLSearchParams(location.search).get('app') || '';
     if (k.play) return { k: 'play', u: k.play };
-    if (k.apk && /android/i.test(navigator.userAgent) && !(APKS[host] && APKS[host].play)) return { k: 'apk', u: k.apk };
+    if (k.apk && /android/i.test(navigator.userAgent) && !(APKS[host] && APKS[host].play)) return { k: 'apk', u: (host !== id && k.dl) || k.apk };
     return { k: 'web', u: k.web || k.apk || '#' };
   }
   /* صفحہ بیچ میں دوبارہ بنے تو وہی کارڈ سامنے رہے؛ پہلی بار کھلی ہوئی ایپ کے اگلے کارڈ سے شروع (وہ ایپ تو بندے کے پاس ہے) */

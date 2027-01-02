@@ -33,6 +33,7 @@
   <p>یہ ایپ اینڈرائیڈ موبائل کے لیے ہے۔</p>
 </main>
 <script>
+  if (!DO && window.PBTApkVer) PBTApkVer('MissionAlarm', function (v, u) { var a = document.querySelector('main a'); a.href = u; a.insertAdjacentHTML('beforeend', '<br><bdi></bdi>'); a.querySelector('bdi').textContent = v; });
   if (DO) (function () {
     var end = function () { if (window.ALApp) ALApp.close(); }, gone = 0;
     if (!window.PBTHelp) { end(); return; }
