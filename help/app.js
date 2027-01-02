@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO&v=AIO318&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#594';
+const APP_VERSION = 'HD#595';
 /* HD#535 (مالک کا پکا حکم، 25 دسمبر 2026): بند ایپس — نظام میں کہیں نظر نہیں آتیں؛ بند ایپ کے اندر سے کھلا ہیلپ ڈیسک AIO POS بن کر چلتا ہے (offClean) */
 const OFF_APPS = ['AIO-POS-DIRECT', 'urdu-fonts-studio', 'DG'];
 const offClean = l => Store.isOwner() ? l.filter(x => !x || !OFF_APPS.includes(x.app)) : l.map(x => x && OFF_APPS.includes(x.app) ?Object.assign({}, x, { app: 'AIO' }) : x);
@@ -21,7 +21,8 @@ const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I
 const UPDATE_NOTE_564 = '📲 مدرسہ کے ہر پیغام، دعوت اور ویڈیو کے ساتھ اب سیدھی ایپ (APK) کا لنک جاتا ہے، ویب کا نہیں۔';
 const UPDATE_NOTE_566 = '📲 میرا مکتبہ کے ہر پیغام، دعوت اور ویڈیو کے ساتھ بھی اب سیدھی ایپ (APK) کا لنک جاتا ہے، ویب کا نہیں۔';
 const UPDATE_NOTE_591 = '🎉 My City Shines ایکٹیو کرنے کے بعد مبارکباد صرف واٹس ایپ پر جاتی ہے، صفحے کی تحریر بھی یہی کر دی۔';
-const UPDATE_NOTE = '⏰ مشن الارم کے ڈاؤن لوڈ بٹن پر اب ورژن نمبر بھی لکھا ہے، اور اتری ہوئی فائل کے نام میں بھی ورژن ہوتا ہے۔';
+const UPDATE_NOTE = '📿 مشن الارم کے کارڈ اور شیئر کے پیغام میں اب ساری خوبیاں: اللہ کا ذکر، ویڈیو یا آڈیو کا الارم، پسند کا حصہ اور اپنی آواز۔';
+const UPDATE_NOTE_594 = '⏰ مشن الارم کے ڈاؤن لوڈ بٹن پر اب ورژن نمبر بھی لکھا ہے، اور اتری ہوئی فائل کے نام میں بھی ورژن ہوتا ہے۔';
 const UPDATE_NOTE_593 = '🧹 سبزی منڈی کے پیکج صفحے سے پرانا «دکان بحال کریں / انتظار والے فون» ڈبہ ختم۔ گاہک خود ایپ سے پرانا اکاؤنٹ واپس مانگتا ہے۔';
 const UPDATE_NOTE_592 = '🔔 پیکج کی لال پٹی پر نام دبائیں تو اب پہلے یاد دہانی کھلتی ہے؛ ہر پیکج کارڈ پر تاریخ کے نیچے «نئے پیکج کی یاد دہانی» کا بٹن۔ سبزی منڈی میں یاد دہانی سیدھی گاہک کی ایپ میں جاتی ہے۔';
 const UPDATE_NOTE_590 = '🔐 AIO POS کے کارڈ پر بھی «بزنس کوڈ» کا چھوٹا بٹن: کھولیں، دیکھیں، کاپی کریں۔';
@@ -1825,7 +1826,7 @@ const APKS = {
   MT: { apk: APK_GH('apk-metertracker', 'MeterTracker'), web: APK_W('MT') }, AL: { apk: APK_GH('apk-missionalarm', 'MissionAlarm'), web: 'https://pbtcodelabs-pbt.github.io/help/al.html' }, HD: { web: 'https://pbtcodelabs-pbt.github.io/help/' }
 };
 /* HD#594 (عبدالحفیظ صاحب کا حکم، 2 جنوری 2027): مشن الارم کے ڈاؤن لوڈ پر ورژن (AL#009) اور فائل کے نام میں بھی (dl)؛ کاپی / شیئر میں پکا لنک (apk) ہی، تاکہ پرانا پیغام بھی ہمیشہ تازہ ایپ دے */
-fetch('apk/MissionAlarm.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(d => { if (d.v && d.apk) { APKS.AL.ver = d.v; APKS.AL.dl = d.apk; if (window.hdCardVer) hdCardVer('AL'); } }).catch(() => {});
+fetch('apk/MissionAlarm.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(d => { if (d.v && d.apk) { APKS.AL.ver = d.v; APKS.AL.dl = d.apk; APKS.AL.share = d.share; if (window.hdCardVer) hdCardVer('AL'); } }).catch(() => {});
 /* HD0412FR303 (مالک کا حکم): ڈاؤن لوڈ / اپلوڈ کے بٹن بھی جدید SVG آئیکن — ایموجی نہیں */
 const ZSV = (d, s = 15) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ZIC = { dn: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>', up: '<path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/>', box: '<path d="M21 8v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8"/><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M10 12h4"/>', srv: '<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01"/><path d="M7 17.5h.01"/>', ok: '<path d="M20 6 9 17l-5-5"/>' };
@@ -2504,6 +2505,7 @@ async function playStoreImg(t) {
 }
 function apkText(id) {
   const a = id === 'HD' ? { ur: 'ہیلپ ڈیسک', en: 'PBT Help Desk' } : (appOf(id) || { ur: id, en: id }), k = APKS[id] || {}, en = a.lang === 'en';
+  if (k.share) return k.share;   /* HD#595: ایپ کا اپنا پورا پیغام (مشن الارم) */
   if (k.play) return en ? `📲 ${a.en}\n\n▶️ Install from Google Play:\n${k.play}` : `📲 ${a.ur}\n\n▶️ گوگل پلے سے انسٹال کریں:\n${k.play}`;
   if (k.apk) return en
     ? `📲 ${a.en} — App\n\n⬇️ Download:\n${k.apk}\n\nHow to install:\n1) Tap the link — the file downloads\n2) Open the downloaded file\n3) If asked, allow "Install unknown apps"\n4) Tap Install — done\n\n🌐 Web: ${k.web}`

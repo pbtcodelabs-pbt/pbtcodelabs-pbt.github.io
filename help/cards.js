@@ -26,8 +26,8 @@
       f: [['🛒', 'سامان کی لسٹ', 'Shopping list'], ['💰', 'پرائس لسٹ', 'Price list'], ['🎨', 'رنگین پوسٹر', 'Colourful poster'], ['📲', 'واٹس ایپ شیئر', 'WhatsApp share']] },
     { id: 'MT', n: 'Meter Tracker', c: ['#18181b', '#52525b', '#facc15'], t: ['میٹر کی ریڈنگ، ہر وقت نظر میں', 'All your readings in view'],
       f: [['⚡', 'کئی میٹر اکٹھے', 'Many meters'], ['📊', 'مکمل رپورٹ', 'Full report'], ['🔔', 'الرٹ', 'Alerts'], ['💾', 'خودکار بیک اپ', 'Auto backup']] },
-    { id: 'AL', n: 'Mission Alarm', c: ['#0c1230', '#2b3470', '#ffc271'], t: ['مشن پورا کریں، تب الارم بند', 'Finish the mission to stop the alarm'],
-      f: [['📿', 'تسبیح کا مشن', 'Tasbeeh mission'], ['🎙️', 'اپنی آواز', 'Your own voice'], ['➕', 'حساب کے سوال', 'Quick sums'], ['📷', 'تصویر کا مشن', 'Photo mission']] }
+    { id: 'AL', n: 'Mission Alarm', c: ['#0c1230', '#2b3470', '#ffc271'], t: ['اللہ کا ذکر کریں، تب الارم بند', 'Do your zikr, then it stops'],
+      f: [['📿', 'اپنا ذکر، اپنی تعداد', 'Your zikr & count'], ['🎬', 'ویڈیو کا الارم', 'Video as alarm'], ['🎵', 'فون کی کوئی آڈیو', 'Any audio file'], ['✂️', 'پسند کا حصہ چنیں', 'Pick the part'], ['🎙️', 'اپنی آواز کا الارم', 'Your own voice'], ['➕', 'حساب / تصویر مشن', 'Sums or photo']] }
   ];
   var idx = -1, tm = 0, fx = 0, FXN = 6;
   /* ⏩ HD#521 (#925، مالک کا حکم): کارڈ کے نیچے «آہستہ» / «تیز» — پسند اسی فون میں محفوظ۔ ہر کارڈ نئے انداز (fx0–fx5) سے آتا ہے */
@@ -88,13 +88,15 @@
 .hdcC.en .hdcF span{font:600 12.5px/1.3 system-ui,'Segoe UI',Roboto,Arial,sans-serif;padding:9px 9px}
 @media(max-width:400px){.hdcC.en .hdcF span{font-size:11.5px;padding:9px 7px;gap:6px}.hdcN{gap:6px}.hdcN b{font-size:19px}}
 @media(max-width:356px){.hdcD{gap:3px}.hdcC.en .hdcF span{font-size:10.5px;padding:9px 5px;gap:4px}.hdcN b{font-size:18px}.hdcF span{font-size:14px;padding:1px 6px;gap:5px}}
+/* HD#595: 6 خوبیاں (مشن الارم) پتلی لائنوں میں، تاکہ کارڈ باقی سب کے برابر رہے */
+.hdcF.six{gap:4px 7px}.hdcF.six span,.hdcC.en .hdcF.six span{padding:0 8px;height:20.5px;line-height:20.5px}.hdcF.six span{font-size:14.5px}.hdcF.six u{font-size:13px}
 @media(prefers-reduced-motion:reduce){.hdcC,.hdcC.on{transform:none}.hdcC.go,.hdcC.go *{animation:none!important}}`;
     document.head.appendChild(s);
   }
   function card(c, on, e) {
     var a = appOf(c.id), k = act(c.id);
     return `<a class="hdcC${e ? ' en' : ''}${on}" href="${esc(k.u)}" target="_blank" rel="noopener" data-hdk="${k.k}" data-hid="${esc(c.id)}" style="--a:${c.c[0]};--b:${c.c[1]};--k:${c.c[2]}"><i class="hdcG"></i><div class="hdcH"><img src="${esc(a.img || '')}" alt=""><div><div class="hdcN"><b>${esc(c.n)}</b></div><div class="hdcT">${esc(c.t[e ? 1 : 0])}</div></div></div>
-      <div class="hdcF">${c.f.map(function (x) { return `<span><u>${x[0]}</u>${esc(x[e ? 2 : 1])}</span>`; }).join('')}</div><div class="hdcA">${cta(k, c.id, e)}</div></a>`;
+      <div class="hdcF${c.f.length > 4 ? ' six' : ''}">${c.f.map(function (x) { return `<span><u>${x[0]}</u>${esc(x[e ? 2 : 1])}</span>`; }).join('')}</div><div class="hdcA">${cta(k, c.id, e)}</div></a>`;
   }
   /* 📲 HD#521 (مالک کا حکم): کارڈ دبائیں تو ایپ — پلے اسٹور والی: Google Play؛ باقی: اینڈرائیڈ پر سیدھی APK؛ کمپیوٹر / آئی فون / بغیر APK: ویب۔
      لنک صرف APKS (app.js) سے۔ پلے اسٹور ایپ کے اندر کھلے ہیلپ ڈیسک میں APK نہیں، ویب لنک (گوگل کی پالیسی — Other Apps بھی یہی کرتا ہے) */
@@ -104,7 +106,7 @@
     web: ['🌐 ایپ کھولیں', '🌐 Open the app']
   };
   /* HD#594: اصل اینڈرائیڈ ایپ (مشن الارم) کے بٹن پر ورژن بھی؛ نمبر بعد میں آئے تو کھلے کارڈ پر بھی لگ جائے */
-  function cta(k, id, e) { var v = k.k === 'apk' && APKS[id].ver; return CTA[k.k][e ? 1 : 0] + (v ? ' <bdi>' + esc(v) + '</bdi>' : ''); }
+  function cta(k, id, e) { var v = k.k === 'apk' && APKS[id].ver; return CTA[k.k][e ? 1 : 0] + (v ? '<bdi style="margin-inline-start:8px">' + esc(v) + '</bdi>' : ''); }
   window.hdCardVer = function (id) { var k = act(id); document.querySelectorAll('#hdCards a[data-hid="' + id + '"]').forEach(function (l) { l.href = k.u; l.querySelector('.hdcA').innerHTML = cta(k, id, l.classList.contains('en')); }); };
   function act(id) {
     var k = APKS[id] || {}, host = new URLSearchParams(location.search).get('app') || '';
