@@ -103,6 +103,19 @@ def czjson(s):
     return json.loads(s)
 
 
+def slow(rec):
+    """⏱️ رفتار کا نگران (FM#709): سست صفحوں کی فہرست — سب سے زیادہ وقت کھانے والے پہلے"""
+    why = {'net': 'سرور کا انتظار', 'busy': 'فون پہلے سے پھنسا ہوا', 'work': 'بھاری کام', 'ui': 'سکرین نے دیر کی', 'open': 'ایپ کھلنا'}
+    g = {}
+    for e in rec:
+        z = e.get('sl')
+        if z: g.setdefault((z.get('pg', ''), z.get('b', ''), z.get('y', '')), []).append(e)
+    print('⏱️ سست صفحے (2 سیکنڈ سے زیادہ):', sum(map(len, g.values())) or 'کوئی نہیں')
+    for (pg, b, y), L in sorted(g.items(), key=lambda x: -sum(e['sl']['ms'] for e in x[1]))[:25]:
+        m = [e['sl']['ms'] / 1000 for e in L]; fn = next((e['sl']['fn'] for e in L if e['sl'].get('fn')), '')
+        print(f"  {pg}{' ← ' + b if b else ''} · {len(L)} بار · اوسط {sum(m) / len(m):.1f}s · سب سے زیادہ {max(m):.1f}s · {why.get(y, y)}{' · ' + fn if fn else ''} · فون {len({e.get('d') for e in L})} · {L[-1]['sl'].get('v', '')}")
+
+
 def safe(out):
     repo = os.path.realpath(os.path.join(os.path.dirname(__file__), '..', '..'))
     if (os.path.realpath(out) + os.sep).startswith(repo + os.sep): sys.exit('ریپو کے اندر نہیں — گاہکوں کا ریکارڈ ہے')
@@ -146,6 +159,7 @@ def sm(a):
         save(n, d); cnt[n] = len(d)
     print('دکان:', a[0], '· دن', a0, 'تا', a1, '· بلیک باکس کی لائنیں:', len(rec), '· نہ پڑھی گئیں:', len(bad))
     print('دستاویزیں:', len(cnt), cnt, '· نہ کھلیں:', fail or 'کوئی نہیں')
+    slow(sorted(rec.values(), key=lambda e: e.get('t', 0)))
     print('فولڈر:', out)
 
 
@@ -182,6 +196,7 @@ def main():
         dev[e.get('d')] = dev.get(e.get('d'), 0) + 1
     print('دن:', days[0], 'تا', days[-1], '· لائنیں:', len(data['rec']), per, '· فون:', dev, '· نہ پڑھی گئیں:', len(bad))
     print('سرور کا بقایا:', 'ابھی چالو نہیں ہوا' if live is None else ('چالو' if live.get('on') else 'بند') + f" · خانے {len(live.get('s') or {})}", '· تبدیلیاں:', len(log), '· گاہک', len(data['customers']), '· بیوپاری', len(data['suppliers']))
+    slow(data['rec'])
     print('فولڈر:', out)
 
 
