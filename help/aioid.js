@@ -198,7 +198,6 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
         if (!BUSY) draw(); } catch (e) {}
       if (!R.live) RCW = setTimeout(tick, 15000); };
     RCW = setTimeout(tick, 15000); }
-  /* HD2411TU181 (مالک کا حکم — «کوئی لسٹ نہیں آ رہی»): سبزی منڈی ٹیب پر انتظار والے فون پیغام پیسٹ کیے بغیر سیدھے سامنے (`WL`)؛ کسی فون پر «✅ اس فون پر چالو» → دکان کا پیغام پیسٹ → وہیں بھیج */
   /* HD2411TU186 (مالک کا حکم): «📩 پیکج کی درخواستیں» (گاہک نے ایپ سے مانگا — SM ID، نام، موبائل، پیکج، رقم) اور «⏳ پیسے باقی» (ادھار پر دیے پیکج) — فہرست کے اوپر ہمیشہ، اور ہر بار کھولنے پر ایک پاپ اپ */
   /* HD0412FR310 (مالک کا حکم — «پیکج دے دیا، پھر بھی درخواست کا پاپ اپ بار بار»): درخواست کے بعد پیکج لگ چکا ہو (`ent.lastAt` ≥ `want.at`) تو درخواست پوری — فہرست / پاپ اپ میں نہیں */
   /* 💰 HD#518 (مالک کا حکم، 24 دسمبر 2026): جس ایپ میں گاہک کو اکاؤنٹ نمبر ملتا ہے (سرور `McsStats.PAY` — MA، MD، SM) وہاں درخواست پر سیدھے دو بٹن: «پیسے مل گئے» / «ادھار» (HD#533، مالک کا پکا حکم، 25 دسمبر 2026: «میری طرف سے» / مفت پیکج بالکل ختم، دوبارہ نہ لگائیں)؛ گاہک کی اطلاع (`want.paid`) اوپر اور نمایاں */
@@ -405,32 +404,13 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     /* HD0412FR310: ایک ہی درخواست / ادھار کا پاپ اپ صرف ایک بار — نئی آئے تب دوبارہ */
     const sig = APP + '|' + R.map(x => x.aio + ':' + (x.want.at || 0) + (x.want.paid ? ':' + x.want.paid.at : '')).join(',') + '|' + D.map(x => x.aio + ':' + x.ent.due.amt + (x.ent.due.paid ? 'p' : '') + (x.ent.due.by || '')).join(','); let seen = ''; try { seen = localStorage.getItem('pbthd_rqseen_' + APP) || ''; } catch (e) {} if (seen === sig) return; try { localStorage.setItem('pbthd_rqseen_' + APP, sig); } catch (e) {}
     setTimeout(() => alert((R.length ? '📩 ' + R.length + ' نئی پیکج درخواست' + (R.length > 1 ? 'یں' : '') + ':\n' + R.slice(0, 5).map(x => '• ' + x.aio + ' ' + (x.name || '') + ' — ' + aPh(x.mobile) + (x.district ? ' — ' + x.district : '') + (x.want.paid ? ' — 💸 پیسے بھیج دیے' : '')).join('\n') + '\n\n' : '') + (D.length ? '⏳ ' + D.length + ' گاہک کے پیسے ابھی باقی ہیں — کل Rs ' + D.reduce((t, x) => t + (x.ent.due.amt || 0), 0).toLocaleString('en-US') + '\n' + D.slice(0, 5).map(x => '• ' + x.aio + ' ' + (x.name || '') + ' — Rs ' + Number(x.ent.due.amt).toLocaleString('en-US') + (x.ent.due.paid ? ' — 💸 پیسے بھیج دیے' : x.ent.due.by ? ' — وعدہ ' + byT(x.ent.due.by) : '')).join('\n') : '')), 300); } catch (e) {} }
-  let WL = null, WLB = false;
   function parseShop(t){ const u = String(t || '').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
     const mm = u.replace(/[\s-]/g, '').match(/(?:\+?92|0)3\d{9}/), mob = mm ? '0' + mm[0].replace(/^\+?92|^0/, '') : '';
     const kc = u.match(/(?:کوڈ|code)\s*[:：]?\s*([A-Za-z0-9]{4})\s*-?\s*([A-Za-z0-9]{4})/i), code = kc ? (kc[1] + kc[2]).toUpperCase() : '';
     const sh = (u.match(/(?:دکان|shop)\s*[:：]\s*([^\n]+)/i) || [])[1] || ''; return { mob, code, shop: sh.trim() }; }
-  async function wlLoad(){ if (WLB) return; WLB = true; try { const r = await call({ op: 'shopwaits', app: 'SM', aio: '' }); WL = r.list || []; } catch (e) { WL = WL || []; } WLB = false; if (!BUSY) draw(); }
   function failTxt(f){ if (!f) return ''; const w = String(f.r || ''), why = /pin/.test(w) ? 'گاہک کے فون پر نئے ریکارڈ کی وجہ سے ایڈمن PIN مانگا گیا اور نہیں لگا — گاہک ایپ میں «پرانی دکان واپس لائیں» خود دبا کر PIN لکھے' : /same|503/.test(w) ? 'پرانی ایپ کی خرابی (نئے فون پر کلاؤڈ کی جانچ رکی ہوئی تھی) — گاہک ایپ ایک بار بند کر کے کھولے (نئی اپڈیٹ SM2411TU315)، پھر دوبارہ بھیجیں، دکان آ جائے گی' : /auth|net/.test(w) ? 'فون پر انٹرنیٹ / کلاؤڈ لاگ اِن نہیں ہوا — گاہک نیٹ چیک کرے، پھر دوبارہ بھیجیں' : /403/.test(w) ? 'کلاؤڈ نے اجازت نہیں دی' : 'اس موبائل + کوڈ کی دکان کلاؤڈ میں نہیں — نمبر یا کوڈ غلط ہے (منشی / ملازم کے فون والا «دکان سے جڑیں» پیغام سب سے درست)';
     return '<span class="aSub" style="display:block;color:#b91c1c;font-weight:800">❌ پچھلی بار بھیجی دکان نہیں کھلی' + (f.m || f.c ? ' (<span dir="ltr">' + esc(f.m || '') + (f.c ? ' · ' + esc(String(f.c).slice(0, 4) + '-' + String(f.c).slice(4)) : '') + '</span>)' : '') + ' — ' + why + '</span>'; }
-  /* HD0212WE263 (مالک کا حکم — «چل رہی ہے تو چالو کا بٹن کیوں»): انتظار والا فون صرف 3 گھنٹے تک (یا ابھی کھلا ہو)؛ اس فون پر دکھی ID پہلے سے ٹرائل / پیکج پر ہو تو سبز «🟢 یہ ID چل رہی ہے» */
-  const idRun = id => { try { const a = (AIDS || []).find(x => x && x.aio === id); if (!a) return ''; const st = idState(a); return st && (live(st) || st.k === 'trial') ? chip(st)[1] : ''; } catch (e) { return ''; } };
-  function wlHTML(){ if (WL === null) { setTimeout(wlLoad, 0); return '<div class="aSub" style="margin-top:8px">⏳ انتظار والے فون لا رہا ہوں…</div>'; }
-    const WLall = WL; WL = WLall.filter(x => x && (x.live || x.done || Date.now() - (x.ts || 0) < 3 * 3600e3));
-    try { return wlHTML0(WLall.length - WL.length); } finally { WL = WLall; } }
-  function wlHTML0(hid){
-    const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'ابھی' : m < 60 ? m + ' منٹ پہلے' : Math.round(m / 60) + ' گھنٹے پہلے'; };
-    return '<div style="margin-top:10px"><b>📲 رجسٹریشن صفحے پر انتظار والے فون (' + WL.length + ')</b><div class="aSub">گاہک کے نارنجی ڈبے والے 4 حروف یا اس کا لکھا موبائل ملائیں ← «✅ اس فون پر چالو» ← دکان کا پیغام پیسٹ کریں۔</div>'
-      + (WL.length ? WL.map(x => '<div class="aRow" style="margin-top:7px;padding:6px;border:1px solid #fcd34d;border-radius:10px;background:#fff;flex-wrap:nowrap"><b dir="ltr" style="flex:0 0 auto;margin-inline-end:8px;padding:2px 8px;border:2px dashed #b45309;border-radius:8px;background:#fffbeb;font:900 20px/1.3 Arial,sans-serif;letter-spacing:3px;color:#7c2d12">' + esc(String(x.w || '').slice(-4)) + '</b><span style="flex:1;min-width:0"><b>' + esc(x.ua || 'فون') + '</b><span class="aSub" style="display:block">' + (x.live ? '🟢 ابھی کھلا ہے' : '⚪ ' + ago(x.ts)) + (x.sent ? ' · 📨 بھیج دیا' : '') + '</span>'
-          + (x.mob || x.nm ? '<span class="aSub" style="display:block;color:#0f172a">✍️ فارم میں لکھا: <b dir="ltr">' + esc(x.mob || '') + '</b>' + (x.nm ? ' · ' + esc(x.nm) : '') + '</span>' : '')
-          + ((x.idn || []).length ? '<span class="aSub" style="display:block;color:#0f172a">🆔 ' + x.idn.map(i => '<b>' + esc(i.id) + '</b> ' + esc(i.name || '') + (idRun(i.id) ? ' <b style="color:#15803d">— 🟢 یہ ID چل رہی ہے: ' + esc(idRun(i.id)) + '</b>' : '')).join('، ') + '</span>' : '')
-          + ((x.alt || []).length ? '<span class="aSub" style="display:block;color:#7c3aed">🔁 اسی فون کی پرانی پہچان: <b dir="ltr">' + x.alt.map(esc).join('، ') + '</b></span>' : '')
-          + (x.done ? '<span style="display:block;margin-top:4px;padding:6px 8px;border-radius:9px;background:#16a34a;color:#fff;font-weight:800">✅ دکان لائیو ہو گئی — «' + esc(x.done.shop || '') + '» · ' + ago(x.done.at) + '</span>' : failTxt(x.fail))
-          + '</span><button class="aBtn grn" data-a="rpushq" data-v="' + esc(x.w) + '" style="flex:0 0 auto">✅ اس فون پر چالو</button></div>').join('')
-        : '<div class="aSub" style="color:#b45309;margin-top:6px">⏳ ابھی کوئی فون انتظار میں نہیں — گاہک سبزی منڈی ایپ کھول کر رجسٹریشن صفحہ کھلا رکھے، پھر «🔄 تازہ کریں»</div>')
-      + (hid ? '<div class="aSub" style="margin-top:4px">🕘 ' + hid + ' پرانے انتظار والے فون (3 گھنٹے سے زیادہ) چھپا دیے — گاہک دوبارہ رجسٹریشن صفحہ کھولے تو پھر نظر آئیں گے</div>' : '')
-      + '<button class="aBtn" data-a="wlr" style="width:100%;margin-top:8px">🔄 تازہ کریں</button></div>'; }
-  function rcHTML(){ let h = ''; if (!RC && APP === 'SM') return wlHTML();
+  function rcHTML(){ let h = '';   /* HD#593 (عبدالحفیظ صاحب کا حکم، 2 جنوری 2027): فہرست کے اوپر والا «دکان بحال کریں / انتظار والے فون» ڈبہ ختم، دوبارہ نہ لگائیں — گاہک خود «🔄 پرانا اکاؤنٹ واپس لائیں» دباتا ہے (SM#386)؛ بحالی کا یہ حصہ صرف گاہک کی SM ID کے اندر */
     if (RC) {   /* HD2411TU174 (مالک کا حکم — گاہک کوئی کوڈ نہ لکھے): رجسٹریشن صفحے پر کھلے (انتظار والے) فون — ایک ٹچ سے دکان اسی فون پر */
       const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'ابھی' : m < 60 ? m + ' منٹ پہلے' : Math.round(m / 60) + ' گھنٹے پہلے'; };
       h += '<div class="aItem" style="background:#ecfdf5;border-color:#34d399"><b>📲 «' + esc(RC.shop || 'دکان') + '» کس فون پر چالو کریں؟</b><div class="aSub">گاہک سے کہیں: سبزی منڈی ایپ کھول کر رجسٹریشن والا صفحہ کھلا رکھیں — کچھ لکھنا نہیں۔ اس کے نارنجی ڈبے میں «📱 اس فون کی پہچان» کے 4 حروف پوچھیں، نیچے وہی حروف والا فون چنیں۔</div>'
@@ -1040,7 +1020,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     const fq = document.activeElement && document.activeElement.id === 'aiQ' ? document.activeElement : null, fs = fq ? fq.selectionStart : 0;
     o.innerHTML = '<div class="aStk"><div class="aTop"><b>✅ ' + IDN() + ' — پیکج ایکٹیو کریں</b><button class="aX" data-a="aref" ' + (BUSY ? 'disabled' : '') + ' aria-label="تازہ کریں">🔄</button><button class="aX" data-a="close">✕</button></div>' + searchRow() + '</div>' +
       '<div class="aBox" style="padding:8px"><div class="aTabs">' + TABS.filter(([k]) => k === APP || !window.PBT_TAB_ARC(k)).map(([k, t]) => { const ic = window.PBTRemind && PBTRemind.icon && PBTRemind.icon(k); return '<button class="' + (APP === k ? 'on' : '') + '" data-a="tab" data-v="' + k + '" title="' + esc(t) + '">' + (ic ? '<img src="' + esc(ic) + '" alt="" loading="lazy">' : '') + '<span>' + t + '</span></button>'; }).join('') + '</div></div>' +
-      (MSG ? '<div class="aMsg ' + (OK ? 'ok' : 'bad') + '">' + esc(MSG) + '</div>' : '') + (!SEL ? bkRqHTML() + pxHTML() + rqHTML() : '') + (APP === 'SM' && !SEL ? '<div class="aBox" style="border:2px solid #b45309"><button class="aBtn" data-a="rpaste" style="width:100%;border-color:#b45309;color:#92400e">🛟 دکان بحال کریں — دکان کا پیغام (موبائل + کوڈ) پیسٹ کریں</button>' + rcHTML() + '</div>' : '') + detailHTML() +
+      (MSG ? '<div class="aMsg ' + (OK ? 'ok' : 'bad') + '">' + esc(MSG) + '</div>' : '') + (!SEL ? bkRqHTML() + pxHTML() + rqHTML() : '') + detailHTML() +
       '<div class="aBox">' + filHTML() +
       '<div id="aiList">' + listHTML() + '</div></div>' +
       (APP === 'MD' || APP === 'FM' || APP === 'MA' || APP === 'FF' ? '' : '<div class="aBox"><button class="aBtn" data-a="oldscr" style="width:100%">🛠️ پیکج بنانا / بدلنا (پرانی سکرین)</button></div>');
@@ -1093,13 +1073,8 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     if (a === 'sfind') { const mob = String(v || '').replace(/\D/g, ''); if (mob.length < 10) { say('موبائل نمبر نہیں', false); return; } BUSY = true; draw(); try { const r = await call({ op: 'shopfind', mobile: mob }); SFIND = r.list || []; RC = null; } catch (e) { MSG = '⚠️ ' + e.message; OK = false; } BUSY = false; draw(); return; }
     if (a === 'rpaste') {   /* HD2411TU176 (مالک کا حکم): پرانا «دکان: … موبائل: … کوڈ: …» پیغام پیسٹ → وہی دکان انتظار والے فون پر */
       const t = prompt('📋 دکان کا پیغام پیسٹ کریں (دکان / موبائل / کوڈ):'); if (!t) return;
-      const u = String(t).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-      const mm = u.replace(/[\s-]/g, '').match(/(?:\+?92|0)3\d{9}/), mob = mm ? '0' + mm[0].replace(/^\+?92|^0/, '') : '';
-      const kc = u.match(/(?:کوڈ|code)\s*[:：]?\s*([A-Za-z0-9]{4})\s*-?\s*([A-Za-z0-9]{4})/i), code = kc ? (kc[1] + kc[2]).toUpperCase() : '';
-      const sh = (u.match(/(?:دکان|shop)\s*[:：]\s*([^\n]+)/i) || [])[1] || '';
-      if (!/^03\d{9}$/.test(mob) || code.length !== 8) { say('⚠️ پیغام میں موبائل (03…) اور 8 حروف کا کوڈ (مثلاً R4S7-RM97) نہیں ملا', false); return; }
-      RC = { m: mob, c: code, shop: sh.trim(), owner: '', list: [] }; v = ''; a = 'rwait'; }
-    if (a === 'wlr') { WL = null; draw(); return; }
+      const { mob, code, shop } = parseShop(t); if (!/^03\d{9}$/.test(mob) || code.length !== 8) { say('⚠️ پیغام میں موبائل (03…) اور 8 حروف کا کوڈ (مثلاً R4S7-RM97) نہیں ملا', false); return; }
+      RC = { m: mob, c: code, shop, owner: '', list: [] }; v = ''; a = 'rwait'; }
     if (a === 'refpost') { const x = (REFL || []).find(y => y.id === v); if (x) refPostOpen(x); return; }
     if (a === 'refundo') { const x = (REFL || []).find(y => y.id === v) || { id: v };
       guarded('↩️ ریفرل واپس لیں؟\n\n' + v + ' «' + (x.newName || '') + '» ← دعوت: ' + (x.ref || '') + ' «' + (x.refName || '') + '»\n\n• بلانے والے کی ID سے ' + (x.days || 0) + ' دن کم ہوں گے' + (x.nd ? '\n• نئے مدرسے کے ' + x.nd + ' تحفے والے دن بھی کم ہوں گے' : '') + '\n(اصل خریدا پیکج ویسا رہے گا)', async () => {
@@ -1172,10 +1147,6 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     if (a === 'trend') { /* HD2411TU183 (مالک کا حکم — SM2411TU314): اسی موبائل کا مفت ٹرائل فوراً ختم (پیکج پر اثر نہیں) */
       if (!confirm('⛔ موبائل ' + v + ' کا مفت ٹرائل ابھی ختم کریں؟\n\nگاہک کے فون پر (انٹرنیٹ ملتے ہی، چند منٹ میں) ٹرائل ختم ہو جائے گا — پیکج لینا ہو گا۔\nپیکج والے گاہک پر کوئی اثر نہیں۔')) return;
       BUSY = true; draw(); try { const r = await call({ op: 'smtrialend', mob: v }); if (r && r.ok) { if (SEL) SEL.trial = r; say('✅ اس موبائل کا مفت ٹرائل ختم کر دیا', true); } else say('⚠️ ' + ((r && r.reason) || 'نہیں ہوا'), false); } catch (e) { say('⚠️ ' + e.message, false); } BUSY = false; draw(); return; }
-    if (a === 'rpushq') { const x0 = (WL || []).find(y => y.w === v) || {};
-      const t = prompt('📲 فون ' + String(v).slice(-4) + (x0.mob ? ' (' + x0.mob + ')' : '') + ' پر کون سی دکان؟\n\nدکان کا پیغام پیسٹ کریں (دکان / موبائل / کوڈ):'); if (!t) return;
-      const P = parseShop(t); if (!/^03\d{9}$/.test(P.mob) || P.code.length !== 8) { say('⚠️ پیغام میں موبائل (03…) اور 8 حروف کا کوڈ (مثلاً R4S7-RM97) نہیں ملا', false); return; }
-      RC = { m: P.mob, c: P.code, shop: P.shop, owner: '', list: WL || [] }; a = 'rpush'; }
     if (a === 'rpick' || a === 'rwait') { if (a === 'rpick') { const p = String(v || '').split('|'); RC = { m: p[0], c: p[1], shop: p[2] || '', owner: p[3] || '', list: [] }; } if (!RC) return;
       BUSY = true; draw(); try { const r = await call({ op: 'shopwaits', app: 'SM', aio: SEL && SEL.who ? SEL.who.aio : '' }); RC.list = r.list || []; MSG = ''; } catch (e) { say('⚠️ ' + e.message, false); } BUSY = false; draw(); return; }
     if (a === 'rpush') { if (!RC) return; const x = (RC.list || []).find(y => y.w === v) || {};
