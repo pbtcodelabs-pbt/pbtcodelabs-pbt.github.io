@@ -2,7 +2,7 @@
    راستے (hash): #/ ہوم · #/app/<ID> · #/new/<ID> · #/thanks/<no> · #/mine · #/i/<id> · #/owner
    ایپ سے سیدھا: ?app=AIO&v=AIO318&phone=03001234567&name=احمد */
 'use strict';
-const APP_VERSION = 'HD#593';
+const APP_VERSION = 'HD#594';
 /* HD#535 (مالک کا پکا حکم، 25 دسمبر 2026): بند ایپس — نظام میں کہیں نظر نہیں آتیں؛ بند ایپ کے اندر سے کھلا ہیلپ ڈیسک AIO POS بن کر چلتا ہے (offClean) */
 const OFF_APPS = ['AIO-POS-DIRECT', 'urdu-fonts-studio', 'DG'];
 const offClean = l => Store.isOwner() ? l.filter(x => !x || !OFF_APPS.includes(x.app)) : l.map(x => x && OFF_APPS.includes(x.app) ?Object.assign({}, x, { app: 'AIO' }) : x);
@@ -21,7 +21,8 @@ const NOASK = "NO QUESTIONS (owner's firm order): Do NOT ask the owner 'should I
 const UPDATE_NOTE_564 = '📲 مدرسہ کے ہر پیغام، دعوت اور ویڈیو کے ساتھ اب سیدھی ایپ (APK) کا لنک جاتا ہے، ویب کا نہیں۔';
 const UPDATE_NOTE_566 = '📲 میرا مکتبہ کے ہر پیغام، دعوت اور ویڈیو کے ساتھ بھی اب سیدھی ایپ (APK) کا لنک جاتا ہے، ویب کا نہیں۔';
 const UPDATE_NOTE_591 = '🎉 My City Shines ایکٹیو کرنے کے بعد مبارکباد صرف واٹس ایپ پر جاتی ہے، صفحے کی تحریر بھی یہی کر دی۔';
-const UPDATE_NOTE = '🧹 سبزی منڈی کے پیکج صفحے سے پرانا «دکان بحال کریں / انتظار والے فون» ڈبہ ختم۔ گاہک خود ایپ سے پرانا اکاؤنٹ واپس مانگتا ہے۔';
+const UPDATE_NOTE = '⏰ مشن الارم کے ڈاؤن لوڈ بٹن پر اب ورژن نمبر بھی لکھا ہے، اور اتری ہوئی فائل کے نام میں بھی ورژن ہوتا ہے۔';
+const UPDATE_NOTE_593 = '🧹 سبزی منڈی کے پیکج صفحے سے پرانا «دکان بحال کریں / انتظار والے فون» ڈبہ ختم۔ گاہک خود ایپ سے پرانا اکاؤنٹ واپس مانگتا ہے۔';
 const UPDATE_NOTE_592 = '🔔 پیکج کی لال پٹی پر نام دبائیں تو اب پہلے یاد دہانی کھلتی ہے؛ ہر پیکج کارڈ پر تاریخ کے نیچے «نئے پیکج کی یاد دہانی» کا بٹن۔ سبزی منڈی میں یاد دہانی سیدھی گاہک کی ایپ میں جاتی ہے۔';
 const UPDATE_NOTE_590 = '🔐 AIO POS کے کارڈ پر بھی «بزنس کوڈ» کا چھوٹا بٹن: کھولیں، دیکھیں، کاپی کریں۔';
 const UPDATE_NOTE_589 = '📦پیکج کے کارڈ سب ایپس میں بالکل ایک سائز اور ایک ڈیزائن: گول دائرے کے نیچے ختم کی تاریخ، ہر ایپ میں «⚡ پیکج دیں» (My City Shines میں بھی)۔ سبزی منڈی کا «🔐 بزنس کوڈ» چھوٹے بٹن میں، کاپی اور بھیجنے سمیت۔';
@@ -1823,6 +1824,8 @@ const APKS = {
   'hafiz-musab-app': { play: APK_P('io.github.pbtcodelabs_pbt.twa'), web: APK_W('hafiz-musab-app') },   /* HD#408 (مالک کا حکم): حفظ پرو پلے اسٹور پر — Play بٹن (playHub) */ 'Stylish-listing-': { apk: APK_GH('apk-shoppinglist', 'ShoppingList'), web: APK_W('Stylish-listing-') },   /* HD#578: سامان کی لسٹ اور میٹر ٹریکر کی اپنی APK */
   MT: { apk: APK_GH('apk-metertracker', 'MeterTracker'), web: APK_W('MT') }, AL: { apk: APK_GH('apk-missionalarm', 'MissionAlarm'), web: 'https://pbtcodelabs-pbt.github.io/help/al.html' }, HD: { web: 'https://pbtcodelabs-pbt.github.io/help/' }
 };
+/* HD#594 (عبدالحفیظ صاحب کا حکم، 2 جنوری 2027): مشن الارم کے ڈاؤن لوڈ پر ورژن (AL#009) اور فائل کے نام میں بھی (dl)؛ کاپی / شیئر میں پکا لنک (apk) ہی، تاکہ پرانا پیغام بھی ہمیشہ تازہ ایپ دے */
+fetch('apk/MissionAlarm.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(d => { if (d.v && d.apk) { APKS.AL.ver = d.v; APKS.AL.dl = d.apk; if (window.hdCardVer) hdCardVer('AL'); } }).catch(() => {});
 /* HD0412FR303 (مالک کا حکم): ڈاؤن لوڈ / اپلوڈ کے بٹن بھی جدید SVG آئیکن — ایموجی نہیں */
 const ZSV = (d, s = 15) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ZIC = { dn: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>', up: '<path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/>', box: '<path d="M21 8v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8"/><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M10 12h4"/>', srv: '<rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01"/><path d="M7 17.5h.01"/>', ok: '<path d="M20 6 9 17l-5-5"/>' };
@@ -1856,7 +1859,7 @@ function zRow308(a, c) {
   const B = (act, ic, t, cls, extra) => `<button class="tb z8 ${cls || ''}" data-act="${act}" data-id="${i}"${extra || ''}><i>${ic}</i><s>${t}</s></button>`;
   const L = (href, ic, t, cls) => `<a class="tb z8 ${cls}" href="${esc(href)}" target="_blank" rel="noopener"><i>${ic}</i><s>${t}</s></a>`;
   const PLAYLOGO = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 2.6v18.8L13 12z" fill="#00A0FF"/><path d="M4 2.6 16.3 9 13 12z" fill="#00E676"/><path d="M4 21.4 16.3 15 13 12z" fill="#FF3D00"/><path d="M16.3 9l4.5 2.6a.8.8 0 0 1 0 1.4L16.3 15 13 12z" fill="#FFD600"/></svg>';
-  const main = k.play && PLAY_PKG[a.id] ? B('playHub', PLAYLOGO, 'Play', 'z8P', ' title="Google Play"') : k.play ? L(k.play, PLAYLOGO, 'Play', 'z8P') : k.apk ? L(k.apk, ZSV(ZIC.dn), 'APK', 'z8A') : k.web ? L(k.web, ZSV('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/>'), 'Web', 'z8W') : '';
+  const main = k.play && PLAY_PKG[a.id] ? B('playHub', PLAYLOGO, 'Play', 'z8P', ' title="Google Play"') : k.play ? L(k.play, PLAYLOGO, 'Play', 'z8P') : k.apk ? L(k.dl || k.apk,ZSV(ZIC.dn), 'APK', 'z8A') : k.web ? L(k.web, ZSV('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/>'), 'Web', 'z8W') : '';
   /* HD#340 (#623): پروگریس اب Upload بٹن پر نہیں — دائیں کونے پر آئیکن جتنا بڑا نیلا گول (زرد پٹی، زرد ٪)، بٹن اندر کو */
   /* HD#338 (#621): Upload بٹن گول سفید — اس کے کنارے باریک سالڈ سرخ پروگریس، اندر ٪، 100 پر ✓ */
   const ur = zUpRing(a.id);
@@ -1880,7 +1883,7 @@ function apkRow(a) {
   /* HD0412FR302 (مالک کا حکم): APK لائن — بائیں «📲 APK» نام ہٹا، ایموجی کی جگہ صاف SVG آئیکن والے جدید بٹن (.zqA2) */
   const ic = d => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const IC = { dl: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>', play: '<path d="M7 4v16l13-8z" fill="currentColor"/>', sh: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/>', cp: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>', web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/>' };
-  const main = k.play && PLAY_PKG[a.id] ? `<button class="tb sq apkP" data-act="playHub" data-id="${i}" title="Google Play"><i>${ic(IC.play)}</i><s>Play</s></button>` : k.play ? `<a class="tb sq apkP" href="${esc(k.play)}" target="_blank" rel="noopener"><i>${ic(IC.play)}</i><s>Play</s></a>` : k.apk ? `<a class="tb sq apkD" href="${esc(k.apk)}" target="_blank" rel="noopener"><i>${ic(IC.dl)}</i><s>APK</s></a>` : '';
+  const main = k.play && PLAY_PKG[a.id] ? `<button class="tb sq apkP" data-act="playHub" data-id="${i}" title="Google Play"><i>${ic(IC.play)}</i><s>Play</s></button>` : k.play ? `<a class="tb sq apkP" href="${esc(k.play)}" target="_blank" rel="noopener"><i>${ic(IC.play)}</i><s>Play</s></a>` : k.apk ? `<a class="tb sq apkD" href="${esc(k.dl || k.apk)}" target="_blank" rel="noopener"><i>${ic(IC.dl)}</i><s>APK</s></a>` : '';
   return `<div class="zq zqA zqA2" title="${k.play ? 'PLAY STORE' : k.apk ? 'APK' : 'WEB APP'}">${main}<button class="tb sq apkS" data-act="apkSh" data-id="${i}"><i>${ic(IC.sh)}</i><s>Share</s></button><button class="tb sq apkC" data-act="apkCp" data-id="${i}"><i>${ic(IC.cp)}</i><s>Copy</s></button>${k.web ? `<a class="tb sq apkW" href="${esc(k.web)}" target="_blank" rel="noopener"><i>${ic(IC.web)}</i><s>Web</s></a>` : ''}</div>`;   /* HD#405: الگ «Play+» ختم — سب Play بٹن کے اندر */
 }
 /* HD0312TH285 (مالک کا حکم، 3 دسمبر): ہر پلے اسٹور ایپ کا ایک ہی بٹن (صرف گوگل پلے کا آئیکن) — نیچے دونوں کام: نئی AAB بھیجنا اور اسٹور پیج (تفصیل، سکرین شاٹ، تصویریں) */

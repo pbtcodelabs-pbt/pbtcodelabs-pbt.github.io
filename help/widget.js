@@ -171,7 +171,7 @@
   var OA = [
     /* HD#585 (مالک کا حکم، 1 جنوری 2027): ہمیشہ مفت۔ ویب ایپ نہیں، صرف APK — اس لیے na: پلے اسٹور والی ایپس (PLAY_APP) کے اندر نہیں دکھتی (گوگل کی پالیسی)؛ Google Play پر آئے تو p + پلے لنک، na ہٹا دیں */
     /* HD#588 (مالک کا حکم، 1 جنوری 2027): فہرست میں سب سے اوپر؛ نیچے تھی تو نظر ہی نہیں آتی تھی */
-    { id: 'AL', l: 'f', n: 'Mission Alarm', d: 'Alarm that stops only after a mission', i: 'al.webp', u: GH + 'help/al.html', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-missionalarm/MissionAlarm.apk', na: 1, over: 1, kt: '⬇️ FREE<br>Download' },
+    { id: 'AL', l: 'f', n: 'Mission Alarm', d: 'Alarm that stops only after a mission', i: 'al.webp', u: GH + 'help/al.html', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-missionalarm/MissionAlarm.apk', na: 1, over: 1, kt: '⬇️ FREE<br>Download', j: 'MissionAlarm' },
     { id: 'AIO', l: 'n', n: 'AIO POS', d: 'Billing & POS for every shop', i: 'aio.webp', u: PLAYU + 'com.pbtcodelabs.aiopos', p: 1 },
     { id: 'MCS', l: 'n', n: 'My City Shines', d: 'Your city — businesses, places & people', i: 'mcs.webp', u: PLAYU + 'com.pbtcodelabs.mycityshines', p: 1 },
     { id: 'hafiz-musab-app', l: 'f', n: 'Hifz Pro', d: 'Quran hifz — listen, repeat, revise', i: 'hifzpro.webp', u: PLAYU + 'io.github.pbtcodelabs_pbt.twa', p: 1 },
@@ -183,6 +183,10 @@
     { id: 'Stylish-listing-', l: 'f', n: 'Shopping List', d: 'Make & share your shopping list', i: 'list.webp', u: GH + 'Stylish-listing-/', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-shoppinglist/ShoppingList.apk' },
     { id: 'MT', l: 'f', n: 'Meter Tracker', d: 'Electricity & gas meter readings', i: 'mt.webp', u: GH + 'MT/', k: GHR + 'pbtcodelabs-pbt.github.io/releases/download/apk-metertracker/MeterTracker.apk' }
   ];
+  /* 🔢 HD#594 (عبدالحفیظ صاحب کا حکم، 2 جنوری 2027): اصل اینڈرائیڈ ایپ (j) کے ڈاؤن لوڈ بٹن پر «AL#009»، اور اتری ہوئی فائل کے نام میں بھی ورژن (MissionAlarm-AL009.apk)۔
+     نمبر اور لنک help/apk/<نام>.json سے، جو ہر ریلیز پر خود بنتی ہے (.github/apkinfo.py)۔ نہ ملے تو پرانا لنک ویسا ہی چلتا ہے */
+  function apkVer(j, cb) { try { fetch(GH + 'help/apk/' + j + '.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) { if (d.v && /^https:\/\/github\.com\/pbtcodelabs-pbt\//.test(d.apk || '')) cb(String(d.v), d.apk); }).catch(function () {}); } catch (e) {} }
+  window.PBTApkVer = apkVer;
   var SHARE_U = { FM: 'https://fm-saddam-mandi.web.app/' };
   /* 🎧 HD#559 (مالک کا حکم، 28 دسمبر 2026): ہیلپ کا ایک ہی بٹن، ہر ایپ میں ایک ہی جگہ — اسی کنارے کی پٹی میں تیسرا، شیئر اور Other Apps کے برابر سائز کا۔ ایپ کے ہوم / لاگ اِن پر الگ ہیلپ آئیکن دوبارہ نہ لگائیں۔
      HD#572 (مالک کا حکم، 30 دسمبر 2026): My City Shines میں بھی یہی، کارٹون ختم۔ نہیں: بند / الماری والی ایپس */
@@ -251,6 +255,11 @@
     if (o) [].forEach.call(o.querySelectorAll('[data-apk]'), function (l) { l.addEventListener('click', function () {
       var w = l.closest('.pbthd-oa'); w.classList.add('dl');
       var s = w.querySelector('small'), en = EN_APPS[CFG.app]; s.dir = en ? 'ltr' : 'rtl'; s.textContent = en ? 'Downloading… open the file and tap Install' : 'ڈاؤن لوڈ شروع، فائل کھول کر Install دبائیں';
+    }); });
+    if (o) L.forEach(function (a, i) { if (a.j && oaGo(a) === 'k') apkVer(a.j, function (v, u) {
+      var w = o.querySelectorAll('.pbthd-oa')[i]; w.querySelector('.pbthd-ob').innerHTML = a.kt + '<br>' + esc(v);
+      /* AL#009 سے مشن الارم کے اندر اسی پکے لنک پر ٹچ = ایپ کے اندر اپڈیٹ (Hub.java) */
+      if (!(sameApp(a) && +CFG.ver.replace(/^.*#/, '') >= 9)) [].forEach.call(w.querySelectorAll('[data-apk]'), function (l) { l.href = u; });
     }); });
     if (o) o.querySelector('[data-sw]').onclick = function (e) { e.stopPropagation(); o.remove(); open({ type: 'soft', text: '' }); };
     /* 🔗 HD#479 (مالک کا حکم، ہیلپ ڈیسک #805): ہر دوسری ایپ کے ساتھ شیئر — اسی ایپ کا Google Play / APK لنک (HD#578) کسی کو بھیجیں؛ فروٹ منڈی میں نہیں (HD#467، SH_OK) */
