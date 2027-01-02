@@ -17,7 +17,7 @@
   const IDN = () => APP === 'SM' ? 'SM ID' : APP === 'MD' ? 'MD ID' : APP === 'FM' ? 'FM ID' : APP === 'MA' ? 'MA ID' : APP === 'FF' ? 'FF ID' : 'AIO ID';
   const PNM = () => APP === 'FF' ? 'FFPOS' : 'AIO POS';   /* HD0212WE279: پلے اسٹور ایپس کا نام پیغاموں میں */
   let SFIND = null, RC = null, REFL = null;   /* 🤝 HD#481: مدرسہ ریفرل کی فہرست (سرور mdreflist) */   /* HD2411TU173: دکان کی بحالی (SM) */
-  let APP = 'AIO', AIDS = [], ENTS = [], PK = [], PRICE = {}, AQ = '', SHOW = 40, SEL = null, APK = '', SHOWPK = false, BUSY = false, MSG = '', OK = true, RES = null, SHARE = '', GRP = {}, FIL = 'act', FILAUTO = true, ST = {}, DROPON = false, ORD = 'new';   /* HD2611TH193 (مالک کا حکم): کھلتے ہی ڈیفالٹ «✅ پیکج» — جو چل رہے ہیں، کم دن والے سب سے اوپر */
+  let APP = 'AIO', AIDS = [], ENTS = [], PK = [], PRICE = {}, AQ = '', SHOW = 40, SEL = null, APK = '', SHOWPK = false, BUSY = false, MSG = '', OK = true, SHARE = '', GRP = {}, FIL = 'act', FILAUTO = true, ST = {}, DROPON = false, ORD = 'new';   /* HD2611TH193 (مالک کا حکم): کھلتے ہی ڈیفالٹ «✅ پیکج» — جو چل رہے ہیں، کم دن والے سب سے اوپر */
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const p2 = n => String(n).padStart(2, '0');
   const dmy = ts => { if (!ts) return '—'; const d = new Date(ts); return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear(); };
@@ -126,7 +126,8 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
 #aiOv .aTag.u{background:#dcfce7;color:#166534}#aiOv .aTag.d{background:#fef3c7;color:#92400e}#aiOv .aTag.r{background:#fee2e2;color:#991b1b}#aiOv .aTag.t{background:#e0f2fe;color:#075985}
 #aiOv .aMsg{margin:12px;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:700}
 #aiOv .aMsg.ok{background:#dcfce7;color:#166534}#aiOv .aMsg.bad{background:#fee2e2;color:#991b1b}
-#aiOv .aTabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}#aiOv .aTabs::-webkit-scrollbar{display:none}#aiOv .aTabs button{flex:0 0 auto;width:62px;border:2px solid transparent;border-radius:14px;padding:4px 2px 3px;background:#f1f5f9;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:800;line-height:1.25;color:#334155}#aiOv .aTabs img{width:40px;height:40px;border-radius:10px;object-fit:cover;box-shadow:0 1px 4px rgba(0,0,0,.25)}#aiOv .aItem.aC{padding:6px 8px!important;cursor:pointer;border:2px solid #7e22ce;border-radius:14px;margin-top:8px;position:relative;background:#fff}#aiOv .aItem.aC.aOn{background:#dcfce7;border-color:#15803d}#aiOv .pHd{display:flex;align-items:flex-start;gap:6px}#aiOv .pHd>div{flex:1;min-width:0}#aiOv .pDc{flex:0 0 auto;width:64px;margin:-1px 0 1px -3px;display:flex;flex-direction:column;align-items:center;gap:3px}#aiOv .pDy{width:64px;height:64px;box-sizing:border-box;border:3px solid #dc2626;border-radius:50%;background:#fff;color:#dc2626;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}#aiOv .pDy b{font:900 25px/1 Arial,sans-serif!important;direction:ltr}#aiOv .pDy b.s{font-size:21px!important}#aiOv .pDy small{font-size:11px;line-height:1;font-weight:800}#aiOv .pEx{width:100%;box-sizing:border-box;border-radius:20px;background:#dc2626;color:#fff;text-align:center;font:900 11px/18px Arial,sans-serif!important;direction:ltr;white-space:nowrap}#aiOv .pHd{height:86px}#aiOv .pRm{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px}#aiOv .pRm span{font-size:12px;color:#475569;min-width:0}#aiOv .pRm button{margin:0 0 0 -3px;padding:3px 10px;border:0;border-radius:20px;background:#b91c1c;color:#fff;font-size:13px;font-weight:800;line-height:1.7;white-space:nowrap}#aiOv .pR2{display:flex;align-items:center;justify-content:space-between;gap:4px;height:32px;margin-top:4px}#aiOv .pR2>span:first-child{flex:1;min-width:0;overflow:hidden;white-space:nowrap}#aiOv .pR2>span:last-child{display:flex;gap:4px;flex:0 0 auto}#aiOv .pR2 .aIc{box-sizing:border-box;width:32px;min-width:32px;height:30px;padding:0}#aiOv .pGo{display:block;width:100%;box-sizing:border-box;height:36px;margin:5px 0 0;padding:0 6px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-family:inherit;font-weight:900;font-size:15px;line-height:36px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}#aiOv .pGo.w{background:#fef3c7;color:#92400e;font-size:12.5px}#aiOv .pL3{display:flex;align-items:center;gap:6px;height:22px;margin-top:2px;font-size:12px;color:#334155;white-space:nowrap}#aiOv .pL3 button{height:22px;padding:0 8px;border:1.5px solid #b45309;border-radius:8px;background:#fffbeb;color:#92400e;font-family:inherit;font-size:11.5px;font-weight:800;line-height:1;cursor:pointer}#aiOv .pPop{position:absolute;z-index:3;left:6px;right:6px;bottom:46px;min-height:36px;box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:3px 6px;border:2px solid #b45309;border-radius:10px;background:#fffbeb;color:#7c2d12;box-shadow:0 4px 14px rgba(0,0,0,.28);font-size:12px}#aiOv .pPop>div{flex:1;min-width:0;text-align:center}#aiOv .pB2{display:flex;gap:6px;margin-top:4px}#aiOv .pB2 button{flex:1;height:30px;border:0;border-radius:8px;background:#fde68a;color:#7c2d12;font-family:inherit;font-size:13px;font-weight:800;line-height:1;cursor:pointer}#aiOv .pB2 button.g{background:#16a34a;color:#fff}#aiOv .pPop bdi{font:900 16px/1.4 Arial,sans-serif!important;direction:ltr}#aiOv .pPop bdi.c{letter-spacing:1px;color:#b91c1c}#aiOv .pPop>button{flex:0 0 auto;width:28px;height:28px;border:0;border-radius:8px;background:#fde68a;color:#7c2d12;font-weight:900;cursor:pointer}#aiOv .aNm{flex:1;min-width:0;display:flex;align-items:baseline;overflow:hidden;white-space:nowrap}#aiOv .pN{flex:0 0 auto;max-width:100%;overflow:hidden;text-overflow:ellipsis}#aiOv .pO{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:pre;color:#475569;font-size:13px}#aiOv .aTel{color:inherit;text-decoration:none;font-weight:800}#aiOv .aL2 .aTag{padding:0 8px}#aiOv .aL2{font-size:12px;color:#334155;line-height:1.6}#aiOv .aIc{border:1.5px solid #cbd5e1;background:#fff;border-radius:9px;width:32px;height:30px;padding:0;font-size:15px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}#aiOv .aIc.g{border-color:#86efac;background:#f0fdf4}#aiOv .aIc.r{border-color:#fca5a5;background:#fef2f2}
+#aiOv .aTabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}#aiOv .aTabs::-webkit-scrollbar{display:none}#aiOv .aTabs button{flex:0 0 auto;width:62px;border:2px solid transparent;border-radius:14px;padding:4px 2px 3px;background:#f1f5f9;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:800;line-height:1.25;color:#334155}#aiOv .aTabs img{width:40px;height:40px;border-radius:10px;object-fit:cover;box-shadow:0 1px 4px rgba(0,0,0,.25)}#aiOv .aItem.aC{padding:6px 8px!important;cursor:pointer;border:2px solid #7e22ce;border-radius:14px;margin-top:8px;position:relative;background:#fff}#aiOv .aItem.aC.aOn{background:#dcfce7;border-color:#15803d}#aiOv .pHd{display:flex;align-items:flex-start;gap:6px}#aiOv .pHd>div{flex:1;min-width:0}#aiOv .pDc{flex:0 0 auto;width:64px;margin:-1px 0 1px -3px;display:flex;flex-direction:column;align-items:center;gap:3px}#aiOv .pDy{width:64px;height:64px;box-sizing:border-box;border:3px solid #dc2626;border-radius:50%;background:#fff;color:#dc2626;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}#aiOv .pDy b{font:900 25px/1 Arial,sans-serif!important;direction:ltr}#aiOv .pDy b.s{font-size:21px!important}#aiOv .pDy small{font-size:11px;line-height:1;font-weight:800}#aiOv .pEx{width:100%;box-sizing:border-box;border-radius:20px;background:#dc2626;color:#fff;text-align:center;font:900 11px/18px Arial,sans-serif!important;direction:ltr;white-space:nowrap}#aiOv .pHd{height:86px}#aiOv .pRm{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px}#aiOv .pRm span{font-size:12px;color:#475569;min-width:0}#aiOv .pRm button:not(.pDu){margin:0 0 0 -3px;padding:3px 10px;border:0;border-radius:20px;background:#b91c1c;color:#fff;font-size:13px;font-weight:800;line-height:1.7;white-space:nowrap}
+#aiOv .pDu{padding:2px 7px;border:2px solid #dc2626;border-radius:20px;background:#fef08a;color:#991b1b;font-family:inherit;font-size:12.5px;font-weight:900;line-height:1.6;white-space:nowrap;cursor:pointer}#aiOv .pDu.late{background:#dc2626;color:#fff}#aiOv .pR2{display:flex;align-items:center;justify-content:space-between;gap:4px;height:32px;margin-top:4px}#aiOv .pR2>span:first-child{flex:1;min-width:0;overflow:hidden;white-space:nowrap}#aiOv .pR2>span:last-child{display:flex;gap:4px;flex:0 0 auto}#aiOv .pR2 .aIc{box-sizing:border-box;width:32px;min-width:32px;height:30px;padding:0}#aiOv .pGo{display:block;width:100%;box-sizing:border-box;height:36px;margin:5px 0 0;padding:0 6px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-family:inherit;font-weight:900;font-size:15px;line-height:36px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}#aiOv .pGo.w{background:#fef3c7;color:#92400e;font-size:12.5px}#aiOv .pL3{display:flex;align-items:center;gap:6px;height:22px;margin-top:2px;font-size:12px;color:#334155;white-space:nowrap}#aiOv .pL3 button{height:22px;padding:0 8px;border:1.5px solid #b45309;border-radius:8px;background:#fffbeb;color:#92400e;font-family:inherit;font-size:11.5px;font-weight:800;line-height:1;cursor:pointer}#aiOv .pPop{position:absolute;z-index:3;left:6px;right:6px;bottom:46px;min-height:36px;box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:3px 6px;border:2px solid #b45309;border-radius:10px;background:#fffbeb;color:#7c2d12;box-shadow:0 4px 14px rgba(0,0,0,.28);font-size:12px}#aiOv .pPop>div{flex:1;min-width:0;text-align:center}#aiOv .pB2{display:flex;gap:6px;margin-top:4px}#aiOv .pB2 button{flex:1;height:30px;border:0;border-radius:8px;background:#fde68a;color:#7c2d12;font-family:inherit;font-size:13px;font-weight:800;line-height:1;cursor:pointer}#aiOv .pB2 button.g{background:#16a34a;color:#fff}#aiOv .pPop bdi{font:900 16px/1.4 Arial,sans-serif!important;direction:ltr}#aiOv .pPop bdi.c{letter-spacing:1px;color:#b91c1c}#aiOv .pPop>button{flex:0 0 auto;width:28px;height:28px;border:0;border-radius:8px;background:#fde68a;color:#7c2d12;font-weight:900;cursor:pointer}#aiOv .aNm{flex:1;min-width:0;display:flex;align-items:baseline;overflow:hidden;white-space:nowrap}#aiOv .pN{flex:0 0 auto;max-width:100%;overflow:hidden;text-overflow:ellipsis}#aiOv .pO{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:pre;color:#475569;font-size:13px}#aiOv .aTel{color:inherit;text-decoration:none;font-weight:800}#aiOv .aL2 .aTag{padding:0 8px}#aiOv .aL2{font-size:12px;color:#334155;line-height:1.6}#aiOv .aIc{border:1.5px solid #cbd5e1;background:#fff;border-radius:9px;width:32px;height:30px;padding:0;font-size:15px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}#aiOv .aIc.g{border-color:#86efac;background:#f0fdf4}#aiOv .aIc.r{border-color:#fca5a5;background:#fef2f2}
 #aiOv .aTabs button.on{border-color:#1e293b;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.25)}
 #aiOv .aFil{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 4px}#aiOv .aFil button{flex:1;border:0;border-radius:8px;padding:5px 2px;font-weight:800;font-size:12px;background:#e2e8f0;color:#0f172a;line-height:1.3;white-space:nowrap}#aiOv .aFil button b{font-size:12px;margin-inline-start:3px}#aiOv .aFil button.on{background:#1e293b;color:#fff}#aiOv .aTop{padding:7px 12px;font-size:14px}#aiOv .aBox{margin:5px;padding:7px;border-radius:10px}#aiOv .aMsg{margin:5px;padding:6px 9px;font-size:12px}#aiOv .aTabs{gap:4px}#aiOv .aTabs button{padding:5px 2px;font-size:12px;border-radius:8px}#aiOv .aItem{padding:5px 8px;margin-top:4px;border-radius:9px}#aiOv .aSub{margin-top:1px;line-height:1.45}#aiOv input[type=text]{padding:6px 9px;font-size:13px}#aiOv .aRow{gap:5px}
 #aiOv .aBan{border-radius:14px;padding:12px;margin-bottom:10px;font-size:14px;line-height:1.8}
@@ -138,14 +139,6 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
 #aiOv .aPk label.on{background:#ecfeff;border-color:#0e7490}
 #aiOv .aPk input[type=checkbox]{width:22px;height:22px;flex:0 0 22px}
 #aiOv .aPk input[type=text]{width:84px;flex:0 0 84px;text-align:center;font-weight:800}
-#aiOv .aRes{position:relative;overflow:hidden;text-align:center;border-radius:16px;padding:18px 12px;margin-bottom:10px;background:linear-gradient(135deg,#dcfce7,#bbf7d0);border:2px solid #16a34a;color:#14532d;animation:aiPop .6s ease both}
-#aiOv .aRes svg{width:64px;height:64px}#aiOv .aRes circle{fill:#16a34a}
-#aiOv .aRes path{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:48;stroke-dashoffset:48;animation:aiTick .6s .35s ease forwards}
-#aiOv .aRes b.big{display:block;font-size:19px;margin:6px 0}
-#aiOv .aRes i{position:absolute;top:-10px;width:8px;height:12px;border-radius:2px;animation:aiConf 1.8s ease-out both}
-@keyframes aiPop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}
-@keyframes aiTick{to{stroke-dashoffset:0}}
-@keyframes aiConf{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(190px) rotate(420deg);opacity:0}}
 #aiPw{position:fixed;inset:0;z-index:9100;background:#0008;display:flex;align-items:center;justify-content:center;padding:18px}
 #aiPw .pBox{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:380px;box-shadow:0 8px 30px #0005}
 #aiPw .pBox input{width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #dbe1ea;border-radius:10px;font-size:16px}
@@ -638,7 +631,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     if (APP === 'SM' && r.who && r.who.mobile) { try { const t = await call({ op: 'smtrialget', mob: r.who.mobile }); if (t && t.ok) SEL.trial = t; } catch (e) {} }   /* HD2411TU183 */
   }
   async function pick(aio, keep) { FMM = false; SFIND = null; RC = null; DROPON = false;
-    BUSY = true; SHARE = ''; if (!keep) { RES = null; APK = ''; SHOWPK = false; } draw();
+    BUSY = true; SHARE = ''; if (!keep) { APK = ''; SHOWPK = false; } draw();
     try { await loadDetail(aio); MSG = ''; } catch (e) { SEL = null; MSG = '⚠️ ' + e.message; OK = false; }
     finally { BUSY = false; draw(); const o = document.getElementById('aiOv'); if (o) o.scrollTo({ top: 0, behavior: 'smooth' }); }
   }
@@ -713,18 +706,6 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     return L1.join('\n');
   }
 
-  function resHTML() {
-    if (!RES) return '';
-    const c = ['#16a34a', '#f59e0b', '#2563eb', '#dc2626', '#a855f7'];
-    const conf = Array.from({ length: 16 }, (_, i) => '<i style="left:' + (4 + i * 6) + '%;background:' + c[i % 5] + ';animation-delay:' + (i % 6) * 0.12 + 's"></i>').join('');
-    return '<div class="aRes">' + conf + '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30"/><path d="M18 33 l9 9 l19 -20"/></svg><b class="big">' + esc(RES.title) + '</b>' + RES.lines.map(l => '<div>' + l + '</div>').join('') + '</div>';
-  }
-  function makeRes(title, r, extraLine) {
-    if (!r || !r.ent) { RES = null; return; }
-    const e = r.ent, w = r.who, at = actAt(e), left = e.life ? 0 : dayLeft(e.exp);
-    RES = { title, lines: ['🆔 <b>' + esc(w.aio) + '</b> · ' + esc(w.name || ''), '📦 ' + esc(e.pkgName || ''), '📅 ایکٹیویٹ ہوا: <b>' + dmy(at) + ' ' + hm(at) + '</b>', e.life ? '♾️ ایکسپائری: <b>لائف ٹائم</b>' : '⏳ ایکسپائری: <b>' + dmy(e.exp) + '</b> · باقی <b>' + left + ' دن</b>', extraLine || '📱 گاہک کا فون خود چالو ہو جائے گا'] };
-  }
-
   /* HD2111SA142 (مالک کا حکم): مالک کی تفصیل میں اس کے جڑے ملازم — ہر ملازم کی ایک سرخ کیپسول لائن (نام + موبائل + ID)؛ فہرست میں ملازم کی ID پھر بھی نہیں */
   const NUMW = ['ایک', 'دو', 'تین', 'چار', 'پانچ', 'چھ', 'سات', 'آٹھ', 'نو', 'دس'];
   function stfHTML(list) {
@@ -797,9 +778,9 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       return '<div class="aRow" style="margin-top:7px;flex-wrap:nowrap"><b data-a="pick" data-v="' + esc(o.aio) + '" style="color:#0e7490;text-decoration:underline;cursor:pointer" class="aCode">' + esc(o.aio) + '</b><span class="aSub" style="flex:1;margin:0">' + dmy(o.made) + (o.dev ? (o.dev === w.dev ? ' · اسی فون' : ' · دوسرا فون') : '') + (o.replacedBy ? ' · 🔁' + esc(o.replacedBy) : '') + '</span><span class="aTag ' + ch[0] + '">' + esc(ch[1]) + '</span>' + (live(st) ? '' : '<button class="aBtn red" data-a="adel" data-v="' + esc(o.aio) + '" style="padding:5px 9px">🗑️ ہٹائیں</button>') + '</div>';
     }).join('') + '</div>' : '';
     const hist = e && (e.hist || []).length ? '<div class="aSub" style="margin-top:6px">' + e.hist.slice().reverse().slice(0, 3).map(h => '• ' + dmy(h.at) + ' — ' + esc(h.pkg) + (h.price ? ' · Rs ' + esc(h.price) : '') + (h.life ? ' · ♾️' : h.exp ? ' → ' + dmy(h.exp) : '')).join('<br>') + '</div>' : '';
-    if (APP === 'FM' && !FMM) return '<div class="aBox" style="border:2px solid #0e7490"><b>👤 ' + esc(nmT(w)) + '</b> <span class="aCode" style="font-size:14px;color:#0e7490">' + esc(w.aio) + '</span>' + hist
+    if (PAYAPP() && !FMM) return '<div class="aBox" style="border:2px solid #0e7490"><b>👤 ' + esc(nmT(w)) + '</b> <span class="aCode" style="font-size:14px;color:#0e7490">' + esc(w.aio) + '</span>' + hist
       + '<div class="aRow" style="margin-top:7px;flex-wrap:nowrap"><button class="aBtn" data-a="fmm" style="flex:1;padding:6px">⚙️ مزید</button><button class="aBtn" data-a="aclose" style="flex:1;padding:6px">✕ بند</button></div></div>';
-    return '<div class="aBox" style="border:2px solid #0e7490">' + (APP === 'FM' ? '<button class="aBtn" data-a="fmm" style="width:100%;margin-bottom:6px">▲ چھوٹا کریں</button>' : '') + resHTML() +
+    return '<div class="aBox" style="border:2px solid #0e7490">' + (PAYAPP() ? '<button class="aBtn" data-a="fmm" style="width:100%;margin-bottom:6px">▲ چھوٹا کریں</button>' : '') +
       '<div style="font:900 15px/1.4 inherit">👤 ' + esc(nmT(w)) + ' <span class="aCode" style="font-size:14px;color:#0e7490">' + esc(w.aio) + '</span></div>' +
       '<div class="aSub" style="font-size:12px;color:#0f172a;direction:ltr;text-align:right">📱 ' + esc(aPh(w.mobile)) + (w.gmail ? ' · ✉️ ' + esc(w.gmail) : '') + '</div>' +
       bkHTML(w, own) + refBy(w.aio, 1) + capsHTML(w, own) + wantTag(w.want) + paidTag(w.want) +
@@ -927,12 +908,16 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
      ٹچ = پورا پیغام کاپی، وہی متن جو ایپ کا «دکان سے جڑیں» پڑھتا ہے۔ اس ID پر نہ ہو تو اسی موبائل کی دوسری ID سے */
   const shopOf = a => (a.shops || [])[0] || (m => m && AIDS.reduce((r, x) => r || (x.shops || []).find(s => m10(s.m) === m), null))(m10(a.mobile)) || null;
   /* 🔐 HD#589 (عبدالحفیظ صاحب کا حکم): کوڈ کارڈ پر سامنے نہیں؛ چھوٹا «بزنس کوڈ» بٹن، ٹچ پر کارڈ کے اوپر ہی ڈبہ کھلتا ہے تاکہ کارڈ کا سائز سب ایپس میں ایک رہے */
+  /* ⏳ HD#599 (عبدالحفیظ صاحب کا حکم، 2 جنوری 2027): پیسے باقی ہوں تو کارڈ پر ہی پیلا نشان (رقم + وعدے کی تاریخ)؛ ٹچ پر «پیسے مل گئے / ابھی نہیں ملے»۔ کارڈ کا سائز وہی */
+  const dueOf = a => a.ent && a.ent.due && a.ent.due.amt > 0 ? a.ent.due : null;
+  const dueCap = a => { const d = dueOf(a), n = d && byLeft(d.by); return d ? '<button class="pDu' + (n !== null && n < 0 ? ' late' : '') + '" data-a="pop" data-v="d|' + esc(a.aio) + '">⏳ ادھار <bdi dir="ltr">' + rs(d.amt) + '</bdi>' + (d.by ? ' · وعدہ <bdi dir="ltr">' + byT(d.by).slice(0, 5) + '</bdi>' : '') + '</button>' : ''; };
   let POP = '';
   const popBtns = (a, st) => ((APP === 'SM' || APP === 'AIO') && live(st) ? '<button data-a="pop" data-v="c|' + esc(a.aio) + '">🔐 بزنس کوڈ</button>' : '') + ((a.staff || []).length ? '<button data-a="pop" data-v="s|' + esc(a.aio) + '">👷 ملازم ' + a.staff.length + '</button>' : '') + (live(st) && refBy(a.aio) ? '<button data-a="pop" data-v="r|' + esc(a.aio) + '">🤝 دعوت</button>' : '');
   function popBox(a) {
-    const k = POP === 'c|' + a.aio ? 'c' : POP === 's|' + a.aio ? 's' : POP === 'r|' + a.aio ? 'r' : ''; if (!k) return '';
+    const k = POP === 'c|' + a.aio ? 'c' : POP === 's|' + a.aio ? 's' : POP === 'r|' + a.aio ? 'r' : POP === 'd|' + a.aio && dueOf(a) ? 'd' : ''; if (!k) return '';
     let h = '';
     if (k === 's') h = '<div>' + (a.staff || []).map(x => '👷 ' + esc(x.name || '—') + ' · ' + esc(aPh(x.mobile)) + ' · ' + esc(x.aio)).join('<br>') + '</div>';
+    else if (k === 'd') { const d = dueOf(a); h = '<div>⏳ <b>ادھار Rs ' + rs(d.amt) + '</b> · ' + byTx(d.by) + paidTag(d) + '<span class="pB2"><button class="g" data-a="dpay" data-v="' + esc(a.aio) + '">✅ پیسے مل گئے</button><button data-a="dby" data-v="' + esc(a.aio) + '">❌ ابھی نہیں ملے</button></span></div>'; }
     else if (k === 'r') h = '<div>' + refBy(a.aio) + '</div>';
     else { const s = shopOf(a), ai = APP === 'AIO', c = !s ? '' : ai ? String(s.c) : String(s.c).slice(0, 4) + '-' + String(s.c).slice(4);   /* HD#590: AIO کا کوڈ BIZ-XXXX-XXXX-XXXX، جوں کا توں */
       const t = s ? 'دکان: ' + (s.shop || '') + (s.m ? '\nموبائل: ' + s.m : '') + '\nکوڈ: ' + c : '';
@@ -982,7 +967,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       return '<div class="aItem aC' + (on ? ' aOn' : '') + '" data-a="pick" data-v="' + esc(a.aio) + '" style="' + (nw ? 'border:2px solid #dc2626;' : '') + (dup > 1 ? 'border-right:5px solid #f59e0b;' : '') + (SEL && SEL.who.aio === a.aio ? 'background:#ecfeff' : '') + '">'
         + '<div class="pHd"><div><div class="aRow" style="flex-wrap:nowrap"><span class="aCode" style="color:#0e7490">' + esc(a.aio) + '</span>' + nmH(a, dup > 1 ? ' <small>⚠️×' + dup + '</small>' : '') + '</div>'
         + (nw ? '<div class="aSub" style="margin:2px 0 0;color:#b91c1c;font-weight:900">🔴 نیا سائن اپ — ' + (nwH ? nwH + ' گھنٹے پہلے' : 'ابھی ابھی') + ' · خوش آمدید پیغام بھیجیں</div>' : '')
-        + '<div class="aL2">' + [tg].concat(L2).filter(Boolean).map(I).join(' · ') + '</div><div class="pL3">' + seen + popBtns(a, st) + '</div></div>' + dot + '</div>' + (dot && xp && (on || st.k === 'exp') ? '<div class="pRm"><span>' + (REM_APPS.includes(APP) ? remTag(a.rem) : '') + '</span><button class="aBtn" data-a="trialmsg" data-v="' + esc(a.aio) + '">' + REMT + '</button></div>' : '') + (on ? '' : refBy(a.aio))
+        + '<div class="aL2">' + [tg].concat(L2).filter(Boolean).map(I).join(' · ') + '</div><div class="pL3">' + seen + popBtns(a, st) + '</div></div>' + dot + '</div>' + (dot && xp && (on || st.k === 'exp') ? '<div class="pRm"><span>' + (dueCap(a) || (REM_APPS.includes(APP) ? remTag(a.rem) : '')) + '</span><button class="aBtn" data-a="trialmsg" data-v="' + esc(a.aio) + '">' + REMT + '</button></div>' : dueOf(a) ? '<div class="pRm"><span>' + dueCap(a) + '</span></div>' : '') + (on ? '' : refBy(a.aio))
         + '<div class="pR2"><span class="aL2">' + (ph ? '☎️ <a class="aTel" data-a="tel" href="tel:' + esc(ph) + '">' + esc(ph) + '</a>' : '') + '</span><span>' + tools + '</span></div>' + popBox(a)
         + ((FIL === 'fu' && !q) || (FIL === 'su' && !q && fu && (fk || Date.now() - (a.made || 0) < 3 * 864e5)) || (nw && !q && fu) ? '<div class="aFuR">' + fu + '</div>' : '')
         + (oneTap(a) || '<button class="pGo aPkGo" data-a="pickpk" data-v="' + esc(a.aio) + '">⚡ پیکج دیں</button>')
@@ -1004,14 +989,14 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       ENTS = l.list || []; AIDS.forEach(a => { if (a.aio === who && APP !== 'MD') a.ent = null; }); draw();
       note = '✅ ID ' + who + (APP === 'MD' ? ' کا پیکج ختم ہو گیا۔ باقی دن محفوظ ہیں۔' : ' کا پیکج سرور سے ختم ہو گیا۔') + ((APP === 'MA' || APP === 'MD') && e.aio ? '\nگاہک کے موبائل پر انٹرنیٹ کے ساتھ ایپ کھلتے ہی بند ہو جائے گا۔' : '');
       const open = SEL && SEL.who.aio; await loadAll(); if (open) await loadDetail(open);
-      RES = null; SHARE = ''; MSG = note.replace('\n', ' '); OK = true;
+      SHARE = ''; MSG = note.replace('\n', ' '); OK = true;
     } catch (x) { if (!note) { MSG = '⚠️ ختم ہونے کی تصدیق نہیں ہوئی: ' + x.message; OK = false; note = MSG; } }
     BUSY = ACT = false; draw(); window.alert(note);
   }
   function drawList() { const n = document.getElementById('aiList'); if (n) n.innerHTML = listHTML(); const d = document.getElementById('aiDrop'); if (d) d.innerHTML = dropHTML(); }
 
   /* HD0512SA314 (#551): پیکج لگتے ہی اسی بندے کا کارڈ «✅ پیکج» خانے میں سبز ربن کے ساتھ سامنے — پرانے خانے میں اٹکا نہ رہے */
-  function showAct(aio) { try { FIL = 'act'; AQ = aio; SHOW = 40; DROPON = false; } catch (e) {} }
+  async function toCard(aio) { SEL = null; APK = ''; SHOWPK = false; SHARE = ''; FMO = ''; FME = false; POP = ''; FIL = 'act'; AQ = aio; SHOW = 40; DROPON = false; await loadAll(); }
   function searchRow() {
     return '<div class="aSr"><div class="aRow" style="flex-wrap:nowrap"><input type="text" id="aiQ" autocomplete="off" maxlength="60" value="' + esc(AQ) + '" placeholder="تلاش: نام / ' + IDN() + ' / موبائل" style="direction:ltr"><button class="aBtn" data-a="aref" ' + (BUSY ? 'disabled' : '') + '>🔄</button></div><div id="aiDrop">' + dropHTML() + '</div></div>';
   }
@@ -1067,7 +1052,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     if (a === 'tab') {
       if (ACT) return wait();
       if (v === 'MCS') { const o = document.getElementById('aiOv'); if (o) o.remove(); document.body.style.overflow = ''; OLD('MCS'); return; }
-      if (v === APP) return; APP = v; FIL = 'act'; FILAUTO = true; SEL = null; APK = ''; SHOWPK = false; RES = null; SHARE = ''; AQ = ''; SHOW = 40; MSG = ''; loadLocal(); showApp(); return;
+      if (v === APP) return; APP = v; FIL = 'act'; FILAUTO = true; SEL = null; APK = ''; SHOWPK = false; SHARE = ''; AQ = ''; SHOW = 40; MSG = ''; loadLocal(); showApp(); return;
     }
     if (a === 'oldscr') { const o = document.getElementById('aiOv'); if (o) o.remove(); document.body.style.overflow = ''; window.__licBypass = true; OLD(APP); return; }
     if (a === 'sfind') { const mob = String(v || '').replace(/\D/g, ''); if (mob.length < 10) { say('موبائل نمبر نہیں', false); return; } BUSY = true; draw(); try { const r = await call({ op: 'shopfind', mobile: mob }); SFIND = r.list || []; RC = null; } catch (e) { MSG = '⚠️ ' + e.message; OK = false; } BUSY = false; draw(); return; }
@@ -1087,7 +1072,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       const x = (AIDS || []).find(y => y.aio === v) || { aio: v }, b = x.bk || {}, c = (b.ask && b.ask.c) || '';
       guarded(a === 'bkok' ? '🛟 ' + v + ' «' + (x.name || '—') + '» (' + (aPh(x.mobile) || '') + ')\n\nمحفوظ ریکارڈ (' + ((b.bk && (b.bk.max || b.bk.n)) || 0) + ' ' + BKN() + ' تک) اسی ID والے موبائل پر واپس لانے کی اجازت دیں؟' + (c ? '\n\n🔢 گاہک نے کال پر یہی نمبر بتایا؟ ' + c : '\n\nپہلے رجسٹرڈ نمبر پر کال کر کے تصدیق کر لیں۔') : v + ' کی ڈیٹا واپسی کی درخواست / اجازت ختم کریں؟', async () => {
         await call({ op: a, aio: v, c }); if (SEL && SEL.who.aio === v) await refresh(v); else await loadAll();
-        RES = null; MSG = a === 'bkok' ? '✅ اجازت دے دی — گاہک کی ایپ میں «میرا ریکارڈ واپس لائیں» خود آ جائے گا' : '✅ ختم'; OK = true;
+        MSG = a === 'bkok' ? '✅ اجازت دے دی — گاہک کی ایپ میں «میرا ریکارڈ واپس لائیں» خود آ جائے گا' : '✅ ختم'; OK = true;
       });
       return;
     }
@@ -1095,7 +1080,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       const x = (AIDS || []).find(y => y.aio === v) || { aio: v }, p = x.px || { exp: 0 }, t = pxLong(p) ? 'لائف ٹائم' : dayLeft(p.exp) + ' دن (' + dmy(p.exp) + ' تک)';
       guarded(v + ' «' + (x.name || '—') + '»\n\n' + (a === 'pxok' ? '✅ فون میں چلتا پیکج یہاں درج کریں؟\n' + t + '\nفون ویسے ہی چلتا رہے گا۔' : '⛔ یہ پیکج بند کریں؟\n' + t + '\nفون انٹرنیٹ ملتے ہی بند ہو جائے گا۔ ریکارڈ اور باقی دن محفوظ رہیں گے۔'), async () => {
         const r = await call({ op: 'aiopx', aio: v, keep: a === 'pxok' }); if (!r || !r.ok) throw new Error((r && r.reason) || 'نہیں ہوا');
-        await loadAll(); if (SEL && SEL.who.aio === v) await loadDetail(v); RES = null; MSG = a === 'pxok' ? '✅ ' + v + ' کا پیکج درج ہو گیا' : '⛔ ' + v + ' کا پیکج بند، باقی دن محفوظ'; OK = true;
+        await loadAll(); if (SEL && SEL.who.aio === v) await loadDetail(v); MSG = a === 'pxok' ? '✅ ' + v + ' کا پیکج درج ہو گیا' : '⛔ ' + v + ' کا پیکج بند، باقی دن محفوظ'; OK = true;
       });
       return;
     }
@@ -1105,7 +1090,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
         const r = await call({ op: a === 'mvok' ? 'aiomove' : 'aiomovedel', aio: v, mvc: (x.mv && x.mv.c) || '' });
         if (!r || !r.ok) throw new Error((r && r.reason) || 'نہیں ہوا');
         if (keepN) await call({ op: 'aioadd', aio: v, days: keepN > 0 ? keepN : 0, life: keepN === -1 });
-        await loadAll(); if (SEL && SEL.who.aio === v) await loadDetail(v); RES = null; MSG = a === 'mvok' ? '✅ ' + v + ' نئے موبائل پر منتقل — گاہک کے نئے موبائل پر چند سیکنڈ میں خود کھل جائے گا' : '✅ درخواست رد'; OK = true;
+        await loadAll(); if (SEL && SEL.who.aio === v) await loadDetail(v); MSG = a === 'mvok' ? '✅ ' + v + ' نئے موبائل پر منتقل — گاہک کے نئے موبائل پر چند سیکنڈ میں خود کھل جائے گا' : '✅ درخواست رد'; OK = true;
       });
       return;
     }
@@ -1115,7 +1100,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
         const r = await call({ op: 'aiowantdel', aio: v });
         if (!r || !r.ok) throw new Error((r && r.reason) || 'نہیں ہوا');
         await loadAll(); if (SEL && SEL.who && SEL.who.aio === v) await loadDetail(v);
-        RES = null; MSG = '✅ ' + v + ' کی درخواست حذف ہو گئی'; OK = true;
+        MSG = '✅ ' + v + ' کی درخواست حذف ہو گئی'; OK = true;
       });
       return;
     }
@@ -1135,7 +1120,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       if (!wn || !PK.some(p => p.id === wn.pkg)) { say('درخواست نہیں ملی — صفحہ تازہ کریں', false); return; }
       APK = wn.pkg; credit = a === 'rqdue'; a = 'aact';
     }
-    if (a === 'rqopen') { await pick(v); if (SEL && SEL.who && SEL.who.want && SEL.who.want.pkg) { APK = SEL.who.want.pkg; SHOWPK = true; draw(); } return; }
+    if (a === 'rqopen') { await pick(v); if (SEL && SEL.who && SEL.who.want && SEL.who.want.pkg) { APK = SEL.who.want.pkg; SHOWPK = FMM = true; draw(); } return; }
     if (a === 'dpay') { const x = (AIDS || []).find(y => y.aio === v) || (SEL && SEL.who && SEL.who.aio === v ? { aio: v, name: SEL.who.name, ent: SEL.ent } : null); const left = x && x.ent && x.ent.due ? x.ent.due.amt : 0;
       /* HD#522: ایک ہی تصدیق — رقم پہلے سے لکھی */
       const g0 = prompt('💰 کیا واقعی پیسے مل گئے؟\n\n' + v + ' ' + ((x && x.name) || '') + '\nباقی: ' + Number(left).toLocaleString('en-US') + ' روپے\n\nجتنی رقم ملی وہ لکھیں۔' + (PAYAPP() ? ' OK دباتے ہی گاہک کو ایپ میں شکریہ کا پیغام چلا جائے گا۔' : ''), String(left || '')); if (g0 === null) return;
@@ -1152,7 +1137,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     if (a === 'rpush') { if (!RC) return; const x = (RC.list || []).find(y => y.w === v) || {};
       if (!confirm('📲 «' + (RC.shop || 'دکان') + '» (' + RC.m + ') اس فون پر چالو کریں؟\n\n📱 پہچان: ' + String(x.w || '').slice(-4) + '\n' + (x.ua || '') + (x.match ? '\n✅ فون کی پہچان اسی SM ID سے ملتی ہے' : '\n⚠️ پہچان نہیں ملی — گاہک سے پوچھ کر تسلی کریں کہ یہی فون ہے') + '\n\nاس فون پر دکان کا سارا ریکارڈ آ جائے گا۔')) return;
       BUSY = true; draw(); try { const r = await call({ op: 'shoppush', app: 'SM', w: v, aio: SEL && SEL.who ? SEL.who.aio : '', m: RC.m, c: RC.c, shop: RC.shop, owner: RC.owner }); if (r && r.ok) { RC.done = true; RC.at = Date.now(); x.sent = true; MSG = ''; rcWatch(); } else say(r && r.reason === 'no_phone' ? '⚠️ یہ فون اب انتظار میں نہیں — «🔄 تازہ کریں»' : '⚠️ ' + ((r && r.reason) || 'نہیں ہوا'), false); } catch (e) { say('⚠️ ' + e.message, false); } BUSY = false; draw(); return; }
-    if (a === 'aclose') { SEL = null; SFIND = null; RC = null; APK = ''; SHOWPK = false; RES = null; SHARE = ''; draw(); return; }
+    if (a === 'aclose') { SEL = null; SFIND = null; RC = null; APK = ''; SHOWPK = false; SHARE = ''; draw(); return; }
     if (a === 'xend') return endPkg(id);   /* HD#556 (#974): پہلے «if (!SEL) return» کے نیچے تھا — فہرست والا 🗑️ کچھ نہیں کرتا تھا */
     if (a === 'fil') { FIL = v; SHOW = 40; AQ = ''; DROPON = false; draw(); return; }
     if (a === 'ord') { ORD = v === 'old' ? 'old' : 'new'; SHOW = 40; draw(); return; }
@@ -1213,7 +1198,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
         let ok = 0, bad = 0;
         for (const x of C) { try { await call({ op: 'aiodel', aio: x.aio }); ok++; } catch (e) { bad++; } }
         await loadAll(); if (SEL) { SEL = null; }
-        RES = null; MSG = '✅ ' + ok + ' IDs ہٹ گئیں' + (bad ? ' · ⚠️ ' + bad + ' نہیں ہٹیں' : ''); OK = !bad;
+        MSG = '✅ ' + ok + ' IDs ہٹ گئیں' + (bad ? ' · ⚠️ ' + bad + ' نہیں ہٹیں' : ''); OK = !bad;
       });
       return;
     }
@@ -1228,7 +1213,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       guarded('⚠️ کیا آپ واقعی ' + who + ' ڈیلیٹ کرنا چاہتے ہیں؟\n\n' + why + (st.extra ? '\nاس بندے کا پیکج دوسری ID پر چل رہا ہے۔' : '') + '\n\nڈیلیٹ کے بعد یہ فہرست سے غائب ہو جائے گی (ریکارڈ اندر رہے گا تاکہ اسی فون کو نیا مفت ٹرائل نہ ملے)۔', async () => {
         await call({ op: 'aiodel', aio: v });
         await loadAll(); if (SEL) { if (v === SEL.who.aio) { SEL = null; } else { await loadDetail(SEL.who.aio); } }
-        RES = null; MSG = '✅ ' + nm + ' کی ID ' + v + ' ڈیلیٹ ہو گئی'; OK = true;
+        MSG = '✅ ' + nm + ' کی ID ' + v + ' ڈیلیٹ ہو گئی'; OK = true;
       });
       return;
     }
@@ -1269,8 +1254,8 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       const life = v === 'life', days = life ? 0 : v === 'n' ? (parseInt(pn(val('aAddN')), 10) || 0) : parseInt(v, 10);
       if (!life && !(days > 0)) { say('دن کی تعداد لکھیں', false); return; }
       guarded('<b>' + esc(w.aio) + '</b> (' + esc(name) + ') میں ' + (life ? '<b>لائف ٹائم</b> دینا' : '<b>' + days + ' دن</b> جوڑنا') + ' ہے۔ پاس ورڈ لکھیں:', async () => {
-        const r0 = await call({ op: 'aioadd', aio: w.aio, days, life }); await refresh(w.aio);
-        showAct(w.aio); makeRes(life ? '♾️ لائف ٹائم مل گیا' : '✅ ' + days + ' دن جوڑ دیے', SEL && SEL.ent ? SEL : r0, '📱 گاہک کا فون خود اپڈیٹ ہو جائے گا'); MSG = '';
+        const r0 = await call({ op: 'aioadd', aio: w.aio, days, life }); await toCard(w.aio);
+        MSG = '✅ ' + w.aio + ' · ' + (life ? 'لائف ٹائم مل گیا' : days + ' دن جوڑ دیے' + (r0 && r0.ent && r0.ent.exp ? ' · ' + dmy(r0.ent.exp) + ' تک' : '')); OK = true;
       });
       return;
     }
@@ -1293,8 +1278,8 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
       PRICE[p.id] = PRICE[p.id] || due;
       guarded('<b>' + esc(w.aio) + '</b> (' + esc(name) + ') پر <b>«' + esc(p.name) + '»</b> · 💰 وصول: <b>Rs ' + esc(got.toLocaleString('en-US')) + '</b>' + (left ? ' · <b style="color:#b91c1c">⏳ باقی Rs ' + esc(left.toLocaleString('en-US')) + '</b>' : '') + ' — ایکٹیو ہو گا' + '۔ پاس ورڈ لکھیں:', async () => {
         const r = await call({ op: 'aiogrant', aio: w.aio, pkgId: p.id, price: String(got), full: full0 ? String(full0) : '', got, due: left, dueBy: by });
-        FMO = ''; FME = false; if (FP && APP === 'FM') { SEL = null; APK = ''; SHOWPK = false; RES = null; SHARE = ''; AQ = ''; await loadAll(); MSG = '✅ پیکج لگ گیا: ' + w.aio + ' · ' + p.name + ' · ' + dmy(r.ent.exp) + ' تک · وصول ' + rs(got) + (left ? ' · ادھار ' + rs(left) : ''); OK = true; return; }
-        APK = ''; SHOWPK = false; SHARE = aioMsg(r.who, r.ent); await refresh(w.aio); showAct(w.aio); makeRes('✅ پیکج ایکٹیو ہو گیا' + (left ? ' — ⏳ باقی ' + left.toLocaleString('en-US') + ' روپے' + (by ? ' · وعدہ ' + byT(by) : '') : '') + refLine(r.ref), SEL && SEL.ent ? SEL : r); MSG = ''; refPop(r.ref, w.aio);   /* 🤝 HD#481: دعوت کا نتیجہ */
+        await toCard(w.aio);   /* HD#599: لمبی تفصیل نہیں، سیدھا اسی بندے کا کارڈ؛ ادھار کا نشان کارڈ پر */
+        MSG = '✅ پیکج لگ گیا: ' + w.aio + ' · ' + p.name + (r.ent && r.ent.exp && !r.ent.life ? ' · ' + dmy(r.ent.exp) + ' تک' : '') + ' · وصول ' + rs(got) + (left ? ' · ادھار ' + rs(left) : '') + refLine(r.ref).replace(/<[^>]*>/g, ' '); OK = true; refPop(r.ref, w.aio);   /* 🤝 HD#481: دعوت کا نتیجہ */
       }, got > 0 || dueN > 0);
       return;
     }
@@ -1302,7 +1287,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     if (a === 'aop') {
       const op = t.dataset.op, txt = { revoke: 'معطل کرنا (فون 30 منٹ میں بند ہو جائے گا)', unrevoke: 'بحال کرنا', reset: 'فون صاف کرنا (گاہک کا فون خود دوبارہ جڑ جائے گا)', delete: 'ہمیشہ کے لیے حذف کرنا — فون بند ہو جائے گا' }[op] || op;
       guarded('<b>' + esc(w.aio) + '</b> (' + esc(name) + ') کا پیکج: <b>' + txt + '</b>۔ پاس ورڈ لکھیں:', async () => {
-        await call({ op, id }); await refresh(w.aio); RES = null; MSG = '✅ ہو گیا'; OK = true;
+        await call({ op, id }); await refresh(w.aio); MSG = '✅ ہو گیا'; OK = true;
       });
       return;
     }
@@ -1314,7 +1299,7 @@ html:not([lang=en]) #aiOv,html:not([lang=en]) #aiOv :is(button,input,textarea,se
     window.__licBypass = false;
     const old = document.getElementById('licOv'); if (old) old.remove();
     APP = app === 'SM' ? 'SM' : app === 'MD' ? 'MD' : app === 'FM' ? 'FM' : app === 'MA' ? 'MA' : app === 'FF' ? 'FF' : 'AIO'; try { localStorage.setItem('lic_app', APP); } catch (e) {}
-    SEL = null; APK = ''; SHOWPK = false; RES = null; SHARE = ''; MSG = ''; AQ = ''; SHOW = 40; FIL = 'act'; FILAUTO = true; loadLocal();
+    SEL = null; APK = ''; SHOWPK = false; SHARE = ''; MSG = ''; AQ = ''; SHOW = 40; FIL = 'act'; FILAUTO = true; loadLocal();
     css();
     let o = document.getElementById('aiOv'); if (o) o.remove();
     o = document.createElement('div'); o.id = 'aiOv';
